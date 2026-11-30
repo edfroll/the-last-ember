@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка у плиты",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Мы дошли втроём, и у всех троих был огонь.\nСмотритель пустил нас переночевать. Ночью в склепе кто-то ходил.\nУтром Уголь был холодный.\nМы не спорили, чей черёд нести. Мы спорили, кто виноват.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

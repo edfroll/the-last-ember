@@ -64,3 +64,5 @@ function last_ember:spiders/setup
 function last_ember:mines/setup
 # T-034: the owners of the treasuries of R1
 function last_ember:treasury/setup
+# T-035: the swords of the fallen Bearers of R1, the Burnt Watchtower (notes, the echo of voices)
+function last_ember:swords/setup

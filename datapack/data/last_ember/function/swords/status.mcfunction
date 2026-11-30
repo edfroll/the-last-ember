@@ -1,0 +1,2 @@
+# T-035 (admin): the echoes
+tellraw @s [{"text":"echo ticks 1..4: "},{"score":{"name":"#e1","objective":"le.sw"}},{"text":" "},{"score":{"name":"#e2","objective":"le.sw"}},{"text":" "},{"score":{"name":"#e3","objective":"le.sw"}},{"text":" "},{"score":{"name":"#e4","objective":"le.sw"}},{"text":"  cooldowns: "},{"score":{"name":"#cd1","objective":"le.sw"}},{"text":" "},{"score":{"name":"#cd2","objective":"le.sw"}},{"text":" "},{"score":{"name":"#cd3","objective":"le.sw"}},{"text":" "},{"score":{"name":"#cd4","objective":"le.sw"}}]

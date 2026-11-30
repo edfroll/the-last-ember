@@ -35,7 +35,7 @@ OW = "dimensions/minecraft/overworld"
 WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/terrain.sh", "tools/blockwriter.sh", "tools/biomepaint.sh",
                 "tools/borders.sh", "tools/sculpt.sh", "tools/env.sh", "tools/gen_biomes.py", "tools/gen_bonfires.py", "tools/gen_gates.py",
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
-NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py)$")
+NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py)$")
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto"]}
@@ -141,9 +141,18 @@ def place_text(lines):
 
 
 def aliases(lines):
-    """other names a place goes by: `r1_check.py places cemetery+lodge`"""
-    m = re.search(r"r1_check\.py places ([\w+]+)", place_text(lines))
-    return m.group(1).split("+") if m else []
+    """other names a place goes by: `r1_check.py places cemetery+lodge` (T-035: every name after `places`, `a b` or `a+b`), the
+    `<name>_pre.bin` scans of its step and the step script's own name (tools/build/<name>_step.sh)"""
+    t = place_text(lines); out = []
+    for m in re.finditer(r"r1_check\.py places ([\w+ ]+)", t): out += [w for w in re.split(r"[+ ]", m.group(1).strip()) if w]
+    out += re.findall(r"/(\w+)_pre\.bin", t)
+    out += re.findall(r"tools/build/(\w+)_step\.sh", "".join(lines))
+    return list(dict.fromkeys(out))
+
+
+def snaps(lines):
+    """the snapshot names of a section: every `<name>_pre.bin` its step scans (T-035: one step, two boxes far apart)"""
+    return list(dict.fromkeys(re.findall(r"/(\w+)_pre\.bin", place_text(lines))))
 
 
 def sec_hash(lines): return hashlib.sha1(place_text(lines).encode()).hexdigest()
@@ -158,7 +167,8 @@ def apply_sections(text=None):
         if not buf: return
         name = cur
         if cur == "place":
-            m = re.search(r"/(\w+)_pre\.bin", place_text(buf)); name = m.group(1) if m else "place%d" % len(secs)
+            st = re.search(r"^\s*tools/build/(\w+)_step\.sh\b", "".join(buf), re.M)     # T-035: a step script names its section
+            m = re.search(r"/(\w+)_pre\.bin", place_text(buf)); name = st.group(1) if st else (m.group(1) if m else "place%d" % len(secs))
         secs[name] = list(buf)
     for line in text.splitlines(keepends=True):
         if re.match(r"# T-0\d\d", line) and cur in ("frame", "place"):
@@ -348,7 +358,7 @@ def plan(m=None):
     if gen_key() != m["final"].get("gen_key"):
         return ("gen" if "gen" in m and gen_key() == m["gen"].get("key") else "scratch"), [], ["generation inputs (seed, jar, worldgen, pregen)"]
     changed = [f for f in sh("git", "diff", "--name-only", base, "--", *WORLD_INPUTS, "tools/build/r1_apply.sh").splitlines()]
-    changed += [l[3:] for l in sh("git", "status", "--porcelain", "--", *WORLD_INPUTS, "tools/build/r1_apply.sh").splitlines()]
+    changed += [l.split(None, 1)[1] for l in sh("git", "status", "--porcelain", "--", *WORLD_INPUTS, "tools/build/r1_apply.sh").splitlines() if l.strip()]   # (sh strips the first line's leading space)
     changed = sorted(set(f for f in changed if not NOT_WORLD.search(f)))
     secs = apply_sections(); old = m["final"].get("sections", {})
     places = [k for k in secs if k not in ("head", "frame", "tail")]
@@ -401,9 +411,10 @@ def redo(places):
     os.environ["LE_SNAPDIR"] = os.path.join(CACHE, "snap")
     # the snapshots go back latest first: where boxes overlap (fens and grotto) the chunks end as they were before the earliest step
     for p in reversed(places):
-        snap = os.path.join(CACHE, "snap", p)
-        if os.path.isdir(snap): print("  %s: %d chunks put back" % (p, snap_restore(WORLD, snap)))
-        else: print("  %s: new since the cache, its box is untouched in the archive" % p)
+        for sn in snaps(secs[p]) or [p]:
+            snap = os.path.join(CACHE, "snap", sn)
+            if os.path.isdir(snap): print("  %s: %d chunks put back (%s)" % (p, snap_restore(WORLD, snap), sn))
+            else: print("  %s: new since the cache, its box (%s) is untouched in the archive" % (p, sn))
     for p in places:
         print("  %s: step" % p); run_lines(secs[p], log)
     print("  tail (biomes, borders, sync)"); run_lines(secs["tail"], log)
