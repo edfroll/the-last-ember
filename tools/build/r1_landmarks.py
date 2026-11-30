@@ -294,7 +294,12 @@ def find_spot(name, start, sign, box, y1, y2, ghosts_n, prefer=None):
     same cell; the silhouettes on reachable cells 2..4.5 from it, spread round it"""
     import worldblocks
     from walkcheck import surfaces, reach
-    W = worldblocks.World(box[0], box[1], box[2], box[3], y1 - 2, y2 + 4)
+    W0 = worldblocks.World(box[0], box[1], box[2], box[3], y1 - 2, y2 + 4)
+    class W:                                   # water is not ground (one does not stand on it), it does not stop the head either
+        @staticmethod
+        def get(x, y, z):
+            s = W0.get(x, y, z)
+            return "minecraft:air" if s and s.split("[")[0] in ("minecraft:water", "minecraft:bubble_column") else s
     s0 = surfaces(W.get, start[0], start[1], y1, y2)
     if not s0: raise SystemExit("STOP %s: no standing place at the start %s" % (name, start))
     f0 = min(s0, key=lambda q: abs(q[0] - start[2]))[0]
@@ -385,7 +390,7 @@ def plan_png(meta, grw, Tw, cells, path):
         for j in range(w):
             v = int(Tw[i, j]); c = int(40 + 200 * (min(max(v, lo), hi) - lo) / (hi - lo))
             col = (c, c, c)
-            if math.hypot(j + grw["x1"] - P.WCX, i + grw["z1"] - P.WCZ) > P.SEAM_R + 0.5: col = (c // 2, c // 2, c // 2 + 40)
+            if math.hypot(j + grw["x1"] - P.WCX, i + grw["z1"] - P.WCZ) > P.SEAM_R: col = (c // 2, c // 2, c // 2 + 40)
             if (j + grw["x1"], i + grw["z1"]) in cells: col = (230, 180, 60) if cells[(j + grw["x1"], i + grw["z1"])] % 2 == 0 else (240, 120, 40)
             d.rectangle([j * S, i * S, j * S + S - 1, i * S + S - 1], fill=col)
     cx, cz = P.TOWER_C
@@ -408,7 +413,7 @@ def main(plan_only=False):
     from connect import connect
     # the blocks stay in their places + seams
     for (b, inplace) in ((bp, lambda x, z: P.rect_dist(P.PLACE_P, np.array(x), np.array(z)) <= P.MARGIN),
-                         (bw, lambda x, z: math.hypot(x - P.WCX, z - P.WCZ) <= P.SEAM_R + 0.5)):
+                         (bw, lambda x, z: math.hypot(x - P.WCX, z - P.WCZ) <= P.SEAM_R)):
         bad = [k for k in b.v if not inplace(k[0], k[2])]
         if bad: raise SystemExit("blocks outside the places: %s" % bad[:5])
     # plants over the written ground are cleared (the hill is bare; the glade keeps only our grass): air from the new ground + 1 up to
@@ -419,10 +424,10 @@ def main(plan_only=False):
             for y in range(t + 1, top + 1):
                 if b.get(x, y, z) is None: b.set(x, y, z, "minecraft:air")
     clear_plants(bp, grp, pl["T"], pl["seam"] & (pl["T"] != grp["before"]) | P.in_rect(P.GLADE, grp["X"], grp["Z"]))
-    clear_plants(bw, grw, Tw, (np.hypot(grw["X"] - P.WCX, grw["Z"] - P.WCZ) <= P.SEAM_R + 0.5))
+    clear_plants(bw, grw, Tw, (np.hypot(grw["X"] - P.WCX, grw["Z"] - P.WCZ) <= P.SEAM_R))
     connect(bp); connect(bw)
     ncp = write_terrain(grp, pl["T"], bp, pl["seam"], "p")
-    ncw = write_terrain(grw, Tw, bw, np.hypot(grw["X"] - P.WCX, grw["Z"] - P.WCZ) <= P.SEAM_R + 0.5, "w")
+    ncw = write_terrain(grw, Tw, bw, np.hypot(grw["X"] - P.WCX, grw["Z"] - P.WCZ) <= P.SEAM_R, "w")
     b = B("landmarks"); b.v.update(bp.v); b.v.update(bw.v)
     n = b.write_placements(os.path.join(OUT, "landmarks.txt"))
     np.savez_compressed(os.path.join(OUT, "landmarks_T.npz"), Tp=pl["T"], xp=grp["x1"], zp=grp["z1"], Tw=Tw, xw=grw["x1"], zw=grw["z1"])

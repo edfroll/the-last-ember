@@ -92,7 +92,7 @@ def watch_hill(gr, H):
     X, Z = gr["X"], gr["Z"]; cx, cz = TOWER_C
     bf, bw = gr["before"], gr["bwat"]
     dP = np.hypot(X - WCX, Z - WCZ)
-    inside = dP <= SEAM_R + 0.5
+    inside = dP <= SEAM_R
     # the edge height per degree from the tower's middle
     ang = (np.degrees(np.arctan2(Z - cz, X - cx)) + 360) % 360
     E = np.zeros(360); Rb = np.zeros(360)
@@ -100,7 +100,7 @@ def watch_hill(gr, H):
     for a in range(360):
         ux, uz = math.cos(math.radians(a)), math.sin(math.radians(a))
         # |o + t u| = SEAM_R  ->  t^2 + 2 t (o.u) + |o|^2 - R^2 = 0
-        b = ox * ux + oz * uz; c = ox * ox + oz * oz - (SEAM_R + 0.5) ** 2
+        b = ox * ux + oz * uz; c = ox * ox + oz * oz - (SEAM_R) ** 2
         t = -b + math.sqrt(b * b - c); Rb[a] = t
         vals = []
         for dt in (1.5, 2.5, 3.5):
@@ -109,7 +109,7 @@ def watch_hill(gr, H):
             if 0 <= i < bf.shape[0] and 0 <= j < bf.shape[1]:
                 vals.append(max(int(bf[i, j]), int(bw[i, j]) if bw[i, j] != NONE else -999))
         E[a] = max(vals)
-    Es = np.array([np.mean([E[(a + k) % 360] for k in range(-20, 21)]) for a in range(360)])
+    Es = np.array([np.mean([E[(a + k) % 360] for k in range(-6, 7)]) for a in range(360)])
     r = np.hypot(X - cx, Z - cz)
     ai = np.round(ang).astype(int) % 360
     Ra = Rb[ai]; Ea = Es[ai]
@@ -120,10 +120,22 @@ def watch_hill(gr, H):
     amp = 2.2 * np.sin(np.pi * t)
     Tf = Ea + (H - Ea) * prof + amp * n1 / 2.0
     Tf = np.where(r <= PAD_R, H, Tf)
+    # the last 16 blocks before the seam's edge blend into the ground just outside (along the ray from the place's middle), so that the
+    # foot of the hill meets the land without a step
+    out_h = np.where(bw != NONE, np.maximum(bf, bw), bf)
+    sedge = SEAM_R - dP
+    ux_, uz_ = (X - WCX) / np.maximum(dP, 1e-6), (Z - WCZ) / np.maximum(dP, 1e-6)
+    O = np.zeros(X.shape)
+    for dt in (1.5, 2.5):
+        ox_ = np.clip(np.round(WCX + (SEAM_R + dt) * ux_).astype(int) - gr["x1"], 0, X.shape[1] - 1)
+        oz_ = np.clip(np.round(WCZ + (SEAM_R + dt) * uz_).astype(int) - gr["z1"], 0, X.shape[0] - 1)
+        O = np.maximum(O, out_h[oz_, ox_])
+    BL = 16.0
+    k = np.clip(sedge / BL, 0, 1)
+    Tf = np.where(sedge < BL, O + (Tf - O) * (k * k * (3 - 2 * k)), Tf)
     T = np.where(inside, np.round(Tf), bf).astype(np.int32)
     # the edge holds what is outside: a cell next to an outside cell is never lower than that cell's ground or water top (no water
     # runs in, no step down into the seam)
-    out_h = np.where(bw != NONE, np.maximum(bf, bw), bf)
     for dz, dx in DIRS4:
         nb_in = np.roll(np.roll(inside, dz, 0), dx, 1); nb_h = np.roll(np.roll(out_h, dz, 0), dx, 1)
         edge = inside & ~nb_in
@@ -134,7 +146,7 @@ def watch_hill(gr, H):
 DIRS4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
-def serpentine(gr, hill, H, x_lo=None, x_hi=None, end_r=SEAM_R - 1.5):
+def serpentine(gr, hill, H, x_lo=None, x_hi=None, end_r=SEAM_R - 0.8):
     """the serpentine down the south slope, from the pad's south edge (in front of the tower door) to the seam's edge.
     A leg is a monotone lattice path going south and sideways (d = -1 west, +1 east), one half block down per cell; at every step the
     move (south or sideways) that keeps the path nearest the hill's surface (a south step goes down the hill, a side step does not).
@@ -159,6 +171,36 @@ def serpentine(gr, hill, H, x_lo=None, x_hi=None, end_r=SEAM_R - 1.5):
     def put(x, z, f):
         if (x, z) in cells and cells[(x, z)] != f: raise SystemExit("STOP the serpentine runs into itself at %d %d" % (x, z))
         cells[(x, z)] = f
+    bf, bw = gr["before"], gr["bwat"]
+    def outside(x, z):
+        """the ground (or water top) just outside the seam on the ray from the place's middle through (x, z)"""
+        r = math.hypot(x - WCX, z - WCZ) or 1; v = []
+        for dt in (1.5, 2.5):
+            xx = int(round(WCX + (x - WCX) * (SEAM_R + dt) / r)); zz = int(round(WCZ + (z - WCZ) * (SEAM_R + dt) / r))
+            i, j = ix(gr, xx, zz); v.append(max(int(bf[i, j]), int(bw[i, j]) if bw[i, j] != NONE else -999))
+        return max(v)
+    def tail(x, z, f2, d):
+        """the foot: while the path is above the land outside, it runs on along the seam's edge (inside it, r 54..55.5), half a block
+        down per cell, the band's twin on the inner side; it ends one cell from the edge at the land's height"""
+        seen = {(x, z)}
+        while f2 / 2.0 - 1 > outside(x, z) + 0.01:
+            best = None
+            for (dx, dz) in ((d, 0), (0, -1), (0, 1), (-d, 0)):
+                q = (x + dx, z + dz)
+                if q in seen or q in cells: continue
+                r = math.hypot(q[0] - WCX, q[1] - WCZ)
+                if r > SEAM_R - 0.6: continue
+                sc = abs(r - (SEAM_R - 1.4)) + (0 if dx == d else 0.3)
+                if best is None or sc < best[0]: best = (sc, q)
+            if best is None: raise SystemExit("STOP the serpentine's foot finds no way along the edge at %d %d" % (x, z))
+            x, z = best[1]; seen.add((x, z)); f2 -= 1
+            r = math.hypot(x - WCX, z - WCZ); ux, uz = (WCX - x) / r, (WCZ - z) / r
+            tw = (x + (1 if ux > 0.5 else -1 if ux < -0.5 else 0), z + (1 if uz > 0.5 else -1 if uz < -0.5 else 0))
+            put(x, z, f2)
+            if tw not in cells: cells[tw] = f2
+            centre.append((x, z, f2))
+            if len(centre) > 400: raise SystemExit("STOP the serpentine's foot does not reach the land")
+        return cells, centre, lands, d
     while True:
         # one leg
         last = None; n = 0
@@ -171,7 +213,7 @@ def serpentine(gr, hill, H, x_lo=None, x_hi=None, end_r=SEAM_R - 1.5):
             if not (x_lo <= x + d <= x_hi) and last == "south" and n >= 4: break
             x, z = (side if mv == "side" else south); f2 -= 1; n += 1; last = mv
             put(x, z, f2); put(x - d, z + 1, f2); centre.append((x, z, f2))
-            if math.hypot(x - WCX, z - WCZ) >= end_r or f2 <= hf2(x, z) - 2 and math.hypot(x - WCX, z - WCZ) >= end_r - 4: return cells, centre, lands, d
+            if math.hypot(x - WCX, z - WCZ) >= end_r: return tail(x, z, f2, d)
         # the landing under the last cell
         for a in (-1, 0, 1):
             for b in (1, 2, 3): cells[(x + a, z + b)] = f2
