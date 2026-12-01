@@ -6,15 +6,15 @@ execute in minecraft:overworld positioned -250.500 118.000 -92.500 run tag @a[ta
 tag @a[tag=le.elx] remove le.el1
 tag @a remove le.elx
 execute unless entity @a[tag=le.el1] run return run function last_ember:swords/gen/stop_1
-execute if score #e1 le.sw matches 2 run function last_ember:swords/gen/l1_1
-execute if score #e1 le.sw matches 72 run function last_ember:swords/gen/l1_2
-execute if score #e1 le.sw matches 142 run function last_ember:swords/gen/l1_3
-execute if score #e1 le.sw matches 212 run function last_ember:swords/gen/l1_4
+execute if score #e1 le.sw matches 3 run function last_ember:swords/gen/l1_1
+execute if score #e1 le.sw matches 73 run function last_ember:swords/gen/l1_2
+execute if score #e1 le.sw matches 143 run function last_ember:swords/gen/l1_3
+execute if score #e1 le.sw matches 213 run function last_ember:swords/gen/l1_4
 scoreboard players operation #m le.sw = #e1 le.sw
 scoreboard players operation #m le.sw %= #4 le.sw
-execute if score #m le.sw matches 2 if score #e1 le.sw matches 2..71 run function last_ember:swords/gen/g1_0
-execute if score #m le.sw matches 2 if score #e1 le.sw matches 72..141 run function last_ember:swords/gen/g1_1
-execute if score #m le.sw matches 2 if score #e1 le.sw matches 142..211 run function last_ember:swords/gen/g1_2
-execute if score #m le.sw matches 2 if score #e1 le.sw matches 212..281 run function last_ember:swords/gen/g1_0
-execute if score #e1 le.sw matches 282.. run return run function last_ember:swords/gen/end_1
+execute if score #m le.sw matches 3 if score #e1 le.sw matches 3..72 run function last_ember:swords/gen/g1_0
+execute if score #m le.sw matches 3 if score #e1 le.sw matches 73..142 run function last_ember:swords/gen/g1_1
+execute if score #m le.sw matches 3 if score #e1 le.sw matches 143..212 run function last_ember:swords/gen/g1_2
+execute if score #m le.sw matches 3 if score #e1 le.sw matches 213..282 run function last_ember:swords/gen/g1_0
+execute if score #e1 le.sw matches 283.. run return run function last_ember:swords/gen/end_1
 scoreboard players set #run le.sw 1

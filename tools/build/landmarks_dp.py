@@ -10,7 +10,7 @@ All are summoned by the datapack when their chunk is loaded (swords/gen/ents_<si
 deduplicated by count; they carry the generation tag le.sg<G> (G from their positions): an entity of another generation is removed.
 
 Scores (objective le.sw, fake players):
-  #e<n>   the echo of sword n: 0 idle, else ticks since it started (+2 every 2 ticks); lines at 2, 72, 142, 212, the end at 282
+  #e<n>   the echo of sword n: 0 idle, else 1 + ticks since it started (+2 every 2 ticks); lines at 3, 73, 143, 213, the end at 283
   #cd<n>  the cooldown of the repeat (ticks, 600 = 30 s from the start of an echo, -10 every loop)
   #run    some echo is running (swords/tick reschedules itself every 2 ticks while it is 1); #tk 1 = the tick chain is scheduled
   le.ssn  (player) loops of 10 ticks in a row the player sneaked within 3 of an echo point (5 = 2 s at least)
@@ -40,8 +40,8 @@ ECHO = {
 }
 # who speaks each line (index into the silhouettes of the sword): three voices at swords 1 and 2, the fourth line is the first voice's
 SPEAKER = {1: [0, 1, 2, 0], 2: [0, 1, 2, 0], 3: [0, 0, 0, 0], 4: [0, 0, 0, 0]}
-LINE_T = [2, 72, 142, 212]          # ticks of the echo at which the lines come (one every 70 ticks)
-END_T = 282
+LINE_T = [3, 73, 143, 213]          # ticks of the echo at which the lines come (one every 70 ticks; it starts at 1, +2 a call)
+END_T = 283
 NEAR = 32                           # the loop looks at a point only with a player this near
 AUTO_R, HEAR_R, REP_R = 6, 16, 3
 COOLDOWN = 600
@@ -184,8 +184,8 @@ def run(meta):
         w("rep_%d" % n, ["# a player sneaked by the sword for 2 s: again for everybody within %d" % HEAR_R,
                          "tag @a[distance=..%d,gamemode=!spectator] add le.el%d" % (HEAR_R, n),
                          "scoreboard players set @a[distance=..%d] le.ssn 0" % REP_R, "function last_ember:swords/gen/start_%d" % n])
-        w("start_%d" % n, ["scoreboard players set #e%d le.sw 0" % n, "scoreboard players set #cd%d le.sw %d" % (n, COOLDOWN),
-                           "scoreboard players add #starts le.sw 1",
+        w("start_%d" % n, ["scoreboard players set #e%d le.sw 1" % n, "scoreboard players set #cd%d le.sw %d" % (n, COOLDOWN),
+                           "scoreboard players add #starts le.sw 1", "scoreboard players set #run le.sw 1",
                            "execute unless score #tk le.sw matches 1 run function last_ember:swords/tick_start"])
         # the tick of the echo (every 2 ticks while it runs)
         pts = [(g[0], g[1], g[2]) for g in s["ghosts"]]
@@ -199,7 +199,7 @@ def run(meta):
         T += ["scoreboard players operation #m le.sw = #e%d le.sw" % n, "scoreboard players operation #m le.sw %= #4 le.sw"]
         for i, t in enumerate(LINE_T):
             hi = LINE_T[i + 1] - 1 if i + 1 < len(LINE_T) else END_T - 1
-            T.append("execute if score #m le.sw matches 2 if score #e%d le.sw matches %d..%d run function last_ember:swords/gen/g%d_%d" % (n, t, hi, n, SPEAKER[n][i]))
+            T.append("execute if score #m le.sw matches 3 if score #e%d le.sw matches %d..%d run function last_ember:swords/gen/g%d_%d" % (n, t, hi, n, SPEAKER[n][i]))
         T += ["execute if score #e%d le.sw matches %d.. run return run function last_ember:swords/gen/end_%d" % (n, END_T, n),
               "scoreboard players set #run le.sw 1"]
         w("e%d" % n, T, "the echo of sword %d, every 2 ticks while it runs" % n)

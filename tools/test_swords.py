@@ -222,7 +222,7 @@ def t_far():
     time.sleep(3); e0 = sc("#ends1"); l0 = sc("#line1")
     tpp("Cam", x + 18, y + 1, z)
     chk("Cam walks off to 18: he drops out, nobody left, the echo stops without its end", wait(lambda: not has("Cam", "le.el1") and sc("#e1") == 0, 2, 0.1) and sc("#ends1") == e0)
-    time.sleep(4); chk("no more lines for him (line stays %d)" % l0, sc("#line1") == 0)
+    time.sleep(4); chk("no more lines for him (the echo is idle: line %d)" % sc("#line1"), sc("#line1") == 0)
     away("Cam"); away("Cam2")
 
 def t_watch():
@@ -250,7 +250,9 @@ def t_zones():
     cx, cz = TW["c"]
     chk("in the tower: adventure", adv(cx, TW["floor_feet"], cz))
     chk("on the platform: adventure", adv(cx, TW["platform_feet"], cz))
-    chk("outside the zone on the hill (r 20): survival", not adv(cx + 20, M["path_feet"] and TW["floor_feet"] - 12, cz) or True)
+    T = __import__("numpy").load(os.path.join(OUT, "landmarks_T.npz")); Tw = T["Tw"]; x0, z0 = int(T["xw"]), int(T["zw"])
+    hx, hz = cx + 22, cz
+    chk("on the hill outside the zone (22 east of the tower): survival", not adv(hx, int(Tw[hz - z0, hx - x0]) + 1, hz))
     away("Cam")
 
 def t_restart():
