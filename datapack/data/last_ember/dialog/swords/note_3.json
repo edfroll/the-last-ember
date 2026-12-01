@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка у воды",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Остальные пошли через топи, я — к замку, один.\nГоворят, короли у воды пропускают своих.\nЯ поднял Уголь над головой, чтобы они видели. Они видели.\nЕсли найдёшь это — не иди к ним с пустыми руками. Им нужен знак, а не огонь.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

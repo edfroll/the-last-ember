@@ -73,6 +73,10 @@ tools/build/mines_step.sh
 # the stair and the cave with the lair, the box of the cave + 6 filled with rock; on the ground to the trail refuge -> bonfire 2 the chain
 # of bones; scans ogre_pre.bin)
 tools/build/ogre_step.sh
+# T-035: the Sword in the Poplars and the Burnt Watchtower (only inside their places + seams: the glade, the sword with the red poplar
+# through its guard, the poplars; the hill on the lake, the serpentine, the burnt tower; the notes and echo points of all four swords are
+# datapack entities; scans poplar_sword_pre.bin and watchtower_pre.bin)
+tools/build/landmarks_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p      # not head -1: it closed the pipe, SIGPIPE + pipefail stopped the step (exit 141)
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

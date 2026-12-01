@@ -2,3 +2,4 @@
 execute if entity @s[x=-205,y=45,z=-205,dx=410,dy=280,dz=410] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-205,y=45,z=-205,dx=410,dy=280,dz=410] run tag @s add le.zf.calm
 execute if entity @s[x=-205,y=45,z=-205,dx=410,dy=280,dz=410] run tag @s add le.zf.no_spawn
+execute if entity @s[x=-263,y=110,z=-103,dx=25,dy=33,dz=25] run scoreboard players set #hit le.z 1

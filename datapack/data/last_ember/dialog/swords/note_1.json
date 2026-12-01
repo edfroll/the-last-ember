@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка под камнем",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Встали отдохнуть на полдня. Уголь тлеет ровно, Ирме лучше.\nВест говорит, до Плачущих рукой подать, к ночи дойдём.\nЯ воткнул меч, чтобы было где повесить котелок.\nЕсли кто найдёт — мы ушли на запад. Мы вернёмся за мечом.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}
