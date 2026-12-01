@@ -66,12 +66,12 @@ if "sword" in what or "trail" in what:
     WP = worldblocks.World(P.BOX_P[0], P.BOX_P[1], P.BOX_P[2], P.BOX_P[3], L - 4, L + 24)
 if "sword" in what:
     col = [y for y in range(L + 1, L + 20) if any(nm(WP.get(x, y, z)) not in ("minecraft:air", "minecraft:short_grass", "minecraft:fern")
-           and "poplar" not in nm(WP.get(x, y, z)) for x in range(xc - 2, xc + 2) for z in (zb, zb + 1))]
+           and "poplar" not in nm(WP.get(x, y, z)) for x in range(xc - 2, xc + 3) for z in (zb, zb + 1))]
     seen = max(col) - L if col else 0
     blade = [y for y in range(L + 1, pp["guard_y"]) if nm(WP.get(xc, y, zb)) in ("minecraft:andesite", "minecraft:stone", "minecraft:brown_terracotta")
              or nm(WP.get(xc, y, zb + 1)) in ("minecraft:andesite", "minecraft:stone", "minecraft:brown_terracotta")]
     trunk_guard = nm(WP.get(tx, pp["guard_y"], tz)) == "minecraft:poplar_log"
-    guard_w = sum(1 for x in range(xc - 2, xc + 2) if "stone_brick" in nm(WP.get(x, pp["guard_y"], tz)))
+    guard_w = sum(1 for x in range(xc - 2, xc + 3) if x != tx and "stone_brick" in nm(WP.get(x, pp["guard_y"], tz)))
     trunk = [y for y in range(L + 1, L + 20) if nm(WP.get(tx, y, tz)) == "minecraft:poplar_log"]
     leaves = [y for x in range(tx - 3, tx + 4) for z in range(tz - 3, tz + 4) for y in range(L, L + 24) if nm(WP.get(x, y, z)) == "minecraft:red_poplar_leaves"]
     others = sum(1 for t in pp["trees"] if nm(WP.get(t[0], t[1] + 1, t[2])) == "minecraft:poplar_log")

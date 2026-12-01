@@ -24,6 +24,13 @@ def jpg(name):
     src = os.path.join(CL, "screenshots", name + ".png")
     if os.path.exists(src): Image.open(src).convert("RGB").resize((1280, 720)).save(os.path.join(OUT, name + ".jpg"), quality=82); os.remove(src)
 LAST = [0.0]
+def act(a):
+    d = os.path.join(CL, "shot-done.txt")
+    if os.path.exists(d): os.remove(d)
+    open(os.path.join(CL, "shot-request.txt"), "w").write(a + "\n")
+    for _ in range(80):
+        time.sleep(0.05)
+        if os.path.exists(d): return
 def snap(name, mode="clean"):
     t = LAST[0] + 12.5 - time.time()
     if t > 0: time.sleep(t)
@@ -47,8 +54,9 @@ r1j = json.load(open(os.path.join(R1, "r1.json")))
 tr = [t for t in r1j["trails"] if t["a"] == "R" and t["b"] == 6][0]["cells"]
 best = M.get("poplar_trail_cell") or min(tr, key=lambda c: math.hypot(c[0] - xc, c[1] - zb))
 SHOTS = {}
-SHOTS["poplar_trail"] = lambda: shot("poplar_trail", (best[0] + 0.5, M.get("poplar_trail_feet", L - 18), best[1] + 0.5), (xc + 0.5, L + 11, zb + 0.5), settle=10, tm=4500)
-SHOTS["poplar_glade"] = lambda: shot("poplar_glade", (xc - 7.5, L + 2.5, zb - 7.5), (tx + 0.5, L + 8, tz + 0.5), tm=10800)
+TV = json.load(open(os.path.join(R1, "landmarks_trail_view.json")))         # the trail cell nearest the sword that sees the crown and the pommel
+SHOTS["poplar_trail"] = lambda: shot("poplar_trail", (TV["cell"][0] + 0.5, TV["feet"], TV["cell"][1] + 0.5), (tx + 0.5, L + 13, tz + 0.5), settle=10, tm=4500)
+SHOTS["poplar_glade"] = lambda: shot("poplar_glade", (xc + 1.5, L + 3.0, zb - 11.5), (xc + 1.0, L + 8, zb + 0.5), tm=10800)
 def echo_shot(n, name, f, t, tm=18000):
     R(f"time set {tm}"); place(f, t, nv=False); time.sleep(8)
     R("function last_ember:swords/reset"); e = SW[n]["echo"]
@@ -57,23 +65,23 @@ def echo_shot(n, name, f, t, tm=18000):
     time.sleep(4.2)                                    # into the second line (the second voice brighter)
     LAST[0] = 0; snap(name)
     R("function last_ember:swords/reset")
-SHOTS["poplar_echo"] = lambda: echo_shot(1, "poplar_echo", (xc - 6.5, L + 2.2, zb - 7.5), (xc + 0.5, L + 2, zb - 1))
+SHOTS["poplar_echo"] = lambda: echo_shot(1, "poplar_echo", (xc + 0.5, L + 1.0, zb - 9.5), (xc + 0.5, L + 2.5, zb - 1))
 def note_window():
     q = SW[1]["note"]; st = q["stand"]
     R("time set 6000"); R("gamemode survival Cam"); R(f"tp Cam {st[0] + 0.5} {st[1]} {st[2] + 0.5}"); time.sleep(4)
     R(f"execute as Cam at @s anchored eyes run tp @s ~ ~ ~ facing {q['x']} {q['y'] + 0.15} {q['z']}"); time.sleep(1)
     R("function last_ember:swords/gen/open_1"); R("execute as Cam run function last_ember:swords/gen/open_1"); time.sleep(2)
-    snap("note_window", "keep"); R("gamemode spectator Cam")
+    snap("note_window", "keep"); act("!sneak_off"); time.sleep(1); R("gamemode spectator Cam")
 SHOTS["note_window"] = note_window
 cx, cz = TW["c"]; pf = TW["platform_feet"]
 mouth = HJ.get("mouth") or [128, -576]
 SHOTS["hill_ridge"] = lambda: shot("hill_ridge", (mouth[0] + 0.5, HJ.get("mouth_y", 84) + 3, mouth[1] - 2.5), (cx + 0.5, pf - 8, cz + 0.5), settle=12, tm=5000)
 SHOTS["tower"] = lambda: shot("tower", (cx + 12.5, pf - 6, cz + 14.5), (cx + 0.5, pf - 4, cz + 0.5), tm=9000)
 e = TW["eye"]
-SHOTS["wall_day"] = lambda: shot("wall_day", (e[0], e[1] - 1.62, e[2]), (e[0], 150, -850), settle=16, tm=6000)
-SHOTS["wall_dusk"] = lambda: shot("wall_dusk", (e[0], e[1] - 1.62, e[2]), (e[0], 150, -850), settle=12, tm=12600)
+SHOTS["wall_day"] = lambda: shot("wall_day", (e[0] - 0.3, e[1] - 1.62, e[2]), (e[0] - 0.3, 175, -850), settle=16, tm=6000)
+SHOTS["wall_dusk"] = lambda: shot("wall_dusk", (e[0] - 0.3, e[1] - 1.62, e[2]), (e[0] - 0.3, 175, -850), settle=12, tm=12600)
 e2 = SW[2]["echo"]
-SHOTS["echo_hill"] = lambda: echo_shot(2, "echo_hill", (e2["x"] - 5.5, e2["y"] + 1.5, e2["z"] + 6.5), (e2["x"] + 0.5, e2["y"] + 1, e2["z"] + 0.5))
+SHOTS["echo_hill"] = lambda: echo_shot(2, "echo_hill", (e2["x"] + 0.5, e2["y"] + 0.5, e2["z"] + 8.5), (e2["x"] + 1.5, e2["y"] + 1.2, e2["z"] - 1.5))
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(SHOTS)

@@ -66,23 +66,22 @@ def poplar_build(gr, pl, meta):
     xc, zb = -251, -91
     def lean(y): return 1 if y >= L + 8 else 0           # the blade steps south once in its upper part (a slight lean)
     cells = {}
-    for y in range(L - 2, L + 10):                        # blade: buried 3, seen 9 (L+1..L+9)
+    trunk_x = xc + 1                                       # the poplar grows against the blade, through the guard
+    for y in range(L - 2, L + 10):                        # blade: buried 3, seen 9 (L+1..L+9), one block wide
         zz = zb + lean(y)
-        for dx in (-1, 0, 1):
-            if y <= L - 1 and dx != 0: continue          # the tip in the ground: 1 wide
-            if y <= L + 1 and dx != 0 and y == L + 1 and hsh(xc + dx, y, zz, 3511) < 0.5: pass
-            s = BLADE.at(xc + dx, y, zz)
-            if L + 2 <= y <= L + 8 and hsh(xc + dx, y, zz, 3512) < 0.16: s = RUST
-            cells[(xc + dx, y, zz)] = s
+        s_ = BLADE.at(xc, y, zz)
+        if L + 2 <= y <= L + 8 and hsh(xc, y, zz, 3512) < 0.22: s_ = RUST
+        cells[(xc, y, zz)] = s_
+        if L + 2 <= y <= L + 9:                           # the west edge: a thin flange (a wall joined to the blade), from the ground up
+            cells[(xc - 1, y, zz)] = "minecraft:andesite_wall[east=low,north=none,south=none,up=%s,waterlogged=false,west=none]" % ("true" if y in (L + 2, L + 9) else "false")
     gy = L + 10; zg = zb + lean(gy)
-    trunk_x = xc + 2                                       # the poplar grows through the guard's east end
-    # guard (5): slabs and upturned stairs at the ends; the east end is the trunk
+    # guard (5): x xc-2 .. xc+2, the poplar's trunk in place of the block at xc+1; the end at xc+2 holds the trunk from the outside
     cells[(xc - 2, gy, zg)] = stair("east", "top")         # the west quillon curves (an upside-down stair)
     cells[(xc - 1, gy, zg)] = GUARD_SLAB % "double"
     cells[(xc, gy, zg)] = "minecraft:chiseled_stone_bricks"
-    cells[(xc + 1, gy, zg)] = GUARD_SLAB % "double"
+    cells[(xc + 2, gy, zg)] = stair("west", "top")         # the east quillon, round the trunk
     cells[(xc - 2, gy + 1, zg)] = GUARD_SLAB % "bottom"
-    cells[(xc + 1, gy + 1, zg)] = GUARD_SLAB % "bottom"
+    cells[(xc + 2, gy + 1, zg)] = GUARD_SLAB % "bottom"
     for y in (gy + 1, gy + 3): cells[(xc, y, zg)] = "minecraft:dark_oak_log[axis=y]"
     cells[(xc, gy + 2, zg)] = "minecraft:iron_chain[axis=y,waterlogged=false]"      # the grip bound with a chain
     cells[(xc, gy + 4, zg)] = "minecraft:chiseled_stone_bricks"                      # the pommel (14 over the glade)
