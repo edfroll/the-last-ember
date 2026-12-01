@@ -83,7 +83,9 @@ Ww = worldblocks.World(box[0], box[1], box[2], box[3], 40, 140); go = nowater(Ww
 a = (c0[0], c0[1], feet(go, c0[0], c0[1], 40, 140, near=c0[2] / 2.0))      # heather.json trail: [x, z, feet in half blocks]
 ff = feet(go, foot[0], foot[1], 40, 140, near=foot[2] / 2.0)
 seg = path(go, a, (foot[0], foot[1], ff), box, jumps=True)
-routes["l_watch"] = simplify(seg); routes["l_watch_b"] = routes["l_watch"][::-1]
+routes["l_watch"] = simplify(seg)
+seg = path(go, (foot[0], foot[1], ff), a, box, jumps=True)          # its own way back (up the ridge: the reversed way down has drops)
+routes["l_watch_b"] = simplify(seg)
 cx, cz = tw["c"]; R_ = 58
 Wt = worldblocks.World(cx - R_, cz - R_ + 4, cx + R_, cz + R_ + 4, 60, tw["platform_feet"] + 6)
 vx, vz = tw["view"]
