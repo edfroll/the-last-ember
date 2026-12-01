@@ -173,24 +173,29 @@ def serpentine(gr, hill, H, x_lo=None, x_hi=None, end_r=SEAM_R - 0.8):
         cells[(x, z)] = f
     bf, bw = gr["before"], gr["bwat"]
     def outside(x, z):
-        """the ground (or water top) just outside the seam on the ray from the place's middle through (x, z)"""
+        """the lowest ground (or water top) of the cells just outside the seam next to (x, z) (else on the ray from the place's middle)"""
         r = math.hypot(x - WCX, z - WCZ) or 1; v = []
-        for dt in (1.5, 2.5):
-            xx = int(round(WCX + (x - WCX) * (SEAM_R + dt) / r)); zz = int(round(WCZ + (z - WCZ) * (SEAM_R + dt) / r))
+        for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1), (0, 2), (2, 0), (-2, 0), (0, -2)):
+            xx, zz = x + dx, z + dz
+            if math.hypot(xx - WCX, zz - WCZ) <= SEAM_R: continue
             i, j = ix(gr, xx, zz); v.append(max(int(bf[i, j]), int(bw[i, j]) if bw[i, j] != NONE else -999))
-        return max(v)
+        if not v:
+            for dt in (1.5, 2.5):
+                xx = int(round(WCX + (x - WCX) * (SEAM_R + dt) / r)); zz = int(round(WCZ + (z - WCZ) * (SEAM_R + dt) / r))
+                i, j = ix(gr, xx, zz); v.append(max(int(bf[i, j]), int(bw[i, j]) if bw[i, j] != NONE else -999))
+        return min(v)
     def tail(x, z, f2, d):
         """the foot: while the path is above the land outside, it runs on along the seam's edge (inside it, r 54..55.5), half a block
         down per cell, the band's twin on the inner side; it ends one cell from the edge at the land's height"""
         seen = {(x, z)}
-        while f2 / 2.0 - 1 > outside(x, z) + 0.01:
+        while f2 / 2.0 - 1.5 > outside(x, z) + 0.01:          # the land outside at most half a block lower than the path's foot
             best = None
             for (dx, dz) in ((d, 0), (0, -1), (0, 1), (-d, 0)):
                 q = (x + dx, z + dz)
                 if q in seen or q in cells: continue
                 r = math.hypot(q[0] - WCX, q[1] - WCZ)
-                if r > SEAM_R - 0.6: continue
-                sc = abs(r - (SEAM_R - 1.4)) + (0 if dx == d else 0.3)
+                if r > SEAM_R: continue
+                sc = abs(r - (SEAM_R - 1.0)) + (0 if dx == d else 0.3)
                 if best is None or sc < best[0]: best = (sc, q)
             if best is None: raise SystemExit("STOP the serpentine's foot finds no way along the edge at %d %d" % (x, z))
             x, z = best[1]; seen.add((x, z)); f2 -= 1
