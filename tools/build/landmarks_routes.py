@@ -78,9 +78,9 @@ routes["l_poplar"] = simplify(seg); routes["l_poplar_b"] = routes["l_poplar"][::
 tw = M["tower"]; wpath = M["watch"]["path"]; foot = wpath[-1]
 trail = [c for c in H["trail"]]
 c0 = min(trail, key=lambda c: math.hypot(c[0] - foot[0], c[1] - foot[1]))
-box = (min(c0[0], foot[0]) - 20, min(c0[1], foot[1]) - 4, max(c0[0], foot[0]) + 20, max(c0[1], foot[1]) + 6)
+box = (min(c0[0], foot[0]) - 30, min(c0[1], foot[1]) - 12, max(c0[0], foot[0]) + 30, max(c0[1], foot[1]) + 12)
 Ww = worldblocks.World(box[0], box[1], box[2], box[3], 40, 140); go = nowater(Ww)
-a = (c0[0], c0[1], feet(go, c0[0], c0[1], 40, 140, near=c0[2] if len(c0) > 2 else None))
+a = (c0[0], c0[1], feet(go, c0[0], c0[1], 40, 140, near=c0[2] / 2.0))      # heather.json trail: [x, z, feet in half blocks]
 ff = feet(go, foot[0], foot[1], 40, 140, near=foot[2] / 2.0)
 seg = path(go, a, (foot[0], foot[1], ff), box, jumps=True)
 routes["l_watch"] = simplify(seg); routes["l_watch_b"] = routes["l_watch"][::-1]

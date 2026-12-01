@@ -10,9 +10,9 @@ All are summoned by the datapack when their chunk is loaded (swords/gen/ents_<si
 deduplicated by count; they carry the generation tag le.sg<G> (G from their positions): an entity of another generation is removed.
 
 Scores (objective le.sw, fake players):
-  #e<n>   the echo of sword n: 0 idle, else 1 + ticks since it started (+2 every 2 ticks); lines at 3, 73, 143, 213, the end at 283
+  #e<n>   the echo of sword n: 0 idle, else 1 + ticks since it started (+5 every 5 ticks); lines at 6, 76, 146, 216, the end at 286
   #cd<n>  the cooldown of the repeat (ticks, 600 = 30 s from the start of an echo, -10 every loop)
-  #run    some echo is running (swords/tick reschedules itself every 2 ticks while it is 1); #tk 1 = the tick chain is scheduled
+  #run    some echo is running (swords/tick reschedules itself every 5 ticks while it is 1); #tk 1 = the tick chain is scheduled
   le.ssn  (player) loops of 10 ticks in a row the player sneaked within 3 of an echo point (5 = 2 s at least)
   le.swin (player) the last note window shown (1..5), for the tests
 Tags: le.echo<n> the player heard echo n once (the first visit plays it by itself only once); le.el<n> the player is listening to the
@@ -40,8 +40,9 @@ ECHO = {
 }
 # who speaks each line (index into the silhouettes of the sword): three voices at swords 1 and 2, the fourth line is the first voice's
 SPEAKER = {1: [0, 1, 2, 0], 2: [0, 1, 2, 0], 3: [0, 0, 0, 0], 4: [0, 0, 0, 0]}
-LINE_T = [3, 73, 143, 213]          # ticks of the echo at which the lines come (one every 70 ticks; it starts at 1, +2 a call)
-END_T = 283
+STEP = 5                            # swords/tick runs every 5 ticks while an echo runs (70 = 14 steps)
+LINE_T = [6, 76, 146, 216]          # ticks of the echo at which the lines come (one every 70 ticks; it starts at 1, +5 a call)
+END_T = 286
 NEAR = 32                           # the loop looks at a point only with a player this near
 AUTO_R, HEAR_R, REP_R = 6, 16, 3
 COOLDOWN = 600
@@ -112,14 +113,13 @@ def deco_summon(k, d, G):
 
 
 def ghost_draw(pts, speaker, n):
-    """the silhouettes of sword n (pale dust in the shape of halluc/shadow), the speaker brighter; forced to the listeners only"""
+    """the silhouettes of sword n (pale dust in the shape of halluc/shadow: a body and a head), the speaker brighter; forced to the
+    listeners only. Two particle commands a figure (every 5 ticks; dust lives 8..40 ticks)"""
     out = []
     for i, (x, y, z) in enumerate(pts):
-        c, s1, s2 = (BRIGHT, 1.5, 1.7) if i == speaker else (PALE, 1.2, 1.4)
-        for dy, (dx, dyy, dz), cnt, sc in ((0.35, (0.14, 0.3, 0.14), 3, s1), (0.95, (0.2, 0.35, 0.12), 4, s2), (1.55, (0.14, 0.2, 0.12), 3, s1),
-                                          (1.9, (0.1, 0.1, 0.1), 2, s2)):
-            out.append("particle minecraft:dust{color:[%s],scale:%s} %s %s %s %s %s %s 0 %d force @a[tag=le.el%d]"
-                       % (c, sc, f3(x), f3(y + dy), f3(z), dx, dyy, dz, cnt, n))
+        c, s1, s2, k = (BRIGHT, 1.5, 1.7, 9) if i == speaker else (PALE, 1.2, 1.4, 7)
+        out.append("particle minecraft:dust{color:[%s],scale:%s} %s %s %s 0.17 0.5 0.13 0 %d force @a[tag=le.el%d]" % (c, s1, f3(x), f3(y + 0.85), f3(z), k, n))
+        out.append("particle minecraft:dust{color:[%s],scale:%s} %s %s %s 0.1 0.1 0.1 0 2 force @a[tag=le.el%d]" % (c, s2, f3(x), f3(y + 1.85), f3(z), n))
     return out
 
 
@@ -189,20 +189,19 @@ def run(meta):
                            "execute unless score #tk le.sw matches 1 run function last_ember:swords/tick_start"])
         # the tick of the echo (every 2 ticks while it runs)
         pts = [(g[0], g[1], g[2]) for g in s["ghosts"]]
-        T = ["scoreboard players add #e%d le.sw 2" % n,
+        T = ["scoreboard players add #e%d le.sw %d" % (n, STEP),
              "# listeners beyond %d (or in another dimension) drop out" % HEAR_R,
              "tag @a[tag=le.el%d] add le.elx" % n,
              OW + "%s run tag @a[tag=le.elx,distance=..%d] remove le.elx" % (pos, HEAR_R),
              "tag @a[tag=le.elx] remove le.el%d" % n, "tag @a remove le.elx",
              "execute unless entity @a[tag=le.el%d] run return run function last_ember:swords/gen/stop_%d" % (n, n)]
         for i, t in enumerate(LINE_T): T.append("execute if score #e%d le.sw matches %d run function last_ember:swords/gen/l%d_%d" % (n, t, n, i + 1))
-        T += ["scoreboard players operation #m le.sw = #e%d le.sw" % n, "scoreboard players operation #m le.sw %= #4 le.sw"]
         for i, t in enumerate(LINE_T):
             hi = LINE_T[i + 1] - 1 if i + 1 < len(LINE_T) else END_T - 1
-            T.append("execute if score #m le.sw matches 3 if score #e%d le.sw matches %d..%d run function last_ember:swords/gen/g%d_%d" % (n, t, hi, n, SPEAKER[n][i]))
+            T.append("execute if score #e%d le.sw matches %d..%d run function last_ember:swords/gen/g%d_%d" % (n, t, hi, n, SPEAKER[n][i]))
         T += ["execute if score #e%d le.sw matches %d.. run return run function last_ember:swords/gen/end_%d" % (n, END_T, n),
               "scoreboard players set #run le.sw 1"]
-        w("e%d" % n, T, "the echo of sword %d, every 2 ticks while it runs" % n)
+        w("e%d" % n, T, "the echo of sword %d, every %d ticks while it runs" % (n, STEP))
         for i, line in enumerate(ECHO[n]):
             js = json.dumps({"text": "«%s»" % line, "color": "gray", "italic": True}, ensure_ascii=False)
             w("l%d_%d" % (n, i + 1), ["title @a[tag=le.el%d] actionbar %s" % (n, js),
