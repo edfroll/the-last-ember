@@ -20,7 +20,7 @@ GLADE_WORK = 4                                 # HQ T-035, 1: cut and fill at mo
 # ---- the Burnt Watchtower
 WCX, WCZ, WR = 40, -680, 40
 BOX_W = (WCX - WR - MARGIN - 10, WCZ - WR - MARGIN - 10, WCX + WR + MARGIN + 10, WCZ + WR + MARGIN + 10)     # -26 -746 106 -614
-H_DEFAULT = 112                                # the top of the hill (HQ T-035, 2: 108..116 by the view check)
+H_DEFAULT = 108                                # the top of the hill (HQ T-035, 2 + answer: the lowest of 108..116 that passes the view check)
 
 
 def in_rect(r, X, Z): return (X >= r[0]) & (X <= r[2]) & (Z >= r[1]) & (Z <= r[3])

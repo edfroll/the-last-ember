@@ -63,4 +63,4 @@ ogre_den_stair  overworld box  249 169 162 256 184 179   dungeon   # T-034: the 
 grotto          overworld box  -387 132 196 -360 145 227   dungeon   # T-034: the Grotto of the Jelly
 grotto_channel  overworld box  -371 131 226 -367 140 239   dungeon   # T-034: the last 12 cells of its channel (under the roots)
 poplar_sword    overworld box  -258 115 -98  -243 138 -83   # T-035: the Sword in the Poplars (the glade + 2: sword, red poplar, helmets; adventure)
-watchtower      overworld cyl  40 -684 10  108 132   # T-035: the Burnt Watchtower (r 10 round the tower: coal blocks in the burnt walls; adventure)
+watchtower      overworld cyl  40 -684 10  104 128   # T-035: the Burnt Watchtower (r 10 round the tower: coal blocks in the burnt walls; adventure)

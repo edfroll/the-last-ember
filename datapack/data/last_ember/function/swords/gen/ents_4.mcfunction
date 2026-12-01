@@ -12,5 +12,5 @@ execute store result score #c le.sw if entity @e[type=minecraft:block_display,ta
 execute if score #c le.sw matches 2.. as @e[type=minecraft:block_display,tag=le.sn4,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:block_display,tag=le.sn4,tag=!le.sone]
 tag @e[type=minecraft:block_display,tag=le.sone] remove le.sone
-kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg72064,distance=..64]
-kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg72064,distance=..64]
+kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg4392,distance=..64]
+kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg4392,distance=..64]

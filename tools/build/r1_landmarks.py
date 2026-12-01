@@ -307,7 +307,21 @@ def watch_build(gr, Hf, meta):
     for z in range(cz + 4, cz + P.PAD_R - 1):
         for x in (cx - 1, cx):
             if (x, z) not in pathT: b.set(x, Hf - 1, z, PATH_FULL.at(x, Hf - 1, z))
-    meta["watch"] = dict(filled=meta.pop("watch_fill", 0), H=Hf, path=[list(c) for c in centre], landings=[list(l) for l in lands], path_cells=len(cells), dead=dead,
+    # the slopes by direction (HQ answer: the report gives them): from the pad's edge (r PAD_R round the tower) to the seam's edge along
+    # 8 rays, the drop over the run of the written ground; and the mean over 360 rays
+    cxw, czw = P.TOWER_C
+    def ray(a):
+        ux, uz = math.cos(math.radians(a)), math.sin(math.radians(a)); t = P.PAD_R; last = None
+        while True:
+            x, z = int(round(cxw + t * ux)), int(round(czw + t * uz))
+            if math.hypot(x - P.WCX, z - P.WCZ) > P.SEAM_R: break
+            last = (t, int(T[ix(gr, x, z)])); t += 0.5
+        return (Hf - 1 - last[1]) / max(last[0] - P.PAD_R, 1), last[0] - P.PAD_R, Hf - 1 - last[1]
+    names = {270: "N", 315: "NE", 0: "E", 45: "SE", 90: "S", 135: "SW", 180: "W", 225: "NW"}
+    slopes = {names[a]: "1:%.2f (drop %d over %.0f)" % (1 / ray(a)[0], ray(a)[2], ray(a)[1]) for a in names}
+    allr = [ray(a)[0] for a in range(360)]
+    slope_stats = dict(by_dir=slopes, mean="1:%.2f" % (1 / (sum(allr) / len(allr))), steepest="1:%.2f" % (1 / max(allr)), gentlest="1:%.2f" % (1 / min(allr)))
+    meta["watch"] = dict(slopes=slope_stats, filled=meta.pop("watch_fill", 0), H=Hf, path=[list(c) for c in centre], landings=[list(l) for l in lands], path_cells=len(cells), dead=dead,
                          E_min=float(hill["E"].min()), E_max=float(hill["E"].max()))
     return b, T, note, deco, cells, pathT
 
