@@ -227,6 +227,23 @@ def tower_build(b, Hf, meta):
     return note, deco
 
 
+def under_water(gr, inside):
+    cp = os.path.join(OUT, "landmarks_water.npz"); key = P.frame_key()
+    if os.path.exists(cp):
+        d = np.load(cp)
+        if str(d["key"]) == key: return [tuple(int(t) for t in q) for q in d["pos"]]
+    import worldblocks
+    W = worldblocks.World(gr["x1"], gr["z1"], gr["x2"], gr["z2"], -64, 140)
+    pos = []
+    for i, j in zip(*np.nonzero(inside)):
+        x, z = j + gr["x1"], i + gr["z1"]
+        for y in range(-64, 140):
+            s_ = W.get(x, y, z)
+            if s_ and (s_.split("[")[0] in ("minecraft:water", "minecraft:bubble_column") or "waterlogged=true" in s_): pos.append((x, y, z))
+    np.savez_compressed(cp, pos=np.array(pos or np.zeros((0, 3)), np.int32), key=key)
+    return pos
+
+
 def watch_build(gr, Hf, meta):
     """the hill (terrain), its surface, the serpentine, the dead trees, the tower; returns (b, T, note, deco)"""
     hill = P.watch_hill(gr, Hf - 1)
@@ -277,12 +294,20 @@ def watch_build(gr, Hf, meta):
         if hh >= 5: b.set(x + 1, t + hh - 1, z, "minecraft:dark_oak_log[axis=x]")
         if hh >= 6: b.set(x, t + hh - 2, z - 1, "minecraft:dark_oak_log[axis=z]")
         b.set(x, t, z, "minecraft:coarse_dirt"); dead.append([x, t, z, hh])
+    # HQ T-035, 2: no water in the place + seam: the lake is gone with the terrain write; the water left under the old lake bed (caves,
+    # aquifers, y 8..63) is filled with stone (read from the world before the step, kept in landmarks_water.npz by the frame's key)
+    wpos = under_water(gr, inside)
+    nfill = 0
+    for (x, y, z) in wpos:
+        i, j = ix(gr, x, z)
+        if y < int(T[i, j]) and b.get(x, y, z) is None: b.set(x, y, z, "minecraft:stone"); nfill += 1
+    meta.setdefault("watch_fill", nfill)
     note, deco = tower_build(b, Hf, meta)
     # the pad in front of the door: path blocks from the serpentine's top to the doorway
     for z in range(cz + 4, cz + P.PAD_R - 1):
         for x in (cx - 1, cx):
             if (x, z) not in pathT: b.set(x, Hf - 1, z, PATH_FULL.at(x, Hf - 1, z))
-    meta["watch"] = dict(H=Hf, path=[list(c) for c in centre], landings=[list(l) for l in lands], path_cells=len(cells), dead=dead,
+    meta["watch"] = dict(filled=meta.pop("watch_fill", 0), H=Hf, path=[list(c) for c in centre], landings=[list(l) for l in lands], path_cells=len(cells), dead=dead,
                          E_min=float(hill["E"].min()), E_max=float(hill["E"].max()))
     return b, T, note, deco, cells, pathT
 

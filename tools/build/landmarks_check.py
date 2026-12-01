@@ -24,13 +24,13 @@ def nm(s): return (s or "minecraft:air").split("[")[0]
 
 if "water" in what or "walk" in what or "tower" in what:
     tw = M["tower"]; Hf = tw["floor_feet"]
-    WW = worldblocks.World(P.WCX - P.SEAM_R - 1, P.WCZ - P.SEAM_R - 1, P.WCX + P.SEAM_R + 1, P.WCZ + P.SEAM_R + 1, 40, Hf + 24)
+    WW = worldblocks.World(P.WCX - P.SEAM_R - 1, P.WCZ - P.SEAM_R - 1, P.WCX + P.SEAM_R + 1, P.WCZ + P.SEAM_R + 1, -64, Hf + 24)
 if "water" in what:
     n = 0; wl = 0; ex = []
     for x in range(P.WCX - P.SEAM_R, P.WCX + P.SEAM_R + 1):
         for z in range(P.WCZ - P.SEAM_R, P.WCZ + P.SEAM_R + 1):
             if math.hypot(x - P.WCX, z - P.WCZ) > P.SEAM_R: continue
-            for y in range(40, Hf + 24):
+            for y in range(-64, Hf + 24):
                 s = WW.get(x, y, z)
                 if s is None: continue
                 if nm(s) in ("minecraft:water", "minecraft:bubble_column"): n += 1; ex.append((x, y, z))
@@ -79,6 +79,7 @@ if "sword" in what:
           % (seen, len(blade), guard_w, trunk_guard, min(trunk) - L, max(trunk) - L, max(leaves) - L, L, others))
     ok &= seen == 14 and 8 <= len(blade) <= 9 and trunk_guard and guard_w == 4 and 18 <= max(leaves) - L <= 20 and 4 <= others <= 6
 if "trail" in what:
+    import numpy as np
     import cemetery_view as CV
     r1j = json.load(open(os.path.join(OUT, "r1.json")))
     tr = [t for t in r1j["trails"] if t["a"] == "R" and t["b"] == 6][0]["cells"]
@@ -86,19 +87,31 @@ if "trail" in what:
     xs = [c[0] for c in near] + [xc]; zs = [c[1] for c in near] + [zb]
     box = (min(xs) - 2, min(zs) - 2, max(xs) + 2, max(zs) + 2)
     WT = worldblocks.World(box[0], box[1], box[2], box[3], 60, L + 30)
-    G = CV.grid(os.path.join(ROOT, "server/world"), box, 60, L + 30)
-    top = (tx + 0.5, max(y for y in range(L, L + 24) if nm(WP.get(tx, y, tz)) == "minecraft:red_poplar_leaves") + 0.5, tz + 0.5)
-    pom = (xc + 0.5, pp["sword_top"] + 0.5, zb + 1.5)
+    def first_hit(eye, pt):
+        """the first block a ray from the eye to pt hits (blocks one cannot see through: cemetery_view.CLEAR), or None"""
+        e = np.array(eye, float); q = np.array(pt, float); d = q - e; n = int(np.linalg.norm(d) / 0.1)
+        for k in range(3, n + 3):
+            r = e + d * k / n; b = (int(np.floor(r[0])), int(np.floor(r[1])), int(np.floor(r[2])))
+            s_ = WT.get(*b)
+            if s_ and not CV.CLEAR.match(s_.split("[")[0]): return b, s_
+        return None, None
+    ctop = max(y for y in range(L, L + 24) if nm(WP.get(tx, y, tz)) == "minecraft:red_poplar_leaves")
+    crown_pts = [(tx + 0.5 + dx, y + 0.5, tz + 0.5) for y in (ctop - 2, ctop - 1, ctop) for dx in (-1, 0, 1)]
+    pom = (xc, pp["sword_top"], zb + 1)
     both = []; crown_n = pom_n = 0
     for (x, z) in near:
         s = surfaces(WT.get, x, z, 60, L + 20)
         if not s: continue
         f = max(s)[0]; eye = (x + 0.5, f + 1.62, z + 0.5)
-        c = CV.seen(G, eye, top); p_ = CV.seen(G, eye, pom); crown_n += c; pom_n += p_
+        c = any(nm(first_hit(eye, p)[1]) == "minecraft:red_poplar_leaves" and abs(first_hit(eye, p)[0][0] - tx) <= 2 and abs(first_hit(eye, p)[0][2] - tz) <= 2
+                and first_hit(eye, p)[0][1] >= ctop - 3 for p in crown_pts)
+        h, _ = first_hit(eye, (pom[0] + 0.5, pom[1] + 0.5, pom[2] + 0.5)); p_ = h == pom
+        crown_n += c; pom_n += p_
         if c and p_: both.append((x, z, f))
     dmin = min(math.hypot(max(P.GLADE[0] - c[0], 0, c[0] - P.GLADE[2]), max(P.GLADE[1] - c[1], 0, c[1] - P.GLADE[3])) for c in tr)
     best = min(both, key=lambda c: math.hypot(c[0] - xc, c[1] - zb)) if both else None
-    print("trail: %d trail cells within 70 of the sword: crown top seen from %d, pommel from %d, both from %d (nearest %s); trail -> glade %.1f blocks"
+    print("trail: %d trail cells within 70 of the sword: the top of the crown seen from %d, the pommel from %d, both from %d (nearest %s); trail -> glade %.1f blocks"
           % (len(near), crown_n, pom_n, len(both), best, dmin))
+    if best: json.dump(dict(cell=[best[0], best[1]], feet=best[2], n=len(both)), open(os.path.join(OUT, "landmarks_trail_view.json"), "w"))
     ok &= len(both) > 0
 print("OK" if ok else "CHECK"); sys.exit(0 if ok else 1)
