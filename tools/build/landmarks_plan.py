@@ -86,6 +86,17 @@ PAD_R = 8                     # the flat top round the tower's middle (HQ: >= 7)
 SEAM_R = WR + MARGIN          # 56: everything inside the place and its seam
 
 
+SPUR = 4.5                    # T-035b: the contours of the hill move by up to this (shoulders, spurs)
+SPUR_HARM = ((2, 0.55, 0.7), (3, 0.45, 2.9), (5, 0.30, 4.4), (7, 0.18, 1.3))     # (k, weight, phase) over the angle
+
+def spur_shift(ang_deg):
+    """T-035b: the shift of the contours (blocks, -SPUR..+SPUR) by the angle round the tower (degrees)"""
+    a = np.radians(ang_deg)
+    v = sum(w * np.sin(k * a + ph) for (k, w, ph) in SPUR_HARM)
+    m = sum(w for (_, w, _) in SPUR_HARM) * 0.78          # the sum of the harmonics rarely reaches the full weight
+    return np.clip(v / m, -1, 1) * SPUR
+
+
 def watch_hill(gr, H):
     """the hill: the flat top (r <= PAD_R round the tower) on H, then down to the ground at the seam's edge along each direction
     (linear, with noise in the middle of the slope); E(theta) = the ground (or water top) just outside the seam"""
@@ -114,6 +125,11 @@ def watch_hill(gr, H):
     ai = np.round(ang).astype(int) % 360
     Ra = Rb[ai]; Ea = Es[ai]
     t = np.clip((r - PAD_R) / np.maximum(Ra - PAD_R, 1), 0, 1)
+    # T-035b: the silhouette is not a cone from any side: the contours move in and out by up to SPUR blocks (shoulders and spurs: a
+    # negative shift reads the cell as nearer the top), low harmonics of the angle; nothing at the pad's edge and at the seam's edge
+    # (the foot and the top stay, so the mean slope over a ray stays)
+    sh = spur_shift(ang)
+    t = np.clip((r + sh * np.sqrt(np.sin(np.pi * t)) - PAD_R) / np.maximum(Ra - PAD_R, 1), 0, 1)
     # profile: a little convex near the top, concave at the foot (like a hill), noise in the middle
     prof = 1 - (0.85 * t + 0.15 * (3 * t * t - 2 * t * t * t))
     n1 = np.sin(X * 0.23 + 1.1) * np.cos(Z * 0.19 - 0.4) + 0.6 * np.sin((X - Z) * 0.11 + 2.0) + 0.4 * np.cos((X + 2 * Z) * 0.07)
