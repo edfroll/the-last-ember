@@ -2,7 +2,7 @@
 """T-035: the frames of the report (docs/reports/T-035/*.jpg, 1280 wide) from the dev client Cam (the camera, spectator).
   python3 tools/build/landmarks_shots.py [name ...]        (no names: all)
 Frames: poplar_trail (the Sword in the Poplars from the trail), poplar_glade (the glade near, day, low autumn sun), poplar_echo (the echo
-at night: the silhouettes), note_window (the window of the note, with the HUD), hill_ridge (the hill with the tower from the mouth of the
+at night: the silhouettes), note_window (the window of the note, with the HUD), hill_rocks (T-035b: a slope close up with its outcrops), hill_ridge (the hill with the tower from the mouth of the
 Dragon Ridge), tower (the tower near), wall_day / wall_dusk (from the view point on the Wall, render distance 12), echo_hill (the echo on
 the Hill of Three Swords)."""
 import importlib.util, json, math, os, sys, time
@@ -77,6 +77,15 @@ cx, cz = TW["c"]; pf = TW["platform_feet"]
 mouth = HJ.get("mouth") or [128, -576]
 SHOTS["hill_ridge"] = lambda: shot("hill_ridge", (mouth[0] + 0.5, HJ.get("mouth_y", 84) + 3, mouth[1] - 2.5), (cx + 0.5, pf - 8, cz + 0.5), settle=12, tm=5000)
 SHOTS["tower"] = lambda: shot("tower", (cx + 12.5, pf - 6, cz + 14.5), (cx + 0.5, pf - 4, cz + 0.5), tm=9000)
+def hill_rocks():
+    """T-035b: a slope close up with its rock outcrops: the highest ledge on the north / east / west, from further down the slope"""
+    import math
+    ls = [l for l in M.get("outcrops", {}).get("ledges_at", []) if not 45 < math.degrees(math.atan2(l[1] - cz, l[0] - cx)) % 360 < 135]
+    x, z, hg, t = max(ls, key=lambda l: (l[2], -abs(math.hypot(l[0] - cx, l[1] - cz) - 26)))
+    a = math.atan2(z - cz, x - cx); d = 9
+    f = (x + 0.5 + d * math.cos(a) + 3 * math.sin(a), t - 3, z + 0.5 + d * math.sin(a) - 3 * math.cos(a))
+    shot("hill_rocks", f, (x + 0.5 - 6 * math.cos(a), t + 3, z + 0.5 - 6 * math.sin(a)), settle=10, tm=5500)
+SHOTS["hill_rocks"] = hill_rocks
 e = TW["eye"]
 SHOTS["wall_day"] = lambda: shot("wall_day", (e[0] - 0.3, e[1] - 1.62, e[2]), (e[0] - 0.3, 175, -850), settle=16, tm=6000)
 SHOTS["wall_dusk"] = lambda: shot("wall_dusk", (e[0] - 0.3, e[1] - 1.62, e[2]), (e[0] - 0.3, 175, -850), settle=12, tm=12600)
