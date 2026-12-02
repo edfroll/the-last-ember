@@ -3,7 +3,7 @@ terrace, the garden by the pad of bonfire 10, the path from the pad to the door,
 6 faces. Read by tools/build/r1_grove.py (the blocks); only planning here.
 
 Everything is computed from the ground before the place (base.bin + the R1 frame terrain.bin), the same on every run."""
-import math, os, struct, sys
+import json, math, os, struct, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scanio import Scan, NONE
@@ -220,8 +220,67 @@ def tree_spots(gr, rl):
     out.sort(key=lambda c: hsh(c[0], 3, c[1], 3030))
     return out
 
+SPOTS = os.path.join(ROOT, "tools/build/grove_spots.json")
+
 def layout(gr, rl):
-    """giants [(x, z, k, rot)], faces [(x, z, side)], poplars [(x, z, h, thick)]"""
+    """T-035b: the places are frozen in tools/build/grove_spots.json (committed; recount: python3 tools/build/r1_grove.py spots).
+    The vanilla trees of base.bin differ between builds of the chunks; the build never searches again: a place that does not fit
+    the ground stops it. giants [(x, z, k, rot)], faces [(x, z, side)], poplars [(x, z)]"""
+    if not os.path.exists(SPOTS): raise SystemExit("no %s: python3 tools/build/r1_grove.py spots" % os.path.relpath(SPOTS, ROOT))
+    d = json.load(open(SPOTS, encoding="utf-8"))
+    giants = [(g["x"], g["z"], g["k"], g["rot"]) for g in d["giants"]]
+    faces = [(f["x"], f["z"], f["side"]) for f in d["faces"]]
+    poplars = [(p["x"], p["z"]) for p in d["poplars"]]
+    for g in d["giants"]:
+        if GIANTS[g["k"]][0] != g["kind"]: raise SystemExit("grove_spots.json: giant (%d, %d) kind %s, GIANTS[%d] is %s" % (g["x"], g["z"], g["kind"], g["k"], GIANTS[g["k"]][0]))
+    bad = check_spots(gr, rl, giants, faces, poplars)
+    if bad: raise SystemExit("STOP (T-035b): the frozen places of the grove do not fit the ground (tools/build/grove_spots.json; "
+                             "recount with python3 tools/build/r1_grove.py spots and check the plan):\n  " + "\n  ".join(bad))
+    return giants, faces, poplars
+
+def check_spots(gr, rl, giants, faces, poplars):
+    """the conditions of the search (layout_search) on the frozen places + no water under them: [problem]"""
+    T = rl["T"]; ko = keepout(gr, rl); bad = []
+    wat = gr["lwater"] if "lwater" in gr else gr["bwater"]
+    def sub(x, z, r): i, j = ix(gr, x, z); return T[i - r:i + r + 1, j - r:j + r + 1]
+    def wet(x, z, r): i, j = ix(gr, x, z); return (wat[i - r:i + r + 1, j - r:j + r + 1] != NONE).any()
+    for (x, z, k, rot) in giants:
+        kind, hh, cr = GIANTS[k]; w = "giant %s (%d, %d)" % (kind, x, z)
+        if not in_circle(x, z, R - cr - 1): bad.append(w + ": the cap leaves the circle")
+        elif ko[ix(gr, x, z)]: bad.append(w + ": on the path / terrace / garden / approach (keep-out)")
+        elif math.hypot(x - HX, z - HZ) < CAP_R + cr + 3: bad.append(w + ": under the house cap")
+        elif sub(x, z, 1).max() - sub(x, z, 1).min() > 4: bad.append(w + ": no footing (ground under the stem differs > 4)")
+        elif sub(x, z, cr + 1).max() - T[ix(gr, x, z)] > hh - 5: bad.append(w + ": the cap would sit in the uphill slope")
+        elif wet(x, z, 1): bad.append(w + ": water under the stem")
+    for (x, z, side) in faces:
+        w = "face (%d, %d)" % (x, z)
+        if not in_circle(x, z, R - 1): bad.append(w + ": outside the circle")
+        elif any(ko[ix(gr, x + a, z + c)] for a in range(-2, 3) for c in range(-2, 3)): bad.append(w + ": on / by the path (keep-out)")
+        elif sub(x, z, 1).max() - sub(x, z, 1).min() > 3: bad.append(w + ": no footing (ground differs > 3)")
+        elif wet(x, z, 1): bad.append(w + ": water under the trunk")
+    for (x, z) in poplars:
+        w = "poplar (%d, %d)" % (x, z)
+        if not in_circle(x, z, R - 1): bad.append(w + ": outside the circle")
+        elif ko[ix(gr, x, z)]: bad.append(w + ": on the path / terrace / garden / approach (keep-out)")
+        elif wet(x, z, 0): bad.append(w + ": in water")
+    return bad
+
+def write_spots(giants, faces, poplars, src):
+    d = dict(note="T-035b: the places of the grove (tools/build/grove_plan.py layout), frozen; recount: python3 tools/build/r1_grove.py spots",
+             source=src,
+             giants=[dict(x=x, z=z, k=k, kind=GIANTS[k][0], stem=GIANTS[k][1], cap_r=GIANTS[k][2], rot=rot) for (x, z, k, rot) in giants],
+             faces=[dict(x=x, z=z, side=side) for (x, z, side) in faces],
+             poplars=[dict(x=x, z=z) for (x, z) in poplars])
+    with open(SPOTS, "w", encoding="utf-8") as f:
+        f.write("{\n")
+        f.write('  "note": %s,\n  "source": %s,\n' % (json.dumps(d["note"]), json.dumps(src, ensure_ascii=False)))
+        for key in ("giants", "faces", "poplars"):
+            f.write('  "%s": [\n' % key + ",\n".join("    " + json.dumps(o) for o in d[key]) + "\n  ]" + (",\n" if key != "poplars" else "\n"))
+        f.write("}\n")
+
+def layout_search(gr, rl):
+    """the search of T-030 (only for `r1_grove.py spots`): on the places of the old trees of base.bin.
+    giants [(x, z, k, rot)], faces [(x, z, side)], poplars [(x, z)]"""
     T = rl["T"]; ko = keepout(gr, rl); spots = tree_spots(gr, rl)
     def far(c, lst, d): return all(max(abs(c[0] - q[0]), abs(c[1] - q[1])) >= d for q in lst)
     giants = []

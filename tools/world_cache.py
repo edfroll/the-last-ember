@@ -18,7 +18,9 @@ Branch `world-cache` = one orphan commit (overwritten on every push): manifest.j
                                                  run in the order of r1_apply.sh.
   python3 tools/world_cache.py save gen|final    (rebuild.sh) pack the current world into server/cache/<name>.tar.gz + manifest
   python3 tools/world_cache.py push              upload server/cache/ to the branch: only worlds of origin/main (a commit in it, or one whose
-                                                 world inputs equal main's); refuses to overwrite a newer cache
+                                                 world inputs equal main's); refuses to overwrite a newer cache; T-035b: refuses when the
+                                                 generators of the places over this world (tools/build/places_gen.sh --check) give an output
+                                                 other than the committed one (needs the world of `final` in server/: restore final first)
   python3 tools/world_cache.py push --bundle DIR the same checks and the same commit, but no git push (a session that cannot push):
                                                  DIR/world-cache.bundle.NN (git bundle of branch world-cache, parts < 95 MB) + the commit and
                                                  the lease (world-cache on origin now) to push it from elsewhere with --force-with-lease
@@ -220,6 +222,7 @@ def save(name):
     if name == "gen": m["gen"]["key"] = gen_key()
     else:
         m["final"]["gen_key"] = gen_key(); m["final"]["sections"] = {k: sec_hash(v) for k, v in apply_sections().items()}
+        m["final"]["r1_hash"] = r1_hash()
     json.dump(m, open(manifest_path(), "w"), indent=1)
     print("saved %s: %.1f MB, commit %s%s" % (out, os.path.getsize(out) / 1e6, head[:10], " (uncommitted world inputs!)" if dirty else ""))
 
@@ -264,11 +267,36 @@ def fetch():
     print("fetched: " + ", ".join("%s %s (%.0f MB)" % (n, m[n]["commit"][:10], m[n]["size"] / 1e6) for n in ("gen", "final") if n in m))
 
 
+def r1_hash():
+    """the inputs of the place generators that are kept with the world (server/build/r1: scans, caches, json)"""
+    h = hashlib.sha256()
+    for f in sorted(os.listdir(R1)):
+        if f.endswith((".bin", ".json", ".npz", ".txt")): h.update(f.encode()); h.update(open(os.path.join(R1, f), "rb").read())
+    return h.hexdigest()
+
+
+def gen_check(m):
+    """T-035b: the output of the generators that depends on the world (functions, templates, zones of the places) is committed only
+    together with the archive of that world: the generators of the frame and the places run over this world (python only, nothing is
+    written into it) and their output must be the committed one"""
+    if sh("git", "status", "--porcelain", "--untracked-files=all"):
+        sys.exit("the working tree is not clean: the check compares the generators' output with the commit (git status)")
+    if m["final"].get("r1_hash") and r1_hash() != m["final"]["r1_hash"]:
+        sys.exit("server/build/r1 is not the one of the final snapshot: python3 tools/world_cache.py restore final, then push")
+    print("checking the output of the place generators against the commit (tools/build/places_gen.sh --check, ~15 min)...")
+    r = subprocess.run([os.path.join(ROOT, "tools/build/places_gen.sh"), "--check"], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit("NOT PUSHED: the output of the generators over this world is not the committed one (rule T-035b: commit the output of "
+                 "this world, then save and push; log server/debug/places_gen.log):\n" + r.stdout[-2500:])
+    print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "places_gen: OK")
+
+
 def push(bundle=None):
     m = load_manifest()
     for name in ("gen", "final"):
         if name not in m: sys.exit("nothing to push: no %s snapshot (tools/build/rebuild.sh makes both)" % name)
         if m[name].get("dirty"): sys.exit("%s was built with uncommitted world inputs: commit, rebuild, push" % name)
+    gen_check(m)
     sh("git", "fetch", "origin", "main")
     main = sh("git", "rev-parse", "origin/main")
     for name in ("gen", "final"):   # a world of a branch whose world inputs are those of main counts as main's (recorded as main's commit)

@@ -243,6 +243,75 @@ def under_water(gr, inside):
     return pos
 
 
+ROCK_OUT = Mix({"stone": 34, "andesite": 26, "tuff": 20, "cobblestone": 12, "mossy_cobblestone": 8}, salt=3560)
+OUT_COVER = 0.20             # T-035b: 15..25 % of the slopes are rock
+OUT_SOUTH = 0.35             # the south slope (the serpentine): fewer
+OUT_PATH = 2                 # no rock nearer than 2 to the serpentine (Chebyshev), no ledge nearer than 3
+DEAD_AT = lambda cx, cz: [(cx - 22, cz - 14), (cx + 19, cz - 20), (cx + 24, cz + 6), (cx - 26, cz + 12), (cx + 6, cz - 30)]
+
+def outcrops(gr, T, inside, pathT, meta):
+    """T-035b: rock outcrops on the slopes between the pad and the seam. Patches 3..8 across (ellipses with ragged edges), centres in
+    the order of a position hash, taken with weight 1 on the north, east and west slopes and OUT_SOUTH on the south one, until OUT_COVER
+    of the slope is rock; ~45 % of the patches of 4+ are ledges: the terrain rises 1..3 in their middle (columns: no overhangs). T is
+    changed in place. Returns ({(x, z)} rock cells, {(x, z)} raised cells)."""
+    cx, cz = P.TOWER_C; X, Z = gr["X"], gr["Z"]
+    rt = np.hypot(X - cx, Z - cz); dP = np.hypot(X - P.WCX, Z - P.WCZ)
+    slope_m = inside & (rt > P.PAD_R + 1) & (dP <= P.SEAM_R - 2)
+    for x in range(cx - 4, cx + 5):
+        for z in range(cz - 4, cz + 5): slope_m[ix(gr, x, z)] = False
+    near = np.zeros(T.shape, np.int32) + 99          # Chebyshev distance to the serpentine (capped)
+    for (x, z) in pathT:
+        i, j = ix(gr, x, z)
+        for di in range(-3, 4):
+            for dj in range(-3, 4):
+                ii, jj = i + di, j + dj
+                if 0 <= ii < T.shape[0] and 0 <= jj < T.shape[1]: near[ii, jj] = min(near[ii, jj], max(abs(di), abs(dj)))
+    dead = DEAD_AT(cx, cz)
+    def free(x, z): return all(max(abs(x - a), abs(z - c)) > 1 for (a, c) in dead)
+    total = int(slope_m.sum()); rock = set(); raised = set(); patches = []
+    T0 = T.copy()
+    cells = sorted(((int(X[i, j]), int(Z[i, j])) for i, j in zip(*np.nonzero(slope_m))), key=lambda c: hsh(c[0], 7, c[1], 3562))
+    for (x, z) in cells:
+        if len(rock) >= OUT_COVER * total: break
+        a = math.degrees(math.atan2(z - cz, x - cx)) % 360
+        south = 45 < a < 135
+        if hsh(x, 1, z, 3563) > (OUT_SOUTH if south else 1.0): continue
+        if near[ix(gr, x, z)] < OUT_PATH + 3: continue
+        d = 3 + int(hsh(x, 2, z, 3564) * 6)          # 3..8 across
+        ra, rb = d / 2.0, max(1.5, d / 2.0 * (0.55 + 0.45 * hsh(x, 3, z, 3565)))
+        th = hsh(x, 4, z, 3566) * math.pi
+        if any(math.hypot(x - p[0], z - p[1]) < p[2] + ra + 2 for p in patches): continue
+        mine = []
+        for dx in range(-5, 6):
+            for dz in range(-5, 6):
+                u = dx * math.cos(th) + dz * math.sin(th); v = -dx * math.sin(th) + dz * math.cos(th)
+                nd = math.hypot(u / ra, v / rb) + (hsh(x + dx, 5, z + dz, 3567) - 0.5) * 0.35
+                if nd > 1: continue
+                q = (x + dx, z + dz); i, j = ix(gr, *q)
+                if not (0 <= i < T.shape[0] and 0 <= j < T.shape[1]) or not slope_m[i, j] or near[i, j] < OUT_PATH or not free(*q): continue
+                mine.append((q, nd))
+        if len(mine) < 5: continue
+        ledge = d >= 4 and hsh(x, 6, z, 3568) < 0.45
+        hgt = 1 + int(hsh(x, 8, z, 3569) * 3)         # 1..3
+        for (q, nd) in mine:
+            rock.add(q)
+            if ledge and nd < 0.8 and near[ix(gr, *q)] >= OUT_PATH + 1:
+                k = max(1, int(round(hgt * min(1.0, (0.8 - nd) / 0.45))))
+                T[ix(gr, *q)] = int(T0[ix(gr, *q)]) + k; raised.add(q)
+        patches.append((x, z, ra, ledge, hgt if ledge else 0))
+    # the share by side (N, E, S, W round the tower)
+    side = {}
+    for i, j in zip(*np.nonzero(slope_m)):
+        x, z = int(X[i, j]), int(Z[i, j]); a = math.degrees(math.atan2(z - cz, x - cx)) % 360
+        k = "ESWN"[int(((a + 45) % 360) // 90)]; t_ = side.setdefault(k, [0, 0]); t_[0] += 1; t_[1] += (x, z) in rock
+    meta["outcrops"] = dict(patches=len(patches), ledges=sum(1 for p in patches if p[3]), rock_cells=len(rock), raised_cells=len(raised),
+                            slope_cells=total, share=round(len(rock) / max(total, 1), 3),
+                            by_side={k: round(v[1] / max(v[0], 1), 3) for k, v in sorted(side.items())},
+                            ledge_h=[p[4] for p in patches if p[3]],
+                            ledges_at=[[p[0], p[1], p[4], int(T[ix(gr, p[0], p[1])])] for p in patches if p[3]])
+    return rock, raised
+
+
 def watch_build(gr, Hf, meta):
     """the hill (terrain), its surface, the serpentine, the dead trees, the tower; returns (b, T, note, deco)"""
     hill = P.watch_hill(gr, Hf - 1)
@@ -268,6 +337,8 @@ def watch_build(gr, Hf, meta):
     cx, cz = P.TOWER_C
     for x in range(cx - 3, cx + 4):
         for z in range(cz - 3, cz + 4): T[ix(gr, x, z)] = Hf - 4      # the tower's foundation goes there (blocks)
+    # T-035b: rock outcrops on the slopes (patches 3..8 across, some of them ledges standing 1..3 over the slope)
+    rock, raised = outcrops(gr, T, inside, pathT, meta)
     # surface blocks: path (full or slab), steep -> rock, else the hill palette; all over the hill (inside), not under the tower
     slope = np.zeros(T.shape, np.int32)
     for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): slope = np.maximum(slope, np.abs(T - np.roll(np.roll(T, dz, 0), dx, 1)))
@@ -280,11 +351,17 @@ def watch_build(gr, Hf, meta):
             if cells[(x, z)] % 2 == 0: b.set(x, t, z, PATH_FULL.at(x, t, z))
             else: b.set(x, t, z, PATH_FULL.at(x, t, z)); b.set(x, t + 1, z, PATH_SLAB.at(x, t + 1, z))
             continue
+        if (x, z) in rock:
+            # the outcrop: its top and its sides down to the lowest neighbour (+ 1 below): stone, andesite, tuff, cobble, moss
+            lo = min(int(T[ix(gr, x + dx, z + dz)]) for (dx, dz) in P.DIRS4)
+            for y in range(min(lo, t - 1), t + 1): b.set(x, y, z, ROCK_OUT.at(x, y, z))
+            if hsh(x, t, z, 3561) < 0.12 and (x, z) not in raised: b.set(x, t, z, "minecraft:moss_block")
+            continue
         if slope[i, j] >= 3: b.set(x, t, z, HILL_ROCK.at(x, t, z))
         else: b.set(x, t, z, HILL_TOP.at(x, t, z))
         if slope[i, j] >= 3: b.set(x, t - 1, z, HILL_ROCK.at(x, t - 1, z))
     # dead trees: bare dark oak trunks 4..7 on the slopes (not on the path, not on the pad)
-    rng = [(cx - 22, cz - 14), (cx + 19, cz - 20), (cx + 24, cz + 6), (cx - 26, cz + 12), (cx + 6, cz - 30)]
+    rng = DEAD_AT(cx, cz)
     dead = []
     for k, (x, z) in enumerate(rng):
         if any(abs(x - px) <= 2 and abs(z - pz) <= 2 for (px, pz) in pathT): continue

@@ -5,6 +5,8 @@
                                              grove.json (points for the tests, the bot and the datapack), docs/reports/T-030/grove_plan.png,
                                              structure/grove/face_<k>_closed|open.nbt, datapack function/grove/gen/* (tools/build/grove_dp.py),
                                              the zone line
+  python3 tools/build/r1_grove.py spots   T-035b: search the places of the giants, the faces and the poplars again on the old trees of
+                                             base.bin and freeze them in tools/build/grove_spots.json (the build reads only this file)
   python3 tools/build/r1_grove.py plan    only the plan (needs server/build/r1/grove_pre.bin: the scan of the place now)
 Inputs: server/build/r1/base.bin (the ground before the R1 frame), terrain.bin (the frame), grove_pre.bin (scan of the place now: the
         approaches of T-022 are cut into the frame by blocks, their real ground is read here), r1.json (their walked profile).
@@ -12,7 +14,7 @@ Inputs: server/build/r1/base.bin (the ground before the R1 frame), terrain.bin (
 Layout (HQ T-030, 1: the grove stays on its slope): earth work only under the house terrace (L, at most 10 of cut/fill), the garden north of
 the pad of bonfire 10 (at the pad's level, at most 6) and the path from the pad's west edge to the door (half a block per cell, at most 4);
 1:1 banks round them, retaining walls where the ground falls away more than 3 beside them. The old trees of the circle go; on their
-places (base.bin) grow the giant mushrooms, the 6 thick poplars with faces and the poplars. Small glowing mushrooms are placed until
+places (base.bin, frozen in tools/build/grove_spots.json) grow the giant mushrooms, the 6 thick poplars with faces and the poplars. Small glowing mushrooms are placed until
 every walked cell and every cell of the circle has block light >= 1. Re-run: the same place, 0 columns changed."""
 import json, math, os, re, subprocess, sys
 import numpy as np
@@ -451,7 +453,19 @@ def main(plan_only=False):
     print(f"grove: terrain {ncol} columns, {n} blocks (air {nair}, approach tops {napp}, old trees {ntree}, snow {nsnow}, spring water {nwat}), L {info['L']}, "
           f"giants {len(meta['giants'])}, faces {len(meta['faces'])}, poplars {len(meta['poplars'])}, glow {len(meta['glow'])}, light {meta['light']}")
 
-if __name__ == "__main__" and sys.argv[1:2] == ["plan"]:
+def spots():
+    """T-035b: search the places again (base.bin: the old trees) and freeze them in tools/build/grove_spots.json"""
+    import hashlib
+    gr = P.grids(); rl = P.relief(gr)
+    g, f, p = P.layout_search(gr, rl)
+    src = "base.bin sha1 %s" % hashlib.sha1(open(os.path.join(OUT, "base.bin"), "rb").read()).hexdigest()[:12]
+    P.write_spots(g, f, p, src)
+    bad = P.check_spots(gr, rl, g, f, p)
+    print("grove spots: giants %d, faces %d, poplars %d -> %s%s" % (len(g), len(f), len(p), os.path.relpath(P.SPOTS, ROOT), "; PROBLEMS: %s" % bad if bad else ""))
+
+if __name__ == "__main__" and sys.argv[1:2] == ["spots"]:
+    spots()
+elif __name__ == "__main__" and sys.argv[1:2] == ["plan"]:
     main(plan_only=True)
 elif __name__ == "__main__":
     main()
