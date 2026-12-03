@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """T-035: checks of the Sword in the Poplars and the Burnt Watchtower on the blocks of the saved world (server stopped or after a save):
-  water      no water block (still or flowing, waterlogged blocks too) in the watchtower's place + seam (r <= 56)
+  water      no water block (still or flowing, waterlogged blocks too) in the watchtower's place + seam (r <= 56), above y 0 (HQ T-036, 0.2:
+             the stream of a natural cave at y -45 under the seam's edge is not ours)
   walk       BFS without jumps (tools/build/walkcheck.py): from the foot of the serpentine up to the door, up the stair to the platform
              and to the view step; and back down (each way separately)
   tower      the platform's feet = floor + 12, 12 steps, the lantern, the spyglass post, the parapet whole on the north
@@ -30,12 +31,12 @@ if "water" in what:
     for x in range(P.WCX - P.SEAM_R, P.WCX + P.SEAM_R + 1):
         for z in range(P.WCZ - P.SEAM_R, P.WCZ + P.SEAM_R + 1):
             if math.hypot(x - P.WCX, z - P.WCZ) > P.SEAM_R: continue
-            for y in range(-64, Hf + 24):
+            for y in range(1, Hf + 24):
                 s = WW.get(x, y, z)
                 if s is None: continue
                 if nm(s) in ("minecraft:water", "minecraft:bubble_column"): n += 1; ex.append((x, y, z))
                 elif "waterlogged=true" in s: wl += 1; ex.append((x, y, z))
-    print("water: %d water blocks, %d waterlogged in the watchtower's place + seam%s" % (n, wl, (" e.g. %s" % ex[:6]) if ex else ""))
+    print("water: %d water blocks, %d waterlogged in the watchtower's place + seam above y 0%s" % (n, wl, (" e.g. %s" % ex[:6]) if ex else ""))
     ok &= n == 0 and wl == 0
 if "walk" in what:
     path = M["watch"]["path"]; bot = path[-1]; cx, cz = tw["c"]
