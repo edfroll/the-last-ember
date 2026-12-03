@@ -4,7 +4,10 @@
 Usage: walkbot.py route.json [--player Cam] [--out DIR]
 route.json: {"start": [x, y, z], "points": [[x, z, expected_y], ...]}   (block-centre coordinates are used as given)
   a point [x, z, expected_y, 1] is jumped to (T-026: a gap of the boardwalk): the bot sneaks to the edge (sneaking does not step off it),
-  stands up and jumps from there (a slow client would press a running jump too late)"""
+  stands up and jumps from there (a slow client would press a running jump too late)
+  a point [x, z, top_y, 2, yaw] is a ladder up (T-036): the bot faces `yaw` (the ladder's wall) and holds forward until its feet reach
+  top_y; a point [x, z, bottom_y, 3] is a ladder down: the bot walks onto (x, z) (an open hatch over a ladder), lets go and waits until
+  its feet are at bottom_y (the ladder slows the fall)"""
 import argparse, json, math, os, sys, time, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sp = importlib.util.spec_from_file_location("rcon", os.path.join(ROOT, "tools/rcon.py")); rc = importlib.util.module_from_spec(sp); sp.loader.exec_module(rc)
@@ -50,6 +53,22 @@ def main():
     while i < len(pts):
         tx, tz, ey = pts[i][:3]; prev_ey = pts[i - 1][2] if i else ey; x, y, z = pos(P)
         want_jump = len(pts[i]) > 3 and pts[i][3] == 1
+        if len(pts[i]) > 3 and pts[i][3] == 2:            # a ladder up: face the wall, forward held until the top
+            rc.run(f"rotate {P} {pts[i][4]:.1f} -30")
+            if not held: agent("!fwd_on"); held = True
+            t0 = time.time(); best = y; opened = False
+            while y < ey - 0.02:
+                time.sleep(0.12); x, y, z = pos(P)
+                if y > best + 0.05: best = y; t0 = time.time()
+                if not opened and time.time() - t0 > 1.2:       # a hatch over the ladder: look up, open it, on
+                    rc.run(f"rotate {P} {pts[i][4]:.1f} -90"); time.sleep(0.3); agent("!use"); time.sleep(0.4)
+                    rc.run(f"rotate {P} {pts[i][4]:.1f} -30"); opened = True; t0 = time.time()
+                if time.time() - t0 > 4.0: break
+            if y < ey - 0.02:
+                agent("!fwd_off"); held = False; problems.append(("ladder", i, round(x, 1), round(y, 1), round(z, 1), ey))
+                agent(f"walk_{len(problems)}_ladder 0"); print("PROBLEM", problems[-1], flush=True); rc.run(f"tp {P} {tx} {ey} {tz}"); time.sleep(0.5)
+            i += 1; continue
+        down = len(pts[i]) > 3 and pts[i][3] == 3
         yaw = math.degrees(math.atan2(-(tx - x), tz - z))
         rc.run(f"rotate {P} {yaw:.1f} 20"); cur = yaw
         if not held: agent("!fwd_on"); held = True          # forward stays held from point to point (a slow agent: a release and a new press run the bot on past the turn)
@@ -63,7 +82,15 @@ def main():
                 marked = True; agent("!hop")                   # at the edge, forward held: stand up and jump in one tick (the agent's !hop)
                 jt = time.time(); jst = 1; jumps[0] += 1; pj += 1; edge = False; last_improve = time.time(); continue
             if a.clear: rc.run(f"execute at {P} run tp @e[distance=..6,{NOT}] ~ -200 ~")
-            if d < 0.6: break
+            if down and (y < prev_ey - 0.6 or time.time() - last_improve > 0.8):
+                # walked onto the hatch's cell up to the wall: it stands on the edge of the open lid's panel (3/16 by the wall); a player
+                # takes a small step back and drops - the bot is moved (tx, tz) (0.25 off the panel) by tp, the only tp of a route
+                agent("!fwd_off"); held = False; td = time.time()
+                if y >= prev_ey - 0.6: rc.run(f"tp {P} {tx} {y} {tz}"); print("NUDGE onto the hatch", round(x, 2), round(z, 2), "->", tx, tz, flush=True)
+                while y > ey + 0.1 and time.time() - td < 10: time.sleep(0.15); x, y, z = pos(P)
+                if y > ey + 0.1: problems.append(("ladder", i, round(x, 1), round(y, 1), round(z, 1), ey))
+                break
+            if d < 0.6 and not down: break
             if d < best - 0.05: best = d; last_improve = time.time()
             if y < min(ey, prev_ey) - 1.6:
                 problems.append(("fall", i, round(x, 1), round(y, 1), round(z, 1), ey)); break

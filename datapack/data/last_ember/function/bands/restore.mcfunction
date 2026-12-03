@@ -1,0 +1,23 @@
+# T-036: the scores from storage (the storage is the truth: it survives a lost scoreboard)
+execute store result score #camp le.bd run data get storage last_ember:bands r1.camp
+execute store result score #alive le.bd run data get storage last_ember:bands r1.alive
+execute store result score #t le.bd run data get storage last_ember:bands r1.t
+execute store result score #g le.bd run data get storage last_ember:bands r1.gen
+execute store result score #done le.bd run data get storage last_ember:bands r1.done
+execute store result score #routed le.bd run data get storage last_ember:bands r1.routed
+execute store result score #st le.bd run data get storage last_ember:bands r1.st
+execute store result score #a1 le.bd run data get storage last_ember:bands r1.a1
+execute store result score #a2 le.bd run data get storage last_ember:bands r1.a2
+execute store result score #a3 le.bd run data get storage last_ember:bands r1.a3
+execute store result score #a4 le.bd run data get storage last_ember:bands r1.a4
+execute store result score #a5 le.bd run data get storage last_ember:bands r1.a5
+execute store result score #cs1 le.bd run data get storage last_ember:bands r1.cs1
+execute store result score #cs2 le.bd run data get storage last_ember:bands r1.cs2
+execute store result score #cs3 le.bd run data get storage last_ember:bands r1.cs3
+execute store result score #lt1 le.bd run data get storage last_ember:bands r1.lt1
+execute store result score #lt2 le.bd run data get storage last_ember:bands r1.lt2
+execute store result score #lt3 le.bd run data get storage last_ember:bands r1.lt3
+execute store result score #pr le.bd run data get storage last_ember:bands prisoner
+execute store result score #mo le.bd run data get storage last_ember:mill open
+execute store result score #mv le.bd run data get storage last_ember:mill visited
+execute store result score #mh le.bd run data get storage last_ember:mill hatch

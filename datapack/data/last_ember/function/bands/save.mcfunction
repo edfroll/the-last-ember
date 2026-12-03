@@ -1,0 +1,23 @@
+# T-036: the scores into storage
+execute store result storage last_ember:bands r1.camp int 1 run scoreboard players get #camp le.bd
+execute store result storage last_ember:bands r1.alive int 1 run scoreboard players get #alive le.bd
+execute store result storage last_ember:bands r1.t int 1 run scoreboard players get #t le.bd
+execute store result storage last_ember:bands r1.gen int 1 run scoreboard players get #g le.bd
+execute store result storage last_ember:bands r1.done int 1 run scoreboard players get #done le.bd
+execute store result storage last_ember:bands r1.routed int 1 run scoreboard players get #routed le.bd
+execute store result storage last_ember:bands r1.st int 1 run scoreboard players get #st le.bd
+execute store result storage last_ember:bands r1.a1 int 1 run scoreboard players get #a1 le.bd
+execute store result storage last_ember:bands r1.a2 int 1 run scoreboard players get #a2 le.bd
+execute store result storage last_ember:bands r1.a3 int 1 run scoreboard players get #a3 le.bd
+execute store result storage last_ember:bands r1.a4 int 1 run scoreboard players get #a4 le.bd
+execute store result storage last_ember:bands r1.a5 int 1 run scoreboard players get #a5 le.bd
+execute store result storage last_ember:bands r1.cs1 int 1 run scoreboard players get #cs1 le.bd
+execute store result storage last_ember:bands r1.cs2 int 1 run scoreboard players get #cs2 le.bd
+execute store result storage last_ember:bands r1.cs3 int 1 run scoreboard players get #cs3 le.bd
+execute store result storage last_ember:bands r1.lt1 int 1 run scoreboard players get #lt1 le.bd
+execute store result storage last_ember:bands r1.lt2 int 1 run scoreboard players get #lt2 le.bd
+execute store result storage last_ember:bands r1.lt3 int 1 run scoreboard players get #lt3 le.bd
+execute store result storage last_ember:bands prisoner int 1 run scoreboard players get #pr le.bd
+execute store result storage last_ember:mill open int 1 run scoreboard players get #mo le.bd
+execute store result storage last_ember:mill visited int 1 run scoreboard players get #mv le.bd
+execute store result storage last_ember:mill hatch int 1 run scoreboard players get #mh le.bd

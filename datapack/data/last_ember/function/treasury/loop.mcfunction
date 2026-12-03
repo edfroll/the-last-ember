@@ -3,3 +3,4 @@ schedule function last_ember:treasury/loop 5t replace
 function last_ember:treasury/gen/ogre/loop5
 function last_ember:treasury/gen/grotto/loop5
 function last_ember:treasury/gen/tower/loop5
+function last_ember:treasury/gen/mill/loop5

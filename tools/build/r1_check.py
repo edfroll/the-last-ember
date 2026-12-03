@@ -13,7 +13,8 @@ import r1
 ROOT = r1.ROOT
 args = sys.argv[1:]; path = args[0] if args and args[0].endswith(".bin") else os.path.join(ROOT, "server/build/r1/after.bin")
 what = [a for a in args if not a.endswith(".bin")] or ["wall", "seam", "plots", "water"]
-BUILT = {"weepers", "maze", "garden", "fens", "cemetery", "lodge", "castle", "grove", "heather", "dragon_ridge", "spiders", "mines", "ogre_den", "grotto", "poplar_sword", "watchtower"}      # places built by their own tools (T-023+): not natural any more, checked by `places`
+BUILT = {"weepers", "maze", "garden", "fens", "cemetery", "lodge", "castle", "grove", "heather", "dragon_ridge", "spiders", "mines", "ogre_den", "grotto", "poplar_sword", "watchtower",
+         "camp_1", "camp_2", "camp_3", "trace_1", "trace_2", "trace_3", "trace_4", "trace_5", "mill"}      # places built by their own tools (T-023+): not natural any more, checked by `places`
 if what[:1] == ["places"]:
     W0 = r1.World(); bad = False
     for pid in what[1:] or ["weepers"]:
@@ -22,7 +23,13 @@ if what[:1] == ["places"]:
         X, Z = np.meshgrid(np.arange(pre.x0, pre.x0 + pre.w), np.arange(pre.z0, pre.z0 + pre.h))
         outside = np.ones(X.shape, bool)
         for q in W0.plots:
-            if q["id"] in ids: outside &= r1.plot_dist(q, X, Z) - q["m"] > 0
+            if q["id"] not in ids: continue
+            mp = os.path.join(r1.OUT, f"{q['id']}_place.json")   # T-036: a place the search moved off its card's point (bands_plan)
+            if os.path.exists(mp):
+                import json
+                r_ = json.load(open(mp)); x1, z1, x2, z2 = r_["rect"]
+                q = dict(q, kind="rect", cx=(x1 + x2) / 2, cz=(z1 + z2) / 2, w=x2 - x1, d=z2 - z1, m=r_["margin"])
+            outside &= r1.plot_dist(q, X, Z) - q["m"] > 0
         deco_p = os.path.join(r1.OUT, f"{pid}_deco.json")      # T-034: decoration on the ground outside the place (the chain of bones)
         deco = np.zeros(X.shape, bool)
         if os.path.exists(deco_p):

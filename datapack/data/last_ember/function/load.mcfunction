@@ -3,6 +3,9 @@ scoreboard objectives add le.init dummy
 scoreboard players set #loaded le.init 1
 # T-001b: no wandering traders
 gamerule spawn_wandering_traders false
+# T-036: no vanilla patrols and raids (the band of One-Hand is ours)
+gamerule spawn_patrols false
+gamerule raids false
 # T-001b: metal-gear drop control for natural mobs
 schedule function last_ember:mob_eq/scan 10t replace
 # T-004: global protection rules (see docs/reports/T-004-report.md for side effects)
@@ -66,3 +69,5 @@ function last_ember:mines/setup
 function last_ember:treasury/setup
 # T-035: the swords of the fallen Bearers of R1, the Burnt Watchtower (notes, the echo of voices)
 function last_ember:swords/setup
+# T-036: the roving band of One-Hand, the Mill
+function last_ember:bands/setup

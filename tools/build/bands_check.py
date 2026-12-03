@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""T-036: the checks of the step bands (tools/build/bands_step.sh, server STOPPED or the chunks saved), by the blocks of the saved world:
+  build   the templates (camp<k>_live|gone, mill_bin_closed|open) exist, each camp shows its start state (camp 1 live: a lit campfire;
+          2, 3 gone: an unlit one), the band's sign (a 5 x 5 face, polished blackstone palm on calcite) in every camp and trace,
+          the containers: 1 chest (camp 1) + 2 barrels (camps 2, 3) + the barrel of trace 2's cellar, the C4 sign, the vault chest and its lock
+  water   the mill's place + seam above y 60: flowing water only in the channel (the falls, the crack, the spring); outside the channel
+          no water that was not there before the step; outside the place + seam no new water within 16 of the stream
+  snow    no snow (layers, blocks, powder) and no spruce in the mill's place + seam
+  python3 tools/build/bands_check.py [build water snow]"""
+import json, math, os, re, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bands_plan as P
+import worldblocks
+from bands_plan import ix, NONE
+
+ROOT = P.ROOT; OUT = P.OUT
+what = sys.argv[1:] or ["build", "water", "snow"]
+meta = json.load(open(os.path.join(OUT, "bands.json")))
+bad = []
+nm = lambda s: (s or "").split("[")[0].split("{")[0]
+FREE = re.compile(r"air|carpet|short_grass|tall_grass|fern|dead_bush|leaf_litter|^minecraft:snow$|torch|flower|poppy|dandelion")
+free = lambda s: s is not None and bool(FREE.search(nm(s)))
+
+
+def world(box, y1, y2):
+    return worldblocks.World(box[0], box[1], box[2], box[3], y1, y2)
+
+
+if "build" in what:
+    STR = os.path.join(ROOT, "datapack/data/last_ember/structure/bands")
+    need = ["camp%d_%s.nbt" % (k, s) for k in (1, 2, 3) for s in ("live", "gone")] + ["mill_bin_closed.nbt", "mill_bin_open.nbt"]
+    miss = [f for f in need if not os.path.exists(os.path.join(STR, f))]
+    print("build: templates %d of %d%s" % (len(need) - len(miss), len(need), (" missing %s" % miss) if miss else ""))
+    if miss: bad.append("templates")
+    chests = barrels = 0
+    for sid, s in sorted(meta["sites"].items()):
+        r = s["rect"]; L = s["L"]
+        W = world((r[0] - 8, r[1] - 8, r[2] + 8, r[3] + 8), L - 12, L + 24)
+        palm = s.get("palm_cells") or s["palm"]
+        ids = [nm(W.get(*c)) for c in palm]
+        nb, nc = ids.count("minecraft:polished_blackstone"), ids.count("minecraft:calcite")
+        ok_sign = nb >= 5 and nc >= 5 and len(palm) == 25
+        for (key, c) in s["containers"]:
+            b = nm(W.get(*c))
+            if b == "minecraft:chest": chests += 1
+            elif b == "minecraft:barrel": barrels += 1
+            else: bad.append("%s %s %s" % (sid, key, b))
+        fire = ""
+        if s.get("k"):
+            f = W.get(*s["fire"]) or ""
+            want = "lit=true" if s["k"] == 1 else "lit=false"
+            fire = " fire %s" % ("ok" if nm(f) == "minecraft:campfire" and want in f else "BAD " + f)
+            if "BAD" in fire: bad.append("%s fire" % sid)
+        pfail = []
+        for p in s.get("points", []):                  # each member's point: the feet and the head free, the ground under the feet
+            x, y, z = int(math.floor(p["x"])), p["y"], int(math.floor(p["z"]))
+            if not (free(W.get(x, y, z)) and free(W.get(x, y + 1, z))) or free(W.get(x, y - 1, z)): pfail.append((p["kind"], x, y, z))
+        if pfail: bad.append("%s points %s" % (sid, pfail))
+        if s.get("points"): fire += " points %s" % ("ok" if not pfail else "BAD %s" % pfail)
+        extra = ""
+        if s["tpl"] == "C4":
+            sg = W.get(*s["sign_at"]) or ""; sbe = str(W.be(*s["sign_at"]) or "")
+            extra = " sign %s" % ("ok" if "sign" in sg and "Однорукого." in sbe else "BAD " + sg)
+            if "BAD" in extra: bad.append("C4 sign")
+        print("build: %-8s %s sign %s (%d palm, %d calcite)%s%s" % (sid, s["tpl"], "ok" if ok_sign else "BAD", nb, nc, fire, extra))
+        if not ok_sign: bad.append("%s sign" % sid)
+    print("build: containers: %d chest(s), %d barrel(s) (want 1 + 3)" % (chests, barrels))
+    if (chests, barrels) != (1, 3): bad.append("containers")
+    mp = meta["mill"]
+    W = world((mp["chest"][0] - 2, mp["chest"][2] - 2, mp["chest"][0] + 2, mp["chest"][2] + 2), 100, 110)
+    ch, lk = nm(W.get(*mp["chest"])) + " " + str(W.be(*mp["chest"]) or ""), nm(W.get(*mp["lock"]))
+    print("build: the vault chest %s, the lock %s" % ("ok" if "vault/r1_mill" in ch else "BAD " + ch, lk))
+    if "vault/r1_mill" not in ch or lk != "minecraft:brown_wool": bad.append("vault")
+
+if "water" in what or "snow" in what:
+    m = P.mill_plan()
+    gr = m["gr"]; seam = m["seam"]
+    box = P.site_box("mill")
+    W = world(box, 1, 160)
+
+if "water" in what:
+    chan = {(x, z) for (x, z) in m["water"]}
+    falls = {(f[1][0], f[1][2]) for f in m["falls"]} | {(f[0][0], f[0][2]) for f in m["falls"]}
+    crack = (m["crack"][0], m["crack"][2])
+    allow = chan | falls | {crack} | ({(m["spring"][0], m["spring"][2])} if m.get("spring") else set())
+    bwat = gr["bwat"]
+    # outside the place: only within 16 of the stream (the vanilla springs of the hills round flow as they like; the scan of the world
+    # before the step reads flowing water as air, so they would look new)
+    cx_ = np.array([c[0] for c in allow]); cz_ = np.array([c[1] for c in allow])
+    near_chan = lambda x, z: bool((np.maximum(np.abs(cx_ - x), np.abs(cz_ - z)) <= 16).any())
+    flowing_out, new_in, new_out, nwat = [], [], [], 0
+    for z in range(box[1], box[3] + 1):
+        for x in range(box[0], box[2] + 1):
+            i, j = ix(gr, x, z); inside = bool(seam[i, j])
+            for y in range(1, 160):
+                s = W.get(x, y, z)
+                if s is None: continue
+                n = nm(s)
+                wet = n in ("minecraft:water", "minecraft:bubble_column") or "waterlogged=true" in s
+                if not wet: continue
+                nwat += 1
+                flowing = n == "minecraft:water" and "level=0" not in s
+                if y <= 60: continue                    # the caves and aquifers deep under the ravine (bottom > 100) are not the stream's
+                if inside:
+                    if flowing and (x, z) not in allow: flowing_out.append((x, y, z))
+                    if (x, z) not in allow and bwat[i, j] == NONE: new_in.append((x, y, z))
+                elif bwat[i, j] == NONE and near_chan(x, z): new_out.append((x, y, z))
+    print("water: %d wet blocks in the box; flowing outside the channel %d%s; new water in the place outside the channel %d%s; new water outside the place %d%s"
+          % (nwat, len(flowing_out), (" e.g. %s" % flowing_out[:5]) if flowing_out else "", len(new_in), (" e.g. %s" % new_in[:5]) if new_in else "",
+             len(new_out), (" e.g. %s" % new_out[:5]) if new_out else ""))
+    if flowing_out or new_in or new_out: bad.append("water")
+
+if "snow" in what:
+    sn = sp = 0
+    for z in range(box[1], box[3] + 1):
+        for x in range(box[0], box[2] + 1):
+            i, j = ix(gr, x, z)
+            if not seam[i, j]: continue
+            for y in range(60, 160):
+                n = nm(W.get(x, y, z))
+                if n in ("minecraft:snow", "minecraft:snow_block", "minecraft:powder_snow"): sn += 1
+                elif n in ("minecraft:spruce_log", "minecraft:spruce_leaves"): sp += 1
+    print("snow: %d snow, %d spruce blocks in the mill's place + seam" % (sn, sp))
+    if sn or sp: bad.append("snow")
+
+print("OK" if not bad else "CHECK FAILED: %s" % "; ".join(bad))
+sys.exit(1 if bad else 0)

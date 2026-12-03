@@ -1,7 +1,7 @@
 """T-034: read the blocks of a box of the saved overworld with their states ("minecraft:oak_stairs[facing=north,half=bottom,...]"),
 for checks that walk the world as it is (the natural ground round a place, the bot's way to it). The chunks are read by the readers of
 tools/scan_blocks.py (as tools/build/fens_scan.py does); the server should be stopped (or the chunks saved).
-  W = worldblocks.World(x1, z1, x2, z2[, y1, y2]); W.get(x, y, z) -> state string or None (outside the box / not generated)"""
+  W = worldblocks.World(x1, z1, x2, z2[, y1, y2]); W.get(x, y, z) -> state string or None (outside the box / not generated); W.be(x, y, z) -> block entity NBT"""
 import os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +36,7 @@ class World:
         world = world or os.path.join(ROOT, "server/world")
         self.box = (x1, z1, x2, z2); self.y1, self.y2 = y1, y2
         self.sec = {}      # (cx, sy, cz) -> (palette list, idx uint16[4096] or None for one entry)
+        self.bes = {}      # (x, y, z) -> the block entity's NBT (a dict) (T-036)
         for rx in range(x1 // 512, x2 // 512 + 1):
             for rz in range(z1 // 512, z2 // 512 + 1):
                 path = os.path.join(world, "dimensions/minecraft/overworld/region", "r.%d.%d.mca" % (rx, rz))
@@ -43,6 +44,8 @@ class World:
                 for c in sb.chunks(path):
                     cx, cz = c.get("xPos"), c.get("zPos")
                     if cx is None or cx * 16 + 15 < x1 or cx * 16 > x2 or cz * 16 + 15 < z1 or cz * 16 > z2: continue
+                    for be in c.get("block_entities") or []:
+                        if isinstance(be, dict) and "x" in be: self.bes[(be["x"], be["y"], be["z"])] = be
                     for s in c.get("sections", []):
                         sy = s.get("Y", 0)
                         if sy * 16 + 15 < y1 or sy * 16 > y2: continue
@@ -55,6 +58,10 @@ class World:
                         sh = np.arange(per, dtype=np.uint64) * np.uint64(bits)
                         idx = ((v[:, None] >> sh[None, :]) & np.uint64((1 << bits) - 1)).reshape(-1)[:4096].astype(np.uint16)
                         self.sec[(cx, sy, cz)] = (pal, idx)
+
+    def be(self, x, y, z):
+        """the block entity at a block (its NBT as a dict) or None"""
+        return self.bes.get((x, y, z))
 
     def get(self, x, y, z):
         e = self.sec.get((x >> 4, y >> 4, z >> 4))

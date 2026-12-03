@@ -227,6 +227,8 @@ def L2(F, pal, state, common=False):
         F.put(pu, pv, 4, st("stripped_" + w + "_log", axis=F.axis("u"))); F.put(pu + 1, pv, 4, st("stripped_" + w + "_log", axis=F.axis("u")))
         F.put(pu + 1, pv, 3, chain("y"))
         F.put(pu, pv - 1, 1, slab(pal["stone"][0]))
+        # the table of barrels by the leader's place (the scrap of the map lies on it in both states)
+        F.put(7, V - 5, 1, barrel("up")); F.put(8, V - 5, 1, barrel("up"))
         return dict(post=F.at(pu, pv, 1), prisoner=F.at(pu - 1, pv, 1), prisoner_yaw=F.world_yaw("front"),
                     chest=F.at(9, V - 4, 1), chest_facing=F.d("front"), table=F.at(7, V - 5, 1), sign=(U - 7, 1, "front"))
     # the tarp between the walls (live: stretched on two poles; gone: half fallen)
@@ -242,7 +244,6 @@ def L2(F, pal, state, common=False):
     if not live:
         for (u, v) in ((6, V - 6), (7, V - 6), (7, V - 7)): F.put(u, v, 1, wool[0])
     # the table of barrels (two barrels, a slab top) by the leader's place, the weapon rack by the left wall
-    F.put(7, V - 5, 1, barrel("up")); F.put(8, V - 5, 1, barrel("up"))
     F.put(2, 6, 1, st(w2 + "_fence")); F.put(2, 7, 1, st(w2 + "_fence")); F.put(2, 6, 2, slab(w2)); F.put(2, 7, 2, slab(w2))
     # four bedrolls (gone: one)
     rolls = [(3, V - 4), (3, V - 6), (5, V - 7), (3, V - 8)] if live else [(3, V - 4)]
@@ -258,8 +259,8 @@ def L2(F, pal, state, common=False):
         for (u, v) in ((14, 9), (9, 2), (4, 10)): F.put(u, v, 1, "dead_bush")
         F.put(12, V - 4, 1, barrel("up"))                       # an empty barrel left
     for (u, v, n) in ((U - 2, 2, 3), (U - 3, V - 3, 2), (6, 1, 4), (14, V - 2, 1)): F.put(u, v, 1, litter(n, F.d("front")), over=False)
-    # the sentry stands on the left wall's top (v 9), the leader at the table, three sleep
-    pts = [("sentry", 1, 9, 4, "front"), ("table", 8, V - 6, 1, "back"),
+    # the sentry stands on the left wall's top (v 9, the wall 5 high), the leader at the table, three sleep
+    pts = [("sentry", 1, 9, 6, "front"), ("table", 8, V - 6, 1, "back"),
            ("sleep", 3, V - 4, 1, "right"), ("sleep", 3, V - 6, 1, "right"), ("sleep", 5, V - 7, 1, "right")]
     return dict(points=camp_points(F, pts), fire=F.at(fu, fv, 1), lights=[F.at(fu, fv, 1)] if live else [])
 
