@@ -1,0 +1,19 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:player_hurt_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:nbt": "{Tags:[\"le.bnd_r1\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:bands/hit"
+ }
+}

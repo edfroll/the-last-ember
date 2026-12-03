@@ -77,6 +77,10 @@ tools/build/ogre_step.sh
 # through its guard, the poplars; the hill on the lake, the serpentine, the burnt tower; the notes and echo points of all four swords are
 # datapack entities; scans poplar_sword_pre.bin and watchtower_pre.bin)
 tools/build/landmarks_step.sh
+# T-036: the band of One-Hand (the camps 1..3, the traces 1..5, the Mill of One-Hand with its ravine, stream, cellar and secret room;
+# only inside their places + seams: the search of HQ T-036, 1 may move a camp or a trace off its card's point, bands_plan; scans
+# <site>_pre.bin, one per box)
+tools/build/bands_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p      # not head -1: it closed the pipe, SIGPIPE + pipefail stopped the step (exit 141)
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

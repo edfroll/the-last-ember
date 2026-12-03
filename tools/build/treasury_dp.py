@@ -946,3 +946,162 @@ execute if score #t.st le.tr matches 2 as @a[tag=le.trp_t] if score @s le.trf_t 
                                                              "entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": "minecraft:vex", "minecraft:nbt": "{Tags:[\"le.tr_lady\"]}"}}},
         "last_ember:treasury/gen/tower/proj")
     print("treasury dp: tower")
+
+
+# =================================================================================================================== One-Hand (T-036)
+def run_mill(mp):
+    """T-036: the owner m of the Mill of One-Hand (points from server/build/r1/bands.json "mill", written by r1_bands.py / bands_dp.py):
+    One-Hand (vindicator, scale 1.2, true health 120 + 40 per player in the cellar, the axe x 1.5) sits at the cellar's table on a stand,
+    two Bodyguards (vindicators) stand by; all three wake together (a player alive in the cellar, a hit on any of them); the leash is the
+    cellar + 2; at half his health once «Ко мне!» and two Archers (pillagers, not of the roving band) run out of the passage. Scores of
+    the common scheme (#m.*); #m.half 1 once the archers came in this fight."""
+    sub = "mill"; clean(sub)
+    x1, z1, x2, z2 = mp["cellar"]; F = int(mp["seat"][1])
+    lair = (x1, F, z1, x2, F + 3, z2)
+    LAIR = box_sel(lair); LEASH = box_sel(lair, 2)
+    cx, cz = (x1 + x2 + 1) / 2, (z1 + z2 + 1) / 2
+    seat = mp["seat"]; lock = mp["lock"]
+    kw = dict(LAIR=LAIR, LEASH=LEASH, ALIVE=ALIVE, CX=f2(cx), CY=F, CZ=f2(cz), SX=f2(seat[0]), SY=f2(seat[1] + 0.3), SZ=f2(seat[2]), SYAW=f2(seat[3]),
+              LX=lock[0], LY=lock[1], LZ=lock[2])
+    common(sub, "m", "mill", "Однорукий", "Мельница затихла.", lock + ["minecraft:brown_wool"], "minecraft:air", "minecraft:block.wool.break",
+           (cx, F + 1, cz), LAIR, LEASH, 15,
+           "execute at @e[type=minecraft:marker,tag=le.tr_mdead,limit=1] run summon minecraft:experience_orb ~ ~0.5 ~ {Value:15s}\nkill @e[type=minecraft:marker,tag=le.tr_mdead]")
+    write(sub, "clear", "One-Hand, his bodyguards and archers gone (no drops)", """
+execute as @e[tag=le.tr_mstuff] run function last_ember:treasury/vanish
+kill @e[type=minecraft:marker,tag=le.tr_mdead]
+""", **kw)
+    MOB = ('Tags:[%s"le.tr_mstuff","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,'
+           'DeathLootTable:"minecraft:empty",drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}')
+    one = ('{%s,NoAI:1b,Rotation:[«SYAW»f,0f],Health:660f,CustomName:{"text":"Однорукий","color":"dark_red"},CustomNameVisible:0b,'
+           'attributes:[{id:"minecraft:scale",base:1.2d},{id:"minecraft:max_health",base:660.0d},{id:"minecraft:follow_range",base:24.0d},'
+           '{id:"minecraft:attack_damage",base:5.0d,modifiers:[{id:"last_ember:one_hand",amount:0.5d,operation:"add_multiplied_total"}]}],'
+           'equipment:{mainhand:{id:"minecraft:stone_axe",count:1}}}' % (MOB % '"le.tr_mill","le.boss",'))
+    guard = ('{%s,NoAI:1b,Rotation:[%sf,0f],CustomName:{"text":"Телохранитель"},CustomNameVisible:0b,attributes:[{id:"minecraft:follow_range",base:24.0d}],'
+             'equipment:{mainhand:{id:"minecraft:stone_axe",count:1}}}')
+    lines = ["function last_ember:treasury/gen/mill/clear",
+             'summon minecraft:armor_stand «SX» «SY» «SZ» {Tags:["le.tr_mstuff","le.tr_mseat","le.trnew"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Rotation:[«SYAW»f,0f],Passengers:[{id:"minecraft:vindicator",' + one[1:] + ']}']
+    for k, (gx, gy, gz, gyaw) in enumerate(mp["guards"]):
+        lines.append("summon minecraft:vindicator %s %s %s %s" % (f2(gx), f2(gy), f2(gz), guard % (MOB % ('"le.tr_mguard",'), f2(gyaw))))
+    lines += ["scoreboard players operation @e[tag=le.trnew] le.trg = #m.g le.tr", "tag @e[tag=le.trnew] remove le.trnew", "scoreboard players set #m.miss le.tr 0"]
+    write(sub, "summon", "One-Hand asleep at the cellar's table (riding an invisible stand on the chair), the two bodyguards by the wall; NoAI, the names hidden",
+          "\n".join(lines), **kw)
+    write(sub, "wake", "One-Hand, the bodyguards wake (a player came into the cellar or hit one of them): 120 + 40 per player alive in the cellar (1 at least)", """
+execute store result score #m.n le.tr if entity @e[«ALIVE»,«LAIR»]
+execute if score #m.n le.tr matches ..0 run scoreboard players set #m.n le.tr 1
+scoreboard players operation #m.real le.tr = #m.n le.tr
+scoreboard players operation #m.real le.tr *= #40 le.tr
+scoreboard players add #m.real le.tr 120
+scoreboard players operation #m.half le.tr = #m.real le.tr
+scoreboard players operation #m.half le.tr /= #2 le.tr
+scoreboard players add #m.half le.tr 500
+scoreboard players operation #m.max le.tr = #m.real le.tr
+scoreboard players add #m.max le.tr 500
+execute store result storage last_ember:treasury hp.max int 1 run scoreboard players get #m.max le.tr
+execute store result storage last_ember:treasury hp.hp int 1 run scoreboard players get #m.max le.tr
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run function last_ember:treasury/set_hp with storage last_ember:treasury hp
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run ride @s dismount
+kill @e[type=minecraft:armor_stand,tag=le.tr_mseat]
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill] run data merge entity @s {NoAI:0b,CustomNameVisible:1b}
+execute as @e[type=minecraft:vindicator,tag=le.tr_mguard] run data merge entity @s {NoAI:0b}
+execute positioned «CX» «CY» «CZ» run playsound minecraft:entity.vindicator.celebrate hostile @a[distance=..32] ~ ~1 ~ 1.6 0.7
+execute positioned «CX» «CY» «CZ» run playsound minecraft:entity.vindicator.ambient hostile @a[distance=..32] ~ ~1 ~ 1.4 0.6
+scoreboard players set #m.st le.tr 1
+scoreboard players add #m.fight le.tr 1
+scoreboard players set #m.t le.tr 0
+scoreboard players set #m.empty le.tr 0
+scoreboard players set #m.die le.tr -1
+scoreboard players set #m.called le.tr 0
+function last_ember:treasury/gen/mill/save
+schedule function last_ember:treasury/gen/mill/tick 1t replace
+""", **kw)
+    arch = ('{%s,CustomName:{"text":"Стрелок"},CustomNameVisible:0b,attributes:[{id:"minecraft:follow_range",base:24.0d}],'
+            'equipment:{mainhand:{id:"minecraft:crossbow",count:1}}}' % (MOB % '"le.tr_march",'))
+    write(sub, "call", "half of his health, once a fight: «Ко мне!» to the players in the cellar, two Archers run out of the passage", "\n".join(
+        ["scoreboard players set #m.called le.tr 1", "scoreboard players add #m.calls le.tr 1",
+         'title @e[«ALIVE»,«LAIR»] actionbar {"text":"Ко мне!","color":"dark_red","bold":true}',
+         "execute positioned «CX» «CY» «CZ» run playsound minecraft:entity.vindicator.celebrate hostile @a[distance=..32] ~ ~1 ~ 2 0.5"] +
+        ["summon minecraft:pillager %s %s %s %s" % (f2(a[0]), f2(a[1]), f2(a[2]), arch) for a in mp["archers"]] +
+        ["scoreboard players operation @e[tag=le.trnew] le.trg = #m.g le.tr", "tag @e[tag=le.trnew] remove le.trnew"]), **kw)
+    write(sub, "tick", "every 2 ticks of the fight and the dying: the leash (cellar + 2) of all of them, the half, the own death", """
+execute unless score #m.st le.tr matches 1 run return 0
+schedule function last_ember:treasury/gen/mill/tick 2t replace
+scoreboard players add #m.t le.tr 1
+tag @e[type=minecraft:player] remove le.trin_m
+tag @e[«ALIVE»,«LAIR»] add le.trin_m
+execute if score #m.die le.tr matches 0.. run return run function last_ember:treasury/gen/mill/dying
+execute as @e[tag=le.tr_mstuff,type=!minecraft:armor_stand,type=!minecraft:marker] unless entity @s[«LEASH»] run tp @s «CX» «CY» «CZ»
+execute unless entity @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run return 0
+execute store result score #m.hp le.tr run data get entity @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] Health
+execute if score #m.hp le.tr matches ..500 run return run function last_ember:treasury/gen/mill/die_start
+execute if score #m.called le.tr matches 0 if score #m.hp le.tr <= #m.half le.tr run function last_ember:treasury/gen/mill/call
+""", **kw)
+    write(sub, "die_start", "the true health is 0: he drops the axe and sinks (NoAI, 20 ticks), then the vanilla fall without drops", """
+scoreboard players set #m.die le.tr 0
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run data merge entity @s {NoAI:1b,Invulnerable:1b}
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run item replace entity @s weapon.mainhand with air
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] at @s run playsound minecraft:entity.vindicator.death hostile @a[distance=..32] ~ ~ ~ 1.6 0.6
+execute as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] at @s run playsound minecraft:block.wood.fall hostile @a[distance=..32] ~ ~ ~ 1 0.6
+""", **kw)
+    write(sub, "dying", "the dying: 20 ticks still, then the fall (no vanilla XP), at 40 the end", """
+scoreboard players add #m.die le.tr 2
+execute if score #m.die le.tr matches 20 as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] at @s run summon minecraft:marker ~ ~ ~ {Tags:["le.tr_mdead"]}
+execute if score #m.die le.tr matches 20 as @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run function last_ember:treasury/gen/mill/fall
+execute if score #m.die le.tr matches 40.. run function last_ember:treasury/gen/mill/won
+""", **kw)
+    write(sub, "fall", "as One-Hand at the end: no memory of the players (no vanilla XP), killed", """
+data remove entity @s last_hurt_by_player
+data remove entity @s last_hurt_by_mob
+data modify entity @s last_hurt_by_player_memory_time set value 0
+data merge entity @s {Invulnerable:0b,CustomNameVisible:0b}
+kill @s
+""", **kw)
+    write(sub, "sleep", "nobody alive in the cellar 10 s (or he went missing): the fight is over: all asleep on their places with full health", """
+scoreboard players set #m.st le.tr 0
+scoreboard players set #m.die le.tr -1
+scoreboard players set #m.empty le.tr 0
+scoreboard players add #m.resets le.tr 1
+function last_ember:treasury/gen/mill/summon
+function last_ember:treasury/gen/mill/save
+""", **kw)
+    write(sub, "second", "every second with the cellar loaded: the difficulty, the lock, the owner present (asleep) / the empty cellar (the fight)", """
+execute if score #df le.tr matches 0 if score #m.st le.tr matches ..1 run function last_ember:treasury/gen/mill/peace
+execute if score #m.st le.tr matches 2 run function last_ember:treasury/gen/mill/unlock_quiet
+execute if score #m.st le.tr matches 2 if score #m.die le.tr matches -1 unless entity @e[«ALIVE»,«LEASH»] as @e[tag=le.tr_mstuff,type=!minecraft:marker] run function last_ember:treasury/vanish
+execute as @e[tag=le.tr_mstuff] unless score @s le.trg = #m.g le.tr run function last_ember:treasury/vanish
+execute if score #m.st le.tr matches 0 unless entity @e[type=minecraft:vindicator,tag=le.tr_mill] run scoreboard players add #m.miss le.tr 1
+execute if score #m.st le.tr matches 0 if score #m.miss le.tr matches 2.. run function last_ember:treasury/gen/mill/summon
+execute if score #m.st le.tr matches 1 if score #m.die le.tr matches -1 unless entity @e[type=minecraft:vindicator,tag=le.tr_mill] run scoreboard players add #m.miss le.tr 1
+execute if score #m.st le.tr matches 1 if score #m.die le.tr matches -1 if score #m.miss le.tr matches 2.. run function last_ember:treasury/gen/mill/sleep
+execute if score #m.st le.tr matches 1 if entity @e[«ALIVE»,«LAIR»] run scoreboard players set #m.empty le.tr 0
+execute if score #m.st le.tr matches 1 unless entity @e[«ALIVE»,«LAIR»] run scoreboard players add #m.empty le.tr 1
+execute if score #m.st le.tr matches 1 if score #m.die le.tr matches -1 if score #m.empty le.tr matches 10.. run function last_ember:treasury/gen/mill/sleep
+""", **kw)
+    write(sub, "unlock_quiet", "dead or peaceful: the lock stays off", """
+execute if block «LX» «LY» «LZ» minecraft:brown_wool run setblock «LX» «LY» «LZ» minecraft:air
+""", **kw)
+    write(sub, "near", "every 5 ticks with a player within 64 of the cellar: asleep and a player alive in the cellar -> they wake", """
+execute if score #m.st le.tr matches 0 if entity @e[«ALIVE»,«LAIR»] if entity @e[type=minecraft:vindicator,tag=le.tr_mill,limit=1] run function last_ember:treasury/gen/mill/wake
+""", **kw)
+    write(sub, "status", "admin: the state", """
+tellraw @s ["",{"text":"[mill] st "},{"score":{"name":"#m.st","objective":"le.tr"}},{"text":" fight "},{"score":{"name":"#m.fight","objective":"le.tr"}},{"text":" gen "},{"score":{"name":"#m.g","objective":"le.tr"}},{"text":" hp "},{"score":{"name":"#m.hp","objective":"le.tr"}},{"text":" half "},{"score":{"name":"#m.half","objective":"le.tr"}},{"text":" calls "},{"score":{"name":"#m.calls","objective":"le.tr"}}]
+""", **kw)
+    write(sub, "reset", "admin: One-Hand alive and asleep again, the lock back on the chest (tests)", """
+scoreboard players set #m.st le.tr 0
+scoreboard players set #m.die le.tr -1
+scoreboard players add #m.g le.tr 1
+setblock «LX» «LY» «LZ» minecraft:brown_wool
+function last_ember:treasury/gen/mill/summon
+function last_ember:treasury/gen/mill/save
+""", **kw)
+    write(sub, "tp_cellar", "admin: into the cellar", "tp @s «CX» «CY» «CZ»", **kw)
+    write(sub, "loop5", "every 5 ticks (treasury/loop): the cellar loaded and a player within 64 -> near", """
+execute in minecraft:overworld positioned «CX» «CY» «CZ» if loaded ~ ~ ~ if entity @a[distance=..64] run function last_ember:treasury/gen/mill/near
+""", **kw)
+    write(sub, "sec", "every second (treasury/second): the cellar loaded -> second; the trophies of the fight that killed him", """
+execute in minecraft:overworld positioned «CX» «CY» «CZ» if loaded ~ ~ ~ run function last_ember:treasury/gen/mill/second
+execute if score #m.st le.tr matches 1 in minecraft:overworld positioned «CX» «CY» «CZ» unless loaded ~ ~ ~ run function last_ember:treasury/gen/mill/away
+execute if score #m.st le.tr matches 2 as @a[tag=le.trp_m] if score @s le.trf_m = #m.won le.tr run function last_ember:treasury/gen/mill/pay
+""", **kw)
+    adv("hurt_mill", "minecraft:player_hurt_entity", {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": "minecraft:vindicator", "minecraft:nbt": "{Tags:[\"le.tr_mstuff\"]}"}}},
+        "last_ember:treasury/gen/mill/hurt")
+    print("treasury dp: mill")

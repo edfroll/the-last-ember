@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Пленник",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Спасибо… Я коробейник, шёл из Приюта. Держали ради выкупа — да кто за меня заплатит. Слышал, как они говорили: дальше пойдут в развалины хутора у дороги к лабиринту. А добро своё прячут не в лагерях. Старая мельница в овраге, между лабиринтом и Кругом. Сам он там сидит, Однорукий. Возьми — больше у меня ничего нет.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

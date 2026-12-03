@@ -64,3 +64,7 @@ grotto          overworld box  -387 132 196 -360 145 227   dungeon   # T-034: th
 grotto_channel  overworld box  -371 131 226 -367 140 239   dungeon   # T-034: the last 12 cells of its channel (under the roots)
 poplar_sword    overworld box  -258 115 -98  -243 138 -83   # T-035: the Sword in the Poplars (the glade + 2: sword, red poplar, helmets; adventure)
 watchtower      overworld cyl  40 -684 10  104 128   # T-035: the Burnt Watchtower (r 10 round the tower: coal blocks in the burnt walls; adventure)
+mill_cellar     overworld box  -246 103 -306 -231 108 -295   dungeon   # T-036: the Mill of One-Hand, the cellar
+mill_cellar_2   overworld box  -255 103 -303 -246 108 -294   dungeon   # T-036: the secret room
+mill_cellar_3   overworld box  -255 103 -305 -246 114 -303   dungeon   # T-036: the passage from the slot
+mill_cellar_4   overworld box  -252 108 -303 -250 113 -301   dungeon   # T-036: the ladder shaft

@@ -1,0 +1,41 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:item_model": "last_ember:bands/mill_map",
+        "minecraft:custom_name": {
+         "text": "\u041e\u0431\u0440\u044b\u0432\u043e\u043a \u043a\u0430\u0440\u0442\u044b",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:lore": [
+         {
+          "text": "\u041e\u0432\u0440\u0430\u0433. \u0420\u0443\u0447\u0435\u0439. \u041a\u043e\u043b\u0435\u0441\u043e.",
+          "color": "gray",
+          "italic": true
+         },
+         {
+          "text": "\u041f\u043e\u0434 \u043a\u043e\u043b\u0435\u0441\u043e\u043c \u2014 \u043a\u0440\u0435\u0441\u0442.",
+          "color": "gray",
+          "italic": true
+         }
+        ],
+        "minecraft:custom_data": "{le_keep:1b,le_citem:\"mill_map\"}",
+        "minecraft:max_stack_size": 1
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

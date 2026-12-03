@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка путницы",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Три дня шли к Кругу — положить цветы маме. Ночью пришли пятеро. Старший смеялся: одной руки ему хватает на всё. Взяли еду и плащи. Камень с ладонью оставили — чтобы знали, чья это дорога.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

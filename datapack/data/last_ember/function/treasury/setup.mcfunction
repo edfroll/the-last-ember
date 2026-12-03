@@ -17,12 +17,16 @@ scoreboard objectives add le.trh dummy
 scoreboard objectives add le.trf_o dummy
 scoreboard objectives add le.trf_g dummy
 scoreboard objectives add le.trf_t dummy
+scoreboard objectives add le.trf_m dummy
 execute unless data storage last_ember:treasury ogre.state run data modify storage last_ember:treasury ogre.state set value 0
 execute unless data storage last_ember:treasury grotto.state run data modify storage last_ember:treasury grotto.state set value 0
 execute unless data storage last_ember:treasury tower.state run data modify storage last_ember:treasury tower.state set value 0
+# T-036: One-Hand in the cellar of the Mill (owner m)
+execute unless data storage last_ember:treasury mill.state run data modify storage last_ember:treasury mill.state set value 0
 execute store result score #o.st le.tr run data get storage last_ember:treasury ogre.state
 execute store result score #g.st le.tr run data get storage last_ember:treasury grotto.state
 execute store result score #t.st le.tr run data get storage last_ember:treasury tower.state
+execute store result score #m.st le.tr run data get storage last_ember:treasury mill.state
 # a restart (or a reload) during a fight: asleep again, a new generation (what the fight left vanishes when its chunks load)
 execute if score #o.st le.tr matches 1 run scoreboard players add #o.g le.tr 1
 execute if score #o.st le.tr matches 1 run scoreboard players set #o.st le.tr 0
@@ -30,6 +34,11 @@ execute if score #g.st le.tr matches 1 run scoreboard players add #g.g le.tr 1
 execute if score #g.st le.tr matches 1 run scoreboard players set #g.st le.tr 0
 execute if score #t.st le.tr matches 1 run scoreboard players add #t.g le.tr 1
 execute if score #t.st le.tr matches 1 run scoreboard players set #t.st le.tr 0
+execute if score #m.st le.tr matches 1 run scoreboard players add #m.g le.tr 1
+execute if score #m.st le.tr matches 1 run scoreboard players set #m.st le.tr 0
+scoreboard players add #m.g le.tr 0
+scoreboard players set #m.die le.tr -1
+scoreboard players add #m.won le.tr 0
 scoreboard players add #o.g le.tr 0
 scoreboard players add #g.g le.tr 0
 scoreboard players add #t.g le.tr 0
@@ -44,6 +53,7 @@ scoreboard players add #t.won le.tr 0
 execute store result storage last_ember:treasury ogre.state int 1 run scoreboard players get #o.st le.tr
 execute store result storage last_ember:treasury grotto.state int 1 run scoreboard players get #g.st le.tr
 execute store result storage last_ember:treasury tower.state int 1 run scoreboard players get #t.st le.tr
+execute store result storage last_ember:treasury mill.state int 1 run scoreboard players get #m.st le.tr
 scoreboard players set #-1 le.tr -1
 scoreboard players set #2 le.tr 2
 scoreboard players set #4 le.tr 4

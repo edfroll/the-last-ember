@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка возчика",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Везли свечи и холст смотрителю. Их было пятеро, вышли из леса молча. Лошадь убили стрелой, мешки вспороли. Тот, что без руки, даже не глядел на груз — смотрел на дорогу, будто ждал кого-то ещё. Если найдёте — передайте смотрителю: свечей не будет. — Ольм",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}
