@@ -202,7 +202,19 @@ def run(meta):
             "execute store result score #c le.bd if entity @e[tag=le.bn%d]" % n,
             "execute unless score #c le.bd matches 3 run function last_ember:bands/gen/note_put_%d" % n])
         w("open_%d" % n, "note %d for @s" % n, ["scoreboard players set @s le.bwin %d" % (20 + n), "dialog show @s last_ember:bands/note_%d" % n])
-    w("notes", "every second: the notes of the traces", ["function last_ember:bands/gen/note_%d" % n for n in sorted(notes)])
+    arrow = (meta.get("trail") or {}).get("traces", {}).get("arrow")
+    if arrow:      # T-036b: an arrow the band dropped on its footpath to camp 3 (lying flat, pointing on to the camp)
+        ax, ay, az, ayaw = arrow
+        w("trail_arrow_put", "the band's arrow on the footpath to camp 3", [
+            "kill @e[tag=le.btarrow]",
+            'summon minecraft:item_display %s %s %s {Tags:["le.btarrow"],Rotation:[%sf,0f],item:{id:"minecraft:arrow",count:1},item_display:"fixed",transformation:{left_rotation:[-0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0.3827f,0.9239f],translation:[0f,0.03f,0f],scale:[0.7f,0.7f,0.7f]},view_range:0.5f}' % (f2(ax), f2(float(ay)), f2(az), f2(float(ayaw)))])
+        w("trail_arrow", "every second: the arrow in place when a player is within 48 and it is loaded (one)", [
+            "execute unless loaded %d %d %d run return 0" % (int(math.floor(ax)), ay, int(math.floor(az))),
+            "execute unless entity @a[x=%s,y=%d,z=%s,distance=..48] run return 0" % (f2(ax), ay, f2(az)),
+            "execute store result score #c le.bd if entity @e[type=minecraft:item_display,tag=le.btarrow]",
+            "execute unless score #c le.bd matches 1 run function last_ember:bands/gen/trail_arrow_put"])
+        out["trail_arrow"] = [ax, ay, az]
+    w("notes", "every second: the notes of the traces (and the arrow on the footpath to camp 3)", ["function last_ember:bands/gen/note_%d" % n for n in sorted(notes)] + (["function last_ember:bands/gen/trail_arrow"] if arrow else []))
     w("note_click", "as a player who clicked a note: the nearest within 8 opens", [
         "execute if entity @e[type=minecraft:interaction,tag=le.bn%d,distance=..8] run return run function last_ember:bands/gen/open_%d" % (n, n) for n in sorted(notes)])
     out["notes"] = notes

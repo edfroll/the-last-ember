@@ -5,6 +5,7 @@ traces, the Mill of One-Hand.
                                             apply), bands.json, the templates structure/bands/*.nbt, zones (zones/zones.txt), the vault line
                                             r1_mill (treasury/vaults.txt), the datapack (bands_dp.py)
   python3 tools/build/r1_bands.py plan   -> only the plan (docs/reports/T-036/bands_plan.png) and the stop conditions
+The band's footpath to camp 3 (T-036b): tools/build/bands_trail.py (its own box camp_3_trail, a part of the place camp_3).
 The camps have two states (live «стоянка» / gone «брошен»): templates camp<k>_live|gone over the same cells (air where a state has
 nothing); the step writes camp 1 live, 2 and 3 gone (the band starts in camp 1); the containers (the camp's loot barrel or chest) are
 not in the templates. The traces and the camp's ruin parts (Л2 walls, Л3 cave) and the signs are written once."""
@@ -271,6 +272,14 @@ def main(plan_only=False):
     from connect import connect
     b = B("bands"); meta = dict(sites={}, mill={}, plan=summ, mill_plan=mill_sum)
     cols = []
+    # the band's footpath to camp 3 first (it lies on the camp's terrain): its columns in the camp's seam are written by its own grid
+    import bands_trail as BTR
+    tb, tT, tgr, tmask, tcells, tmeta = BTR.build(sites["camp_3"], world_scan, VANILLA_TREE)
+    trail_cols = {(int(j + tgr["x1"]), int(i + tgr["z1"])) for i, j in zip(*np.nonzero(tT != tgr["base"]))} | {(x, z) for (x, z, v) in tmeta["surf"]}
+    c3 = sites["camp_3"]
+    for (x, z) in trail_cols:                       # the camp's terrain takes the footpath's (its clearing over the ground agrees)
+        i, j = ix(c3["gr"], x, z)
+        if 0 <= i < c3["T"].shape[0] and 0 <= j < c3["T"].shape[1]: c3["T"][i, j] = tT[z - tgr["z1"], x - tgr["x1"]]
     for sid in CAMPS + TRACES:
         sp = sites[sid]; gr = sp["gr"]; T = sp["T"]
         sb = site_blocks(sp)
@@ -309,7 +318,12 @@ def main(plan_only=False):
         clear_plants(sb_, gr, T, sp["seam"] & (T != gr["before"]) | (P.rect_dist(rect, gr["X"], gr["Z"]) <= 0))
         b.v.update(sb_.v)
         style = steep_style(T, S_COARSE)
-        ncol = write_terrain(gr, T, sb_, sp["seam"] | (P.rect_dist(rect, gr["X"], gr["Z"]) <= 0), sid, style)
+        tmask_ = sp["seam"] | (P.rect_dist(rect, gr["X"], gr["Z"]) <= 0)
+        if sid == "camp_3":
+            for (x, z) in trail_cols:
+                i, j = ix(gr, x, z)
+                if 0 <= i < T.shape[0] and 0 <= j < T.shape[1]: tmask_[i, j] = False
+        ncol = write_terrain(gr, T, sb_, tmask_, sid, style)
         cols.append(ncol)
         info = dict(tpl=sp["tpl"], rect=rect, facing=sb["facing"], L=sp["L"], k=k, palm=[list(c) for c in sb["palm"]][:1], palm_cells=[list(c) for c in sb["palm"]], palm_n=len(sb["palm"]),
                     containers=[[key, list(c)] for (key, c, _) in cont], trees=ntr, columns=ncol)
@@ -319,6 +333,13 @@ def main(plan_only=False):
         if k: info["tpl_origin"] = tpl_origin
         meta["sites"][sid] = info
         json.dump(dict(rect=rect, margin=mg), open(os.path.join(OUT, "%s_place.json" % sid), "w"))
+    # the band's footpath to camp 3 (T-036b): its own box, scan and terrain grid; a part of the place camp_3 (its cells in
+    # camp_3_place.json: tools/build/r1_check.py places)
+    cols.append(write_terrain(tgr, tT, tb, tmask, BTR.NAME, steep_style(tT, S_GRASS)))
+    b.v.update(tb.v)
+    meta["trail"] = tmeta
+    pj = os.path.join(OUT, "camp_3_place.json"); pl_ = json.load(open(pj)); pl_["cells"] = tcells; json.dump(pl_, open(pj, "w"))
+    BTR.plan_png(tgr, tT, tmeta, sites["camp_3"], os.path.join(ROOT, "docs/reports/T-036/camp3_trail_plan.png"))
     # the mill
     mb, pts = MB.build(m)
     pts["our_trees"] = mill_trees(mb, m)           # before the cleaning: it clears up to the scanned top (on a repeat: our crowns)
@@ -336,7 +357,7 @@ def main(plan_only=False):
     meta["mill"] = pts
     connect(b)
     n = b.write_placements(os.path.join(OUT, "bands.txt"))
-    np.savez_compressed(os.path.join(OUT, "bands_T.npz"), **{sid: sites[sid]["T"] for sid in sites}, mill=m["T"],
+    np.savez_compressed(os.path.join(OUT, "bands_T.npz"), **{sid: sites[sid]["T"] for sid in sites}, mill=m["T"], camp_3_trail=tT, camp_3_trail_o=np.array([tgr["x1"], tgr["z1"]]),
                         **{sid + "_o": np.array([sites[sid]["gr"]["x1"], sites[sid]["gr"]["z1"]]) for sid in sites}, mill_o=np.array([m["gr"]["x1"], m["gr"]["z1"]]))
     meta["zones"] = zone_lines(meta)
     meta["vault"] = vault_line(meta)
@@ -344,8 +365,8 @@ def main(plan_only=False):
     import bands_dp
     meta["gen"] = bands_dp.run(meta)
     json.dump(meta, open(os.path.join(OUT, "bands.json"), "w"), ensure_ascii=False, default=lambda o: int(o) if isinstance(o, np.integer) else float(o) if isinstance(o, np.floating) else str(o))
-    print("bands: terrain %s columns, %d blocks, mill: water %d, falls %d, cut %d, trees %s, snow %d"
-          % (cols, n, len(m["water"]), len(m["falls"]), m["cut"], pts["trees_removed"], pts["snow"]))
+    print("bands: terrain %s columns, %d blocks, mill: water %d, falls %d, cut %d, trees %s, snow %d; footpath to camp 3: %d cells (cut %d, fill %d, trees %d)"
+          % (cols, n, len(m["water"]), len(m["falls"]), m["cut"], pts["trees_removed"], pts["snow"], tmeta["length"], tmeta["cut"], tmeta["fill"], tmeta["trees_cut"]))
 
 
 if __name__ == "__main__":

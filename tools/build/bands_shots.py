@@ -4,7 +4,8 @@
 Frames: camp<k>_live / camp<k>_gone (each camp in both states: the band put into camp k by bands/reset + #camp, the camp shows its state
 when nobody is within 48, then the camera comes), camp1_night (the fire at night), palm (the palm sign close), trace<n> (each trace; trace4
 = the hanging oak with the C4 sign), prisoner, map_hand (the scrap of the map in the hand, with the HUD), mill_day (the mill from the
-ravine), wheel_slot (the wheel and the slot behind it), cellar (One-Hand in the cellar), secret (the secret room). At the end the band is
+ravine), wheel_slot (the wheel and the slot behind it), cellar (One-Hand in the cellar), secret (the secret room); T-036b: mill_ravine (the
+stream, the wheel and the mill from the ravine), mill_inside (the ground floor), footpath* (the band's footpath to camp 3). At the end the band is
 put back into camp 1 (bands/reset) and the mill reset."""
 import importlib.util, json, math, os, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -158,6 +159,29 @@ def mill():
     x1, z1, x2, z2 = MP["secret"]; shot("secret", (x2 + 0.3, 104.2, z1 + 0.7), ((x1 + x2) / 2 - 1, 104.8, z2), settle=6, tm=6000)
     flm(False)
 SHOTS["mill"] = mill
+def mill2():
+    """T-036b: the mill from the ravine (the stream, the wheel in its race, the mill with its fallen roof) and the ground floor inside"""
+    away(); flm(); time.sleep(1)
+    R("function last_ember:treasury/gen/mill/reset"); R("function last_ember:bands/reset"); time.sleep(3)
+    wx, wy, wz = MP["wheel"]
+    vshot("mill_ravine", (wx + 0.5, wy + 0.5, wz - 0.4), ds=(10, 12, 14, 17), hs=(1, 2, 4), prefer=(-0.45, -0.9), settle=12)
+    fx, fy, fz = MP["mill_floor"]         # (the NE corner inside: the millstones on the right, the sacks ahead, the bin, the roof's hole over)
+    shot("mill_inside", (fx + 0.1, fy, fz - 2.2), (fx - 4.5, fy + 1.9, fz + 1.3), settle=8, tm=6000)
+    flm(False)
+SHOTS["mill2"] = mill2
+def footpath():
+    """T-036b: the band's footpath to camp 3 (the middle of it, from above at its side) and its traces near the camp"""
+    tm = M["trail"]; pth = tm["path"]; R("forceload add %d %d %d %d" % (min(p[0] for p in pth) - 8, min(p[1] for p in pth) - 8, max(p[0] for p in pth) + 8, max(p[1] for p in pth) + 8))
+    time.sleep(3)
+    for name, n in (("footpath", len(pth) // 2), ("footpath_start", 12)):
+        x, z, v = pth[n]; vshot(name, (x + 0.5, v / 2 + 1.2, z + 0.5), ds=(7, 9, 11), hs=(3, 5, 7), tm=5000, settle=10)
+    st_ = tm["traces"]["stake"]; cl = tm["traces"]["cloth"]
+    t_ = ((st_[0] + cl[0]) / 2 + 0.5, (st_[1] + cl[1]) / 2 + 0.5, (st_[2] + cl[2]) / 2 + 0.5)
+    vshot("footpath_traces", t_, ds=(5, 7, 9), hs=(2, 3, 4), tm=5000, settle=10)
+    ax, ay, az = GEN["trail_arrow"]
+    vshot("footpath_arrow", (ax, ay + 0.1, az), ds=(2, 3), hs=(1, 2), tm=5000, settle=8)
+    R("forceload remove all")
+SHOTS["footpath"] = footpath
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(SHOTS)

@@ -30,6 +30,10 @@ if what[:1] == ["places"]:
                 r_ = json.load(open(mp)); x1, z1, x2, z2 = r_["rect"]
                 q = dict(q, kind="rect", cx=(x1 + x2) / 2, cz=(z1 + z2) / 2, w=x2 - x1, d=z2 - z1, m=r_["margin"])
             outside &= r1.plot_dist(q, X, Z) - q["m"] > 0
+            if os.path.exists(mp):                    # T-036b: the cells of a place outside its rect (the band's footpath to camp 3)
+                import json
+                for (x, z) in json.load(open(mp)).get("cells", []):
+                    if pre.x0 <= x < pre.x0 + pre.w and pre.z0 <= z < pre.z0 + pre.h: outside[z - pre.z0, x - pre.x0] = False
         deco_p = os.path.join(r1.OUT, f"{pid}_deco.json")      # T-034: decoration on the ground outside the place (the chain of bones)
         deco = np.zeros(X.shape, bool)
         if os.path.exists(deco_p):
