@@ -93,22 +93,30 @@ def mill(b, m, pts):
             if x < x1 + 5:
                 if z in (z1 - 1, z2 + 1) or x not in (x1 + 1, x1 + 4): continue
                 b.set(x, yy, z, "minecraft:stripped_spruce_log[axis=z]"); continue         # bare rafters
-            if hsh(x, yy, z, 3661) < 0.12: continue                                      # holes
+            if hsh(x, yy, z, 3661) < 0.12 or (x == x1 + 5 and hsh(x, yy, z, 3662) < 0.6): continue   # holes, the torn edge (T-036b)
             fac = "south" if z < zc else "north"
             b.set(x, yy, z, stairs("spruce", fac) if dz > 0.6 else slab("spruce"))
+    # T-036b: the broken purlins of the fallen west half stick out over the west wall (read from the ravine)
+    for z in (z1 + 1, z2 - 1):
+        dz = abs(z - zc); yy = Y + 6 + int(3.5 - dz)
+        for x in range(x1 - 2 - (z == z2 - 1), x1 + 5): b.set(x, yy, z, "minecraft:stripped_spruce_log[axis=x]")
     # the gable ends (east wall up to the roof)
     for z in range(z1 + 1, z2):
         dz = abs(z - zc)
         for y in range(Y + 6, Y + 6 + int(3.5 - dz)): b.set(x2, y, z, PLANK.at(x2, y, z))
-    # inside: the millstones (smooth stone slab on a stone), the sacks of flour, the grain bin over the hatch, rubble of the fallen roof
-    b.set(x1 + 3, Y + 1, z1 + 2, "minecraft:smooth_stone"); b.set(x1 + 3, Y + 2, z1 + 2, slab("smooth_stone"))
-    b.set(x1 + 3, Y + 1, z1 + 1, "minecraft:stripped_spruce_log[axis=z]")
+    # inside: the millstones (smooth stone slab on a stone), the sacks of flour, the grain bin over the hatch, rubble of the fallen roof;
+    # T-036b: the millstones 2 x 2 (the lower stone, the runner a slab over it, the spindle through), the drive shaft from the wheel
+    for (a, c) in ((2, 1), (3, 1), (2, 2), (3, 2)):
+        b.set(x1 + a, Y + 1, z1 + c, "minecraft:smooth_stone"); b.set(x1 + a, Y + 2, z1 + c, slab("smooth_stone"))
+    b.set(x1 + 3, Y + 3, z1 + 2, st("spruce_fence")); b.set(x1 + 3, Y + 4, z1 + 2, st("spruce_fence"))
+    b.set(x1 + 4, Y + 1, z1 + 1, "minecraft:stripped_spruce_log[axis=z]")
     lx, lz = P.LADDER
     for (a, c) in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0)): b.set(lx + a, Y + 1, lz + c, "minecraft:spruce_planks")
     b.set(lx, Y, lz, trapdoor("spruce", "south", "top", False))
     pts["hatch"] = [lx, Y, lz]
-    for (x, z) in ((lx + 2, lz), (lx + 2, lz + 1)): b.set(x, Y + 1, z, "minecraft:white_wool")
-    b.set(lx + 2, Y + 2, lz, st("white_carpet")); b.set(lx + 1, Y + 1, lz + 2, st("white_carpet"))
+    # the sacks of flour by the south wall (T-036b: they stood in the east wall, in the door)
+    for (x, z) in ((lx, lz + 3), (lx + 1, lz + 3), (lx - 2, lz + 3)): b.set(x, Y + 1, z, "minecraft:white_wool")
+    b.set(lx + 1, Y + 2, lz + 3, st("white_carpet")); b.set(lx - 1, Y + 1, lz + 3, st("white_carpet")); b.set(lx - 3, Y + 1, lz + 2, st("white_carpet"))
     for (x, z) in ((x1 + 1, z2 - 1), (x1 + 2, z2 - 2), (x1 + 1, z2 - 2)): b.set(x, Y + 1, z, slab("spruce") if (x + z) % 2 else "minecraft:spruce_planks")
     b.set(x1 + 1, Y + 1, z1 + 1, "minecraft:cobweb")
     pts["mill_floor"] = [x2 - 2 + 0.5, Y + 1, z1 + 3 + 0.5]
@@ -116,9 +124,11 @@ def mill(b, m, pts):
 
 def wheel(b, m, pts):
     for (x, y, z), k in P.wheel_cells().items():
-        if k == "hub": s = "minecraft:stripped_spruce_log[axis=z]"
-        elif k == "spoke": s = st("spruce_fence")
-        else: s = trapdoor("spruce", "south", "bottom", True)
+        # T-036b: dark wood (against the spruce wall it was lost), a solid rim, paddles (open trapdoors) on the rim over the water
+        if k == "hub": s = "minecraft:stripped_dark_oak_log[axis=z]"
+        elif k == "spoke": s = st("dark_oak_fence")
+        elif k == "rim": s = "minecraft:dark_oak_planks"
+        else: s = trapdoor("dark_oak", "south", "bottom", True)
         b.set(x, y, z, s)
     # the axle through the gap into the wall (over the slot)
     b.set(P.WHEEL_X, P.MILL_PAD, P.WHEEL_Z + 1, "minecraft:stripped_spruce_log[axis=z]")

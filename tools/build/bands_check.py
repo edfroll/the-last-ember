@@ -6,7 +6,10 @@
   water   the mill's place + seam above y 60: flowing water only in the channel (the falls, the crack, the spring); outside the channel
           no water that was not there before the step; outside the place + seam no new water within 16 of the stream
   snow    no snow (layers, blocks, powder) and no spruce in the mill's place + seam
-  python3 tools/build/bands_check.py [build water snow]"""
+  trail   the band's footpath to camp 3 (T-036b): <= 250 cells, cut / fill <= 3, neighbouring cells <= half a block apart (and the
+          junction with the T-022 trail), every cell's surface in the world as planned with 2 free blocks over it, no light in its place,
+          the 3 stumps, the stake and the cloth in place
+  python3 tools/build/bands_check.py [build water snow trail]"""
 import json, math, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,7 +18,7 @@ import worldblocks
 from bands_plan import ix, NONE
 
 ROOT = P.ROOT; OUT = P.OUT
-what = sys.argv[1:] or ["build", "water", "snow"]
+what = sys.argv[1:] or ["build", "water", "snow", "trail"]
 meta = json.load(open(os.path.join(OUT, "bands.json")))
 bad = []
 nm = lambda s: (s or "").split("[")[0].split("{")[0]
@@ -123,6 +126,40 @@ if "snow" in what:
                 elif n in ("minecraft:spruce_log", "minecraft:spruce_leaves"): sp += 1
     print("snow: %d snow, %d spruce blocks in the mill's place + seam" % (sn, sp))
     if sn or sp: bad.append("snow")
+
+if "trail" in what:
+    tm = meta["trail"]; surf = {(x, z): v for (x, z, v) in tm["surf"]}
+    xs = [c[0] for c in surf]; zs = [c[1] for c in surf]
+    W = world((min(xs) - 6, min(zs) - 6, max(xs) + 6, max(zs) + 6), 60, 200)
+    wrong = []
+    for (x, z), v in surf.items():
+        y = v // 2
+        top = nm(W.get(x, y + 1, z)) if v % 2 else nm(W.get(x, y, z))
+        ok_ = (top.endswith("_slab") and "type=bottom" in (W.get(x, y + 1, z) or "")) if v % 2 else not free(W.get(x, y, z)) and not nm(W.get(x, y, z)).endswith("_slab")
+        hy = y + 2 if v % 2 else y + 1
+        if not ok_ or not free(W.get(x, hy, z)) or not free(W.get(x, hy + 1, z)): wrong.append((x, y, z, top))
+    # the junction: the trail's surface at the first cell's neighbour on the trail side
+    tr = {tuple(c[:2]) for t in json.load(open(os.path.join(OUT, "r1.json")))["trails"] for c in t["cells"]}
+    x0, z0, v0 = tm["path"][0]
+    def surf_at(x, z):
+        for y in range(200, 60, -1):
+            s = W.get(x, y, z)
+            if s is None or free(s) or "leaves" in nm(s): continue
+            return 2 * y - 1 if nm(s).endswith("_slab") and "type=bottom" in s else 2 * y
+    jn = [abs(surf_at(x0 + a, z0 + c) - v0) for (a, c) in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x0 + a, z0 + c) not in surf and
+          any(math.hypot(x0 + a - p[0], z0 + c - p[1]) <= P.TRAIL_HALF for p in tr)]
+    LIGHT = re.compile(r"torch|lantern|glowstone|shroomlight|froglight|sea_lantern|jack_o_lantern|candle|light$|campfire")
+    place = json.load(open(os.path.join(OUT, "camp_3_place.json")))["cells"]
+    r3 = meta["sites"]["camp_3"]["rect"]
+    lights = [(x, y, z) for (x, z) in place if not (r3[0] - 6 <= x <= r3[2] + 6 and r3[1] - 6 <= z <= r3[3] + 6)
+              for y in range(60, 200) if W.get(x, y, z) and LIGHT.search(nm(W.get(x, y, z)))]
+    props = [("stump", c, "stripped_") for c in tm["stumps"]] + [(k, tm["traces"][k], {"stake": "fence", "cloth": "carpet"}[k]) for k in ("stake", "cloth") if k in tm["traces"]]
+    pbad = [(k, c) for (k, c, want) in props if want not in nm(W.get(*c))]
+    print("trail: %d cells (strip %d), cut %d / fill %d, steps %d (half blocks), junction %s, surface wrong %d%s, light %d, stumps %d, traces %s%s"
+          % (tm["length"], len(surf), tm["cut"], tm["fill"], tm["steps"], jn, len(wrong), (" e.g. %s" % wrong[:4]) if wrong else "", len(lights),
+             len(tm["stumps"]), sorted(tm["traces"]), (" missing %s" % pbad) if pbad else ""))
+    if tm["length"] > 250 or tm["cut"] < -3 or tm["fill"] > 3 or tm["steps"] > 1 or not jn or max(jn) > 1 or wrong or lights or pbad or len(tm["stumps"]) < 2 or len(tm["traces"]) < 3:
+        bad.append("trail")
 
 print("OK" if not bad else "CHECK FAILED: %s" % "; ".join(bad))
 sys.exit(1 if bad else 0)

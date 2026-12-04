@@ -5,7 +5,8 @@ rules of tools/build/walkcheck.py (every step walked back too; with jumps: a ste
   b_mill        from the nearest cell of a T-022 trail over the natural ground and the ravine's bank to the slot behind the wheel (jumps)
   b_cellar      the slot -> the passage -> the cellar -> the secret room (the bin pushed aside: the walk script opens it) -> the ladder ->
                 up through the hatch (a ladder point of the walkbot) -> the mill's floor (no jumps); b_cellar_b back (down the ladder)
-  b_camp<k>     from the nearest trail cell to the band's point by the camp's fire / table (jumps); b_camp<k>_b back
+  b_camp<k>     from the nearest trail cell to the band's point by the camp's fire / table (jumps); b_camp<k>_b back; b_camp3 (T-036b)
+                along the band's footpath, only its strip walkable, no jumps
   b_trace<n>    from the nearest trail cell to the trace (no jumps; a trace that needs a jump says so and gets them)
   python3 tools/build/bands_routes.py"""
 import heapq, json, math, os, sys
@@ -77,8 +78,13 @@ def feet(get, x, z, lo, hi, near=None):
 
 def nowater(Wb, over=None):
     over = over or {}
+    snowy = {}
+    def powder(x, z):      # T-036b: a column with powder snow is no way (the walker sinks in it; the route stood on it)
+        if (x, z) not in snowy: snowy[(x, z)] = any((Wb.get(x, y, z) or "").startswith("minecraft:powder_snow") for y in range(Wb.y1, Wb.y2 + 1))
+        return snowy[(x, z)]
     def go(x, y, z):
         if (x, y, z) in over: return over[(x, y, z)]
+        if powder(x, z): return "minecraft:barrier"
         s = Wb.get(x, y, z)
         if s and (s.startswith("minecraft:water") or "leaves" in s.split("[")[0]): return "minecraft:barrier"
         return s
@@ -125,9 +131,41 @@ def from_trail(name, goal_xz, goal_y, jumps, pad=14, lo=None, hi=None):
 
 routes = {}; jumpy = {}
 # ---- the camps: to the band's point by the fire / the table (the second point of the camp)
-for k in (1, 2, 3):
+for k in (1, 2):
     s = S["camp_%d" % k]; p = s["points"][1]
     from_trail("b_camp%d" % k, (math.floor(p["x"]), math.floor(p["z"])), float(p["y"]), True, lo=s["L"] - 40, hi=s["L"] + 80)
+
+
+def along_footpath():
+    """T-036b: b_camp3 from the T-022 trail along the band's footpath (only its strip, the trail's surface at the junction and the
+    camp's rect + seam are walkable) to the band's point by the fire, no jumps; b_camp3_b back"""
+    tm = M["trail"]; s = S["camp_3"]; p = s["points"][1]; r = s["rect"]
+    pth = tm["path"]; strip = {(x, z) for (x, z, v) in tm["surf"]}
+    xs = [c[0] for c in strip]; zs = [c[1] for c in strip]
+    box = (min(xs) - 8, min(zs) - 8, max(xs) + 8, max(zs) + 8)
+    trc = [c for c in TRAIL if box[0] <= c[0] <= box[2] and box[1] <= c[1] <= box[3]]
+    near_tr = lambda x, z: any(abs(x - a) <= 1 and abs(z - b) <= 1 for (a, b) in trc)
+    W = worldblocks.World(box[0], box[1], box[2], box[3], s["L"] - 20, 200)
+    base = nowater(W)
+    ok = lambda x, z: (x, z) in strip or near_tr(x, z) or (r[0] - 6 <= x <= r[2] + 6 and r[1] - 6 <= z <= r[3] + 6)
+    def go(x, y, z): return base(x, y, z) if ok(x, z) else "minecraft:barrier"
+    t0 = min(trc, key=lambda c: math.hypot(c[0] - pth[0][0], c[1] - pth[0][1]))
+    a = (t0[0], t0[1], feet(ground(W), t0[0], t0[1], 60, 200))
+    wps = [(x, z, v / 2 + 1) for (x, z, v) in pth[::10]] + [(pth[-1][0], pth[-1][1], pth[-1][2] / 2 + 1), (math.floor(p["x"]), math.floor(p["z"]), float(p["y"]))]
+    pts = []; cur = a
+    for g in wps:
+        seg, nj = path(go, cur, g, box)
+        if seg is None or nj: raise SystemExit("b_camp3: no way along the footpath %s -> %s" % (cur, g))
+        pts += seg if not pts else seg[1:]; cur = (int(seg[-1][0] - 0.5), int(seg[-1][1] - 0.5), seg[-1][2])
+    routes["b_camp3"] = simplify(pts); jumpy["b_camp3"] = False
+    back = []; cur = (int(pts[-1][0] - 0.5), int(pts[-1][1] - 0.5), pts[-1][2])
+    for g in [(int(q[0] - 0.5), int(q[1] - 0.5), q[2]) for q in pts[::-1][10::10]] + [a]:
+        seg, nj = path(go, cur, g, box)
+        if seg is None or nj: raise SystemExit("b_camp3_b: no way back along the footpath %s -> %s" % (cur, g))
+        back += seg if not back else seg[1:]; cur = (int(seg[-1][0] - 0.5), int(seg[-1][1] - 0.5), seg[-1][2])
+    routes["b_camp3_b"] = simplify(back); jumpy["b_camp3_b"] = False
+    print("b_camp3: %d cells along the footpath (%d cells of it), no jumps, from the trail cell %s; back %d" % (len(pts), len(pth), a, len(back)))
+along_footpath()
 # ---- the traces: to the cell of the trace nearest its note (or its centre), the ground of the trace
 for n in range(1, 6):
     s = S["trace_%d" % n]; r = s["rect"]
