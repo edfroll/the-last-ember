@@ -3,7 +3,8 @@
 second player online is needed for the contracts «на двоих»).
   python3 tools/build/contracts_shots.py [name ...]        (no names: all, in this order)
 Frames: board (the board of the Refuge with the three R1 contracts), burrow_day (the burrow under the oak by day), wolf_night (the wolf
-by its burrow at night), ritual (the circle before the miller's door at midnight, the wolf in it), ivar (Ivar in the house), leshy_glade
+by its burrow at night), ritual (the circle before the miller's door at midnight, the wolf in it), mill_path (T-037b: the path
+from the street to the mill), ivar (Ivar in the house), leshy_glade
 (the glade with the braziers and the leshy as a tree), leshy_fire (both braziers burning), womb_pool (the pool and the bait bank),
 womb (the womb risen in its pool), clue_leshy (a clue seen crouching: Cam in survival, crouched, no HUD),
 heads (the trophy shelf with the three heads). The camera points: tools/build/bands_shots.best_view (a ray through the saved world).
@@ -19,7 +20,7 @@ B.OUT = OUT = os.path.join(ROOT, "docs/reports/T-037"); os.makedirs(OUT, exist_o
 C = json.load(open(os.path.join(ROOT, "server/build/r1/contracts.json")))
 WO, LE, MB = C["wolf"], C["leshy"], C["womb"]
 IDS = ("r1_wolf", "r1_leshy", "r1_womb")
-BOXES = {"r1_wolf": (86, -512, 146, -455), "r1_leshy": (-364, -44, -275, 11), "r1_womb": (-380, 282, -313, 349)}
+BOXES = {"r1_wolf": (58, -512, 146, -446), "r1_leshy": (-364, -44, -275, 11), "r1_womb": (-380, 282, -313, 349)}
 ME = lambda k: f"@e[tag=le.ct_{k},tag=le.cmain,limit=1]"
 GUARD = [False]
 _shot = B.shot
@@ -75,7 +76,7 @@ def wolf():
     B.vshot("wolf_night", (ex - 1.5, ly + 1.8, ez + 0.5), ds=(11, 14), hs=(2, 3, 4), prefer=(-1, 0), tm=18000, nv=True)
     cx, cy, cz = WO["circle"]
     R("tick unfreeze"); R(f"tp {ME('r1_wolf')} {cx + 0.5} {cy} {cz + 0.5} -90 0"); time.sleep(1); R("tick freeze"); time.sleep(1)
-    B.shot("ritual", (cx - 7.5, cy + 4.0, cz + 2.5), (cx + 1.5, cy + 0.8, cz + 0.5), settle=8, tm=18000, nv=True)   # (from the west: the circle, the door)
+    B.shot("ritual", (cx - 3.5, cy + 9.0, cz + 12.5), (cx + 1.5, cy + 0.5, cz + 0.5), settle=8, tm=18000, nv=True)   # (T-037b: from the south over the ramp: the whole circle, the wall, the door)
     R("tick unfreeze"); GUARD[0] = False; B.away(); R("function last_ember:contract/gen/reset_r1_wolf"); R("function last_ember:contract/r1/gen/wolf_cured"); time.sleep(2)
     hx, hy, hz = WO["ivar_home"]
     for _ in range(20):                                    # nobody within 16 of the circle: Ivar goes into the house
@@ -83,6 +84,15 @@ def wolf():
         time.sleep(1)
     time.sleep(2); B.shot("ivar", (hx + 2.6, hy, hz + 1.2), (hx, hy + 1.5, hz), settle=6, tm=6000)
     R("function last_ember:contract/r1/gen/reset"); R("function last_ember:contract/gen/reset_r1_wolf"); fl("r1_wolf", False)
+
+
+def mill_path():
+    """T-037b: the path from the street of Heather to the mill (by day), from over its first cells towards the mill"""
+    fl("r1_wolf"); p = WO["mill_path"]["path"]; a = p[2]; m = p[len(p) * 2 // 3]
+    dx, dz = m[0] - a[0], m[1] - a[1]; n = math.hypot(dx, dz) or 1
+    f = (a[0] + 0.5 - 6 * dx / n, a[2] / 2 + 7.5, a[1] + 0.5 - 6 * dz / n); t = (m[0] + 0.5, m[2] / 2 + 1, m[1] + 0.5)
+    B.shot("mill_path", f, t, settle=8, tm=6000)
+    fl("r1_wolf", False)
 
 
 def leshy():
@@ -129,7 +139,7 @@ def heads():
     R("kill @e[type=minecraft:item_display,tag=le.chead]"); R(f"scoreboard players set #b_r0_hd le.ct {hd}")
 
 
-SHOTS = {"board": board, "wolf": wolf, "leshy": leshy, "womb": womb, "clues": clues, "heads": heads}
+SHOTS = {"board": board, "wolf": wolf, "mill_path": mill_path, "leshy": leshy, "womb": womb, "clues": clues, "heads": heads}
 if __name__ == "__main__":
     want = sys.argv_ or list(SHOTS)
     R("gamerule advance_time false"); R("gamerule locator_bar false"); R("weather clear 100000"); R("difficulty easy")

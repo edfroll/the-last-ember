@@ -54,7 +54,10 @@ def tx(t, color="white", italic=False): return {"text": t, "color": color, "ital
 
 
 def generation(meta):
-    s = json.dumps([meta["swords"], meta.get("deco", [])], sort_keys=True)
+    """T-037b, 2: from the positions only (the notes, the echo points, the silhouettes, the decoration); the measures of the world kept
+    with them in meta (`reach`: the cells of the BFS, `dist`, `start`) change when the world has lived and must not change the tag"""
+    pos = {k: {f: v[f] for f in ("note", "echo", "ghosts") if f in v} for k, v in meta["swords"].items()}
+    s = json.dumps([pos, meta.get("deco", [])], sort_keys=True)
     return zlib.crc32(s.encode()) % 100000
 
 

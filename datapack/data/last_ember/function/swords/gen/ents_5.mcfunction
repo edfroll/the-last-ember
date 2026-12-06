@@ -12,10 +12,10 @@ execute store result score #c le.sw if entity @e[type=minecraft:block_display,ta
 execute if score #c le.sw matches 2.. as @e[type=minecraft:block_display,tag=le.sn5,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:block_display,tag=le.sn5,tag=!le.sone]
 tag @e[type=minecraft:block_display,tag=le.sone] remove le.sone
-execute if loaded 41 121 -687 unless entity @e[type=minecraft:item_display,tag=le.sd4] run summon minecraft:item_display 41.500 121.550 -686.500 {Tags:["le.sdeco","le.sd4","le.sg74056"],item:{id:"minecraft:spyglass",count:1},item_display:"fixed",transformation:{left_rotation:[-0.0698f,0.0000f,0.0000f,0.9976f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]},view_range:0.8f}
+execute if loaded 41 121 -687 unless entity @e[type=minecraft:item_display,tag=le.sd4] run summon minecraft:item_display 41.500 121.550 -686.500 {Tags:["le.sdeco","le.sd4","le.sg71245"],item:{id:"minecraft:spyglass",count:1},item_display:"fixed",transformation:{left_rotation:[-0.0698f,0.0000f,0.0000f,0.9976f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]},view_range:0.8f}
 execute store result score #c le.sw if entity @e[type=minecraft:item_display,tag=le.sd4]
 execute if score #c le.sw matches 2.. as @e[type=minecraft:item_display,tag=le.sd4,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:item_display,tag=le.sd4,tag=!le.sone]
 tag @e[type=minecraft:item_display,tag=le.sone] remove le.sone
-kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg74056,distance=..64]
-kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg74056,distance=..64]
+kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg71245,distance=..64]
+kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg71245,distance=..64]

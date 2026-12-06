@@ -2,8 +2,7 @@
 """T-037: walk-bot routes of the R1 contracts -> server/build/walk/k_*.json (tools/walkbot.py), searched on the blocks of the saved world
 (tools/build/worldblocks.py; run after a save, the server stopped or the chunks saved) with the rules of tools/build/walkcheck.py and
 the A* of tools/build/bands_routes.py (every step walked back too; with jumps: a step up of a full block allowed, counted):
-  k_mill       the street of Heather nearest the mill -> the mill's door (the bait): the east plain of T-031 is natural ground below the
-               street by 1:1 slopes (jumps)
+  k_mill       the street of Heather -> the path of T-037b -> the mill's door (the bait) (no jumps)
   k_burrow     the mill's door (the bait) -> the graded way -> the burrow's floor (no jumps)
   k_circle     the bait -> the ritual circle by the miller's house -> the house's door (no jumps)
   k_bank       the boardwalk's cell of the fens nearest the pool -> the bank of the remains bait (no jumps)
@@ -89,11 +88,11 @@ def chain(name, box, lo, hi, wps, jumps=False, over=None):
 
 # ---- the wolf: the street nearest the mill -> the bait -> the burrow
 w = C["wolf"]; bx, by, bz = w["bait"]; ex, ez = w["entry"]; lx, ly, lz = w["lair"]
-st = min(H["street"], key=lambda c: math.hypot(c[0] - bx, c[1] - bz))
+mp = w["mill_path"]; sx, sz, sv = mp["start"]
+st = min(H["street"], key=lambda c: math.hypot(c[0] - sx, c[1] - sz))       # the street's centre cell the path of T-037b starts by
 box = (min(st[0], bx, lx) - 30, min(st[1], bz, lz) - 30, max(st[0], bx, lx) + 30, max(st[1], bz, lz) + 30)
-# the east plain of Heather (T-031: natural ground) is below the street by 1:1 slopes: the street -> the mill's door needs jumps (k_mill);
-# from the door (the bait) the graded way of the step goes to the burrow without them (k_burrow)
-chain("k_mill", box, 60, 130, [(st[0], st[1], None), (bx, bz, float(by) + 0.5)], jumps=True)
+# T-037b: the path of the step from the street of Heather to the cell west of the bait, then the graded way of T-037 (no jumps)
+chain("k_mill", box, 60, 130, [(st[0], st[1], st[2] / 2 + 1), (bx, bz, float(by) + 0.5)])
 chain("k_burrow", box, 60, 130, [(bx, bz, float(by) + 0.5), (lx, lz, float(ly))])
 cx, cy, cz = w["circle"]; dx, dz = w["door"]
 box = (min(bx, int(cx), dx) - 10, min(bz, int(cz), dz) - 10, max(bx, int(cx), dx) + 10, max(bz, int(cz), dz) + 10)

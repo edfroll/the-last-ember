@@ -33,6 +33,7 @@ ROOT = P.ROOT; OUT = P.OUT
 TREE = re.compile(r"minecraft:(oak|birch|spruce|dark_oak|jungle|acacia|mangrove|cherry|pale_oak|azalea|flowering_azalea|poplar)_(log|leaves|wood)$"
                   r"|minecraft:(vine|cocoa|bee_nest|mangrove_roots|mangrove_propagule|moss_carpet|pale_hanging_moss)$")
 S_GRASS, S_FOREST, S_COARSE, S_BED, R_STONE = 1, 2, 3, 12, 0
+WALL_H = 3                                      # T-037b: the retaining wall of the ritual circle, blocks over its ground
 ROOTS = Mix({"rooted_dirt": 45, "mangrove_roots": 25, "dirt": 15, "coarse_dirt": 15}, salt=3701)
 ROOF = Mix({"rooted_dirt": 55, "mangrove_roots": 30, "moss_block": 15}, salt=3702)
 SLAB = Mix({"spruce_slab[type=bottom,waterlogged=false]": 50, "cobblestone_slab[type=bottom,waterlogged=false]": 25,
@@ -183,22 +184,40 @@ def wolf_build(sp, meta):
     way_cells = set(c for lane in lanes for c in lane) | {ix(gr, *step)}
     lay(b, gr, T, {c: v for c, v in feet.items() if c in way_cells}, "minecraft:coarse_dirt")
     for c in (ix(gr, *entry),): T[c] = F
-    # the ritual circle before the miller's door: the slope west of the house graded in half steps down to the door's feet (L+1), a
-    # cell back per half block (the ground rises a block a cell there); round it 1:1 to the natural ground (4 cells at most)
+    # the ritual circle before the miller's door (T-037b, 3: a level disk, two players hold the wolf in it 12 s): the square of the
+    # circle (r 3) one block over the door's feet (L+2), its column at the door a half step (L+1.5) down to the door (L+1); a ramp
+    # 3 cells south down to the way from the mill (half a block a row); the slope west and north of it is held by a retaining wall
+    # of cobblestone (<= WALL_H over the disk's ground), 1:1 cuts behind it in at most 3 cells
     mi = he["miller"]; ccx, ccz = sp["circle"]; dl = mi["L"] + 1; dxw = mi["door"][0] - 1
     disk = {}
-    for x in range(ccx - 3, dxw + 1):                     # the circle's square and a ramp 3 cells south to the plain (the way from the mill)
-        for z in range(ccz - 3, ccz + 7): disk[ix(gr, x, z)] = 2 * dl + max(0, (dxw - x) - max(0, z - (ccz + 3)))
+    for x in range(ccx - 3, dxw + 1):
+        for z in range(ccz - 3, ccz + 4): disk[ix(gr, x, z)] = 2 * (dl + 1) - (1 if x == dxw else 0)
+        for k in (1, 2, 3):                               # the ramp: L+1.5, L+1, L+1 (the way south of the mill is at the door's level)
+            disk[ix(gr, x, ccz + 3 + k)] = 2 * dl + (1 if k == 1 else 0)
     lay(b, gr, T, disk, "minecraft:coarse_dirt")
     for c, v in disk.items(): T[c] = (v - 3) // 2 if v % 2 else v // 2 - 1
-    for d in range(1, 5):
-        for (i, j) in list(zip(*np.nonzero(np.ones(T.shape, bool)))):
-            if (i, j) in disk or abs(i - ix(gr, ccx, ccz)[0]) > 9 or abs(j - ix(gr, ccx, ccz)[1]) > 9 or j + gr["x1"] >= mi["r"][0]: continue
-            nb = [T[i + a, j + c] for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= i + a < T.shape[0] and 0 <= j + c < T.shape[1]
-                  and ((i + a, j + c) in disk or T[i + a, j + c] != bf[i + a, j + c])]        # only from what the circle changed
+    wall = {}
+    dg = dl                                               # the disk's ground block (feet dl + 1)
+    for (i, j) in sorted({(i + a, j + c) for (i, j) in disk for a in (-1, 0, 1) for c in (-1, 0, 1)} - set(disk)):
+        x = j + gr["x1"]
+        if not (0 <= i < T.shape[0] and 0 <= j < T.shape[1]) or x >= mi["r"][0] or T[i, j] != bf[i, j]: continue
+        nb = min(int(T[i + a, j + c]) for a in (-1, 0, 1) for c in (-1, 0, 1) if (i + a, j + c) in disk)
+        wt = min(int(bf[i, j]), nb + WALL_H)
+        if wt - nb >= 2: wall[(i, j)] = (nb, wt)
+        T[i, j] = wt
+    for (i, j), (lo_, wt) in wall.items():
+        x, z = j + gr["x1"], i + gr["z1"]
+        for y in range(lo_ + 1, wt + 1): b.set(x, y, z, "minecraft:mossy_cobblestone" if hsh(x, y, z, 3709) < 0.4 else "minecraft:cobblestone")
+    ring = set(wall) | set(disk)
+    for d in range(1, 4):                                 # 1:1 cuts behind the wall (fills down where the ground is lower)
+        for (i, j) in sorted({(i + a, j + c) for (i, j) in ring for a in (-1, 0, 1) for c in (-1, 0, 1)} - ring):
+            if not (0 <= i < T.shape[0] and 0 <= j < T.shape[1]) or j + gr["x1"] >= mi["r"][0] or T[i, j] != bf[i, j]: continue
+            if max(abs(i - ix(gr, ccx, ccz)[0]), abs(j - ix(gr, ccx, ccz)[1])) > 10: continue
+            nb = [int(T[i + a, j + c]) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (i + a, j + c) in ring]
             if not nb: continue
-            if bf[i, j] > min(nb) + 1 and T[i, j] > min(nb) + 1: T[i, j] = min(nb) + 1          # cut: 1:1 up to the natural ground
-            elif bf[i, j] < max(nb) - 1 and T[i, j] < max(nb) - 1: T[i, j] = max(nb) - 1   # fill: 1:1 down
+            if bf[i, j] > max(nb) + 1: T[i, j] = max(max(nb) + 1, int(bf[i, j]) - 3)
+            elif bf[i, j] < min(nb) - 1: T[i, j] = min(min(nb) - 1, int(bf[i, j]) + 3)
+        ring |= {(int(i), int(j)) for (i, j) in zip(*np.nonzero(T != bf))}
     circle_cells = {(j + gr["x1"], i + gr["z1"]) for (i, j) in disk}
     # the miller's house: a furnace in the back corner; the floorboard before it (the father's hiding place); Ivar's place
     r = mi["r"]; L = mi["L"]
@@ -213,8 +232,9 @@ def wolf_build(sp, meta):
     import r1
     plot = [p for p in r1.read_plots() if p["id"] == "heather"][0]
     cand = []
-    for x in range(cx + 6, box[2] - 2):
-        for z in range(box[1] + 2, box[3] - 2):
+    b0 = sp["box"]                                        # the box of T-037 (the path of T-037b widened the step's box)
+    for x in range(cx + 6, b0[2] - 2):
+        for z in range(b0[1] + 2, b0[3] - 2):
             if float(r1.plot_dist(plot, np.array(x), np.array(z))) - plot["m"] > -3: continue
             if gr["bwat"][ix(gr, x, z)] != NONE: continue
             dl = math.hypot(x - cx, z - cz); dbt = math.hypot(x - bait[0], z - bait[1])
@@ -226,10 +246,21 @@ def wolf_build(sp, meta):
         pick.append((c[0], int(T[ix(gr, c[0], c[1])]) + 1, c[1]))
     alt = min(cand, key=lambda q: (abs(q[2] - 180), q[0], q[1])); alt = (alt[0], int(T[ix(gr, alt[0], alt[1])]) + 1, alt[1])
     yb = int(T[ix(gr, *bait)]) + 1; yc = disk[ix(gr, *circle)] / 2          # the feet in the circle (a half block on a slab)
-    # what changed: the burrow's mound, the way, the plants over them
+    # T-037b, 1: the path from the street of Heather to the cell west of the bait (the way to the burrow and to the circle starts there)
+    import contracts_mill_path as MP
+    taken = {(int(j) + gr["x1"], int(i) + gr["z1"]) for (i, j) in zip(*np.nonzero(T != bf))} | set(mound) | circle_cells | \
+            {(j + gr["x1"], i + gr["z1"]) for (i, j) in way_cells}
+    goal = (bait[0] - 2, bait[1]); taken.discard(goal)
+    tp = MP.plan(gr, he, goal, feet[ix(gr, *bait)] - 2, taken)
+    T[:], pchg = MP.relief(gr, T, tp)
+    MP.blocks(b, gr, T, tp, hsh, 4)
+    path_cols = set(tp["surf"])
+    for (x, z) in path_cols: pchg[ix(gr, x, z)] = True
+    # what changed: the burrow's mound, the way, the path, the plants over them
     mask = (T != bf)
+    for (x, z) in path_cols: mask[ix(gr, x, z)] = True
     for (x, z) in mound: mask[ix(gr, x, z)] = True
-    cols = {(x, z) for (x, z) in mound} | {(j + gr["x1"], i + gr["z1"]) for (i, j) in way_cells} | circle_cells
+    cols = {(x, z) for (x, z) in mound} | {(j + gr["x1"], i + gr["z1"]) for (i, j) in way_cells} | circle_cells | path_cols
     ntr = clear_trees(b, gr, T, cols, box)
     clear_above(b, gr, T, mask)
     # clue points (feet): 1 the fence of the garden by the mill, 2 the way south of the mill, 3 before the miller's house, 4 the burrow
@@ -242,7 +273,10 @@ def wolf_build(sp, meta):
                         bait=[bait[0], yb, bait[1]], circle=[circle[0], yc, circle[1]], froms=[list(p) for p in pick], alt=list(alt),
                         furnace=list(furnace), cache=list(cache), ivar_home=list(ivar_home), house=r, door=mi["door"], bar=mi["bar"], L=L,
                         clues=clues, trees_removed=ntr, way=[[j + gr["x1"], i + gr["z1"], feet[(i, j)]] for lane in lanes for (i, j) in lane[:1]],
-                        lair_bait=sp["lair_bait"], lair_circle=sp["lair_circle"])
+                        lair_bait=sp["lair_bait"], lair_circle=sp["lair_circle"],
+                        mill_path=dict(start=tp["start"], length=len(tp["path"]), steps=tp["steps"], junction=[list(q) for q in tp["junction"]],
+                                       path=[list(p) for p in tp["path"]], surf=[[x, z, v] for (x, z), v in sorted(tp["surf"].items())],
+                                       cut=int((T - bf)[pchg].min()) if pchg.any() else 0, fill=int((T - bf)[pchg].max()) if pchg.any() else 0))
     meta["wolf"]["deco"] = [dict(kind="bone", x=bx1 + 2.3, y=F + 1.07, z=bz1 + 0.6, yaw=30), dict(kind="bone", x=bx1 + 1.4, y=F + 1.07, z=bz2 + 0.5, yaw=-70),
                             dict(kind="bread", x=bx1 + 2.5, y=F + 1.1, z=bz2 + 0.3, yaw=110), dict(kind="skull_bone", x=bx2 + 0.6, y=F + 1.1, z=bz1 + 1.6, yaw=200)]
     meta["wolf"]["ring_home"] = [bx1 + 1.5, F + 2.35, cz + 0.5]
