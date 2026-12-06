@@ -111,4 +111,4 @@
 
 ## Архив
 
-АРХИВ.
+Мир этой ветки (`redo contracts` над архивом main bbda799) упакован (`save final`, 163,5 МБ). `world_cache.py push` берёт только миры коммитов main — архив выкладывается после слияния PR: `fetch` → `redo contracts` → `save final` → `push` (с проверкой `places_gen.sh --check`). `status` до слияния показывает режим `gen` из-за правки `tools/build/places_gen.sh` (строка `r1_contracts`) — после выкладки архива под main это уйдёт.
