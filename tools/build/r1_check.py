@@ -14,7 +14,7 @@ ROOT = r1.ROOT
 args = sys.argv[1:]; path = args[0] if args and args[0].endswith(".bin") else os.path.join(ROOT, "server/build/r1/after.bin")
 what = [a for a in args if not a.endswith(".bin")] or ["wall", "seam", "plots", "water"]
 BUILT = {"weepers", "maze", "garden", "fens", "cemetery", "lodge", "castle", "grove", "heather", "dragon_ridge", "spiders", "mines", "ogre_den", "grotto", "poplar_sword", "watchtower",
-         "camp_1", "camp_2", "camp_3", "trace_1", "trace_2", "trace_3", "trace_4", "trace_5", "mill"}      # places built by their own tools (T-023+): not natural any more, checked by `places`
+         "camp_1", "camp_2", "camp_3", "trace_1", "trace_2", "trace_3", "trace_4", "trace_5", "mill", "leshy"}      # places built by their own tools (T-023+): not natural any more, checked by `places`
 if what[:1] == ["places"]:
     W0 = r1.World(); bad = False
     for pid in what[1:] or ["weepers"]:
@@ -34,6 +34,14 @@ if what[:1] == ["places"]:
                 import json
                 for (x, z) in json.load(open(mp)).get("cells", []):
                     if pre.x0 <= x < pre.x0 + pre.w and pre.z0 <= z < pre.z0 + pre.h: outside[z - pre.z0, x - pre.x0] = False
+        import json
+        for i_ in ids:                                # T-037: a place with no line in r1_plots.txt (the Leshy's glade): its <id>_place.json only
+            mp = os.path.join(r1.OUT, f"{i_}_place.json")
+            if any(q["id"] == i_ for q in W0.plots) or not os.path.exists(mp): continue
+            r_ = json.load(open(mp)); x1, z1, x2, z2 = r_["rect"]; m_ = r_["margin"]
+            outside &= ~((X >= x1 - m_) & (X <= x2 + m_) & (Z >= z1 - m_) & (Z <= z2 + m_))
+            for (x, z) in r_.get("cells", []):
+                if pre.x0 <= x < pre.x0 + pre.w and pre.z0 <= z < pre.z0 + pre.h: outside[z - pre.z0, x - pre.x0] = False
         deco_p = os.path.join(r1.OUT, f"{pid}_deco.json")      # T-034: decoration on the ground outside the place (the chain of bones)
         deco = np.zeros(X.shape, bool)
         if os.path.exists(deco_p):

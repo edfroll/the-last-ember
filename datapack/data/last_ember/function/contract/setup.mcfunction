@@ -6,6 +6,8 @@ scoreboard objectives add le.cdmg dummy
 scoreboard objectives add le.cnum dummy
 scoreboard objectives add le.cslot dummy
 scoreboard objectives add le.cwk dummy
+scoreboard objectives add le.civ dummy
+scoreboard objectives add le.civwin dummy
 scoreboard objectives add le.ctake trigger
 scoreboard objectives add le.choice trigger
 scoreboard players set #64 le.ct 64

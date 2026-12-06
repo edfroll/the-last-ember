@@ -1,0 +1,76 @@
+{
+ "wolf": {
+  "burrow": [
+   116,
+   -484,
+   118,
+   -482
+  ],
+  "bait": [
+   98,
+   -477
+  ],
+  "circle": [
+   96,
+   -490
+  ],
+  "lair_bait": 19.9,
+  "lair_circle": 22.1,
+  "candidates": 36,
+  "box": [
+   86,
+   -512,
+   146,
+   -455
+  ]
+ },
+ "leshy": {
+  "rect": [
+   -312,
+   -26,
+   -293,
+   -7
+  ],
+  "L": 88,
+  "work": [
+   1,
+   251
+  ],
+  "slope": 0.058,
+  "dist": 140.4,
+  "angle": 32.8,
+  "place": [
+   "poplar_sword",
+   52.8
+  ],
+  "bonfire": 111.4,
+  "trail": 42.0,
+  "candidates": 1030,
+  "sector": 4299,
+  "trail_cell": [
+   -354,
+   -17
+  ]
+ },
+ "womb": {
+  "pool": [
+   -350,
+   312,
+   -343,
+   319
+  ],
+  "W": 134,
+  "trees": 27,
+  "water_cells": 12,
+  "deck_dist": 4,
+  "main_dist": 14.0,
+  "candidates": 6,
+  "box": [
+   -380,
+   282,
+   -313,
+   349
+  ]
+ },
+ "key": "aab64b4d83e45423c5b70d2fc8c825703ba12bb5"
+}

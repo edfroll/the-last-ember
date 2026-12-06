@@ -1,0 +1,38 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:rotten_flesh",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:custom_data": {
+         "le_keep": 1,
+         "le_citem": "r1_remains"
+        },
+        "minecraft:item_name": {
+         "text": "Останки из камышей",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:max_stack_size": 1,
+        "minecraft:lore": [
+         {
+          "text": "Утроба выйдет на этот запах.",
+          "color": "gray",
+          "italic": false
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

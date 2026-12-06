@@ -1,0 +1,6 @@
+# generated: every second while r1_womb is taken (state 2..4)
+execute if score #r1_womb_g le.ct matches 1.. run scoreboard players remove #r1_womb_g le.ct 1
+execute if score #r1_womb_s le.ct matches 3 if score #r1_womb_m le.ct matches 0 if score #r1_womb_w le.ct matches 0 in minecraft:overworld positioned -346 131 315 if score #online le.ct matches 2.. if score #r1_womb_sb le.ct matches 1 if entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run function last_ember:contract/gen/warn_start_r1_womb
+execute if score #r1_womb_w le.ct matches 1.. run function last_ember:contract/gen/warn_r1_womb
+scoreboard players set #r1_womb_sb le.ct 0
+execute if score #r1_womb_m le.ct matches 1 as @e[tag=le.ct_r1_womb,tag=le.cmain,limit=1] at @s run function last_ember:contract/gen/alive_r1_womb
