@@ -110,7 +110,7 @@ for k, i in items.items():   # quest items (the bait of the second branch, the t
 # ------------------------------------------------------------------ init, the cell index
 init = ["# generated: the state of every contract (kept over reloads) and the cells of the index"]
 for c in contracts.values():
-    for k in ("s", "m", "w", "cl", "ca", "cb", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "t1", "t2", "dr", "lc", "sb"):
+    for k in ("s", "m", "w", "cl", "ca", "cb", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "t1", "t2", "dr", "lc", "sb", "mg"):
         init.append("execute unless score %s matches -2147483648..2147483647 run scoreboard players set %s 0" % (S(c, k), S(c, k)))
     init.append("execute unless data storage last_ember:contracts c.%s run data modify storage last_ember:contracts c.%s set value {s:0,n:0,got:0,parts:[],title:%s}" % (c["id"], c["id"], J(c["title"])))
     init.append("execute if score %s matches 0 run scoreboard players set %s 1" % (S(c, "cl"), S(c, "cl")))
@@ -330,7 +330,12 @@ for c in contracts.values():
     w("nr_" + i, ["# generated: the clues of %s for a player who crouches (rangers standing): #ch 1 crouching, 2 ranger" % i] + rd_)
     w("near_" + i, head + ["execute if score #ch le.ct matches 1.. run function last_ember:contract/gen/nr_" + i] + rest)
     # --- every second
-    sl = ["# generated: every second while %s is taken (state 2..4)" % i, "execute if score %s matches 1.. run scoreboard players remove %s 1" % (S(c, "g"), S(c, "g"))]
+    sl = ["# generated: every second while %s is taken (state 2..4)" % i, "execute if score %s matches 1.. run scoreboard players remove %s 1" % (S(c, "g"), S(c, "g")),
+          # T-037: a monster of another generation (left in a chunk that was not loaded when the contract was reset) goes
+          # (one without a generation, from before T-037, takes the current one)
+          "scoreboard players operation @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] le.cmg = %s" % (i, S(c, "mg")),
+          "tag @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] add le.cmgs" % i,
+          "execute as @e[tag=le.ct_%s,tag=le.cmain] unless score @s le.cmg = %s run function last_ember:contract/m/vanish" % (i, S(c, "mg"))]
     alive = "if score %s matches 1 " % S(c, "m")
     wait_duo = "if score #online le.ct matches 2.. " if c["duo"] else ""
     if rule == "lair":
@@ -392,7 +397,10 @@ for c in contracts.values():
     kp = "{id:\"%s\",n:%d,hp:%d,max:%d,hpm:%d,dmg:%d,arm:%d}" % (i, n, hp, 500 + hp, 500 + hp - 8, dmg, arm)
     w("spawn_" + i, ["# generated: the monster of %s at this place (lair: it waits dormant; others: it appears)" % i,
                      "scoreboard players set %s 1" % S(c, "m"), "scoreboard players set %s 0" % S(c, "w"), "scoreboard players set %s 0" % S(c, "hf"),
+                     "scoreboard players add %s 1" % S(c, "mg"),
                      "function last_ember:contract/k/%s/spawn %s" % (kd, kp),
+                     "scoreboard players operation @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] le.cmg = %s" % (i, S(c, "mg")),
+                     "tag @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] add le.cmgs" % i,
                      ("execute as %s run scoreboard players set @s le.ls 0" % ME) if rule == "lair" else ("execute if score %s matches 3 run function last_ember:contract/gen/fight_%s" % (st, i)),
                      "execute as %s at @s run rotate @s facing entity @p[gamemode=!spectator] feet" % ME])
     w("return_" + i, ["# generated: everyone is far away (or it is day / the second player left): the monster of %s goes back; nothing of the contract is reset" % i,

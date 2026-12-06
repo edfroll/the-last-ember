@@ -381,7 +381,7 @@ def t_lost():
         g = tc.num(R(f"data get storage last_ember:contracts gen.{key}"))
         R(f'give Cam2 minecraft:gold_nugget[minecraft:custom_data={{le_keep:1b,le_citem:"{key}",gen:{int(g) - 1}}}] 1')
         time.sleep(1.5); chk(f"{key}: an old generation's copy is removed", citem("Cam2", key) == 0)
-        tgt = (home[0], home[1] + 0.1, home[2]); frm = (home[0] - 1.5, int(home[1]) if key == "r1_remains" else WO["F"] + 1, home[2])
+        tgt = (home[0], home[1] + 0.1, home[2]); frm = (home[0] + 1.5, int(home[1]), home[2]) if key == "r1_remains" else (home[0] - 1.5, WO["F"] + 1, home[2])   # (west of the remains the bank is a block higher)
         tpp("Cam", *frm); tpp("Cam2", frm[0], frm[1], frm[2] + 1.5)          # (the home is shown to players within 48)
         R(f"clear Cam *[minecraft:custom_data~{{le_citem:\"{key}\"}}]"); time.sleep(2.5)
         chk(f"{key}: lost (none in play): back home (#i 2, shown there)", sc(f"#i_{key}") == 2 and count(f"@e[type=minecraft:item_display,tag=le.cid_{key}]") == 1, (sc(f"#i_{key}"), count(f"@e[tag=le.cid_{key}]")))
@@ -437,15 +437,24 @@ def t_restart():
     fl(WBOX)
     if sc("#ivar") == 0: R("function last_ember:contract/r1/gen/wolf_cured"); time.sleep(1.5)      # Ivar by the circle (as after a cure)
     st0 = {k: S(k, "s") for k in IDS.values()}; iv0 = sc("#ivar"); house0 = sc("#house")
+    print("   before: mains", {k: count(f"@e[tag=le.ct_{k},tag=le.cmain]") for k in IDS.values()})
     tm.restart(); stage()
     for b in (WBOX, LBOX, MBOX): fl(b)
     time.sleep(6)
     chk("the states kept", {k: S(k, "s") for k in IDS.values()} == st0, ({k: S(k, "s") for k in IDS.values()}, st0))
     for k in IDS.values():
-        n = count(f"@e[tag=le.ct_{k},tag=le.cmain]"); chk(f"{k}: no double ({n} main)", n <= 1, n)
-    chk("Ivar and the house kept", sc("#ivar") == iv0 and sc("#house") == house0 and (iv0 == 0 or wait(lambda: count("@e[type=minecraft:villager,tag=le.civar]") == 1, 6)),
+        n = count(f"@e[tag=le.ct_{k},tag=le.cmain]"); chk(f"{k}: no double ({n} main)", n <= 1, (n, R(f"execute as @e[tag=le.ct_{k},tag=le.cmain] run data get entity @s Pos")))
+    # (Ivar by the circle with nobody within 16 goes into the house: #ivar 1 -> 2 is right)
+    chk("Ivar and the house kept", (sc("#ivar") == iv0 or (iv0, sc("#ivar")) == (1, 2)) and sc("#house") == house0 and (iv0 == 0 or wait(lambda: count("@e[type=minecraft:villager,tag=le.civar]") == 1, 6)),
         (sc("#ivar"), iv0, count("@e[tag=le.civar]")))
     R("function last_ember:contract/r1/gen/reset")
+    # a monster of an older generation (left in a chunk not loaded at the reset): it goes when the contract runs again
+    reset("r1_leshy"); take_all(); fl(LBOX); tpp("Cam", *c(LE["clues"][-1])); tpp("Cam2", *c(LE["clues"][-1]))
+    wait(lambda: count("@e[tag=le.ct_r1_leshy,tag=le.cmain]") == 1, 8)
+    R(f"execute as {ME('r1_leshy')} run scoreboard players remove @s le.cmg 1"); R("scoreboard players set #r1_leshy_m le.ct 0")
+    ok = wait(lambda: count("@e[tag=le.ct_r1_leshy,tag=le.cmain]") == 1 and int((re.search(r"has (-?\d+)", R("execute as " + ME("r1_leshy") + " run scoreboard players get @s le.cmg")) or [0, -1])[1]) == sc("#r1_leshy_mg"), 8)
+    chk("a monster of an older generation goes, one of the new is there", ok, (count("@e[tag=le.ct_r1_leshy,tag=le.cmain]"), sc("#r1_leshy_mg")))
+    reset()
 
 
 def prof(sec=10):
