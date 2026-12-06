@@ -278,6 +278,31 @@ def t_wolf_kill():
     R("time set 6000")
 
 
+def t_reward():
+    """at the board after the kill: each participant his own reward by a real click (give/loot), +5 levels, the trophy only to the last
+    hitter, state 6 when all took theirs, the head on the shelf; a second click nothing; after a cure only the levels"""
+    print("[reward: at the board after the kill and after the cure]")
+    def claim(p):
+        R(f"xp set {p} 0 levels"); R(f"xp set {p} 0 points"); tpp(p, -57.5, 102, 20.5)
+        n0 = sc("#clicks"); click(p, BOARD[1], (-57.5, 102, 20.5), done=lambda: sc("#clicks") > n0); time.sleep(1.0)
+        r = (len(re.findall(r'id: "', inv(p))), int((re.search(r"has (\d+)", R(f"xp query {p} levels")) or [0, -1])[1]), items(p, "*", '[minecraft:custom_data~{le_trophy:"r1"}]'))
+        tc.act(p, "!sneak_off"); away(p); return r                  # (the window closed; out of the other's line of sight)
+    stage(); R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0")
+    t_wolf_kill(); stage()                           # (stage clears the inventories)
+    for p in ("Cam", "Cam2"): R(f"execute as {p} run function last_ember:contract/gen/part_r1_wolf")
+    a = claim("Cam"); b = claim("Cam2"); time.sleep(0.6)
+    chk(f"Cam (a participant): the reward ({a[0]} stacks), 5 levels, no trophy (not the last hitter)", a[0] >= 1 and a[1] == 5 and a[2] == 0, a)
+    chk(f"Cam2 (the last hitter): the reward ({b[0]} stacks), 5 levels, the trophy", b[0] >= 2 and b[1] == 5 and b[2] >= 1, b)
+    chk("both took theirs: state 6, the head on the shelf", S("r1_wolf", "s") == 6 and count("@e[type=minecraft:item_display,tag=le.chead]") == 1,
+        (S("r1_wolf", "s"), count("@e[tag=le.chead]")))
+    stage(); c2 = claim("Cam"); chk("a second click: nothing", c2[0] == 0 and c2[1] == 0, c2)
+    # the cure: only the levels at the board (the hiding place in the house is the reward)
+    stage(); reset("r1_wolf"); take_all(); R("execute as Cam run function last_ember:contract/gen/part_r1_wolf")
+    R("scoreboard players set #r1_wolf_cu le.ct 1"); R('function last_ember:contract/state {id:"r1_wolf",s:5}')
+    d = claim("Cam"); chk(f"after the cure: 5 levels and nothing else ({d})", d[0] == 0 and d[1] == 5, d)
+    R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0"); reset("r1_wolf")
+
+
 # ------------------------------------------------------------------ the leshy
 def t_leshy():
     print("[leshy: the trail from the T-022 trail, the tree in its glade]"); stage(); fl(LBOX); reset("r1_leshy"); take_all(); away("Cam2")
@@ -484,7 +509,7 @@ def t_perf():
 
 
 if __name__ == "__main__":
-    ALL = ["build", "board", "wolf_trail", "wolf_day", "wolf_bait", "wolf_cure", "ivar", "cache", "wolf_kill", "leshy", "leshy_back", "leshy_twin",
+    ALL = ["build", "board", "wolf_trail", "wolf_day", "wolf_bait", "wolf_cure", "ivar", "cache", "wolf_kill", "reward", "leshy", "leshy_back", "leshy_twin",
            "womb", "womb_bait", "womb_land", "lost", "leash", "restart", "perf"]
     want = [a for a in sys.argv[1:] if not a.startswith("--")] or ALL
     R("gamerule send_command_feedback false")
