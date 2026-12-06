@@ -1,11 +1,14 @@
 # T-020: called from last_ember:load. Contracts on monsters: boards, the trail of clues, the monster of a contract, rituals, twins, choices (contract/gen/* from tools/gen_contracts.py)
 scoreboard objectives add le.ct dummy
+scoreboard objectives add le.cmg dummy
 scoreboard objectives add le.cpn dummy
 scoreboard objectives add le.chp dummy
 scoreboard objectives add le.cdmg dummy
 scoreboard objectives add le.cnum dummy
 scoreboard objectives add le.cslot dummy
 scoreboard objectives add le.cwk dummy
+scoreboard objectives add le.civ dummy
+scoreboard objectives add le.civwin dummy
 scoreboard objectives add le.ctake trigger
 scoreboard objectives add le.choice trigger
 scoreboard players set #64 le.ct 64

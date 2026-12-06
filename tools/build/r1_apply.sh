@@ -81,6 +81,10 @@ tools/build/landmarks_step.sh
 # only inside their places + seams: the search of HQ T-036, 1 may move a camp or a trace off its card's point, bands_plan; scans
 # <site>_pre.bin, one per box)
 tools/build/bands_step.sh
+# T-037: the lairs of the R1 contracts (only inside their places + seams: the wolf's burrow under the oak east of the mill of Heather and
+# the hiding place in the miller's house; the glade of the Leshy east of the Grove and its trail of clues; the pool of the womb in the
+# Fens with its bank and reeds; scans wolf_pre.bin, leshy_pre.bin, womb_pre.bin)
+tools/build/contracts_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p      # not head -1: it closed the pipe, SIGPIPE + pipefail stopped the step (exit 141)
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

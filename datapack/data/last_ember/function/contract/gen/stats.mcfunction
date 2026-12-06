@@ -1,2 +1,5 @@
 # generated: the states of all contracts
 tellraw @s {"text": "Заказы: состояние 0 не виден, 1 на доске, 2 взят, 3 след пройден, 4 чудовище, 5 выполнен, 6 награда выдана", "color": "gold"}
+tellraw @s [{"text": "r1_wolf: состояние ", "color": "white"},{"score":{"name":"#r1_wolf_s","objective":"le.ct"}},{"text": " улика ", "color": "gray"},{"score":{"name":"#r1_wolf_cl","objective":"le.ct"}},{"text": " чудовище ", "color": "gray"},{"score":{"name":"#r1_wolf_m","objective":"le.ct"}}]
+tellraw @s [{"text": "r1_leshy: состояние ", "color": "white"},{"score":{"name":"#r1_leshy_s","objective":"le.ct"}},{"text": " улика ", "color": "gray"},{"score":{"name":"#r1_leshy_cl","objective":"le.ct"}},{"text": " чудовище ", "color": "gray"},{"score":{"name":"#r1_leshy_m","objective":"le.ct"}}]
+tellraw @s [{"text": "r1_womb: состояние ", "color": "white"},{"score":{"name":"#r1_womb_s","objective":"le.ct"}},{"text": " улика ", "color": "gray"},{"score":{"name":"#r1_womb_cl","objective":"le.ct"}},{"text": " чудовище ", "color": "gray"},{"score":{"name":"#r1_womb_m","objective":"le.ct"}}]

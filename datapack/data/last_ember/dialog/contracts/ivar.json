@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Ивар",
+  "color": "gold",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Я помню только лес. И мамин голос — где-то очень далеко… Спасибо вам. Отец прятал муку и деньги под половицей у печи — берите, ему уже не нужно. И вот что ещё. В овраге между лабиринтом и Кругом стоит старая отцова мельница, водяная. Её давно бросили. Но прошлой весной я видел там свет.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

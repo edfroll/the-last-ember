@@ -1,7 +1,8 @@
 """Walkability check for a built piece: BFS over standing positions (4-neighbour moves, no jumps: step-up <= 0.5 block,
 or +1 onto a stair block entered from its low side). Usage: from walkcheck import reach; reach(b, start, goal_pred, box)"""
 import math
-PASS = ("air", "ladder", "potted", "candle", "carpet", "torch", "rail", "button", "pressure_plate", "sign", "flower", "short_grass")
+PASS = ("air", "ladder", "potted", "candle", "carpet", "torch", "rail", "button", "pressure_plate", "sign", "flower", "short_grass",
+        "leaf_litter", "tall_grass", "fern", "dead_bush")      # (T-037: the plants without collision on natural ground)
 def kind(s):
     if s is None: return "air"
     n = s.replace("minecraft:", "")

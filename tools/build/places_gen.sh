@@ -41,6 +41,7 @@ py tools/build/r1_mines.py;      gen gen_zones gen_loot gen_traders
 py tools/build/r1_ogre.py;       gen gen_zones gen_seer gen_loot
 py tools/build/r1_landmarks.py;  gen gen_zones gen_seer
 py tools/build/r1_bands.py;      gen gen_zones gen_seer gen_loot
+py tools/build/r1_contracts.py;  gen gen_contracts gen_zones gen_seer
 echo "== check_gen" >> $LOG; tools/check_gen.sh >> $LOG 2>&1 || true    # the rest of the chain (its own verdict is the state below)
 if [ -n "$BK" ]; then rm -rf server/build/r1 && mv "$BK/r1" server/build/r1 && rmdir "$BK"; fi
 after=$(state)

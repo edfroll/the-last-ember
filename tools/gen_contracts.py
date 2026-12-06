@@ -56,7 +56,8 @@ for src in srcs:
             elif kind == "choice":
                 ch = dict(id=f[1], q=f[2], **kv(f[3:])); ch["n"] = len(choices) + 1; choices[ch["id"]] = ch
             elif kind == "item":
-                items[f[1]] = dict(key=f[1], id=f[2], name=f[3], lore=f[4] if len(f) > 4 else "")
+                lore = f[4] if len(f) > 4 and "=" not in f[4] else ""
+                items[f[1]] = dict(key=f[1], id=f[2], name=f[3], lore=lore, **kv([x for x in f[4:] if "=" in x and not (x == lore)]))
             else: raise ValueError("unknown line")
         except Exception as e: raise SystemExit(f"{src}:{ln}: {e}")
 for c in contracts.values():
@@ -75,6 +76,10 @@ for c in contracts.values():
     if c["split"] and not c["main"]: raise SystemExit(c["id"] + ": branches need a main trail to the fork")
 
 def S(c, k): return "#%s_%s le.ct" % (c["id"], k)
+def give_item(key):
+    """a quest item to @s: with a home (T-037: the generation, the loss) through its own function, else its loot table (give/loot)"""
+    if items.get(key, {}).get("home"): return "function last_ember:contract/gen/item_%s" % key
+    return "execute at @s run function last_ember:give/loot {table:\"last_ember:contract/item_%s\",need:1}" % key
 def IN(c): return "execute in minecraft:%s " % c["dim"]
 def xyz(p): return " ".join(str(v) for v in p)
 
@@ -105,7 +110,7 @@ for k, i in items.items():   # quest items (the bait of the second branch, the t
 # ------------------------------------------------------------------ init, the cell index
 init = ["# generated: the state of every contract (kept over reloads) and the cells of the index"]
 for c in contracts.values():
-    for k in ("s", "m", "w", "cl", "ca", "cb", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "t1", "t2", "dr", "lc", "sb"):
+    for k in ("s", "m", "w", "cl", "ca", "cb", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "t1", "t2", "dr", "lc", "sb", "mg"):
         init.append("execute unless score %s matches -2147483648..2147483647 run scoreboard players set %s 0" % (S(c, k), S(c, k)))
     init.append("execute unless data storage last_ember:contracts c.%s run data modify storage last_ember:contracts c.%s set value {s:0,n:0,got:0,parts:[],title:%s}" % (c["id"], c["id"], J(c["title"])))
     init.append("execute if score %s matches 0 run scoreboard players set %s 1" % (S(c, "cl"), S(c, "cl")))
@@ -288,7 +293,7 @@ for c in contracts.values():
                             % (S(c, "cl"), nm + 1, S(c, "d" + b), S(c, "c" + b), j, S(c, "o" + b), k["x"], k["y"], k["z"], i, b))
             w("steal_%s_%s" % (i, b), ["# generated: the player takes over the branch %s of %s" % (b, i), "scoreboard players operation %s = @s le.cpn" % S(c, "o" + b),
                                        "title @s actionbar %s" % J(tx("Ты перехватил след", "gold"))])
-            give = ["loot give @s loot last_ember:contract/item_%s" % c["give_" + b]] if c.get("give_" + b) else []
+            give = [give_item(c["give_" + b])] if c.get("give_" + b) else []
             tend[b] = ["# generated: the end of the branch %s of %s" % (b, i), "scoreboard players set %s 1" % S(c, "d" + b), "scoreboard players set %s 0" % S(c, "o" + b)] + give + \
                       ["execute if score %s matches 1 if score %s matches 1 run function last_ember:contract/gen/trail_done_%s" % (S(c, "da"), S(c, "db"), i) if c["br"]["a"] and c["br"]["b"]
                        else "function last_ember:contract/gen/trail_done_%s" % i]
@@ -296,7 +301,7 @@ for c in contracts.values():
         if not c["br"]["b"]: init.append("scoreboard players set %s 1" % S(c, "db"))
     else:
         tend["m"].append("function last_ember:contract/gen/trail_done_%s" % i)
-    if c.get("give_m"): tend["m"].insert(1, "loot give @s loot last_ember:contract/item_%s" % c["give_m"])
+    if c.get("give_m"): tend["m"].insert(1, give_item(c["give_m"]))
     for k, v in tend.items(): w("tend_%s_%s" % (i, k), v)
     w("trail_done_" + i, ["# generated: the whole trail of %s is read" % i, "execute if score %s matches 2 run scoreboard players set %s 3" % (st, st),
                           "execute if score %s matches 3 run function last_ember:contract/gen/set_%s" % (st, i)])
@@ -325,7 +330,12 @@ for c in contracts.values():
     w("nr_" + i, ["# generated: the clues of %s for a player who crouches (rangers standing): #ch 1 crouching, 2 ranger" % i] + rd_)
     w("near_" + i, head + ["execute if score #ch le.ct matches 1.. run function last_ember:contract/gen/nr_" + i] + rest)
     # --- every second
-    sl = ["# generated: every second while %s is taken (state 2..4)" % i, "execute if score %s matches 1.. run scoreboard players remove %s 1" % (S(c, "g"), S(c, "g"))]
+    sl = ["# generated: every second while %s is taken (state 2..4)" % i, "execute if score %s matches 1.. run scoreboard players remove %s 1" % (S(c, "g"), S(c, "g")),
+          # T-037: a monster of another generation (left in a chunk that was not loaded when the contract was reset) goes
+          # (one without a generation, from before T-037, takes the current one)
+          "scoreboard players operation @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] le.cmg = %s" % (i, S(c, "mg")),
+          "tag @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] add le.cmgs" % i,
+          "execute as @e[tag=le.ct_%s,tag=le.cmain] unless score @s le.cmg = %s run function last_ember:contract/m/vanish" % (i, S(c, "mg"))]
     alive = "if score %s matches 1 " % S(c, "m")
     wait_duo = "if score #online le.ct matches 2.. " if c["duo"] else ""
     if rule == "lair":
@@ -353,6 +363,9 @@ for c in contracts.values():
         w("warn_" + i, wl)
         # the arrival: the first point not closer than 16 to any player and out of sight of all of them; else wait; after 15 s the spare one
         ar = ["# generated: the monster of %s arrives (the warning is over)" % i, "scoreboard players set %s 1" % S(c, "w"), "scoreboard players add %s 1" % S(c, "wt")]
+        if c.get("rise") == "1":                         # T-037: it lives in the water there: it rises in sight, by the players
+            fx, fy, fz = c["from"][0]
+            ar.append("%spositioned %d %d %d run return run function last_ember:contract/gen/spawn_%s" % (I, fx, fy, fz, i))
         for fx, fy, fz in c["from"]:
             ar.append("%spositioned %d %d %d unless entity @a[gamemode=!spectator,distance=..16] unless function last_ember:contract/seen run return run function last_ember:contract/gen/spawn_%s" % (I, fx, fy, fz, i))
         if "alt" in c:
@@ -384,7 +397,10 @@ for c in contracts.values():
     kp = "{id:\"%s\",n:%d,hp:%d,max:%d,hpm:%d,dmg:%d,arm:%d}" % (i, n, hp, 500 + hp, 500 + hp - 8, dmg, arm)
     w("spawn_" + i, ["# generated: the monster of %s at this place (lair: it waits dormant; others: it appears)" % i,
                      "scoreboard players set %s 1" % S(c, "m"), "scoreboard players set %s 0" % S(c, "w"), "scoreboard players set %s 0" % S(c, "hf"),
+                     "scoreboard players add %s 1" % S(c, "mg"),
                      "function last_ember:contract/k/%s/spawn %s" % (kd, kp),
+                     "scoreboard players operation @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] le.cmg = %s" % (i, S(c, "mg")),
+                     "tag @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] add le.cmgs" % i,
                      ("execute as %s run scoreboard players set @s le.ls 0" % ME) if rule == "lair" else ("execute if score %s matches 3 run function last_ember:contract/gen/fight_%s" % (st, i)),
                      "execute as %s at @s run rotate @s facing entity @p[gamemode=!spectator] feet" % ME])
     w("return_" + i, ["# generated: everyone is far away (or it is day / the second player left): the monster of %s goes back; nothing of the contract is reset" % i,
@@ -424,7 +440,7 @@ for c in contracts.values():
                     "execute as @a[gamemode=!spectator,gamemode=!creative,distance=..24] run function last_ember:contract/gen/part_%s" % i, "function last_ember:contract/gen/done_%s" % i])
     w("done_" + i, ["# generated: %s is done (killed or the curse lifted)" % i] + setst(5) +
       ["execute as @a[tag=le.cp_%s] run tellraw @s %s" % (i, J([tx("Заказ выполнен: ", "gold"), tx("«%s»" % c["title"], "white"), tx(". Награда ждёт у доски.", "gray")])),
-       "function last_ember:contract/gen/head_%s" % i])
+       "function last_ember:contract/gen/head_%s" % i] + ["function last_ember:contract/gen/igone_%s" % k for k, it_ in items.items() if it_.get("home") and it_.get("of") == i])
     hx = ["# generated: the head of the monster of %s on the trophy shelf of the board %s (the next free place)" % (i, b["id"]), "scoreboard players add #b_%s_hd le.ct 1" % b["id"]]
     for h, (x, y, z) in enumerate(b["heads"], 1):
         fn_, fx_, fz_, yaw = FACE[b.get("facing", "n")]
@@ -433,13 +449,11 @@ for c in contracts.values():
     w("head_" + i, hx)
     reg = c["region"]
     rw = ["# generated: as a participant of %s at a board: his own full reward, the trophy to the last hitter" % i, "tag @s add le.cr_%s" % i]
-    if c.get("cured_reward") or not c["rit"]:
-        rw.append("execute if score %s matches 0 run loot give @s loot %s" % (S(c, "cu"), c.get("reward", "last_ember:contract/reward_" + reg)))
-    else:
-        rw.append("execute if score %s matches 0 run loot give @s loot %s" % (S(c, "cu"), c.get("reward", "last_ember:contract/reward_" + reg)))
+    # T-037: give/loot (T-029): what does not fit lies at the feet (loot give lost it); a lifted curse pays only the experience here
+    rw.append("execute if score %s matches 0 at @s run function last_ember:give/loot {table:\"%s\",need:2}" % (S(c, "cu"), c.get("reward", "last_ember:contract/reward_" + reg)))
     rw += ["xp add @s %d levels" % XP[reg], "data modify storage last_ember:contracts cmp set from storage last_ember:contracts c.%s.last" % i,
            "execute if score %s matches 0 store success score #diff le.ct run data modify storage last_ember:contracts cmp set from entity @s UUID" % S(c, "cu"),
-           "execute if score %s matches 0 if score #diff le.ct matches 0 run loot give @s loot last_ember:contract/trophy_%s" % (S(c, "cu"), reg),
+           "execute if score %s matches 0 if score #diff le.ct matches 0 at @s run function last_ember:give/loot {table:\"last_ember:contract/trophy_%s\",need:1}" % (S(c, "cu"), reg),
            "tellraw @s %s" % J([tx(c.get("giver", "Заказчик"), "gray"), tx(": «Спасибо. Это ваше — по праву».", "white")]),
            "playsound minecraft:entity.player.levelup player @s ~ ~ ~ 0.6 1",
            "execute store result score #got le.ct run data get storage last_ember:contracts c.%s.got" % i, "scoreboard players add #got le.ct 1",
@@ -472,6 +486,12 @@ for c in contracts.values():
                        "scoreboard players set #incircle_%s le.ct 0" % i,
                        "execute if score %s matches ..0 run function last_ember:contract/gen/cure_%s" % (S(c, "rt"), i)])
         hum = R_.get("human", "Проклятый")
+        # T-037: the hiding place of the cured one's family (value of the region by economy.md, no trophy): loot_table/contract/cure_<id>
+        v_ = VALUE[c["region"]]
+        dump(os.path.join(LOOT, "cure_%s.json" % i), tbl([
+            {"rolls": 1, "entries": [it("iron_ingot", max(2, v_ // 3))]},
+            {"rolls": 1, "entries": [it("bread", 8)]},
+            {"rolls": 1, "entries": [dict(book(4 + v_, 8 + v_), weight=1), dict(it("experience_bottle", 3), weight=1)]}]))
         w("cure_" + i, ["# generated: as the monster of %s: the curse is lifted, it becomes a man" % i, "scoreboard players set %s 1" % S(c, "cu"), "scoreboard players set %s 0" % S(c, "rs"),
                         "scoreboard players set %s 2" % S(c, "m"),
                         "execute as @a[gamemode=!spectator,gamemode=!creative,distance=..24] run function last_ember:contract/gen/part_%s" % i,
@@ -561,10 +581,60 @@ for c in contracts.values():
       + (["scoreboard players set %s 1" % S(c, "da")] if c["split"] and not c["br"]["a"] else []) + (["scoreboard players set %s 1" % S(c, "db")] if c["split"] and not c["br"]["b"] else [])
       + ["tag @a remove le.cp_%s" % i, "tag @a remove le.cr_%s" % i, "tag @a remove le.drag_%s" % i,
          "data modify storage last_ember:contracts c.%s set value {s:0,n:0,got:0,parts:[],title:%s}" % (i, J(c["title"])),
-         "function last_ember:contract/gen/set_%s" % i])
+         "function last_ember:contract/gen/set_%s" % i]
+      + ["function last_ember:contract/gen/ireset_%s" % k for k, it_ in items.items() if it_.get("home") and it_.get("of") == i])
     stats.append("tellraw @s [%s,{\"score\":{\"name\":\"#%s_s\",\"objective\":\"le.ct\"}},%s,{\"score\":{\"name\":\"#%s_cl\",\"objective\":\"le.ct\"}},%s,{\"score\":{\"name\":\"#%s_m\",\"objective\":\"le.ct\"}}]"
                  % (J(tx(i + ": состояние ", "white")), i, J(tx(" улика ", "gray")), i, J(tx(" чудовище ", "gray")), i))
 
+# ------------------------------------------------------------------ T-037: quest items with a home (the place they come back to when lost)
+# #i_<key> le.ct: 0 not given yet, 1 carried (counted every second: none in the game and on the ground -> 2), 2 lying at home (an
+# item_display + an interaction: a click takes it), 3 gone for good (the contract `of` is done). The generation (storage last_ember:
+# contracts gen.<key>) is in the item's custom_data: copies of an older one go (fens/invalid, T-026) while the item is in play.
+pick = ["# generated: a click on the interaction of a quest item at its home (le.clicker on the player); #ck = the item"]
+for n_, (k, i_) in enumerate([(k, v) for k, v in items.items() if v.get("home")], 1):
+    hx_, hy_, hz_ = P3(i_["home"]); of = contracts[i_["of"]] if i_.get("of") in contracts else None
+    comp = 'minecraft:custom_data={le_keep:1b,le_citem:"%s",gen:$(gen)},minecraft:item_name=%s,minecraft:max_stack_size=1' % (k, J(tx(i_["name"], "gold", italic=False)))
+    if i_["lore"]: comp += ",minecraft:lore=[%s]" % J(tx(i_["lore"], italic=False))
+    init += ["execute unless score #i_%s le.ct matches 0.. run scoreboard players set #i_%s le.ct 0" % (k, k),
+             "execute unless data storage last_ember:contracts gen.%s run data modify storage last_ember:contracts gen.%s set value 1" % (k, k)]
+    tmp = ["data modify storage last_ember:contracts tmp set value {key:\"%s\"}" % k, "data modify storage last_ember:contracts tmp.gen set from storage last_ember:contracts gen.%s" % k]
+    w("item_" + k, ["# generated: the quest item %s to @s (its current generation); it is in play" % k] + tmp +
+      ["function last_ember:contract/gen/igive_%s with storage last_ember:contracts tmp" % k, "scoreboard players set #i_%s le.ct 1" % k,
+       "kill @e[type=minecraft:interaction,tag=le.cip_%s]" % k, "kill @e[type=minecraft:item_display,tag=le.cid_%s]" % k])
+    open(os.path.join(GEN, "igive_%s.mcfunction" % k), "w", encoding="utf-8").write("# generated: macro gen\n$give @s %s[%s] 1\n" % (i_["id"], comp))
+    w("igen_" + k, ["# generated: the next generation of %s: every copy in play goes" % k,
+                    "execute store result score #g le.ct run data get storage last_ember:contracts gen.%s" % k, "scoreboard players add #g le.ct 1",
+                    "execute store result storage last_ember:contracts gen.%s int 1 run scoreboard players get #g le.ct" % k] + tmp +
+      ["function last_ember:fens/invalid with storage last_ember:contracts tmp"])
+    w("ichk_" + k, ["# generated: every second: %s in play" % k] + tmp +
+      ["execute if score #i_%s le.ct matches 1..2 run function last_ember:fens/invalid with storage last_ember:contracts tmp" % k,
+       "execute if score #i_%s le.ct matches 1 run function last_ember:fens/count with storage last_ember:contracts tmp" % k,
+       "execute if score #i_%s le.ct matches 1 if score #c le.fn matches 0 run function last_ember:contract/gen/ilost_%s" % (k, k),
+       "execute positioned %d %d %d if entity @a[distance=..48] if loaded %d %d %d run function last_ember:contract/gen/ihome_%s" % (hx_, hy_, hz_, hx_, hy_, hz_, k)])
+    w("ilost_" + k, ["# generated: %s is lost (no copy in the game, none on the ground): back home, the next generation" % k,
+                     "scoreboard players set #i_%s le.ct 2" % k, "function last_ember:contract/gen/igen_%s" % k])
+    want = ["# generated: the item %s at its home: shown while the contract is taken and it was not given yet (0) or when it came back (2: it can be taken)" % k,
+            "scoreboard players set #want le.ct 0"]
+    if of: want.append("execute if score #i_%s le.ct matches 0 if score %s matches 2..4 run scoreboard players set #want le.ct 1" % (k, S(of, "s")))
+    want += ["execute if score #i_%s le.ct matches 2 run scoreboard players set #want le.ct 2" % k,
+             "execute store result score #dn le.ct if entity @e[type=minecraft:item_display,tag=le.cid_%s]" % k,
+             "execute if score #want le.ct matches 1.. if score #dn le.ct matches 0 run summon minecraft:item_display %s %s %s {Tags:[\"le.cid\",\"le.cid_%s\"],item_display:\"fixed\",item:{id:\"%s\",count:1},billboard:\"vertical\",transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f],right_rotation:[0f,0f,0f,1f]}}" % (i_["home"].split(",")[0], i_["home"].split(",")[1], i_["home"].split(",")[2], k, i_["id"]),
+             "execute if score #want le.ct matches 0 run kill @e[type=minecraft:item_display,tag=le.cid_%s]" % k,
+             "execute if score #dn le.ct matches 2.. run kill @e[type=minecraft:item_display,tag=le.cid_%s,limit=1]" % k,
+             "execute store result score #dn le.ct if entity @e[type=minecraft:interaction,tag=le.cip_%s]" % k,
+             "execute if score #want le.ct matches 2 if score #dn le.ct matches 0 run summon minecraft:interaction %s %.2f %s {Tags:[\"le.cipick\",\"le.cip_%s\"],width:0.8f,height:0.8f,response:1b}" % (i_["home"].split(",")[0], float(i_["home"].split(",")[1]) - 0.4, i_["home"].split(",")[2], k),
+             "execute unless score #want le.ct matches 2 run kill @e[type=minecraft:interaction,tag=le.cip_%s]" % k,
+             "execute if score #dn le.ct matches 2.. run kill @e[type=minecraft:interaction,tag=le.cip_%s,limit=1]" % k]
+    w("ihome_" + k, want)
+    w("igone_" + k, ["# generated: the contract of %s is done: the item is gone for good (every copy in play goes)" % k, "scoreboard players set #i_%s le.ct 3" % k,
+                     "function last_ember:contract/gen/igen_%s" % k, "kill @e[type=minecraft:interaction,tag=le.cip_%s]" % k, "kill @e[type=minecraft:item_display,tag=le.cid_%s]" % k])
+    w("ireset_" + k, ["# generated: (reset of its contract) %s not given yet" % k, "scoreboard players set #i_%s le.ct 0" % k, "function last_ember:contract/gen/igen_%s" % k,
+                      "kill @e[type=minecraft:interaction,tag=le.cip_%s]" % k, "kill @e[type=minecraft:item_display,tag=le.cid_%s]" % k])
+    sec.append("function last_ember:contract/gen/ichk_%s" % k)
+    pick.append("execute as @e[type=minecraft:interaction,tag=le.cip_%s,distance=..8] if function last_ember:bonfire/is_mine run scoreboard players set #ck le.ct %d" % (k, n_))
+    pick.append("execute if score #ck le.ct matches %d if score #i_%s le.ct matches 2 run function last_ember:contract/gen/item_%s" % (n_, k, k))
+w("ipick", pick)
+w("init", init)
 w("sec", sec); w("fast", fast); w("mt", mt + ["return 0"]); w("died", died); w("take", take); w("stats", stats); w("hurt_p", hurt_p)
 for a in ("give", "reset", "spawn"):
     open(os.path.join(GEN, a + ".mcfunction"), "w").write("# generated: macro id\n" + ("$function last_ember:contract/gen/%s_$(id)\n" % a if a != "spawn" else

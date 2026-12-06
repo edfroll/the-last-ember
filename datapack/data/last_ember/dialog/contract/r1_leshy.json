@@ -1,0 +1,66 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Дерево, что ходит",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Советчик",
+    "color": "dark_gray"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "К востоку от моей рощи, среди тополей, стоит дерево, которого я не сажал. Птицы на него не садятся. Двое дровосеков из Вереска ушли туда за дровами и не вернулись. Я стар для таких дел. Подскажу одно: огня он не любит — как и всё, что слишком долго стояло на месте.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Присядь — увидишь следы. Следопыт видит их и стоя.",
+    "color": "gray",
+    "italic": true
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Этот заказ — на двоих.",
+    "color": "gold"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "actions": [
+  {
+   "label": {
+    "text": "Взять заказ",
+    "color": "green"
+   },
+   "width": 150,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ctake set 2"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray"
+  },
+  "width": 150
+ },
+ "columns": 1
+}
