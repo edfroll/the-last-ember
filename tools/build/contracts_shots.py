@@ -88,10 +88,8 @@ def wolf():
 
 def mill_path():
     """T-037b: the path from the street of Heather to the mill (by day), from over its first cells towards the mill"""
-    fl("r1_wolf"); p = WO["mill_path"]["path"]; a = p[2]; m = p[len(p) * 2 // 3]
-    dx, dz = m[0] - a[0], m[1] - a[1]; n = math.hypot(dx, dz) or 1
-    f = (a[0] + 0.5 - 6 * dx / n, a[2] / 2 + 7.5, a[1] + 0.5 - 6 * dz / n); t = (m[0] + 0.5, m[2] / 2 + 1, m[1] + 0.5)
-    B.shot("mill_path", f, t, settle=8, tm=6000)
+    fl("r1_wolf"); p = WO["mill_path"]["path"]; m = p[len(p) // 2]
+    B.shot("mill_path", (m[0] + 0.5, m[2] / 2 + 26, m[1] - 13.5), (m[0] + 0.5, m[2] / 2 + 1, m[1] + 1.5), settle=8, tm=6000)   # from high over the north (over the crowns)
     fl("r1_wolf", False)
 
 
