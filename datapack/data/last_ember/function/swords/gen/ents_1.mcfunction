@@ -12,20 +12,20 @@ execute store result score #c le.sw if entity @e[type=minecraft:block_display,ta
 execute if score #c le.sw matches 2.. as @e[type=minecraft:block_display,tag=le.sn1,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:block_display,tag=le.sn1,tag=!le.sone]
 tag @e[type=minecraft:block_display,tag=le.sone] remove le.sone
-execute if loaded -251 118 -89 unless entity @e[type=minecraft:item_display,tag=le.sd1] run summon minecraft:item_display -250.450 118.120 -88.400 {Tags:["le.sdeco","le.sd1","le.sg74056"],item:{id:"minecraft:iron_helmet",count:1},item_display:"head",transformation:{left_rotation:[0.2166f,-0.2980f,-0.1486f,0.9177f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]},view_range:0.8f}
+execute if loaded -251 118 -89 unless entity @e[type=minecraft:item_display,tag=le.sd1] run summon minecraft:item_display -250.450 118.120 -88.400 {Tags:["le.sdeco","le.sd1","le.sg71245"],item:{id:"minecraft:iron_helmet",count:1},item_display:"head",transformation:{left_rotation:[0.2166f,-0.2980f,-0.1486f,0.9177f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]},view_range:0.8f}
 execute store result score #c le.sw if entity @e[type=minecraft:item_display,tag=le.sd1]
 execute if score #c le.sw matches 2.. as @e[type=minecraft:item_display,tag=le.sd1,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:item_display,tag=le.sd1,tag=!le.sone]
 tag @e[type=minecraft:item_display,tag=le.sone] remove le.sone
-execute if loaded -249 118 -91 unless entity @e[type=minecraft:item_display,tag=le.sd2] run summon minecraft:item_display -248.450 118.100 -90.600 {Tags:["le.sdeco","le.sd2","le.sg74056"],item:{id:"minecraft:chainmail_helmet",count:1},item_display:"head",transformation:{left_rotation:[0.0649f,0.5732f,0.2688f,0.7714f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]},view_range:0.8f}
+execute if loaded -249 118 -91 unless entity @e[type=minecraft:item_display,tag=le.sd2] run summon minecraft:item_display -248.450 118.100 -90.600 {Tags:["le.sdeco","le.sd2","le.sg71245"],item:{id:"minecraft:chainmail_helmet",count:1},item_display:"head",transformation:{left_rotation:[0.0649f,0.5732f,0.2688f,0.7714f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]},view_range:0.8f}
 execute store result score #c le.sw if entity @e[type=minecraft:item_display,tag=le.sd2]
 execute if score #c le.sw matches 2.. as @e[type=minecraft:item_display,tag=le.sd2,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:item_display,tag=le.sd2,tag=!le.sone]
 tag @e[type=minecraft:item_display,tag=le.sone] remove le.sone
-execute if loaded -250 118 -88 unless entity @e[type=minecraft:item_display,tag=le.sd3] run summon minecraft:item_display -249.300 118.080 -87.700 {Tags:["le.sdeco","le.sd3","le.sg74056"],item:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:dyed_color":4271134}},item_display:"head",transformation:{left_rotation:[-0.0480f,-0.9628f,0.2188f,0.1514f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]},view_range:0.8f}
+execute if loaded -250 118 -88 unless entity @e[type=minecraft:item_display,tag=le.sd3] run summon minecraft:item_display -249.300 118.080 -87.700 {Tags:["le.sdeco","le.sd3","le.sg71245"],item:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:dyed_color":4271134}},item_display:"head",transformation:{left_rotation:[-0.0480f,-0.9628f,0.2188f,0.1514f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.85f,0.85f,0.85f]},view_range:0.8f}
 execute store result score #c le.sw if entity @e[type=minecraft:item_display,tag=le.sd3]
 execute if score #c le.sw matches 2.. as @e[type=minecraft:item_display,tag=le.sd3,limit=1] run tag @s add le.sone
 execute if score #c le.sw matches 2.. run kill @e[type=minecraft:item_display,tag=le.sd3,tag=!le.sone]
 tag @e[type=minecraft:item_display,tag=le.sone] remove le.sone
-kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg74056,distance=..64]
-kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg74056,distance=..64]
+kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg71245,distance=..64]
+kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg71245,distance=..64]

@@ -2,7 +2,8 @@
 # T-037: the lairs of the three R1 contracts onto the world (server STOPPED; the last place step of tools/build/r1_apply.sh, after the
 # band of One-Hand; place name in the world cache: contracts; three boxes far apart, three snapshots: wolf, leshy, womb):
 #   wolf  — the burrow under the big oak east of the mill of Heather, the furnace and the father's hiding place in the miller's house,
-#           the way from the mill door to the burrow (inside the place heather);
+#           the way from the mill door to the burrow, the path from the street to the mill, the level ritual circle (T-037b)
+#           (inside the place heather);
 #   leshy — the glade of the Leshy east of the Mushroom Grove (a place of its own off r1_plots.txt: leshy_place.json) and the trail of
 #           clues from the trail of T-022;
 #   womb  — the pool in the Crooked Fens, its bank from the decks, the reeds (inside the place fens).
@@ -10,7 +11,7 @@
 # below are those of contracts_plan.boxes() (the step stops if they differ). The step writes the R1 lines of contracts/contracts.txt.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-WB="86 -512 146 -455"       # wolf: the burrow, the bait, the circle, the points it comes from + 10
+WB="58 -512 146 -446"       # wolf: the burrow, the bait, the circle, the points it comes from + 10, the path from the street (T-037b)
 LB="-364 -44 -275 11"       # leshy: the glade + its seam (8) + 10 and the start of the trail of clues
 MB="-380 282 -313 349"      # womb: the pool, the bank, the branches + 10
 python3 -c "import sys; sys.path.insert(0, 'tools/build'); import contracts_plan as P; b = P.boxes(); \

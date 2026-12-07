@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# T-037: the walk bot along the routes of tools/build/contracts_routes.py: k_mill(_b) (Heather's street -> the mill's door, natural
-# ground, --jump), k_burrow(_b) (the mill's door -> the burrow, no jumps), k_circle(_b) (the bait -> the ritual circle -> the miller's
+# T-037: the walk bot along the routes of tools/build/contracts_routes.py: k_mill(_b) (Heather's street -> the path of T-037b -> the mill's
+# door, no jumps), k_burrow(_b) (the mill's door -> the burrow, no jumps), k_circle(_b) (the bait -> the ritual circle -> the miller's
 # door, no jumps), k_bank(_b) (the boardwalk -> the bait bank of the womb, no jumps), k_branch(_b) (the bank -> the branch b clue,
 # --jump), k_leshy(_b) (the T-022 trail -> the clues -> the glade -> both braziers, --jump). Peaceful, --clear. Needs the server and the
 # dev client Cam. Optional filter: a part of the route name. Summary -> server/build/walk/contracts_walk.log.

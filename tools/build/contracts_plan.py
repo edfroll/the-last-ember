@@ -20,6 +20,7 @@ GROVE = (-420, 60)                             # the centre of the Grove (HQ T-0
 LESHY_SIZE = 20; LESHY_SEAM = 8; LESHY_WORK = 3
 POOL_K = 8                                     # the pool 8 x 8 (HQ: 7x7 .. 10x10), depth W-4
 TRAIL_HALF = 1.5; TRAIL_KEEP = TRAIL_HALF + 3
+WOLF_PATH_BOX = (58, -446)                     # T-037b: the wolf's box reaches the street of Heather (x1, z2) for the path to the mill
 
 
 def frame_key():
@@ -33,7 +34,7 @@ def spots():
 def boxes():
     """the scan boxes of the step (each: the place's work + 10): name -> (x1, z1, x2, z2)"""
     s = spots(); out = {}
-    w = s["wolf"]; out["wolf"] = tuple(w["box"])
+    w = s["wolf"]; out["wolf"] = (min(w["box"][0], WOLF_PATH_BOX[0]), w["box"][1], w["box"][2], max(w["box"][3], WOLF_PATH_BOX[1]))
     r = s["leshy"]["rect"]; m = LESHY_SEAM + 10
     t = s["leshy"]["trail_cell"]                    # the nearest cell of a trail of T-022: the trail of clues starts by it
     out["leshy"] = (min(r[0] - m, t[0] - 10), min(r[1] - m, t[1] - 10), max(r[2] + m, t[0] + 10), max(r[3] + m, t[1] + 10))
@@ -50,7 +51,7 @@ def grids(name, box):
     def grid(a): return a[z1 - pre.z0:z2 - pre.z0 + 1, x1 - pre.x0:x2 - pre.x0 + 1].astype(np.int32)
     gr = dict(name=name, X=X, Z=Z, x1=x1, z1=z1, x2=x2, z2=z2, live=grid(pre.ground), top=grid(pre.top), lwater=grid(pre.water), flags=grid(pre.flags))
     cp = os.path.join(OUT, "contracts_before_%s.npz" % name); key = frame_key()
-    if os.path.exists(cp) and str(np.load(cp)["key"]) == key:
+    if os.path.exists(cp) and str(np.load(cp)["key"]) == key and np.load(cp)["before"].shape == X.shape:
         d = np.load(cp); gr["before"] = d["before"].astype(np.int32); gr["bwat"] = d["water"].astype(np.int32); gr["btop"] = d["top"].astype(np.int32)
         gr["bflags"] = d["flags"].astype(np.int32)
     else:

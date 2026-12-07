@@ -8,8 +8,9 @@ saved world:
           no flowing water within 6 of the pool
   snow    no snow (layers, blocks, powder) in the glade of the Leshy + its seam and in the pool's box
   walk    BFS without jumps (walkcheck rules) both ways: the wolf's bait by the mill door <-> the burrow, the bait <-> the ritual circle
-          before the miller's door; the womb: the deck cell before the first gap <-> the bait spot on the bank, the deck <-> the remains
+          before the miller's door, the street of Heather <-> the bait (T-037b); the womb: the deck cell before the first gap <-> the bait spot on the bank, the deck <-> the remains
   clues   every clue point (and the bait, the circle, the remains) has a place to stand within a block of its height (2 free blocks)
+  circle  (T-037b) the ritual circle a level disk (r 3), the path from the street: steps, cut / fill, the gardens, the pasture and clue 1 untouched
   rules   the rules of the search (HQ T-037, 2-4) as they came out (contracts_spots.json): distances, work, slope
   python3 tools/build/contracts_check.py [build water snow walk rules]"""
 import json, math, os, re, sys
@@ -19,7 +20,7 @@ import worldblocks
 from walkcheck import surfaces, reach
 
 OUT = P.OUT
-what = sys.argv[1:] or ["build", "water", "snow", "walk", "clues", "rules"]
+what = sys.argv[1:] or ["build", "water", "snow", "walk", "clues", "circle", "rules"]
 meta = json.load(open(os.path.join(OUT, "contracts.json")))
 sp = json.load(open(os.path.join(P.ROOT, "tools/build/contracts_spots.json")))
 bad = []
@@ -27,7 +28,8 @@ nm = lambda s: (s or "minecraft:air").split("[")[0].split("{")[0]
 w_, l_, m_ = meta["wolf"], meta["leshy"], meta["womb"]
 W = m_["W"]
 wb = w_["house"]
-WW = worldblocks.World(86, -512, 146, -455, 60, 100)
+WB_ = P.boxes()["wolf"]
+WW = worldblocks.World(WB_[0], WB_[1], WB_[2], WB_[3], 60, 100)
 LB = l_["rect"]
 LW = worldblocks.World(LB[0] - 40, LB[1] - 10, LB[2] + 10, LB[3] + 10, 70, 120)
 px1, pz1, px2, pz2 = m_["pool"]
@@ -111,8 +113,10 @@ def both(G, a, b, box, y1, y2, label):
 
 if "walk" in what:
     bx, by, bz = w_["bait"]; cx, cy, cz = w_["circle"]; lx, ly, lz = w_["lair"]
-    both(WW, (bx, bz, by), (lx, lz, ly), (86, -512, 146, -455), 64, 98, "wolf bait <-> burrow")
-    both(WW, (bx, bz, by), (cx, cz, cy), (86, -512, 146, -455), 64, 98, "wolf bait <-> circle")
+    both(WW, (bx, bz, by), (lx, lz, ly), WB_, 64, 98, "wolf bait <-> burrow")
+    both(WW, (bx, bz, by), (cx, cz, cy), WB_, 64, 98, "wolf bait <-> circle")
+    mp = w_["mill_path"]; jx, jz = mp["junction"][0] if mp["junction"] else mp["start"][:2]
+    both(WW, (jx, jz, mp["start"][2] / 2 + 1), (bx, bz, by), WB_, 64, 98, "wolf street <-> bait (T-037b)")
     dx_, dz_ = m_["deck_cell"]; sx, sy, sz = m_["bait"]; rx, ry, rz = m_["branch_b"][1]
     mbox = (px1 - 30, pz1 - 30, px2 + 30, pz2 + 30)
     both(MW, (dx_, dz_, W + 2), (sx, sz, sy), mbox, W - 10, W + 18, "womb deck <-> bait bank")
@@ -127,6 +131,25 @@ if "clues" in what:
         if s_ is None or abs(s_[2] - y) > 1.01: nope.append((k, x, y, z, s_ and s_[2]))
     print("clues: %d points, %d without a place to stand %s" % (len(pts), len(nope), nope[:5]))
     if nope: bad.append("clues")
+
+if "circle" in what:      # T-037b, 3: the ritual circle is a level disk (the column at the door a half step down to the door)
+    cx, cy, cz = w_["circle"]; dxw = w_["door"][0] - 1; flat = []; off = []
+    for x in range(int(cx) - 3, int(cx) + 4):
+        for z in range(int(cz) - 3, int(cz) + 4):
+            if math.hypot(x - int(cx), z - int(cz)) > 3.01: continue
+            s_ = stand(WW, x, z, cy); want = cy - (0.5 if x == dxw else 0)
+            (flat if s_ and abs(s_[2] - want) < 0.01 else off).append((x, z, s_ and s_[2]))
+    print("circle: %d cells of r 3 level at %.1f (the door's column %.1f), %d not: %s" % (len(flat), cy, cy - 0.5, len(off), off[:6]))
+    if off: bad.append("circle")
+    mp = w_["mill_path"]
+    print("path: %d cells from the street %s, steps %d (half blocks), cut %d, fill %d" % (mp["length"], mp["start"], mp["steps"], mp["cut"], mp["fill"]))
+    if mp["steps"] > 1 or mp["cut"] < -3 or mp["fill"] > 3: bad.append("path")
+    he_ = json.load(open(os.path.join(OUT, "heather.json"))); c1 = w_["clues"][0]
+    keep = [he_["gardens"][g]["r"] for g in he_["gardens"]] + [he_["pasture"]["r"]]
+    hit = [l for l in open(os.path.join(OUT, "contracts.txt")) if any(r[0] - 1 <= int(l.split()[0]) <= r[2] + 1 and r[1] - 1 <= int(l.split()[2]) <= r[3] + 1 for r in keep)]
+    s1 = stand(WW, c1[0], c1[2], c1[1])
+    print("gardens and pasture: %d blocks of the step on them (+1); clue 1 %s by garden 3 stands at %s" % (len(hit), c1, s1 and s1[2]))
+    if hit or s1 is None: bad.append("gardens / clue 1")
 
 if "rules" in what:
     w, l, m = sp["wolf"], sp["leshy"], sp["womb"]
