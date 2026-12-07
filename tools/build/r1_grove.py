@@ -287,6 +287,7 @@ def untree_unsnow(b, gr, rl):
     for (x, y, z, nm) in tr:
         if b.get(x, y, z) is not None: continue
         if not P.in_circle(x, z, P.R + 9): continue
+        if P.on_pad(x, z): continue       # T-037b: the pad is not the step's (the bonfire the datapack builds has pale moss carpet on it)
         if P.in_circle(x, z):
             if y > int(T[ix(gr, x, z)]): b.set(x, y, z, "minecraft:air"); n += 1      # below the new ground the terrain write took it
             continue
@@ -303,7 +304,7 @@ def untree_unsnow(b, gr, rl):
     # the springs (T-028 precedent): water above the ground that can run off (a side at its level open to the air) goes, repeated until
     # only enclosed pools stay; the frame generated the chunks frozen, the springs of the slope above the grove would flood the path
     wat = {(x, y, z) for (x, y, z, nm) in world_scan(WATER, lambda x, z: P.in_place(x, z))}
-    wat = {c for c in wat if c[1] > int(T[ix(gr, c[0], c[2])]) and b.get(*c) is None}
+    wat = {c for c in wat if c[1] > int(T[ix(gr, c[0], c[2])]) and b.get(*c) is None and not P.on_pad(c[0], c[2])}   # (T-037b: water a lived world ran onto the pad)
     nw = 0
     while True:
         gone = set()
