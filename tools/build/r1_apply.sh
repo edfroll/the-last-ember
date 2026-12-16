@@ -85,6 +85,9 @@ tools/build/bands_step.sh
 # the hiding place in the miller's house; the glade of the Leshy east of the Grove and its trail of clues; the pool of the womb in the
 # Fens with its bank and reeds; scans wolf_pre.bin, leshy_pre.bin, womb_pre.bin)
 tools/build/contracts_step.sh
+# T-038: the Hollow Oak of the junk dealer (only inside its place + seam: the hollow trunk with the shop and the nest, the roots, the
+# boughs, the way in; outside only the pendants on the way from the trail R -> 6, hollow_oak_deco.json; scans hollow_oak_pre.bin)
+tools/build/hollow_oak_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p      # not head -1: it closed the pipe, SIGPIPE + pipefail stopped the step (exit 141)
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
