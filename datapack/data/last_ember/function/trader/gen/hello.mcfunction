@@ -3,3 +3,4 @@ execute if score @s le.tid matches 1001 run function last_ember:trader/gen/hello
 execute if score @s le.tid matches 1002 run function last_ember:trader/gen/hello_witch_mother
 execute if score @s le.tid matches 1003 run function last_ember:trader/gen/hello_witch_maiden
 execute if score @s le.tid matches 1004 run function last_ember:trader/gen/hello_witch_crone
+execute if score @s le.tid matches 1005 run function last_ember:trader/gen/hello_r1_junk

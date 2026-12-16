@@ -121,7 +121,7 @@ def t_trinkets():
     base = yaw(DEALER)
     chk("nobody within 6: the head to the counter (yaw 135)", wait(lambda: abs((yaw(DEALER) or 0) - 135) < 1, 3), yaw(DEALER))
     res = []
-    for (dx, dz) in ((-2.5, -2.5), (-3, 1), (1, -3), (2.5, 0.5)):
+    for (dx, dz) in ((-2.5, -2.5), (-3, 1), (1, -4), (2.5, 0.5)):
         R(f"tp Cam {SX + 0.5 + dx} {L + 1} {SZ + 0.5 + dz}"); time.sleep(1.2)
         want = math.degrees(math.atan2(-dx, dz)); diff = ((want - 135 + 180) % 360) - 180; diff = max(-60, min(60, diff))
         got = yaw(DEALER); res.append((round(want), round(got or 0)))

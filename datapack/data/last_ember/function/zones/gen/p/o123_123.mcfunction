@@ -5,3 +5,5 @@ execute if entity @s[x=-260,y=98,z=-310,dx=19,dy=21,dz=12] run scoreboard player
 execute if entity @s[x=-260,y=98,z=-310,dx=19,dy=21,dz=12] run tag @s add le.zf.dungeon
 execute if entity @s[x=-257,y=103,z=-308,dx=12,dy=15,dz=12] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-257,y=103,z=-308,dx=12,dy=15,dz=12] run tag @s add le.zf.dungeon
+execute if entity @s[y=75,dy=26] positioned -317.5 ~ -233.5 if entity @s[distance=..21] run scoreboard players set #hit le.z 1
+execute if entity @s[y=75,dy=26] positioned -317.5 ~ -233.5 if entity @s[distance=..21] run tag @s add le.zf.no_spawn
