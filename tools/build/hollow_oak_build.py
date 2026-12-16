@@ -194,7 +194,7 @@ def build(sp):
     candles = []
     def candle(x, y, z, n):
         b.set(x, y, z, "candle[candles=%d,lit=true,waterlogged=false]" % n); candles.append([x, y, z, n])
-    candle(cx + 1, L + 2, cz + 1, 3)                         # on the counter by the dealer (the middle barrel)
+    candle(cx + 3, L + 2, cz - 1, 3)                         # on the end barrel of the counter (not between the dealer and a buyer)
     # the seat behind the counter
     sx, sz = cx + SEAT[0], cz + SEAT[1]
     b.set(sx, L + 1, sz, "dark_oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]")
@@ -378,8 +378,8 @@ def junk(cx, cz, L, W, shop):
     disp = []
     for (dx, dz), it, sc in shelf:
         if (dx, dz) in shop: disp.append(dict(x=cx + dx + 0.5, y=L + 3.5 + sc / 2, z=cz + dz + 0.5, item=it, scale=sc))
-    for (dx, dz), it, sc in (((3, -1), "tripwire_hook", 0.45), ((-1, 3), "wooden_shovel", 0.5)):
-        disp.append(dict(x=cx + dx + 0.5, y=L + 2.5 + 0.15, z=cz + dz + 0.5, item=it, scale=sc, flat=True))
+    for (dx, dz), it, sc in (((1, 1), "tripwire_hook", 0.45), ((-1, 3), "wooden_shovel", 0.5)):
+        disp.append(dict(x=cx + dx + 0.5, y=L + (2.03 if (dx, dz) == (1, 1) else 2.53), z=cz + dz + 0.5, item=it, scale=sc, flat=True))   # flat on the barrel / the slab
     return frames, disp
 
 

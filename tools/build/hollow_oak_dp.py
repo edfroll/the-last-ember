@@ -76,7 +76,7 @@ def run(meta):
                "execute unless score #k le.jnk = #kc le.jnk run function last_ember:junk/gen/turn"])
     T = [hdr + "the head to bucket #k (yaw 75 + 15 k; 4 = to the counter, 135)", "scoreboard players operation #kc le.jnk = #k le.jnk"]
     for k in range(9):
-        T.append("execute if score #k le.jnk matches %d run rotate @e[type=minecraft:mannequin,tag=le.jdealer] %.1f 8" % (k, 75.0 + 15 * k))
+        T.append("execute if score #k le.jnk matches %d run rotate @e[type=minecraft:mannequin,tag=le.jdealer,limit=1] %.1f 8" % (k, 75.0 + 15 * k))
     w("turn", T)
     # ---- near: a player within 48 of the oak or of the first pendant
     p0 = meta["pendants"][0]

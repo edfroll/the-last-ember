@@ -43,9 +43,9 @@ def sc(n): return tc.score(n, "le.jnk")
 def inv(p): return R(f"data get entity {p} Inventory")
 def look_at(p, x, y, z): R(f"execute as {p} at @s anchored eyes run tp @s ~ ~ ~ facing {x} {y} {z}")
 def yaw(sel):
-    m = re.search(r"\[(-?[0-9.]+)f", R(f"data get entity {sel} Rotation")); return float(m.group(1)) if m else None
-DEALER = "@e[type=minecraft:mannequin,tag=le.jdealer]"
-TR = "@e[type=minecraft:villager,tag=le.tr_r1_junk]"
+    m = re.search(r"\[(-?[0-9.]+)f", R(f"data get entity {sel.replace(']', ',limit=1]')} Rotation")); return float(m.group(1)) if m else None
+DEALER = "@e[type=minecraft:mannequin,tag=le.jdealer]"; DEALER1 = "@e[type=minecraft:mannequin,tag=le.jdealer,limit=1]"
+TR = "@e[type=minecraft:villager,tag=le.tr_r1_junk]"; TR1 = "@e[type=minecraft:villager,tag=le.tr_r1_junk,limit=1]"
 FL = f"forceload add {CX - 48} {CZ - 64} {CX + 16} {CZ + 64}"
 def stage(mode="adventure"):
     for p in ("Cam", "Cam2"):
@@ -59,10 +59,10 @@ def stage(mode="adventure"):
 def unstage(): R(f"forceload remove {CX - 48} {CZ - 64} {CX + 16} {CZ + 64}")
 def trophy(p, n): R(f"give {p} minecraft:nautilus_shell[minecraft:custom_data={{le_trophy:\"r1\"}},minecraft:max_stack_size=16] {n}")
 def uses(i):
-    m = re.search(r"entity data: (\d+)", R(f"data get entity {TR} Offers.Recipes[{i}].uses")); return int(m.group(1)) if m else None
-def rec(i): return R(f"data get entity {TR} Offers.Recipes[{i}]")
+    m = re.search(r"entity data: (\d+)", R(f"data get entity {TR1} Offers.Recipes[{i}].uses")); return int(m.group(1)) if m else None
+def rec(i): return R(f"data get entity {TR1} Offers.Recipes[{i}]")
 def face_dealer(p, dx=0.0):
-    R(f"tp {p} {CX + 0.5 + dx} {L + 1} {CZ + 0.5 - dx}"); look_at(p, SX + 0.5, L + 1.9, SZ + 0.5)
+    R(f"tp {p} {CX + 0.5 + dx} {L + 1} {CZ + 0.5 - dx}"); look_at(p, SX + 0.5, L + 2.6, SZ + 0.5)
 def buy(p, idx, tries=3):
     u0 = uses(idx)
     for _ in range(tries):
@@ -90,9 +90,9 @@ def t_build():
     chk("every decor chest and barrel empty, no loot table (%d)" % len(cont), all(empty), empty)
     chk("one dealer, riding her seat", count(DEALER) == 1 and passed(f"execute as {DEALER} if predicate {{condition:\"minecraft:entity_properties\",entity:\"this\",predicate:{{vehicle:{{type:\"minecraft:armor_stand\"}}}}}}")
         or (count(DEALER) == 1 and "le.jseat" in R(f"execute as {DEALER} on vehicle run tag @s list")), R(f"execute as {DEALER} on vehicle run tag @s list"))
-    d = R(f"data get entity {DEALER}")
+    d = R(f"data get entity {DEALER1}")
     chk("the dealer: hide_description, immovable, invulnerable, her skin", "hide_description: 1b" in d and "immovable: 1b" in d and "Invulnerable: 1b" in d and "junk_dealer" in d, d[:300])
-    t = R(f"data get entity {TR}")
+    t = R(f"data get entity {TR1}")
     chk("one trade villager in her, invisible, named", count(TR) == 1 and "invisibility" in t and "Старьёвщица Варвара" in t, t[:200])
     nd = len(M["frames"]) + len(M["displays"])
     chk("the junk of the shop: %d entities, the frames fixed" % nd, count("@e[tag=le.jdeco]") == nd and count("@e[type=minecraft:item_frame,tag=le.jdeco,nbt={Fixed:1b}]") == len(M["frames"]))
@@ -152,10 +152,13 @@ def t_chime():
 def t_price():
     print("[price]"); stage()
     R("function last_ember:trader/gen/reset_r1_junk"); time.sleep(3); wait(lambda: count(TR) == 1, 10)
+    def f(i, path):
+        m = re.search(r"entity data: (.*)$", R(f"data get entity {TR1} Offers.Recipes[{i}].{path}").strip()); return m.group(1) if m else None
     for i, (tr, b2, n2, good, u) in enumerate(DEALS):
-        r = rec(i)
-        okp = f"buy: {{count: {tr}" in r.replace("'", '"') or (f"count: {tr}" in r.split("buyB")[0])
-        chk(f"deal {i + 1}: {tr} trophies" + (f" + {n2} {b2}" if b2 else "") + f" -> {good}, {u} uses", okp and (b2 is None or (f"minecraft:{b2}" in r and f"count: {n2}" in r.split("buyB")[1])) and good.split(":")[-1].strip('" ') in r and f"maxUses: {u}" in r, r[:300])
+        got = (f(i, "buy.count"), f(i, "buy.components") or "", f(i, "buyB.id"), f(i, "buyB.count"), f(i, "maxUses"), R(f"data get entity {TR1} Offers.Recipes[{i}].sell"))
+        want_ok = (got[0] == str(tr) and 'le_trophy: "r1"' in got[1] and (got[2] == ('"minecraft:%s"' % b2 if b2 else None)) and (got[3] == (str(n2) if b2 else None))
+                   and got[4] == str(u) and good in got[5])
+        chk(f"deal {i + 1}: {tr} trophies" + (f" + {n2} {b2}" if b2 else "") + f" -> {good}, {u} uses", want_ok, got)
     unstage()
 
 def t_trade():
