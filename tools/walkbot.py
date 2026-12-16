@@ -39,7 +39,7 @@ def pos(p):
     v = r.split(":", 1)[1].strip().strip("[]").replace("d", "").split(",")
     return [float(t) for t in v]
 NOT = ",".join("type=!" + t for t in ("player", "item", "arrow", "spectral_arrow", "trident", "experience_orb", "interaction", "item_display", "text_display",
-                                      "block_display", "marker", "armor_stand", "item_frame", "glow_item_frame", "painting", "leash_knot", "area_effect_cloud"))
+                                      "block_display", "marker", "armor_stand", "item_frame", "glow_item_frame", "painting", "leash_knot", "area_effect_cloud")) + ",tag=!le.npc"   # T-038: not our people (the dealer in the oak, traders)
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("route"); ap.add_argument("--player", default="Cam"); ap.add_argument("--out", default=os.path.join(ROOT, "server/build/walk")); ap.add_argument("--jump", action="store_true"); ap.add_argument("--clear", action="store_true", help="remove mobs within 6 blocks of the bot while it walks (tests the route, not the fauna)")
     a = ap.parse_args(); route = json.load(open(a.route)); os.makedirs(a.out, exist_ok=True); P = a.player

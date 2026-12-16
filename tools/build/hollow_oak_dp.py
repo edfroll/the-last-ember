@@ -58,13 +58,13 @@ def run(meta):
     w("put", P)
     ndeco = len(meta["frames"]) + len(meta["displays"])
     w("check", [hdr + "every second: the dealer and the junk of this generation are there (else, after 2 s, a new generation)",
-                "execute as @e[tag=le.jent] unless score @s le.jgen = #jgen le.jnk run kill @s",
+                "execute as @e[tag=le.jent,x=%d,y=%d,z=%d,distance=..16] unless score @s le.jgen = #jgen le.jnk run kill @s" % (cx, L + 3, cz),   # every entity of ours is in the oak: no world-wide scan
                 "execute unless loaded %d %d %d run return 0" % (cx - 5, L, cz - 5),
                 "execute unless loaded %d %d %d run return 0" % (cx + 5, L, cz + 5),
                 "scoreboard players set #here le.jnk 1",
                 "execute unless entity @e[type=minecraft:mannequin,tag=le.jdealer,x=%.2f,y=%.2f,z=%.2f,distance=..1.5] run scoreboard players set #here le.jnk 0" % (x, y + 0.5, z),
-                "execute unless entity @e[type=minecraft:marker,tag=le.jlook] run scoreboard players set #here le.jnk 0",
-                "execute store result score #c le.jnk if entity @e[tag=le.jdeco]",
+                "execute unless entity @e[type=minecraft:marker,tag=le.jlook,x=%.2f,y=%.2f,z=%.2f,distance=..1] run scoreboard players set #here le.jnk 0" % (x, y + 1.5, z),
+                "execute store result score #c le.jnk if entity @e[tag=le.jdeco,x=%d,y=%d,z=%d,distance=..12]" % (cx, L + 3, cz),
                 "execute unless score #c le.jnk matches %d run scoreboard players set #here le.jnk 0" % ndeco,
                 "execute if score #here le.jnk matches 1 run scoreboard players set #miss le.jnk 0",
                 "execute if score #here le.jnk matches 0 run scoreboard players add #miss le.jnk 1",
@@ -72,11 +72,11 @@ def run(meta):
     # ---- the head: the marker faces the nearest player within 6 (not a spectator), the yaw relative to the counter in buckets of 15
     w("look", [hdr + "every 10 ticks (a player near): the bucket of the head toward the nearest player within 6, else to the counter",
                "scoreboard players set #k le.jnk 4",
-               "execute positioned %.2f %.2f %.2f as @e[type=minecraft:marker,tag=le.jlook,limit=1] if entity @a[gamemode=!spectator,distance=..6] run function last_ember:junk/look_at" % (x, y + 1.5, z),
+               "execute positioned %.2f %.2f %.2f as @e[type=minecraft:marker,tag=le.jlook,distance=..1,limit=1] if entity @a[gamemode=!spectator,distance=..6] run function last_ember:junk/look_at" % (x, y + 1.5, z),
                "execute unless score #k le.jnk = #kc le.jnk run function last_ember:junk/gen/turn"])
     T = [hdr + "the head to bucket #k (yaw 75 + 15 k; 4 = to the counter, 135)", "scoreboard players operation #kc le.jnk = #k le.jnk"]
     for k in range(9):
-        T.append("execute if score #k le.jnk matches %d run rotate @e[type=minecraft:mannequin,tag=le.jdealer,limit=1] %.1f 8" % (k, 75.0 + 15 * k))
+        T.append("execute if score #k le.jnk matches %d run rotate @e[type=minecraft:mannequin,tag=le.jdealer,x=%.2f,y=%.2f,z=%.2f,distance=..1.5,limit=1] %.1f 8" % (k, x, y + 0.5, z, 75.0 + 15 * k))
     w("turn", T)
     # ---- near: a player within 48 of the oak or of the first pendant
     p0 = meta["pendants"][0]
@@ -88,8 +88,9 @@ def run(meta):
     PL = [hdr + "every second: the pendants (one display each)"]
     for k, p in enumerate(meta["pendants"]):
         it, sc = ITEMS[p["kind"]]
-        PL += ["execute store result score #c le.jnk if entity @e[type=minecraft:item_display,tag=le.jp%d]" % k,
-               "execute if score #c le.jnk matches 2.. run kill @e[type=minecraft:item_display,tag=le.jp%d,limit=1]" % k,
+        at = "x=%.2f,y=%.2f,z=%.2f,distance=..1.5" % (p["x"], p["y"], p["z"])        # near its point: no world-wide scan of the displays
+        PL += ["execute store result score #c le.jnk if entity @e[type=minecraft:item_display,tag=le.jp%d,%s]" % (k, at),
+               "execute if score #c le.jnk matches 2.. run kill @e[type=minecraft:item_display,tag=le.jp%d,%s,limit=1]" % (k, at),
                "execute if score #c le.jnk matches 0 if loaded %d %d %d run scoreboard players add #m%d le.jnk 1" % (int(p["x"] // 1), int(p["y"]), int(p["z"] // 1), k),
                "execute if score #c le.jnk matches 1.. run scoreboard players set #m%d le.jnk 0" % k,
                'execute if score #m%d le.jnk matches 2.. run summon minecraft:item_display %.2f %.2f %.2f {Tags:["le.jpend","le.jp%d"],item:{id:"%s",count:1},billboard:"vertical",transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.2ff,%.2ff,%.2ff]}}'
