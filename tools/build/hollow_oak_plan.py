@@ -281,18 +281,20 @@ def pendants(way, W, G, eyes_all, cx, cz, L):
         if h:
             used.add(h[1]); d.update(tree=list(h[1]), bough=list(h[2]), out=list(h[3]), run=h[5])
         else:
-            # our own stake beside the way (not on it), the crossbar over the way cell 3 over the higher ground, the display under it
+            # our own stake beside the way (not on it), the crossbar over the way cell 4 over the higher ground, a chain under it (3 over
+            # the ground: above the head), the display under the chain at ground + 2.45
             gy = ground(c[0], c[1]); ways = {(q[0], q[1]) for q in way}; best = None
             for (ox, oz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 px_, pz_ = c[0] + ox, c[1] + oz
                 gp = ground(px_, pz_)
                 if gp is None or (px_, pz_) in ways or abs(gp - gy) > 1: continue
-                if not all(soft(px_, y, pz_) or "leaves" in (W.get(px_, y, pz_) or "") for y in range(gp + 1, max(gp, gy) + 4)): continue
+                if not all(soft(px_, y, pz_) or "leaves" in (W.get(px_, y, pz_) or "") for y in range(gp + 1, max([gp, gy] + [g for g in (ground(q[0], q[1]) for q in way[max(0, k - 1):k + 2]) if g is not None]) + 5)): continue
                 k_ = (abs(gp - gy), (px_, pz_))
                 if best is None or k_ < best: best = k_ + (gp,)
             if best is None: raise SystemExit("STOP no place for a stake by the way cell %s" % (c,))
-            top_ = max(best[2], gy) + 3
-            d.update(stake=[best[1][0], best[2], best[1][1]], bar=[c[0], top_, c[1]], y=top_ - 0.55)
+            gn = [ground(q[0], q[1]) for q in way[max(0, k - 1):k + 2]]      # a step up under the chain needs head room for the jump
+            top_ = max([best[2], gy] + [g for g in gn if g is not None]) + 4
+            d.update(stake=[best[1][0], best[2], best[1][1]], bar=[c[0], top_, c[1]], y=top_ - 1.55)
         out.append(d)
     first = None
     for k, c in enumerate(way):

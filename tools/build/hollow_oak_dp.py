@@ -10,8 +10,8 @@ import json, os
 
 SKIN = "last_ember:entity/junk_dealer"
 NAME = "Старьёвщица Варвара"
-ITEMS = {"key": ("minecraft:tripwire_hook", 0.5), "bell": ("minecraft:bell", 0.4), "ring": ("minecraft:gold_nugget", 0.45),
-         "spoon": ("minecraft:wooden_shovel", 0.5), "beads": ("minecraft:glow_berries", 0.5)}
+ITEMS = {"key": ("minecraft:tripwire_hook", 0.7), "bell": ("minecraft:bell", 0.55), "ring": ("minecraft:gold_nugget", 0.6),
+         "spoon": ("minecraft:wooden_shovel", 0.65), "beads": ("minecraft:glow_berries", 0.65)}
 
 
 def item_nbt(it):

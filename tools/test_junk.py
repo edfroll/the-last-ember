@@ -94,6 +94,7 @@ def t_build():
     chk("the dealer: hide_description, immovable, invulnerable, her skin", "hide_description: 1b" in d and "immovable: 1b" in d and "Invulnerable: 1b" in d and "junk_dealer" in d, d[:300])
     t = R(f"data get entity {TR1}")
     chk("one trade villager in her, invisible, named", count(TR) == 1 and "invisibility" in t and "Старьёвщица Варвара" in t, t[:200])
+    chk("... her name not shown over her (a name tag shows through the bark)", "CustomNameVisible: 1b" not in t)
     nd = len(M["frames"]) + len(M["displays"])
     chk("the junk of the shop: %d entities, the frames fixed" % nd, count("@e[tag=le.jdeco]") == nd and count("@e[type=minecraft:item_frame,tag=le.jdeco,nbt={Fixed:1b}]") == len(M["frames"]))
     unstage()
