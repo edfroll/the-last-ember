@@ -165,7 +165,8 @@ def t_trade():
     print("[trade: real purchases through the window]"); stage()
     R("function last_ember:trader/gen/reset_r1_junk"); time.sleep(3); wait(lambda: count(TR) == 1, 10); time.sleep(1)
     R("advancement revoke Cam only last_ember:trader/click"); R("tag Cam remove le.hi_r1_junk")
-    R("clear Cam"); R("clear Cam2")
+    tc.setc(2, 1, 0, "Cam"); tc.setc(2, 1, 0, "Cam2")             # elves: no vanilla discount (Hero of the Village of the humans)
+    R("gamemode adventure Cam"); R("gamemode adventure Cam2"); R("clear Cam"); R("clear Cam2")
     for i, (tr, b2, n2, good, u) in enumerate(DEALS):
         R("clear Cam"); trophy("Cam", tr)
         if b2: R(f"give Cam minecraft:{b2} {n2}")
