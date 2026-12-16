@@ -31,7 +31,7 @@ if "build" in what:
     for (dx, dz) in W:
         for y in range(L + 1, L + 9):
             if (dx, dz) in skip and y <= L + 2: continue
-            if [cx + dx, y, cz + dz] in meta["window"]: continue
+            if [cx + dx, L + 7, cz + dz] in meta["window"] and y in (L + 7, L + 8): continue     # the window, 2 high
             n_ = nm(G.get(cx + dx, y, cz + dz))
             if not any(t in n_ for t in ("dark_oak_wood", "pale_oak_wood", "moss_block", "dark_oak_log")): holes.append((cx + dx, y, cz + dz, n_))
     slot = [nm(G.get(cx + dx, y, cz + dz)) for (dx, dz) in P.SLOT for y in (L + 1, L + 2)]
