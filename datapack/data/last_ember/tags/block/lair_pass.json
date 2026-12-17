@@ -1,0 +1,7 @@
+{
+ "replace": false,
+ "values": [
+  "minecraft:air", "minecraft:cave_air", "minecraft:hanging_roots", "minecraft:cobweb", "minecraft:moss_carpet", "minecraft:leaf_litter",
+  "minecraft:light", "minecraft:brown_mushroom", "minecraft:red_mushroom", "minecraft:short_grass", "minecraft:dead_bush", "minecraft:water"
+ ]
+}

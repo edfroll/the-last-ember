@@ -170,6 +170,10 @@ BRAN_LETTER = {"minecraft:custom_name": {"text": "Письмо Брана", "ita
 dump(os.path.join(LT, "mines", "bran_pick.json"), table([pool([item("iron_pickaxe", mods=[comps(BRAN_PICK), ench({"efficiency": 1}),
      {"type": "minecraft:set_damage", "damage": 0.5}])])], "minecraft:generic"))
 dump(os.path.join(LT, "mines", "bran_letter.json"), table([pool([item("paper", mods=[comps(BRAN_LETTER)])])], "minecraft:generic"))
+# T-039: the chests of the two lairs on the main path of R1 (Pit of the Horned One, Burrow of the Bog Catcher): one table each, a common
+# chest of R1 and the good pool of the R1 treasuries
+for k in ("a", "b"):
+    dump(os.path.join(LT, "lair", "r1_%s.json" % k), table([pool([ref("chests/r1/common")]), pool([ref("vault/good_r1")])]))
 dump(os.path.join(LT, "mines", "bran.json"), table([pool([ref("mines/bran_pick")]), pool([ref("mines/bran_letter")]), pool([ref("elite/r1/zombie")])], "minecraft:entity"))   # + the elite's (T-014: its trophy only when a player killed him)
 for r in BOOKS:
     good = [book(e, l, 3) for e, l in BOOKS[r]] + [item(i, 6 // len(INGOTS[r]), 1, count=(4, 8)) for i in INGOTS[r]] + [potion(p, 2) for p in POTIONS[r]]

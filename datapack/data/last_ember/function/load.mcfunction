@@ -67,6 +67,7 @@ function last_ember:spiders/setup
 function last_ember:mines/setup
 # T-034: the owners of the treasuries of R1
 function last_ember:treasury/setup
+function last_ember:path_traps/setup
 # T-035: the swords of the fallen Bearers of R1, the Burnt Watchtower (notes, the echo of voices)
 function last_ember:swords/setup
 # T-036: the roving band of One-Hand, the Mill
