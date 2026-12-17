@@ -12,7 +12,7 @@ DIFF=$(R difficulty | awk '{print tolower($NF)}'); R "difficulty easy" >/dev/nul
 R "execute as Cam run function last_ember:sleep/set_awake {ticks:0}" >/dev/null
 R "scoreboard players set #lair_hold le.tr 1" >/dev/null; R "scoreboard players set #path_off le.tr 0" >/dev/null
 R "effect give Cam minecraft:resistance infinite 4 true" >/dev/null; R "effect give Cam minecraft:regeneration infinite 4 true" >/dev/null
-fired() { R "scoreboard players get #pt_$1_st le.tr" | grep -oE '[-0-9]+$'; }
+fired() { R "scoreboard players get #pt_$1_st le.tr" | grep -oE 'has -?[0-9]+' | grep -oE -- '-?[0-9]+'; }
 walk() {
   n=$1; shift; out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear --out "server/build/walk/$n" "$@" 2>&1 | grep -E "PROBLEM|END")
   echo "$n :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
