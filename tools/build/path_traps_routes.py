@@ -97,17 +97,28 @@ for k in ("a", "b"):
     notes = [stand_at(int(math.floor(n[0])), int(math.floor(n[2])), n[1]) for n in m["notes"]]
     routes["p_tour_" + k] = via([under, fr, bed] + notes + [under])
     a, b = trail_ends(m)
-    r = via([a, b], frozenset(tuple(h) for h in hs)); routes["p_round_pit_" + k] = r + r[::-1][1:]
-t = PT["tripwire"]; a, b = trail_ends(t)
+    r = via([a, b], frozenset((h[0] + i, h[1] + j) for h in hs for i in (-1, 0, 1) for j in (-1, 0, 1)))       # a cell off the cover: the bot cuts corners
+    routes["p_round_pit_" + k] = r + r[::-1][1:]
+def AB(p, a, b):
+    ax = p["ax"]; pp = (-ax[1], ax[0]); c = p["cell"]
+    return (c[0] + a * ax[0] + b * pp[0], c[1] + a * ax[1] + b * pp[1])
+def on(p, a, b): x, z = AB(p, a, b); return stand_at(x, z, p["feet"])
+def lanes_closed(p, a_rng, b_rng): return frozenset(AB(p, a, b) for a in a_rng for b in b_rng)
+# the tripwire: round behind the posts by the levelled way (b = 4..5 on the side `around`)
+t = PT["tripwire"]; ar = 1 if t["around_cells"][0] == list(AB(t, -2, 4)) else -1
 closed = frozenset([(w[0], w[2]) for w in t["wire"]] + [(h[0], h[2]) for h in t["hooks"]] + [tuple(p) for p in t["posts"]])
-r = via([a, b], closed); routes["p_round_tripwire"] = r + r[::-1][1:]
-s = PT["scree"]; a, b = trail_ends(s)
-r = via([a, b], frozenset(tuple(f) for f in s["floor"])); routes["p_round_scree"] = r + r[::-1][1:]
-bot = stand_at(s["floor"][1][0], s["floor"][1][1], s["bottom"] + 1)
-o = s["out"][-1]; top = stand_at(o[0], o[1], o[2])
+r = via([on(t, -6, 0), on(t, -2, 4 * ar), on(t, 2, 4 * ar), on(t, 6, 0)], closed); routes["p_round_tripwire"] = r + r[::-1][1:]
+# the scree: by the edge lane -sd, the floor and a cell before and after it on its lanes closed (the bot cuts corners)
+s_ = PT["scree"]; sd = s_["side"]
+r = via([on(s_, -5, 0), on(s_, -3, -sd), on(s_, 3, -sd), on(s_, 5, 0)], lanes_closed(s_, range(-2, 3), (0, sd)))
+routes["p_round_scree"] = r + r[::-1][1:]
+bot = stand_at(s_["floor"][1][0], s_["floor"][1][1], s_["bottom"] + 1)
+o = s_["out"][-1]; top = stand_at(o[0], o[1], o[2])
 r = via([bot, top]); routes["p_scree_out"] = r + r[::-1][1:]
-g = PT["spores"]; a, b = trail_ends(g); x1, y1, z1, x2, y2, z2 = g["box"]
-r = via([a, b], frozenset((x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1))); routes["p_round_spores"] = r + r[::-1][1:]
+# the spore stumps: by the lane b = 1 (the gas box: the lanes -1..0, a -3..3; a cell more closed before and after)
+g = PT["spores"]
+r = via([on(g, -6, 0), on(g, -4, 1), on(g, 4, 1), on(g, 6, 0)], lanes_closed(g, range(-4, 5), (-1, 0)))
+routes["p_round_spores"] = r + r[::-1][1:]
 
 for f_ in os.listdir(OUT):
     if f_.startswith("p_") and f_.endswith(".json"): os.remove(os.path.join(OUT, f_))
