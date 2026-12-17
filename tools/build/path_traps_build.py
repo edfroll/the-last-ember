@@ -424,11 +424,31 @@ def lair_exit(b, L):
     b.set(qx, oy + 4, qz, "azalea_leaves[distance=1,persistent=true,waterlogged=false]")
     for yy in range(oy + 5, gr.g(qx, qz) + 1): b.set(qx, yy, qz, "air")
     nx, nz = ox + d[0], oz + d[1]
-    gn = gr.g(nx, nz)
-    if gn == oy + 1: b.set(nx, oy + 1, nz, "mud_brick_slab[type=bottom,waterlogged=false]")     # half up onto the ground beyond
-    for yy in range(max(gn, oy) + 1 if gn != oy + 1 else oy + 2, oy + 4):
-        if gr.top(nx, nz) >= yy: b.set(nx, yy, nz, "air")
-    L.meta["exit"] = dict(corridor=corridor, out=[ox, oy, oz], beyond=[nx, min(max(gn, oy), oy + 1), nz], d=list(d), p=list(p), start=[sx, fy, sz])
+    gn = gr.g(nx, nz); ramp = []
+    if gn > oy:
+        # the ground beyond is higher: the cell beyond level with the doorway (a half step up under its lintel is a bump of the head),
+        # then up by half blocks along d onto the natural ground, 3 of air over every cell
+        b.set(nx, oy, nz, "rooted_dirt")
+        for yy in range(oy + 1, max(gn, gr.top(nx, nz), oy + 3) + 1): b.set(nx, yy, nz, "air")
+        h = oy + 1.0; x, z = nx, nz
+        for _ in range(8):
+            x, z = x + d[0], z + d[1]
+            fn = gr.g(x, z) + 1
+            if abs(fn - h) <= 0.5 or fn < h: break
+            h += 0.5
+            for yy in range(int(math.floor(h)) - 1, gr.g(x, z) + 1):
+                if yy > gr.g(x, z) - 8 and yy < int(math.floor(h)) - 1: b.set(x, yy, z, "dirt")
+            if h == int(h): b.set(x, int(h) - 1, z, "rooted_dirt")
+            else: b.set(x, int(math.floor(h)), z, "mud_brick_slab[type=bottom,waterlogged=false]")
+            for yy in range(int(math.floor(h)) + (0 if h == int(h) else 1), max(gr.g(x, z), gr.top(x, z), int(h) + 3) + 1):
+                if yy <= max(gr.g(x, z), gr.top(x, z)) or yy <= int(h) + 2: b.set(x, yy, z, "air")
+            ramp.append([x, z, h])
+        beyond_y = oy
+    else:
+        for yy in range(max(gn, oy) + 1, oy + 4):
+            if gr.top(nx, nz) >= yy: b.set(nx, yy, nz, "air")
+        beyond_y = max(gn, oy)
+    L.meta["exit"] = dict(corridor=corridor, out=[ox, oy, oz], beyond=[nx, beyond_y, nz], ramp=ramp, d=list(d), p=list(p), start=[sx, fy, sz])
     return air
 
 
