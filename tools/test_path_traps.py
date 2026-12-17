@@ -156,15 +156,13 @@ def away(p): tpp(p, *FAR)
 def into(p, k, at=None):
     m = PT[k]; at = at or far_side(m)
     tpp(p, *at); wait(lambda: passed("execute if loaded %d %d %d" % (int(m["bed"][0]), int(m["bed"][1]), int(m["bed"][2]))), 15)
-def try_open(p, chest):
+def try_open(p, m):
+    """a real click on the chest of lair m from the cell before its face; None: the cell not free"""
+    chest = m["chest"]; fd = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[m["chest_face"]]
     R("scoreboard objectives add t.open minecraft.custom:minecraft.open_chest"); n0 = tc.score(p, "t.open") or 0
-    best = None
-    for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        x, z = chest[0] + dx, chest[2] + dz
-        if passed(f"execute if block {x} {chest[1]} {z} #last_ember:lair_pass if block {x} {chest[1] + 1} {z} #last_ember:lair_pass unless block {x} {chest[1] - 1} {z} #last_ember:lair_pass"):
-            best = (x, z); break
-    if best is None: return None
-    tpp(p, best[0] + 0.5, chest[1], best[1] + 0.5); time.sleep(2.5)
+    x, z = chest[0] + fd[0], chest[2] + fd[1]
+    if not passed(f"execute if block {x} {chest[1]} {z} #last_ember:lair_pass if block {x} {chest[1] + 1} {z} #last_ember:lair_pass"): return None
+    tpp(p, x + 0.5, chest[1], z + 0.5); time.sleep(2.5)
     look_at(p, chest[0] + 0.5, chest[1] + 0.5, chest[2] + 0.5); time.sleep(0.5)
     tc.act(p, "!use"); time.sleep(1.2)
     n = tc.score(p, "t.open") or 0
@@ -344,12 +342,12 @@ def t_lock():
     m = A
     R("gamemode creative Cam")          # (the owner does not wake for a creative player)
     load_at(m["chest"][0], m["chest"][2]); time.sleep(1)
-    r = try_open("Cam", m["chest"])
+    r = try_open("Cam", m)
     chk("lair a: while the owner lives the chest does not open (a real click)", r is False, str(r))
     R("gamemode survival Cam"); into("Cam", "a"); tpp("Cam2", *far_side(m)); time.sleep(1.5)
     chk("the owner killed", kill_owner("a"))
     chk("the lock off", blk(*m["lock"], "minecraft:air"))
-    chk("the chest opens now (a real click)", try_open("Cam", m["chest"]) is True)
+    chk("the chest opens now (a real click)", try_open("Cam", m) is True)
     unload_at(m["chest"][0], m["chest"][2]); reset("a")
 
 def t_reward():

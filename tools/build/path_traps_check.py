@@ -7,7 +7,7 @@ server stopped). Per lair (HQ T-039):
   - the air of the cavity 6..8 over the floor (the mounds of bones excepted); the roof >= 4 solid to the first air (the pit and the way
     out excepted);
   - the fall from the trail into the cavity <= 10; no light sources; one chest with its lock over it;
-  - no jumps both ways (tools/build/walkcheck.py rules): from the floor under the pit to the chest, to the bed, to the way out (out of the
+  - no jumps both ways (tools/build/walkcheck.py rules): from the floor under the pit to the cell before the chest (its face), to the bed, to the way out (out of the
     opening onto the ground beyond).
 Per trap: the scree: from the bottom of the washout up the stair to the ground and back; the tripwire: from the trail before the string to
 the trail behind it by the way round (the string and the plate cells closed), both ways; the spore stumps: across the trail through the
@@ -155,7 +155,8 @@ def lair(k, m):
     r = reach(get, start, box)
     cells = {(a, b) for (a, b, s) in r}
     def near(x, z): return any((x + dx, z + dz) in cells for dx in (-1, 0, 1) for dz in (-1, 0, 1))
-    goals = dict(chest=near(cx, cz), bed=near(int(math.floor(m["bed"][0])), int(math.floor(m["bed"][2]))),
+    fd = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[m["chest_face"]]
+    goals = dict(chest=(cx + fd[0], cz + fd[1]) in cells, bed=near(int(math.floor(m["bed"][0])), int(math.floor(m["bed"][2]))),
                  out=(ex["beyond"][0], ex["beyond"][2]) in cells)
     goals.update({"note%d" % i: near(int(math.floor(n[0])), int(math.floor(n[2]))) for i, n in enumerate(m["notes"])})
     print("lair %s: walk from the floor under the pit %s (no jumps, both ways): %d cells; %s" % (k, start, len(cells), goals))
@@ -200,6 +201,25 @@ got = any((a, b) == a1 for (a, b, s) in r)
 hollow = all(airy(W.get(v[0], v[1], v[2])) for v in g["vents"])
 print("spores: along the trail through the gas %s: %s; the vents open: %s" % (st, got, hollow))
 if not got or not hollow: fail("spores")
+
+# ---- the way round each trap by the edge (HQ T-039, 4: a cautious player): from the trail 6 before to 6 after the trap's cell with its
+# cells closed, within the trail +- `across` (the pits: the cover; the scree: its floor; the spores: the gas box; the tripwire: above)
+def edge_round(name, p, closed, across):
+    ax = p["ax"]; pp = (-ax[1], ax[0]); cx, cz = p["cell"]
+    W = WB(cx - 12, cz - 12, cx + 12, cz + 12, int(p["s"]) - 8, int(p["s"]) + 8)
+    a0 = (cx - 6 * ax[0], cz - 6 * ax[1]); a1 = (cx + 6 * ax[0], cz + 6 * ax[1])
+    cs = [(cx + a * ax[0] + b * pp[0], cz + a * ax[1] + b * pp[1]) for a in (-6, 6) for b in (-across, across)]
+    box = (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
+    st = stand(W.get, a0[0], a0[1], int(p["s"]) - 3, int(p["s"]) + 3)
+    r = reach(W.get, st, box, closed=closed) if st else {}
+    got = any((a, b) == a1 for (a, b, s) in r)
+    print("%s: round by the edge (the trail +-%d, the trap closed; no jumps, both ways) %s -> %s: %s" % (name, across, st, a1, got))
+    if not got: fail("%s: no way round by the edge" % name)
+for k in ("a", "b"):
+    m = M["points"][k]; edge_round("pit " + k, dict(m, s=m["s"]), {tuple(h) for h in m["hole"]}, 4)
+edge_round("scree", c, {tuple(f) for f in c["floor"]}, 3)
+x1, y1, z1, x2, y2, z2 = g["box"]
+edge_round("spores", g, {(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1)}, 3)
 
 # ---- the chest of the wayfarer
 h = M["points"]["chest"]

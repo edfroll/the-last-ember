@@ -323,8 +323,10 @@ def lair_decor(b, L, pt):
     cx, cz = pt["chest"]; fy = int(L.fl(cx, cz)) + 1
     b.set(cx, fy, cz, "chest[facing=%s,type=single,waterlogged=false]{LootTable:\"last_ember:lair/r1_%s\"}" % (pt["chest_face"], k))
     b.set(cx, fy + 1, cz, LOCK[k])
-    L.meta["chest"] = [cx, fy, cz]; L.meta["lock"] = [cx, fy + 1, cz]
-    # bone piles under dirt (round the lock too: it looks like one more pile)
+    L.meta["chest"] = [cx, fy, cz]; L.meta["lock"] = [cx, fy + 1, cz]; L.meta["chest_face"] = pt["chest_face"]
+    # bone piles under dirt (round the lock too: it looks like one more pile); the cell before the chest and its two sides stay free
+    fd = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[pt["chest_face"]]
+    front = {(cx + fd[0] + fd[1] * j, cz + fd[1] + fd[0] * j) for j in (-1, 0, 1)}
     for (x, z) in pt["piles"] + [pt["chest"]]:
         for a in (-1, 0, 1):
             for c in (-1, 0, 1):
@@ -335,7 +337,7 @@ def lair_decor(b, L, pt):
                 if f != int(f): continue
                 y = int(f) + 1
                 if b.get(q[0], y, q[1]) not in (None, "minecraft:air"): continue
-                if q == tuple(pt["chest"]): continue
+                if q == tuple(pt["chest"]) or q in front: continue
                 b.set(q[0], y, q[1], "bone_block[axis=%s]" % ("x" if hsh(q[0], 9, q[1], 3922) < 0.5 else "z") if hsh(q[0], 10, q[1], 3923) < 0.6
                       else ("coarse_dirt" if k == "a" else "mud"))
                 if (a, c) == (0, 0) and hsh(q[0], 11, q[1], 3924) < 0.5:
@@ -559,13 +561,14 @@ def build_tripwire(b, p, gr):
 
 
 def build_scree(b, p, gr):
-    """the floor 3 x 2 (a 0..1, b -1..1) of coarse dirt over a washout: air s-3..s-1 under it, the bottom s-4 (gravel and coarse dirt);
+    """the floor 3 x 2 (a -1..1, b 0 and sd: the edge lane -sd of the trail stays) of coarse dirt over a washout: air s-3..s-1 under it, the bottom s-4 (gravel and coarse dirt);
     the stair out under the ground to the low side sd (2 lanes a 0..1): steps s-3, s-2, ... until the ground; gravel and coarse dirt
-    in a ring on the trail round the floor (on ground: no fall)"""
+    in a ring on the trail round the floor and on the edge lane (on ground: no fall)"""
     s = int(p["feet"]) - 1; ab = lambda a, bb: AB(p, a, bb); ax = tuple(p["ax"]); pp = (-ax[1], ax[0]); sd = p["info"]["side"]
     floor = []; air = []
-    for a in (0, 1):
-        for bb in (-1, 0, 1):
+    lanes = (0, sd)                      # the edge lane -sd stays: the way round by the edge (HQ T-039, 4: a cautious player)
+    for a in (-1, 0, 1):
+        for bb in lanes:
             x, z = ab(a, bb)
             b.set(x, s, z, "coarse_dirt"); floor.append([x, z])
             for y in (s - 3, s - 2, s - 1): b.set(x, y, z, "air"); air.append((x, y, z))
@@ -620,12 +623,12 @@ def build_scree(b, p, gr):
             b.set(*q, "dirt" if hsh(*q, 3952) < 0.6 else "coarse_dirt")
     # the hint: gravel and coarse dirt in a ring on the trail round the floor
     ring = []
-    for a in (-1, 2):
+    for a in (-2, 2):
         for bb in (-1, 0, 1):
             x, z = ab(a, bb)
             if hsh(x, 2, z, 3953) < 0.7: b.set(x, s, z, "gravel" if hsh(x, 3, z, 3954) < 0.5 else "coarse_dirt"); b.set(x, s - 1, z, "dirt"); ring.append([x, z])
-    for a in (0, 1):
-        for bb in (-2, 2):
+    for a in (-1, 0, 1):
+        for bb in (-sd,):
             x, z = ab(a, bb)
             if gr.g(x, z) == s and hsh(x, 4, z, 3955) < 0.6: b.set(x, s, z, "coarse_dirt"); ring.append([x, z])
     box = [min(c[0] for c in floor), s, min(c[1] for c in floor), max(c[0] for c in floor), s + 2, max(c[1] for c in floor)]
@@ -665,9 +668,10 @@ def build_spores(b, p, gr):
                 if r < 0.10: b.set(x, gr.g(x, z) + 1, z, "red_mushroom"); deco.append([x, z])
                 elif r < 0.22: b.set(x, gr.g(x, z) + 1, z, "brown_mushroom"); deco.append([x, z])
                 elif r < 0.27: b.set(x, gr.g(x, z) + 1, z, "dead_bush"); deco.append([x, z])
-    lo = AB(p, -3, -1); hi = AB(p, 3, 1)
+    # the gas box: the lanes b -1..0 of the trail (the lane b 1 stays: the way round by the edge, HQ T-039, 4)
+    lo = AB(p, -3, -1); hi = AB(p, 3, 0)
     box = [min(lo[0], hi[0]), s, min(lo[1], hi[1]), max(lo[0], hi[0]), s + 2, max(lo[1], hi[1])]
-    return dict(s=s, vents=vents, stumps=stumps, box=box, deco=deco)
+    return dict(s=s, vents=vents, stumps=stumps, box=box, deco=deco, edge=[list(AB(p, a, 1)) for a in range(-4, 5)])
 
 
 def build_chest(b, p, gr):
