@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """T-039: the frames of the report (docs/reports/T-039/*.jpg, 1280 wide) from the dev client Cam (the camera, spectator).
-  python3 tools/build/path_traps_shots.py [pits caves exits tripwire scree spores chest awake]        (none: all)
+  python3 tools/build/path_traps_shots.py [pits pits_after owners dusk_pits caves lamps exits tripwire scree spores chest dusk]        (none: all)
 Frames: pit_a / pit_b (the cover of the pit on the trail with its patch and bones, from the trail 7 before), cave_a / cave_b (the cavity
 from under the pit to the bed: the owner asleep, the pillars / the pools; night vision), chest_a (the lair chest under its lock),
 exit_a / exit_b (the opening of the way out under the azalea and roots, from outside), tripwire (the string, the posts, the old arrows),
 tripwire_x2 (the hook and the string, cut x2), scree (the gravel and coarse dirt round the floor), scree_down (the washout after the
 fall with its stair), spores (the stumps, mushrooms and dead bushes), spores_gas (the gas fired), chest (the wayfarer's chest by the
-marker stone with the unlit candles), awake_a (the Horned One awake, pawing), awake_b (the Bog Catcher rising from a pool)."""
+marker stone with the unlit candles); owner_a / owner_b (the owner asleep), pit_<k>_open (the pit open
+for good after the death, the root stair), cave_<k>_lantern (the cavity by one lantern on the floor), *_dusk (the traps and pits at dusk)."""
 import importlib.util, json, math, os, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def load(n, path):
@@ -31,8 +32,9 @@ LAST = [0.0]
 def gap(sec=12.5):
     t = LAST[0] + sec - time.time()
     if t > 0: time.sleep(t)
+SUF = [""]
 def snap(name, crop=False):
-    gap()
+    name += SUF[0]; gap()
     d = os.path.join(CL, "shot-done.txt")
     if os.path.exists(d): os.remove(d)
     open(os.path.join(CL, "shot-request.txt"), "w").write(f"{name} 0 clean\n")
@@ -56,7 +58,7 @@ def hole_c(m):
 def setup():
     open(os.path.join(CL, "shot-request.txt"), "w").write("!sneak_off\n"); time.sleep(2)
     for c in ("gamerule advance_time false", "gamerule locator_bar false", "weather clear", "difficulty easy", "time set 6000",
-              "gamemode spectator Cam2", "scoreboard players set #path_off le.tr 0", "scoreboard players set #lair_hold le.tr 1"):
+              "gamemode spectator Cam2", "tp Cam2 0 250 0", "scoreboard players set #path_off le.tr 0", "scoreboard players set #lair_hold le.tr 1"):
         R(c)
     for k in ("a", "b"): R(f"function last_ember:treasury/gen/lair_{k}/reset")
     for t in ("pt_arrows", "pt_plate", "pt_scree", "pt_spores", "pt_chest"): R(f'function last_ember:trap/reset {{id:"{t}"}}')
@@ -65,8 +67,50 @@ def setup():
 def pits():
     for k in ("a", "b"):
         m = PT[k]; x, z = hole_c(m); y = m["s"] + 1
-        f = (x - 7 * m["ax"][0] + 1.5 * m["perp"][0], y, z - 7 * m["ax"][1] + 1.5 * m["perp"][1])
+        h = 2.5 if k == "a" else 0.0                # (b: under the low crowns of the wood)
+        f = (x - 7 * m["ax"][0] + 1.5 * m["perp"][0], y + h, z - 7 * m["ax"][1] + 1.5 * m["perp"][1])
         shot("pit_" + k, f, (x, y, z))
+def pits_after():
+    """the pit after the owner's death: open for good, the root stair (the same view as pit_<k>)"""
+    for k in ("a", "b"):
+        m = PT[k]; x, z = hole_c(m); y = m["s"] + 1
+        R("function last_ember:treasury/gen/lair_%s/open" % k); time.sleep(1.5)
+        h, dd = (4, 5) if k == "a" else (1.2, 4)
+        f = (x - dd * m["ax"][0] + 1.5 * m["perp"][0], y + h, z - dd * m["ax"][1] + 1.5 * m["perp"][1])
+        shot("pit_%s_open" % k, f, (x, y - 6, z))
+        R("function last_ember:treasury/gen/lair_%s/reset" % k); time.sleep(1)
+def lamps():
+    """the cavity by a lantern only (a lantern put on the floor before the camera for the frame, taken away after)"""
+    for k in ("a", "b"):
+        m = PT[k]; x, z = hole_c(m); fy = m["s"] + 1 - m["fall"]; bx, by, bz = m["bed"]
+        d = math.dist((x, z), (bx, bz)) or 1; ux, uz = (bx - x) / d, (bz - z) / d
+        f = (x - ux * 2, fy, z - uz * 2)
+        lx, lz = int(math.floor(x + ux * 1.5)), int(math.floor(z + uz * 1.5))
+        R("function last_ember:trap/fire {id:\"pt_pit_%s\"}" % k); time.sleep(1.5)
+        ly = int(math.floor(fy))
+        R(f"execute positioned {lx} {ly} {lz} if block ~ ~ ~ minecraft:air run setblock ~ ~ ~ minecraft:lantern")
+        R(f"execute positioned {lx} {ly + 1} {lz} unless block ~ ~-1 ~ minecraft:lantern if block ~ ~ ~ minecraft:air run setblock ~ ~ ~ minecraft:lantern")
+        shot("cave_%s_lantern" % k, f, (bx, by + 1.2, bz), settle=8)
+        R(f"execute positioned {lx} {ly} {lz} if block ~ ~ ~ minecraft:lantern run setblock ~ ~ ~ minecraft:air")
+        R(f"execute positioned {lx} {ly + 1} {lz} if block ~ ~ ~ minecraft:lantern run setblock ~ ~ ~ minecraft:air")
+        R("function last_ember:trap/reset {id:\"pt_pit_%s\"}" % k)
+def owners():
+    """the owner asleep at the far wall (6 off it, towards the middle of the cavity; night vision)"""
+    for k in ("a", "b"):
+        m = PT[k]; fb = m["floor_box"]; cx, cz = (fb[0] + fb[3] + 1) / 2, (fb[2] + fb[5] + 1) / 2
+        load = m["bed"]; R("function last_ember:trap/fire {id:\"pt_pit_%s\"}" % k); time.sleep(1.5)
+        o = [float(v) for v in R("data get entity @e[tag=le.tr_%sown,limit=1] Pos" % k).split("[")[1].split("]")[0].replace("d", "").split(",")]
+        d = math.dist((o[0], o[2]), (cx, cz)) or 1
+        f = (o[0] + (cx - o[0]) / d * 6, o[1] + 1.2, o[2] + (cz - o[2]) / d * 6)
+        shot("owner_" + k, f, (o[0], o[1] + 1.2, o[2]), settle=8, nv=True)
+        R("function last_ember:trap/reset {id:\"pt_pit_%s\"}" % k)
+def dusk_pits():
+    R("time set 12900"); SUF[0] = "_dusk"; pits(); SUF[0] = ""; R("time set 6000")
+def dusk():
+    """every trap and pit with its hints at dusk (suffix _dusk)"""
+    R("time set 12900"); SUF[0] = "_dusk"
+    for g in (pits, tripwire, scree, spores, chest): g()
+    SUF[0] = ""; R("time set 6000")
 def caves():
     for k in ("a", "b"):
         m = PT[k]; x, z = hole_c(m); fy = m["s"] + 1 - m["fall"]; bx, by, bz = m["bed"]
@@ -81,11 +125,18 @@ def caves():
 def exits():
     for k in ("a", "b"):
         e = PT[k]["exit"]; b_ = e["beyond"]; d = e["d"]; p = e["p"]
-        f = (b_[0] + 0.5 + d[0] * 6 + p[0] * 2, b_[1] + 1, b_[2] + 0.5 + d[1] * 6 + p[1] * 2)
-        shot("exit_" + k, f, (e["out"][0] + 0.5, e["out"][1] + 1.0, e["out"][2] + 0.5))
+        o = e["out"]; fx, fz = o[0] + 0.5 + d[0] * 6 + p[0] * 1.5, o[2] + 0.5 + d[1] * 6 + p[1] * 1.5
+        R("gamemode spectator Cam"); R("effect clear Cam minecraft:night_vision")       # the camera on the ground 6 out of the opening
+        R(f"tp Cam {fx} {o[1] + 1} {fz}"); time.sleep(2)
+        ax_, az_ = o[0] + d[0] * 5, o[2] + d[1] * 5          # straight before the opening at its level, when the cells there are air
+        if all("passed" in R(f"execute if block {ax_} {o[1] + h} {az_} #minecraft:air") for h in (1, 2)):
+            R(f"tp Cam {ax_ + 0.5} {o[1] + 1} {az_ + 0.5} facing {o[0] + 0.5} {o[1] + 1.6} {o[2] + 0.5}")
+        else:
+            R(f"execute positioned {fx} 0 {fz} positioned over motion_blocking_no_leaves run tp Cam ~ ~0.3 ~ facing {o[0] + 0.5} {o[1] + 1.0} {o[2] + 0.5}")
+        time.sleep(7); snap("exit_" + k)
 def tripwire():
     t = PT["tripwire"]; y = t["s"] + 1; w = t["wire"][1]
-    shot("tripwire", AB(t, -7, 1.5, y), (w[0] + 0.5, w[1] + 0.3, w[2] + 0.5))
+    shot("tripwire", AB(t, -4, 1, y + 0.2), (w[0] + 0.5, w[1] + 0.3, w[2] + 0.5))
     h = t["hooks"][0]
     shot("tripwire_x2", AB(t, -3, 0.5, y), (h[0] + 0.5, h[1] + 0.3, h[2] + 0.5), crop=True)
 def scree():
@@ -96,39 +147,13 @@ def scree():
     R('function last_ember:trap/reset {id:"pt_scree"}')
 def spores():
     g = PT["spores"]; y = g["s"] + 1
-    shot("spores", AB(g, -8, 1, y + 0.5), (g["cell"][0] + 0.5, y, g["cell"][1] + 0.5))
+    shot("spores", AB(g, 0, 7, y + 3), (g["cell"][0] + 0.5, y, g["cell"][1] + 0.5))
     gap(); R('function last_ember:trap/fire {id:"pt_spores"}'); time.sleep(2.5); snap("spores_gas")
     R('function last_ember:trap/reset {id:"pt_spores"}')
 def chest():
     h = PT["chest"]; c = h["chest"]
     shot("chest", AB(h, -4, 0, h["s"] + 1), (c[0] + 0.5, c[1] + 0.5, c[2] + 0.5))
-def awake():
-    R("scoreboard players set #lair_hold le.tr 0")
-    m = PT["a"]; x, z = hole_c(m); fy = m["s"] + 1 - m["fall"]; bx, by, bz = m["bed"]
-    R("function last_ember:trap/fire {id:\"pt_pit_a\"}"); time.sleep(1.5)
-    R("gamemode survival Cam2"); R("effect give Cam2 minecraft:resistance infinite 4 true"); R("effect give Cam2 minecraft:invisibility infinite 0 true")
-    R(f"tp Cam2 {x} {fy} {z}"); time.sleep(3)
-    R("data merge entity @e[tag=le.tr_aown,limit=1] {NoAI:1b}"); R("scoreboard players set #a.cd le.tr 1")
-    o = [float(v) for v in R("data get entity @e[tag=le.tr_aown,limit=1] Pos").split("[")[1].split("]")[0].replace("d", "").split(",")]
-    d = math.dist((o[0], o[2]), (x, z)) or 1
-    f = (o[0] + (x - o[0]) / d * 7 + 2, o[1], o[2] + (z - o[2]) / d * 7)
-    place(f, (o[0], o[1] + 1.5, o[2]), nv=True); time.sleep(6)
-    gap(); R("data merge entity @e[tag=le.tr_aown,limit=1] {NoAI:0b}"); time.sleep(0.5); snap("awake_a")
-    R("gamemode spectator Cam2"); R("effect clear Cam2"); time.sleep(12)
-    R("function last_ember:treasury/gen/lair_a/reset"); R("function last_ember:trap/reset {id:\"pt_pit_a\"}")
-    m = PT["b"]; x, z = hole_c(m); fy = m["s"] + 1 - m["fall"]
-    R("function last_ember:trap/fire {id:\"pt_pit_b\"}"); time.sleep(1.5)
-    R("gamemode survival Cam2"); R("effect give Cam2 minecraft:resistance infinite 4 true"); R("effect give Cam2 minecraft:invisibility infinite 0 true")
-    R(f"tp Cam2 {x} {fy} {z}"); time.sleep(3)
-    p0 = m["pools"][0]; px = (p0[0][0] + p0[-1][0] + 1) / 2; pz = (p0[0][1] + p0[-1][1] + 1) / 2
-    place((px + 5, fy + 0.5, pz + 3), (px, fy + 1, pz), nv=True)
-    R(f"tp @e[tag=le.tr_bown,limit=1] {px + 2} {fy} {pz}"); time.sleep(5)
-    gap(); R("scoreboard players set #b.dcd le.tr 0"); R("damage @e[tag=le.tr_bown,limit=1] 1 minecraft:player_attack by Cam2"); time.sleep(1.6); snap("awake_b")
-    R("gamemode spectator Cam2"); R("effect clear Cam2"); time.sleep(12)
-    R("function last_ember:treasury/gen/lair_b/reset"); R("function last_ember:trap/reset {id:\"pt_pit_b\"}")
-    R("scoreboard players set #lair_hold le.tr 1")
-
-GROUPS = dict(pits=pits, caves=caves, exits=exits, tripwire=tripwire, scree=scree, spores=spores, chest=chest, awake=awake)
+GROUPS = dict(owners=owners, dusk_pits=dusk_pits, pits=pits, pits_after=pits_after, caves=caves, lamps=lamps, dusk=dusk, exits=exits, tripwire=tripwire, scree=scree, spores=spores, chest=chest)
 if __name__ == "__main__":
     which = sys.argv[1:] or list(GROUPS)
     setup()
