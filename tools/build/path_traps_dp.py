@@ -129,6 +129,7 @@ def run_lair(m):
     TW(sub, "won", "«NAME» is dead (the end of its dying): XP, the lock, the pit open for good and the root stair, the line, 2 trophies each", """
 «XPAT»
 function last_ember:treasury/gen/«ID»/unlock
+scoreboard players set #«P».kill le.tr 1
 function last_ember:treasury/gen/«ID»/open
 execute positioned «CX» «CY» «CZ» run title @a[distance=..32] actionbar {"text":"Логово затихло.","color":"gray","italic":true}
 scoreboard players operation #«P».won le.tr = #«P».fight le.tr
@@ -153,14 +154,15 @@ scoreboard players add #«P».paid le.tr 1
     for (x, y, z) in m["roots"]:
         under.append("fill %d %d %d %d %d %d minecraft:mangrove_roots[waterlogged=false] replace #last_ember:lair_pass" % (x, y - 1, z, x, max(y - 3, m["floor_min"]), z))
     cuts = ["setblock %d %d %d minecraft:air" % tuple(c) for c in m["roots_air"]]
-    TW(sub, "open", "the owner is dead or peaceful: the pit open for good (no cover again), the root stair to the trail (the second way out)", "\n".join([
+    TW(sub, "open", "the owner is dead (killed): the pit open for good (no cover again), the root stair to the trail (the second way out)", "\n".join([
         "scoreboard players set #pt_pit_%s_st le.tr 4" % k,
         "fill «HX1» «S» «HZ1» «HX2» «S» «HZ2» minecraft:air replace minecraft:rooted_dirt",
         "kill @e[type=minecraft:item,x=«HX1»,y=«S»,z=«HZ1»,dx=2,dy=3,dz=2]"] + cuts + under + roots + [
         "playsound minecraft:block.roots.break block @a[x=«HX1»,y=«S»,z=«HZ1»,distance=..24] «PX» «S» «PZ» 1 0.7",
         "scoreboard players add #«P».opened le.tr 1"]), **kw)
-    TW(sub, "unlock_quiet", "dead or peaceful: the lock stays off, the pit open, the stair there (a world from before the death, a template)", """
+    TW(sub, "unlock_quiet", "dead or peaceful: the lock stays off; killed (#«P».kill 1): the pit open, the stair there (a world from before the death, a template); peaceful: the pit stays a pit (the cover comes back)", """
 execute if block «LX» «LY» «LZ» «LB» run setblock «LX» «LY» «LZ» minecraft:air
+execute unless score #«P».kill le.tr matches 1 run return 0
 execute unless block «RX» «RY» «RZ» minecraft:mangrove_stairs run function last_ember:treasury/gen/«ID»/open
 execute unless score #pt_pit_«P»_st le.tr matches 4 run scoreboard players set #pt_pit_«P»_st le.tr 4
 """, **kw)
@@ -253,7 +255,7 @@ execute if score #«P».st le.tr matches 2 as @a[tag=le.trp_«P»] if score @s l
 tellraw @s ["",{"text":"[«ID»] st "},{"score":{"name":"#«P».st","objective":"le.tr"}},{"text":" fight "},{"score":{"name":"#«P».fight","objective":"le.tr"}},{"text":" gen "},{"score":{"name":"#«P».g","objective":"le.tr"}},{"text":" hp "},{"score":{"name":"#«P».hp","objective":"le.tr"}},{"text":" pit "},{"score":{"name":"#pt_pit_«P»_st","objective":"le.tr"}}]
 """, **kw)
     TW(sub, "reset", "admin: the owner alive and asleep again, the lock back, the pit closed, the root stair gone (tests)", "\n".join([
-        "scoreboard players set #«P».st le.tr 0", "scoreboard players set #«P».die le.tr -1", "scoreboard players add #«P».g le.tr 1",
+        "scoreboard players set #«P».st le.tr 0", "scoreboard players set #«P».kill le.tr 0", "scoreboard players set #«P».die le.tr -1", "scoreboard players add #«P».g le.tr 1",
         "setblock «LX» «LY» «LZ» «LB»"] + ["setblock %d %d %d %s" % tuple(c) for c in m["roots_prev"]]
         + ["fill %d %d %d %d %d %d minecraft:air replace minecraft:mangrove_roots" % (x, y - 1, z, x, max(y - 3, m["floor_min"]), z) for (x, y, z) in m["roots"]]
         + ["setblock %d %d %d %s" % (c[0], c[1], c[2], c[3]) for c in m["roots_rock"]] + [

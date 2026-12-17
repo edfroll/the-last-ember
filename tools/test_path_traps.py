@@ -358,6 +358,7 @@ def t_reward():
         into("Cam", k); tpp("Cam2", *far_side(m)); time.sleep(1.5)
         R("kill @e[type=minecraft:experience_orb]")
         t0 = trophies("Cam"), trophies("Cam2")
+        if k == "b": R("scoreboard players set #b.dcd le.tr 400")         # no dive under the mud between the two blows
         R(f"damage {o} 1 minecraft:player_attack by Cam2"); time.sleep(0.5)
         if k == "b":       # Cam2 out of the game during the death
             R("kick Cam2"); time.sleep(1)
@@ -403,6 +404,9 @@ def t_peace():
     for k in ("a", "b"):
         m = PT[k]; t0 = trophies("Cam"); into("Cam", k); time.sleep(3)
         chk("peaceful: lair %s: no owner, dead (2) without trophies, the lock off" % k, count(OWN[k]) == 0 and stor(k) == 2 and blk(*m["lock"], "minecraft:air") and trophies("Cam") == t0)
+        time.sleep(2); r0 = m["roots"][0]
+        chk("peaceful: lair %s: the pit stays a pit (not open for good: no root stair, the cover there)" % k,
+            sc("#pt_pit_%s_st" % k) != 4 and not blk(r0[0], r0[1], r0[2], "minecraft:mangrove_stairs") and blk(m["hole"][4][0], m["s"], m["hole"][4][1], "minecraft:rooted_dirt"))
         away("Cam")
     R("difficulty easy"); reset_all()
 
