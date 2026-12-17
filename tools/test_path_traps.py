@@ -333,6 +333,7 @@ def t_pools():
 
 def kill_owner(k, by="Cam"):
     o = OWN[k]
+    if k == "b": R("scoreboard players set #b.dcd le.tr 400")         # no dive under the mud between the two blows
     R(f"damage {o} 1 minecraft:player_attack by Cam2"); time.sleep(0.5)
     R(f"damage {o} 300 minecraft:player_attack by {by}"); time.sleep(0.4)
     return wait(lambda: sc("#%s.st" % k) == 2, 6)
@@ -435,10 +436,11 @@ def t_traps():
     for c in t["around_cells"]:
         tpp("Cam", c[0] + 0.5, fy + 0.2, c[1] + 0.5); time.sleep(0.3)
     chk("the way round behind the posts fires nothing", sc("#pt_arrows_st") == 0)
-    R("setblock %d %d %d minecraft:air" % tuple(t["wire"][1])); away("Cam"); time.sleep(2.5)
+    R("setblock %d %d %d minecraft:air" % tuple(t["wire"][1]))
+    tpp("Cam", cx + 0.5 + 22 * ax[0], fy + 3, cz + 0.5 + 22 * ax[1]); R("gamemode spectator Cam"); time.sleep(3)      # 22 off: loaded, nobody within 16
     chk("the string cut: back with nobody within 16", blk(*t["wire"][1], "minecraft:tripwire"))
     # the scree
-    c = PT["scree"]; fx, fz = c["floor"][0]
+    R("gamemode survival Cam"); c = PT["scree"]; fx, fz = c["floor"][0]
     tpp("Cam", c["cell"][0] + 0.5 + 4 * c["ax"][0], c["s"] + 1, c["cell"][1] + 0.5 + 4 * c["ax"][1]); time.sleep(3)
     tpp("Cam", fx + 0.5, c["s"] + 1, fz + 0.5)
     fell = wait(lambda: blk(fx, c["s"], fz, "minecraft:air"), 3, 0.05) and wait(lambda: (pos("Cam") or [0, 999, 0])[1] < c["s"] - 1, 3)
@@ -454,12 +456,14 @@ def t_traps():
     # the chest
     h = PT["chest"]; ch = h["chest"]
     R("kill @e[type=minecraft:zombie]")
-    tpp("Cam", ch[0] + 0.5, ch[1], ch[2] + 0.5); away("Cam")
-    R("function last_ember:trap/fire {id:\"pt_chest\"}")
+    R("gamemode survival Cam"); tpp("Cam", ch[0] + 0.5 - 6 * h["ax"][0], ch[1] + 0.2, ch[2] + 0.5 - 6 * h["ax"][1]); time.sleep(3)
+    R("kill @e[type=minecraft:zombie,x=%d,y=%d,z=%d,distance=..40]" % tuple(ch))
+    R("function last_ember:trap/fire {id:\"pt_chest\"}"); time.sleep(1)
     n = count("@e[type=minecraft:zombie,x=%d,y=%d,z=%d,distance=..12]" % tuple(ch))
     R("function last_ember:trap/fire {id:\"pt_chest\"}")
     n2 = count("@e[type=minecraft:zombie,x=%d,y=%d,z=%d,distance=..12]" % tuple(ch))
-    chk("the chest: the first opening -> 2 (+ players within 16) zombies (%d), once (%d)" % (n, n2), n >= 2 and n2 == n)
+    chk("the chest: the first opening -> 2 + players within 16 zombies (%d), once (%d)" % (n, n2), n == 3 and n2 == n)
+    away("Cam")
     R("kill @e[type=minecraft:zombie]"); reset_all()
 
 def t_hints():
@@ -487,7 +491,7 @@ def t_halfling():
     t = PT["tripwire"]; w = t["wire"][1]
     tpp("Cam", w[0] + 0.5, w[1], w[2] + 0.5); time.sleep(1.0)
     chk("a halfling on the string: no arrows", sc("#pt_arrows_st") == 0)
-    c = PT["scree"]; fx, fz = c["floor"][0]
+    R("gamemode survival Cam"); c = PT["scree"]; fx, fz = c["floor"][0]
     tpp("Cam", fx + 0.5, c["s"] + 1, fz + 0.5); time.sleep(1.5)
     chk("a halfling on the scree: it holds", sc("#pt_scree_st") == 0 and blk(fx, c["s"], fz, "minecraft:coarse_dirt"))
     away("Cam"); stage(); reset_all()

@@ -79,7 +79,7 @@ def trap_lines(meta):
     c = P["scree"]
     L.append("pt_scree collapse overworld %d %d %d %d %d %d floor=minecraft:coarse_dirt flag=path_off   # T-039: the scree over a washout" % tuple(c["box"]))
     g = P["spores"]
-    L.append("pt_spores gas overworld %d %d %d %d %d %d vents=%s r=3.5 flag=path_off   # T-039: the spore stumps"
+    L.append("pt_spores gas overworld %d %d %d %d %d %d vents=%s r=5 flag=path_off   # T-039: the spore stumps"
              % (tuple(g["box"]) + (";".join("%d,%d,%d" % tuple(v) for v in g["vents"]),)))
     h = P["chest"]
     L.append("pt_chest cursed_chest overworld %d %d %d %d %d %d chest=%d,%d,%d mob=minecraft:zombie wr=5 flag=path_off   # T-039: the wayfarer's chest"
