@@ -2,3 +2,4 @@
 execute if entity @s[x=-263,y=95,z=-311,dx=25,dy=21,dz=25] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-263,y=95,z=-313,dx=25,dy=27,dz=18] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-260,y=100,z=-311,dx=18,dy=21,dz=18] run scoreboard players set #hit le.z 1
+execute if entity @s[y=72,dy=32] positioned -317.5 ~ -233.5 if entity @s[distance=..24] run scoreboard players set #hit le.z 1

@@ -37,7 +37,7 @@ OW = "dimensions/minecraft/overworld"
 WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/terrain.sh", "tools/blockwriter.sh", "tools/biomepaint.sh",
                 "tools/borders.sh", "tools/sculpt.sh", "tools/env.sh", "tools/gen_biomes.py", "tools/gen_bonfires.py", "tools/gen_gates.py",
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
-NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py)$")
+NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh)$")      # T-038: places_gen.sh only runs the generators
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather

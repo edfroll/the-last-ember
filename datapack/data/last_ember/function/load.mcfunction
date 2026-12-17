@@ -71,3 +71,5 @@ function last_ember:treasury/setup
 function last_ember:swords/setup
 # T-036: the roving band of One-Hand, the Mill
 function last_ember:bands/setup
+# T-038: the Hollow Oak of the junk dealer
+function last_ember:junk/setup

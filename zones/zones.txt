@@ -68,3 +68,4 @@ mill_cellar     overworld box  -246 103 -306 -231 108 -295   dungeon   # T-036: 
 mill_cellar_2   overworld box  -255 103 -303 -246 108 -294   dungeon   # T-036: the secret room
 mill_cellar_3   overworld box  -255 103 -305 -246 114 -303   dungeon   # T-036: the passage from the slot
 mill_cellar_4   overworld box  -252 108 -303 -250 113 -301   dungeon   # T-036: the ladder shaft
+hollow_oak overworld box -330 85 -246 -310 119 -226

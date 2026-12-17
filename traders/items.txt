@@ -2,6 +2,11 @@
 blade_prytu minecraft:iron_sword {"minecraft:custom_name":'{"text":"Клинок Приюта","color":"gold","italic":false}',"minecraft:enchantments":{"minecraft:sharpness":1},"minecraft:lore":['{"text":"Выкован Хальвардом из того, что сняли с чудищ.","color":"gray","italic":false}']}
 bran_letter minecraft:paper {"minecraft:custom_name":{text:"Письмо Брана",italic:false},"minecraft:lore":[{text:"Мастеру Хальварду, в Приют.",color:"gray",italic:false}],"minecraft:custom_data":{le_bran_letter:1b}}
 apprentice_helm minecraft:iron_helmet {"minecraft:custom_name":{text:"Шлем подмастерья",italic:false},"minecraft:enchantments":{"minecraft:protection":1},"minecraft:lore":[{text:"Хальвард ковал его к выпуску ученика.",color:"gray",italic:false}]}
+# T-038: the junk dealer Varvara (Hollow Oak)
+book_feather_falling2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:feather_falling":2}}
+book_looting1 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:looting":1}}
+junk_grotto_note minecraft:paper {"minecraft:custom_name":{text:"Рисунок углём",italic:false},"minecraft:item_model":"last_ember:junk/note","minecraft:lore":[{text:"Протока за хижиной ведьм уходит под холм.",color:"gray",italic:false},{text:"Кто-то нарисовал там лодку и много-много глаз.",color:"gray",italic:false}],"minecraft:custom_data":{le_citem:"junk_note",le_keep:1b}}
+junk_memory_compass minecraft:recovery_compass {"minecraft:custom_name":{text:"Компас памяти",italic:false}}
 potion_healing2 minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:strong_healing"}}
 potion_strength minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:strength"}}
 antidote minecraft:potion {"minecraft:custom_data":{le_antidote:1b},"minecraft:custom_name":{text:"Противоядие",italic:false,color:"green"},"minecraft:potion_contents":{custom_color:11141120},"minecraft:lore":[{text:"Снимает отравление и иссушение.",color:"gray",italic:false},{text:"60 секунд невосприимчивости к ним.",color:"gray",italic:false}]}

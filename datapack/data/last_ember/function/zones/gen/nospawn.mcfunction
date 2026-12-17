@@ -20,3 +20,4 @@ execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=42
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-417,y=131,z=323,dx=32,dy=16,dz=32] at @s positioned -400.5 ~ 339.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-396,y=131,z=315,dx=32,dy=16,dz=32] at @s positioned -379.5 ~ 331.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-396,y=131,z=332,dx=32,dy=16,dz=32] at @s positioned -379.5 ~ 348.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-334,y=80,z=-250,dx=32,dy=16,dz=32] at @s positioned -317.5 ~ -233.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
