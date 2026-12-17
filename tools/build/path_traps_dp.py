@@ -565,7 +565,7 @@ def run_common(meta):
             "scoreboard players remove @s le.pth 1",
             "execute if score @s le.pth matches 1.. run return 0",
             "execute store result score @s le.pth run random value 6..10",
-            "execute unless score #%s.st le.tr matches 0..1 run return 0" % k,
+            "execute unless score #%s.st le.tr matches 0..1 run return 0" % k, "execute if score #path_off le.tr matches 1 run return 0",
             "playsound %s hostile @s %s %d %s 0.3 0.6" % (snd, f2(px), m["s"] - 6, f2(pz)),
             "scoreboard players add #%s.voices le.tr 1" % k])
         hint.append("execute positioned %s %d %s as @a[distance=..8,gamemode=!spectator] run function last_ember:path_traps/gen/voice_%s" % (f2(px), m["s"] + 1, f2(pz), k))
@@ -590,7 +590,7 @@ def run_common(meta):
     w("rustle", "as a player within 6 of the scree: a rustle and dust off its edges every 2..4 s (to him)", [
         "scoreboard players remove @s le.pth 1", "execute if score @s le.pth matches 1.. run return 0",
         "execute store result score @s le.pth run random value 2..4",
-        "execute if score #pt_scree_st le.tr matches 1.. run return 0",
+        "execute if score #pt_scree_st le.tr matches 1.. run return 0", "execute if score #path_off le.tr matches 1 run return 0",
         "playsound minecraft:block.gravel.step block @s %s %d %s 0.35 0.6" % (f2(sx), sc["s"] + 1, f2(sz)),
         "particle minecraft:falling_dust{block_state:\"minecraft:coarse_dirt\"} %s %s %s %s 0.05 %s 0 6 force @s" % (f2(sx), f2(sc["s"] + 1.05), f2(sz), f2((max(fx) - min(fx) + 1) / 2), f2((max(fz) - min(fz) + 1) / 2)),
         "scoreboard players add #pt.rustles le.tr 1"])
@@ -601,7 +601,6 @@ def run_common(meta):
     places = {k: (P[k]["cell"][0], P[k]["feet"], P[k]["cell"][1]) for k in P}
     w("hints", "every second: the hints and the decor of the places with a player within 32", ["function last_ember:path_traps/gen/deco"] + hint
       + ["function last_ember:path_traps/gen/note_%d" % n for n in sorted(notes)])
-    near = ["execute %s run function last_ember:path_traps/gen/hints" % " ".join("unless" for _ in [0])]
     w("second", "every second (path_traps/second): a player within 40 of any place -> the hints", [
         "execute in minecraft:overworld positioned %s %s %s if entity @a[distance=..40] run return run function last_ember:path_traps/gen/hints" % (f2(x + 0.5), f2(y), f2(z + 0.5)) for k, (x, y, z) in places.items()])
     tps = {k: (P[k]["cell"][0] + 0.5, P[k]["feet"], P[k]["cell"][1] + 0.5) for k in P}
