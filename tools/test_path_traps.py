@@ -261,16 +261,16 @@ def t_charge():
     px, py, pz = pit_floor(m); d = math.dist((bp[0], bp[2]), (px, pz))
     tx, tz = bp[0] + (px - bp[0]) * 10 / d, bp[2] + (pz - bp[2]) * 10 / d
     R(f"data merge entity {o} {{NoAI:1b}}"); tpp("Cam", tx, py + 0.1, tz); time.sleep(0.5)
-    c0, r0 = sc("#a.charges"), sc("#a.rams"); h0 = hp("Cam"); p0 = pos("Cam")
+    c0, r0 = sc("#a.charges"), sc("#a.rams"); h0 = taken("Cam"); p0 = pos("Cam")
     R("scoreboard players set #a.cd le.tr 1"); R(f"data merge entity {o} {{NoAI:0b}}")
     pawing = wait(lambda: sc("#a.charges") > c0, 3, 0.05)
     t0 = time.time(); still = pos(o); time.sleep(0.6); still2 = pos(o)
     chk("Cam 10 away: the pawing starts (it stands still while pawing)", pawing and still and still2 and math.dist(still, still2) < 0.3)
     rammed = wait(lambda: sc("#a.rams") > r0, 4, 0.05); time.sleep(1.5)
-    h1 = hp("Cam"); p1 = pos("Cam")
+    h1 = taken("Cam"); p1 = pos("Cam")
     thrown = math.dist((p0[0], p0[2]), (p1[0], p1[2])) if p0 and p1 else 0
     chk("the dash: it rams Cam (%.1f s after the start)" % (time.time() - t0), rammed)
-    chk("the ram: %.1f damage (8 on normal, the regeneration between), thrown back %.1f (>= 3)" % (h0 - h1, thrown), 6 <= h0 - h1 <= 8.5 and thrown >= 3)
+    chk("the ram: %.1f damage taken (8 on normal), thrown back %.1f (>= 3)" % (h1 - h0, thrown), 7 <= h1 - h0 <= 9 and thrown >= 3)
     away("Cam"); time.sleep(12); reset("a")
 
 def t_stun():
@@ -498,7 +498,8 @@ def t_zones():
         m = PT[k]; into("Cam", k, near_bed(m, 10)); time.sleep(1.5)
         R("gamemode creative Cam"); p = far_side(m)
         R("summon minecraft:zombie %s %s %s {Tags:[\"t.z\"]}" % p); time.sleep(2.5)
-        chk("lair %s: a zombie in the cavity is taken away (no_spawn), the owner stays" % k, count("@e[tag=t.z]") == 0 and count(OWN[k]) == 1)
+        chk("lair %s: a zombie in the cavity is taken away (no_spawn), the owner stays" % k, count("@e[tag=t.z,x=%d,y=%d,z=%d,distance=..48]" % tuple(int(v) for v in p)) == 0 and count(OWN[k]) == 1)
+        R("kill @e[tag=t.z]")
         R("gamemode survival Cam"); away("Cam"); time.sleep(12); reset(k)
 
 def t_perf():

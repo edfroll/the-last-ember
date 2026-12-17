@@ -399,8 +399,8 @@ function last_ember:treasury/gen/«ID»/clear
 summon minecraft:bogged «BX» «BY» «BZ» {Tags:["le.tr_bown","le.tr_bstuff","le.noelite","le.keep","le.eq_done","le.trnew"],Silent:1b,NoAI:1b,PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:bow",count:1}},drop_chances:{mainhand:0.0f}}
 execute as @e[tag=le.trnew,tag=le.tr_bown] run function last_ember:elite/make
 execute as @e[tag=le.trnew,tag=le.tr_bown] run attribute @s minecraft:max_health modifier remove last_ember:elite_hp
-execute as @e[tag=le.trnew,tag=le.tr_bown] run data merge entity @s {CustomName:{"text":"Болотный Ловчий","color":"dark_red"},CustomNameVisible:0b,DeathLootTable:"minecraft:empty",Health:575f}
 execute as @e[tag=le.trnew,tag=le.tr_bown] run attribute @s minecraft:max_health base set 575
+execute as @e[tag=le.trnew,tag=le.tr_bown] run data merge entity @s {CustomName:{"text":"Болотный Ловчий","color":"dark_red"},CustomNameVisible:0b,DeathLootTable:"minecraft:empty",Health:575f}
 summon minecraft:bogged ~-2 ~ ~1 {Tags:["le.tr_bret","le.tr_bstuff","le.noelite","le.rolled","le.keep","le.eq_done","le.trnew"],Silent:1b,NoAI:1b,PersistenceRequired:1b}
 summon minecraft:bogged ~2 ~ ~-1 {Tags:["le.tr_bret","le.tr_bstuff","le.noelite","le.rolled","le.keep","le.eq_done","le.trnew"],Silent:1b,NoAI:1b,PersistenceRequired:1b}
 execute as @e[tag=le.trnew,tag=le.tr_bret] at @e[tag=le.tr_bown,tag=le.trnew,limit=1] run tp @s ~ ~ ~
