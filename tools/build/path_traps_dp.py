@@ -254,7 +254,8 @@ tellraw @s ["",{"text":"[«ID»] st "},{"score":{"name":"#«P».st","objective":
 """, **kw)
     TW(sub, "reset", "admin: the owner alive and asleep again, the lock back, the pit closed, the root stair gone (tests)", "\n".join([
         "scoreboard players set #«P».st le.tr 0", "scoreboard players set #«P».die le.tr -1", "scoreboard players add #«P».g le.tr 1",
-        "setblock «LX» «LY» «LZ» «LB»"] + ["setblock %d %d %d minecraft:air" % (x, y, z) for (x, y, z) in m["roots"]]
+        "setblock «LX» «LY» «LZ» «LB»"] + ["setblock %d %d %d %s" % tuple(c) for c in m["roots_prev"]]
+        + ["fill %d %d %d %d %d %d minecraft:air replace minecraft:mangrove_roots" % (x, y - 1, z, x, max(y - 3, m["floor_min"]), z) for (x, y, z) in m["roots"]]
         + ["setblock %d %d %d %s" % (c[0], c[1], c[2], c[3]) for c in m["roots_rock"]] + [
         "function last_ember:trap/gen/reset_pt_pit_«P»", "function last_ember:treasury/gen/«ID»/summon", "function last_ember:treasury/gen/«ID»/save"]), **kw)
     TADV("hurt_" + idn, "minecraft:player_hurt_entity", {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:nbt": "{Tags:[\"le.tr_%sown\"]}" % k}}},

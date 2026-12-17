@@ -464,6 +464,7 @@ def lair_meta(b, L, pt):
              top_max=max(L.top.values()), top_min=min(L.top.values()), air_min=min(L.top[q] - L.fl(*q) for q in L.cells),
              bed=[bed[0] + 0.5, by, bed[1] + 0.5],
              roots=[[x, y, z] for (x, z, y) in st], roots_air=cuts, roots_rock=rock, roots_face=FACE[tuple(L.ax)],
+             roots_prev=[[x, y, z, (b.get(x, y, z) or "minecraft:dirt").split("{")[0]] for (x, z, y) in st],     # the blocks the stair takes (reset)
              remains=[[q[0] + 0.5, L.fl(*q) + 1, q[1] + 0.5] for q in pt["remains"]],
              notes=[[q[0] + 0.5, L.fl(*q) + 1, q[1] + 0.5] for q in pt["notes"]],
              pillars=[list(q) for q in pt["pillars"]], pools=[[list(c) for c in sq] for sq in pt["pools"]],
