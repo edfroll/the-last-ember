@@ -9,3 +9,10 @@ execute if score #cem_plate_3_bl le.tr matches 0 in minecraft:overworld if loade
 execute if score #cem_plate_4_bl le.tr matches 0 in minecraft:overworld if loaded 239 89 434 run function last_ember:trap/gen/build_cem_plate_4
 execute if score #castle_arrows_bl le.tr matches 0 in minecraft:overworld if loaded 414 155 75 run function last_ember:trap/gen/build_castle_arrows
 execute if score #castle_plate_bl le.tr matches 0 in minecraft:overworld if loaded 414 155 75 run function last_ember:trap/gen/build_castle_plate
+execute if score #pt_pit_a_bl le.tr matches 0 in minecraft:overworld if loaded -150 82 -190 run function last_ember:trap/gen/build_pt_pit_a
+execute if score #pt_pit_b_bl le.tr matches 0 in minecraft:overworld if loaded -356 88 -67 run function last_ember:trap/gen/build_pt_pit_b
+execute if score #pt_arrows_bl le.tr matches 0 in minecraft:overworld if loaded 143 110 -375 run function last_ember:trap/gen/build_pt_arrows
+execute if score #pt_plate_bl le.tr matches 0 in minecraft:overworld if loaded 143 110 -375 run function last_ember:trap/gen/build_pt_plate
+execute if score #pt_scree_bl le.tr matches 0 in minecraft:overworld if loaded 30 87 -224 run function last_ember:trap/gen/build_pt_scree
+execute if score #pt_spores_bl le.tr matches 0 in minecraft:overworld if loaded 233 101 -69 run function last_ember:trap/gen/build_pt_spores
+execute if score #pt_chest_bl le.tr matches 0 in minecraft:overworld if loaded 83 214 363 run function last_ember:trap/gen/build_pt_chest

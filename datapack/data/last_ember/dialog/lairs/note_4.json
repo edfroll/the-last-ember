@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Он ныряет в одну лужу и встаёт из другой. Из той, у которой никого нет. Будь нас трое — не дали бы ему выйти.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

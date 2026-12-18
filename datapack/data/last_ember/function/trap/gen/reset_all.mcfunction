@@ -9,3 +9,10 @@ function last_ember:trap/gen/reset_cem_plate_3
 function last_ember:trap/gen/reset_cem_plate_4
 function last_ember:trap/gen/reset_castle_arrows
 function last_ember:trap/gen/reset_castle_plate
+function last_ember:trap/gen/reset_pt_pit_a
+function last_ember:trap/gen/reset_pt_pit_b
+function last_ember:trap/gen/reset_pt_arrows
+function last_ember:trap/gen/reset_pt_plate
+function last_ember:trap/gen/reset_pt_scree
+function last_ember:trap/gen/reset_pt_spores
+function last_ember:trap/gen/reset_pt_chest

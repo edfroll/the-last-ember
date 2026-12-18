@@ -9,3 +9,10 @@ execute if score #cem_plate_3_st le.tr matches 1 run function last_ember:trap/ge
 execute if score #cem_plate_4_st le.tr matches 1 run function last_ember:trap/gen/tk_cem_plate_4
 execute if score #castle_arrows_st le.tr matches 1 run function last_ember:trap/gen/tk_castle_arrows
 execute if score #castle_plate_st le.tr matches 1 run function last_ember:trap/gen/tk_castle_plate
+execute if score #pt_pit_a_st le.tr matches 1..3 run function last_ember:trap/gen/tk_pt_pit_a
+execute if score #pt_pit_b_st le.tr matches 1..3 run function last_ember:trap/gen/tk_pt_pit_b
+execute if score #pt_arrows_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_arrows
+execute if score #pt_plate_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_plate
+execute if score #pt_scree_st le.tr matches 1..3 run function last_ember:trap/gen/tk_pt_scree
+execute if score #pt_spores_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_spores
+execute if score #pt_chest_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_chest

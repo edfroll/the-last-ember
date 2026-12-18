@@ -49,7 +49,51 @@ execute unless score #castle_plate_t le.tr matches -2147483648..2147483647 run s
 execute unless score #castle_plate_cd le.tr matches -2147483648..2147483647 run scoreboard players set #castle_plate_cd le.tr 0
 execute unless score #castle_plate_bl le.tr matches -2147483648..2147483647 run scoreboard players set #castle_plate_bl le.tr 0
 execute unless score #castle_plate_ow le.tr matches -2147483648..2147483647 run scoreboard players set #castle_plate_ow le.tr 0
+execute unless score #pt_pit_a_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_a_st le.tr 0
+execute unless score #pt_pit_a_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_a_t le.tr 0
+execute unless score #pt_pit_a_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_a_cd le.tr 0
+execute unless score #pt_pit_a_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_a_bl le.tr 0
+execute unless score #pt_pit_a_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_a_ow le.tr 0
+execute unless score #pt_pit_b_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_b_st le.tr 0
+execute unless score #pt_pit_b_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_b_t le.tr 0
+execute unless score #pt_pit_b_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_b_cd le.tr 0
+execute unless score #pt_pit_b_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_b_bl le.tr 0
+execute unless score #pt_pit_b_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_pit_b_ow le.tr 0
+execute unless score #pt_arrows_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_arrows_st le.tr 0
+execute unless score #pt_arrows_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_arrows_t le.tr 0
+execute unless score #pt_arrows_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_arrows_cd le.tr 0
+execute unless score #pt_arrows_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_arrows_bl le.tr 0
+execute unless score #pt_arrows_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_arrows_ow le.tr 0
+execute unless score #pt_plate_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_plate_st le.tr 0
+execute unless score #pt_plate_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_plate_t le.tr 0
+execute unless score #pt_plate_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_plate_cd le.tr 0
+execute unless score #pt_plate_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_plate_bl le.tr 0
+execute unless score #pt_plate_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_plate_ow le.tr 0
+execute unless score #pt_scree_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_scree_st le.tr 0
+execute unless score #pt_scree_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_scree_t le.tr 0
+execute unless score #pt_scree_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_scree_cd le.tr 0
+execute unless score #pt_scree_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_scree_bl le.tr 0
+execute unless score #pt_scree_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_scree_ow le.tr 0
+execute unless score #pt_spores_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_spores_st le.tr 0
+execute unless score #pt_spores_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_spores_t le.tr 0
+execute unless score #pt_spores_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_spores_cd le.tr 0
+execute unless score #pt_spores_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_spores_bl le.tr 0
+execute unless score #pt_spores_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_spores_ow le.tr 0
+execute unless score #pt_chest_st le.tr matches -2147483648..2147483647 run scoreboard players set #pt_chest_st le.tr 0
+execute unless score #pt_chest_t le.tr matches -2147483648..2147483647 run scoreboard players set #pt_chest_t le.tr 0
+execute unless score #pt_chest_cd le.tr matches -2147483648..2147483647 run scoreboard players set #pt_chest_cd le.tr 0
+execute unless score #pt_chest_bl le.tr matches -2147483648..2147483647 run scoreboard players set #pt_chest_bl le.tr 0
+execute unless score #pt_chest_ow le.tr matches -2147483648..2147483647 run scoreboard players set #pt_chest_ow le.tr 0
 data modify storage last_ember:traps cells.o120_133 set value 1b
 data modify storage last_ember:traps cells.o132_135 set value 1b
 data modify storage last_ember:traps cells.o131_134 set value 1b
 data modify storage last_ember:traps cells.o134_129 set value 1b
+data modify storage last_ember:traps cells.o125_124 set value 1b
+data modify storage last_ember:traps cells.o125_125 set value 1b
+data modify storage last_ember:traps cells.o122_126 set value 1b
+data modify storage last_ember:traps cells.o122_127 set value 1b
+data modify storage last_ember:traps cells.o130_122 set value 1b
+data modify storage last_ember:traps cells.o128_124 set value 1b
+data modify storage last_ember:traps cells.o131_126 set value 1b
+data modify storage last_ember:traps cells.o131_127 set value 1b
+data modify storage last_ember:traps cells.o129_133 set value 1b
