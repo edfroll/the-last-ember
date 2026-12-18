@@ -115,6 +115,18 @@ def grids():
     pre_path = os.path.join(OUT, "castle_pre.bin")
     if os.path.exists(pre_path):
         pre = Scan(pre_path); gr.update(live=grid(pre, pre.ground), top=grid(pre, pre.top), lwater=grid(pre, pre.water))
+    # T-040 (as T-030 in the grove): the frame cut its approaches (trails R->7, 4->7 to the pad of bonfire 7) and their banks by blocks
+    # (r1.txt), not by its terrain, so terrain.bin there is off by up to 5 and the step dug a step-down into the trail by the pad. On the
+    # frame's allowed columns (allow.npz: the approaches and the pads' banks) the ground before the place is the scan of the first run,
+    # kept in castle_before.npz (keyed by the frame's inputs) so that a re-run on the built place starts from the same ground
+    import hashlib
+    key = hashlib.sha1(open(os.path.join(OUT, "terrain.bin"), "rb").read() + open(os.path.join(OUT, "base.bin"), "rb").read()).hexdigest()
+    cp = os.path.join(OUT, "castle_before.npz")
+    if os.path.exists(cp) and str(np.load(cp)["key"]) == key: fix = np.load(cp)["approach"].astype(np.int32)
+    elif "live" in gr:
+        fix = np.where(allow & ~pads, gr["live"], NONE).astype(np.int32); np.savez_compressed(cp, approach=fix, key=key)
+    else: fix = np.full(before.shape, NONE, np.int32)
+    gr["before"] = np.where(fix != NONE, fix, before)
     return gr
 
 def table_level(gr):

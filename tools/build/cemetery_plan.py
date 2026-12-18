@@ -50,6 +50,18 @@ def grids():
     pre_path = os.path.join(OUT, "cemetery_pre.bin")
     if os.path.exists(pre_path):
         pre = Scan(pre_path); gr.update(live=grid(pre, pre.ground), top=grid(pre, pre.top), lwater=grid(pre, pre.water))
+    # T-040 (as T-030 in the grove, T-040 in the castle): the frame cut its approach R -> 2 and the banks of the pad by blocks (r1.txt),
+    # not by its terrain, so terrain.bin on its allowed columns is off by up to 14 and the step raised the trail at x 104..110, z 415..427
+    # into a wall in front of the lodge road. On the allowed columns (allow.npz, not the pad) the ground before the place is the scan of
+    # the first run, kept in cemetery_before.npz (keyed by the frame's inputs): a re-run on the built place starts from the same ground
+    import hashlib
+    key = hashlib.sha1(open(os.path.join(OUT, "terrain.bin"), "rb").read() + open(os.path.join(OUT, "base.bin"), "rb").read()).hexdigest()
+    cp = os.path.join(OUT, "cemetery_before.npz")
+    if os.path.exists(cp) and str(np.load(cp)["key"]) == key: fix = np.load(cp)["approach"].astype(np.int32)
+    elif "live" in gr:
+        fix = np.where(allow & ~pad, gr["live"], NONE).astype(np.int32); np.savez_compressed(cp, approach=fix, key=key)
+    else: fix = np.full(before.shape, NONE, np.int32)
+    gr["before"] = np.where(fix != NONE, fix, before)
     return gr
 def ix(gr, x, z): return z - gr["z1"], x - gr["x1"]
 def B4(gr, x, z): return int(gr["before"][ix(gr, x, z)])
