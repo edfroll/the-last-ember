@@ -14,7 +14,8 @@ Branch `world-cache` = one orphan commit (overwritten on every push): manifest.j
   python3 tools/world_cache.py redo [place…]     restore final, put back the pre-step chunks of each place, re-run its step of r1_apply.sh,
                                                  then the tail (biomepaint, borders, sync). A place new since the cache is just run.
                                                  Without places: the ones `status` names. Places that depend on a named one
-                                                 (DEPENDS: fens -> grotto) are redone too; snapshots go back latest first, steps
+                                                 (DEPENDS: fens -> grotto; T-040: every later place whose snapshot box shares a
+                                                 chunk with a redone one) are redone too; snapshots go back latest first, steps
                                                  run in the order of r1_apply.sh.
   python3 tools/world_cache.py save gen|final    (rebuild.sh) pack the current world into server/cache/<name>.tar.gz + manifest
   python3 tools/world_cache.py push              upload server/cache/ to the branch: only worlds of origin/main (a commit in it, or one whose
@@ -401,7 +402,7 @@ def plan(m=None):
         if owner: redo.update(owner)
         else: rest.append(f)
     if rest: return "gen", [], rest
-    if redo: return "redo", with_deps(redo, places), changed
+    if redo: return "redo", with_deps(redo, places, secs), changed
     return "final", [], changed
 
 
@@ -418,11 +419,26 @@ def status():
            "scratch": "  -> tools/build/rebuild.sh            (from scratch)"}[mode])
 
 
-def with_deps(names, order):
-    """the places and those that depend on them (DEPENDS), in the order of r1_apply.sh"""
+def snap_chunks(secs, p):
+    """the chunks a redo of place p puts back: those of the boxes of its snapshots (server/cache/snap/<name>/box.json)"""
+    out = set()
+    for sn in snaps(secs[p]) or [p]:
+        f = os.path.join(CACHE, "snap", sn, "box.json")
+        if os.path.exists(f): out.update(chunks_of_box(*json.load(open(f))["box"]))
+    return out
+
+
+def with_deps(names, order, secs=None):
+    """the places and those that depend on them, in the order of r1_apply.sh: DEPENDS, and (T-040) every later place whose snapshot
+    box shares a chunk with the snapshot box of a place redone -- putting a snapshot back reverts whole chunks, a later step's blocks
+    in them too (`redo castle` took back the footpath of camp 3 of the bands, T-036b, at x 320..362)"""
+    if secs is None: secs = apply_sections()
+    ch = {p: snap_chunks(secs, p) for p in order if p in secs}
     todo = set(names)
-    for p in list(order):
-        if p in todo: todo.update(d for d in DEPENDS.get(p, []) if d in order)
+    for i, p in enumerate(order):
+        if p not in todo: continue
+        todo.update(d for d in DEPENDS.get(p, []) if d in order)
+        todo.update(q for q in order[i + 1:] if ch.get(p) and ch[p] & ch.get(q, set()))
     return [p for p in order if p in todo]
 
 
@@ -433,7 +449,7 @@ def redo(places):
     secs = apply_sections(); order = [k for k in secs if k not in ("head", "frame", "tail")]
     bad = [p for p in places if p not in secs]
     if bad: sys.exit("no section %s in tools/build/r1_apply.sh (have: %s)" % (" ".join(bad), ", ".join(order)))
-    places = with_deps(places, order); log = os.path.join(SRV, "debug/world_cache_redo.log"); os.makedirs(os.path.dirname(log), exist_ok=True)
+    places = with_deps(places, order, secs); log = os.path.join(SRV, "debug/world_cache_redo.log"); os.makedirs(os.path.dirname(log), exist_ok=True)
     open(log, "w").close()
     t0 = time.time(); restore("final")
     os.environ["LE_SNAPDIR"] = os.path.join(CACHE, "snap")
