@@ -69,3 +69,9 @@ mill_cellar_2   overworld box  -255 103 -303 -246 108 -294   dungeon   # T-036: 
 mill_cellar_3   overworld box  -255 103 -305 -246 114 -303   dungeon   # T-036: the passage from the slot
 mill_cellar_4   overworld box  -252 108 -303 -250 113 -301   dungeon   # T-036: the ladder shaft
 hollow_oak overworld box -330 85 -246 -310 119 -226
+lair_a overworld box -178 69 -202 -145 80 -169 no_spawn   # T-039: lair a, the cavity
+lair_a_pit overworld box -151 73 -191 -149 83 -182 no_spawn   # T-039: lair a, the pit shaft and the root stair
+lair_a_exit overworld box -146 71 -186 -141 79 -185 no_spawn   # T-039: lair a, the way out
+lair_b overworld box -361 75 -88 -328 86 -55 no_spawn   # T-039: lair b, the cavity
+lair_b_pit overworld box -357 78 -76 -355 89 -66 no_spawn   # T-039: lair b, the pit shaft and the root stair
+lair_b_exit overworld box -370 77 -69 -360 90 -68 no_spawn   # T-039: lair b, the way out

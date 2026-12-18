@@ -19,3 +19,10 @@ cem_plate_3 plate overworld 240 89 437 240 90 437 link=cem_arrows   # T-027: pla
 cem_plate_4 plate overworld 239 89 434 239 90 434 link=cem_arrows   # T-027: plate 4 of the crypt corridor
 castle_arrows arrows overworld 413 155 73 415 157 77 pts=412,156,74;412,156,79   # T-029: the gaol of the castle (slits in the wall, a bone on the plate)
 castle_plate plate overworld 414 155 75 414 155 75 link=castle_arrows   # T-029
+pt_pit_a pit overworld -151 82 -191 -149 84 -189 cover=minecraft:rooted_dirt depth=11 dust=minecraft:dirt_path flag=path_off deco=-151,83,-189,minecraft:leaf_litter[segment_amount=3];-150,83,-189,minecraft:moss_carpet;-149,83,-189,minecraft:moss_carpet;-151,83,-190,minecraft:moss_carpet;-150,83,-190,minecraft:leaf_litter[segment_amount=4];-149,83,-190,minecraft:moss_carpet;-151,83,-191,minecraft:moss_carpet;-150,83,-191,minecraft:moss_carpet;-149,83,-191,minecraft:leaf_litter[segment_amount=3]   # T-039: the pit of lair a
+pt_pit_b pit overworld -357 88 -68 -355 90 -66 cover=minecraft:rooted_dirt depth=11 dust=minecraft:dirt_path flag=path_off deco=-355,89,-68,minecraft:leaf_litter[segment_amount=4];-356,89,-68,minecraft:moss_carpet;-357,89,-68,minecraft:leaf_litter[segment_amount=4];-355,89,-67,minecraft:moss_carpet;-356,89,-67,minecraft:moss_carpet;-357,89,-67,minecraft:moss_carpet;-355,89,-66,minecraft:moss_carpet;-356,89,-66,minecraft:moss_carpet;-357,89,-66,minecraft:moss_carpet   # T-039: the pit of lair b
+pt_arrows arrows overworld 140 110 -377 146 113 -373 pts=142,111,-369;144,111,-369;142,111,-379;144,111,-379 passive=1   # T-039: the tripwire: 4 bows in the bushes (fired by the string only)
+pt_plate plate overworld 143 110 -376 143 111 -374 link=pt_arrows flag=path_off   # T-039: the string of the tripwire
+pt_scree collapse overworld 30 87 -225 31 89 -223 floor=minecraft:coarse_dirt flag=path_off   # T-039: the scree over a washout
+pt_spores gas overworld 233 101 -72 234 103 -66 vents=230,101,-72;229,103,-67;237,103,-69 r=5 flag=path_off   # T-039: the spore stumps
+pt_chest cursed_chest overworld 79 214 359 87 217 368 chest=83,215,363 mob=minecraft:zombie wr=5 flag=path_off   # T-039: the wayfarer's chest

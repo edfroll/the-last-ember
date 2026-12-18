@@ -18,6 +18,8 @@ scoreboard objectives add le.trf_o dummy
 scoreboard objectives add le.trf_g dummy
 scoreboard objectives add le.trf_t dummy
 scoreboard objectives add le.trf_m dummy
+scoreboard objectives add le.trf_a dummy
+scoreboard objectives add le.trf_b dummy
 execute unless data storage last_ember:treasury ogre.state run data modify storage last_ember:treasury ogre.state set value 0
 execute unless data storage last_ember:treasury grotto.state run data modify storage last_ember:treasury grotto.state set value 0
 execute unless data storage last_ember:treasury tower.state run data modify storage last_ember:treasury tower.state set value 0
@@ -36,6 +38,27 @@ execute if score #t.st le.tr matches 1 run scoreboard players add #t.g le.tr 1
 execute if score #t.st le.tr matches 1 run scoreboard players set #t.st le.tr 0
 execute if score #m.st le.tr matches 1 run scoreboard players add #m.g le.tr 1
 execute if score #m.st le.tr matches 1 run scoreboard players set #m.st le.tr 0
+# T-039: the owners of the lairs on the main path (a: the Horned One, b: the Bog Catcher)
+execute unless data storage last_ember:treasury lair_a.state run data modify storage last_ember:treasury lair_a.state set value 0
+execute unless data storage last_ember:treasury lair_b.state run data modify storage last_ember:treasury lair_b.state set value 0
+execute store result score #a.st le.tr run data get storage last_ember:treasury lair_a.state
+execute store result score #b.st le.tr run data get storage last_ember:treasury lair_b.state
+execute if score #a.st le.tr matches 1 run scoreboard players add #a.g le.tr 1
+execute if score #a.st le.tr matches 1 run scoreboard players set #a.st le.tr 0
+execute if score #b.st le.tr matches 1 run scoreboard players add #b.g le.tr 1
+execute if score #b.st le.tr matches 1 run scoreboard players set #b.st le.tr 0
+scoreboard players add #a.g le.tr 0
+scoreboard players add #b.g le.tr 0
+scoreboard players set #a.die le.tr -1
+scoreboard players set #b.die le.tr -1
+scoreboard players add #a.won le.tr 0
+scoreboard players add #b.won le.tr 0
+scoreboard players set #a.base le.tr 90
+scoreboard players set #a.per le.tr 30
+scoreboard players set #b.base le.tr 50
+scoreboard players set #b.per le.tr 15
+execute store result storage last_ember:treasury lair_a.state int 1 run scoreboard players get #a.st le.tr
+execute store result storage last_ember:treasury lair_b.state int 1 run scoreboard players get #b.st le.tr
 scoreboard players add #m.g le.tr 0
 scoreboard players set #m.die le.tr -1
 scoreboard players add #m.won le.tr 0

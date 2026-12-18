@@ -16,6 +16,12 @@ execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=46
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=433,y=99,z=-34,dx=28,dy=22,dz=4] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-465,y=85,z=15,dx=90,dy=109,dz=90] at @s positioned -419.5 ~ 60.5 if entity @s[distance=..45] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=118,y=85,z=-333,dx=23,dy=37,dz=41] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-178,y=69,z=-202,dx=33,dy=11,dz=33] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-151,y=73,z=-191,dx=2,dy=10,dz=9] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-146,y=71,z=-186,dx=5,dy=8,dz=1] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-361,y=75,z=-88,dx=33,dy=11,dz=33] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-357,y=78,z=-76,dx=2,dy=11,dz=10] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-370,y=77,z=-69,dx=10,dy=13,dz=1] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=42,y=93,z=11,dx=32,dy=16,dz=32] at @s positioned 58.5 ~ 27.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-417,y=131,z=323,dx=32,dy=16,dz=32] at @s positioned -400.5 ~ 339.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-396,y=131,z=315,dx=32,dy=16,dz=32] at @s positioned -379.5 ~ 331.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob

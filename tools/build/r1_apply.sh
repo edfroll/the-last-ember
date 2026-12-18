@@ -88,6 +88,9 @@ tools/build/contracts_step.sh
 # T-038: the Hollow Oak of the junk dealer (only inside its place + seam: the hollow trunk with the shop and the nest, the roots, the
 # boughs, the way in; outside only the pendants on the way from the trail R -> 6, hollow_oak_deco.json; scans hollow_oak_pre.bin)
 tools/build/hollow_oak_step.sh
+# T-039: the traps and the lairs on the main path of R1 (only inside their six parts: the pits with the cavities under the trails, the
+# ways out and the rock round them, the tripwire, the scree, the spore stumps, the wayfarer's chest; scans path_traps_<k>_pre.bin)
+tools/build/path_traps_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p      # not head -1: it closed the pipe, SIGPIPE + pipefail stopped the step (exit 141)
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
