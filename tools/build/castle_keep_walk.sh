@@ -12,11 +12,11 @@ R "execute as Cam run function last_ember:sleep/set_awake {ticks:0}"; R "gamemod
 R "function last_ember:castle/kg/t_gate_open"; R "function last_ember:castle/kg/t_gaol_door_open"; R "function last_ember:castle/kg/t_reliq_door_open"
 R "function last_ember:castle/kg/t_pier_door_open"
 walk() {
-  n=$1; shift; R "tag Cam add le.cpass"
+  n=$1; shift; R "scoreboard players set Cam le.co 0"; R "tag Cam add le.cpass"
   out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear --out "server/build/walk/$n" "$@" 2>&1 | grep -E "PROBLEM|END")
   echo "$n :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
   if echo "$out" | grep -q PROBLEM; then
-    R "tag Cam add le.cpass"
+    R "scoreboard players set Cam le.co 0"; R "tag Cam add le.cpass"
     out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear --out "server/build/walk/$n" "$@" 2>&1 | grep -E "PROBLEM|END")
     echo "$n RETRY :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
   fi

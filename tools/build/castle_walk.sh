@@ -11,11 +11,11 @@ DIFF=$(tools/server.sh rcon difficulty | awk '{print tolower($NF)}'); R "difficu
 R "execute as Cam run function last_ember:sleep/set_awake {ticks:0}"; R "gamemode survival Cam"; R "function last_ember:castle/reset"
 R 'clear Cam *[minecraft:custom_data~{le_citem:"seal"}]'; R 'execute as Cam run function last_ember:cemetery/give {key:"seal"}'
 walk() {
-  n=$1; shift; [ "$n" = k_up ] && R "tag Cam add le.cpass"        # k_up starts at the gate: as one who came up the stair
+  n=$1; shift; [ "$n" = k_up ] && { R "scoreboard players set Cam le.co 0"; R "tag Cam add le.cpass"; }        # k_up starts at the gate: as one who came up the stair
   out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear --out "server/build/walk/$n" "$@" 2>&1 | grep -E "PROBLEM|END")
   echo "$n :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
   if echo "$out" | grep -q PROBLEM; then
-    [ "$n" = k_up ] && R "tag Cam add le.cpass"
+    [ "$n" = k_up ] && { R "scoreboard players set Cam le.co 0"; R "tag Cam add le.cpass"; }
     out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear --out "server/build/walk/$n" "$@" 2>&1 | grep -E "PROBLEM|END")
     echo "$n RETRY :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
   fi

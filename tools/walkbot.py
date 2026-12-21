@@ -109,12 +109,12 @@ def main():
             if jst == 1 and ready() and time.time() - jt > (0.05 if marked else 0.4): send("!jump_off"); jst = 2       # T-040: a jump over a gap - the key off in the air (held to the landing it jumps again)
             if jst == 2 and ready():
                 jst = 0; last_jump = time.time()
-                if marked:                                                     # landed on a small target: stop the run-on
-                    tg = time.time()                                           # T-040: the agent answers at once now - let the jump land first
-                    while time.time() - tg < 1.2 and "1b" not in rc.run(f"data get entity {P} OnGround"): time.sleep(0.03)
-                    agent("!fwd_off"); time.sleep(0.35); marked = False
-                    if nj: agent("!sneak_on"); creep = True     # the next jump starts from this small target: creep to it
-                    agent("!fwd_on"); x, y, z = pos(P); d = math.hypot(tx - x, tz - z)
+                if marked:                                                     # over the gap: let go of forward in the air (after the landing the run-on crosses a small target)
+                    tg = time.time(); gr = lambda: "1b" in rc.run(f"data get entity {P} OnGround")
+                    while time.time() - tg < 1.2 and math.hypot(tx - x, tz - z) > 0.95 and not gr(): time.sleep(0.03); x, y, z = pos(P)
+                    agent("!sneak_on\n!fwd_off" if nj else "!fwd_off"); creep = nj; marked = False     # the next jump starts from this target: creep on it (sneaking does not step off)
+                    while time.time() - tg < 1.5 and not gr(): time.sleep(0.03)
+                    time.sleep(0.25); agent("!fwd_on"); x, y, z = pos(P); d = math.hypot(tx - x, tz - z)
                 if pj <= 3: best = d; last_improve = time.time()        # the jump may carry the bot past the point: let it walk back
             if edge: continue
             if a.jump and jst == 0 and time.time() - last_improve > 0.5 and time.time() - last_jump > 0.8:
