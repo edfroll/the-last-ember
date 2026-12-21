@@ -289,7 +289,10 @@ def untree_unsnow(b, gr, rl):
         if not P.in_circle(x, z, P.R + 9): continue
         if P.on_pad(x, z): continue       # T-037b: the pad is not the step's (the bonfire the datapack builds has pale moss carpet on it)
         if P.in_circle(x, z):
-            if y > int(T[ix(gr, x, z)]): b.set(x, y, z, "minecraft:air"); n += 1      # below the new ground the terrain write took it
+            g = int(T[ix(gr, x, z)])
+            # below the new ground the terrain write takes it; T-040: in a column the terrain does not write (the scan is already T) it is a
+            # crown under an overhang of the slope (13 oak leaves at (-380, 138, 64) in the control build): it goes too
+            if y > g or int(gr["live"][ix(gr, x, z)]) == g: b.set(x, y, z, "minecraft:air"); n += 1
             continue
         if "leaves" in nm and not any(abs(y - yy) <= 4 for yy in lo.get((x, z), [])): b.set(x, y, z, "minecraft:air"); n += 1
     ns = 0
