@@ -38,7 +38,9 @@ cells = RM.plan()
 GATE = (RM.OZ2 - RM.OZ1, -150 - RM.OX1)                      # the gate cell of the outer ring
 COURT = (RM.CZ - 7 - RM.OZ1, RM.CX - RM.OX1)                 # the court of the sanctum north of the fountain, and south of it
 COURT_S = (RM.CZ + 7 - RM.OZ1, RM.CX - RM.OX1)
-APPROACH = [[-149.5, -360.5, Y], [-149.5, -366.5, Y]]        # the pad of bonfire 3 -> in front of the gate
+# the pad of bonfire 3 -> in front of the gate, east of the hearth (-150, -362) and of its stela (-150, -365) (T-040: the straight line
+# x -149.5 ran into both - the bot got stuck by the stela unless its sidestep happened to clear it)
+APPROACH = [[-148.5, -360.5, Y], [-148.5, -366.5, Y], [-149.5, -367.5, Y]]
 for v in (1, 2, 3):
     W = RM.walk_grid(cells, {c: v - 1 for c in RM.MOVABLE})
     save("m_in_%d" % v, [-149.5, Y + 0.2, -358.5], APPROACH + turns(bfs(W, GATE, COURT_S)))
