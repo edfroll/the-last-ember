@@ -51,6 +51,14 @@ def simplify(pts):
         if (round(b[0] - a[0], 3), round(b[1] - a[1], 3)) != (round(c[0] - b[0], 3), round(c[1] - b[1], 3)) or abs((b[2] - a[2]) - (c[2] - b[2])) > 0.01: out.append(b)
     out.append(pts[-1]); return out
 
+def steps(pts):
+    """T-040: simplify, but a step of more than half a block keeps its own two points (the bot jumps cell by cell: three such steps in a
+    row as one point made it slide off the slope beside the way)"""
+    cuts = sorted({0, len(pts) - 1} | {j for i in range(1, len(pts)) if abs(pts[i][2] - pts[i - 1][2]) > 0.5 for j in (i - 1, i)})
+    out = [pts[0]]
+    for a, b in zip(cuts, cuts[1:]): out += simplify(pts[a:b + 1])[1:]
+    return out
+
 def feet(get, x, z, lo, hi, near=None):
     """the standing level in a column (the highest, or the one nearest to `near`: the ground, not a lantern or a sign over it)"""
     s = surfaces(get, x, z, lo, hi)
@@ -73,7 +81,7 @@ pts = [[a[0] + 0.5, a[1] + 0.5, a[2]]]; cur = a
 box = (min(xs) - 5, min(zs) - 5, max(xs) + 5, max(zs) + 5)
 for g in legs[1:]:
     seg = path(go, cur, g, box, jumps=True); pts += seg[1:]; cur = (int(seg[-1][0] - 0.5), int(seg[-1][1] - 0.5), seg[-1][2])
-routes["o_approach"] = simplify(pts)
+routes["o_approach"] = steps(pts)
 mouth = cur
 bx1, bz1, bx2, bz2 = O["bed"]
 bed = (bx2 + 2, (bz1 + bz2) // 2, None)
