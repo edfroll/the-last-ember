@@ -23,7 +23,7 @@ for n in o_approach o_in o_in_b o_approach_b gr_in gr_in_b t_ledges t_ledges_b; 
   [ -n "${1:-}" ] && [[ "$n" != *$1* ]] && continue
   case "$n" in
     o_approach*|gr_in) walk $n --jump ;;     # gr_in starts in the water: from a mud bed (14/16) onto the half stone it is 0.62, a hop
-    t_*) R "tag Cam add le.cpass"; walk $n ;;     # the pass of the colossi (in the game from the bridge); it lapses after 5 s off the rock
+    t_*) R "scoreboard players set Cam le.co 0"; R "tag Cam add le.cpass"; walk $n ;;     # the pass of the colossi (in the game from the bridge); it lapses after 5 s off the rock (T-040: the count from 0, else it was gone at once)
     *) walk $n ;;
   esac
 done

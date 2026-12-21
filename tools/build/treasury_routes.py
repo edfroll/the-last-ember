@@ -73,6 +73,7 @@ Wo = worldblocks.World(min(xs) - 6, min(zs) - 6, max(xs) + 6, max(zs) + 6, 120, 
 def go(x, y, z):
     s = Wo.get(x, y, z)
     if s and (s.startswith("minecraft:water") or "leaves" in s.split("[")[0]): return "minecraft:barrier"
+    if s and "skull" in s: return "minecraft:oak_fence"          # T-040: a skull of the chain is half a block high: the way goes round it
     return s
 a = (ts[0], ts[1], feet(go, ts[0], ts[1], 150, 225, near=O["signs"][0][1]))
 m = (ex[0][0], ex[0][1], float(O["top"]))          # the first exit row, under the fallen trunk (not on top of it)
@@ -80,6 +81,9 @@ legs = [a] + [(s[0], s[2], None) for s in O["signs"][::3]] + [m]
 pts = [[a[0] + 0.5, a[1] + 0.5, a[2]]]; cur = a
 box = (min(xs) - 5, min(zs) - 5, max(xs) + 5, max(zs) + 5)
 for g in legs[1:]:
+    if g[2] is None:                                                # a sign: its cell, or the one beside a skull
+        near = [(g[0] + dx, g[1] + dz, None) for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+        g = next(n for n in near if feet(go, n[0], n[1], 120, 229) is not None and "skull" not in (Wo.get(n[0], int(feet(go, n[0], n[1], 120, 229)), n[1]) or ""))
     seg = path(go, cur, g, box, jumps=True); pts += seg[1:]; cur = (int(seg[-1][0] - 0.5), int(seg[-1][1] - 0.5), seg[-1][2])
 routes["o_approach"] = steps(pts)
 mouth = cur
