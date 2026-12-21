@@ -5,13 +5,13 @@ saved world (tools/build/worldblocks.py; run after a save) with the rules of too
                the natural ground of a hill country: steps up of a full block need a jump (tools/build/treasury_walk.sh runs it with
                --jump: the bot jumps where it is stuck; the count is reported); o_approach_b back
   o_in         from the mouth down the stair to the front of the bed (no jumps); o_in_b back up
-  g_in         from the water at the foot of the stepping stones up to the front of the chest on the ledge (no jumps); g_in_b back
+  gr_in        from the water at the foot of the stepping stones up to the front of the chest on the ledge (no jumps); gr_in_b back
   t_ledges     from the barbican along the ledges to the window and into the room (3 jumps over the gaps: points [x, z, y, 1]; the walk
                of tools/build/treasury_check.py, server/build/r1/tower_walk.json); t_ledges_b back"""
 import heapq, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import worldblocks
-from walkcheck import surfaces, DIRS
+from walkcheck import surfaces, clear_step, DIRS
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "server/build/walk"); os.makedirs(OUT, exist_ok=True)
 R1 = os.path.join(ROOT, "server/build/r1")
@@ -36,7 +36,7 @@ def path(get, a, goal, box, jumps=False):
                 back = -up <= 0.5 + 1e-9 or (-up <= 1.0 + 1e-9 and kinds[(x, z, s_)] == "stair:" + OPP[face])
                 jump = jumps and not fwd and up <= 1.0 + 1e-9 or jumps and not back and -up <= 1.0 + 1e-9
                 if (fwd and back) or jump:
-                    if up < -3: continue
+                    if up < -3 or not clear_step(get, x, z, s_, nx, nz, ns): continue
                     n = (nx, nz, ns); nc = cc + 1 + (3 if jump and not (fwd and back) else 0)
                     if n not in cost or nc < cost[n]: cost[n] = nc; prev[n] = (x, z, s_); kinds[n] = k; heapq.heappush(q, (nc + hh(n), nc, n))
     if end is None: raise SystemExit("no way from %s to %s" % (a, goal))
@@ -92,7 +92,7 @@ def gg(x, y, z):
 fx, fy, fz = G["water_foot"]; ch = G["chest"]; face = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[G["chest_facing"]]
 st = (int(fx // 1), int(fz // 1), feet(gg, int(fx // 1), int(fz // 1), W - 1, W + 1))
 seg = path(gg, st, (ch[0] + face[0], ch[2] + face[1], float(W + 2)), (x1, z1, x2, z2))
-routes["g_in"] = simplify(seg); routes["g_in_b"] = routes["g_in"][::-1]
+routes["gr_in"] = simplify(seg); routes["gr_in_b"] = routes["gr_in"][::-1]      # T-040: g_* are the garden's
 # ---- the Tower: the ledges (the walk of treasury_check with its jumps), then into the room
 pts = [p[:3] + ([1] if len(p) > 3 else []) for p in TW]
 pts.append([477.5, 33.5 + 2, pts[-1][2]])
@@ -105,7 +105,7 @@ for i, p in enumerate(rev):
     back.append(q)
 routes["t_ledges_b"] = back
 for f_ in os.listdir(OUT):
-    if f_[:2] in ("o_", "g_", "t_") and f_.endswith(".json"): os.remove(os.path.join(OUT, f_))
+    if f_.startswith(("o_", "gr_", "t_")) and f_.endswith(".json"): os.remove(os.path.join(OUT, f_))
 for n, p in routes.items():
     s = p[0]
     json.dump(dict(start=[s[0], s[2], s[1]], points=[list(q) for q in p[1:]]), open(os.path.join(OUT, n + ".json"), "w"))

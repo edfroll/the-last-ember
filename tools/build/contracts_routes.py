@@ -14,7 +14,7 @@ import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ast, heapq
 import worldblocks
-from walkcheck import surfaces, DIRS
+from walkcheck import surfaces, clear_step, DIRS
 # the A* and its helpers of tools/build/bands_routes.py (only its functions: the module itself searches the band's routes when imported)
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bands_routes.py")).read()
 _m = ast.Module(body=[n for n in ast.parse(_src).body if isinstance(n, ast.FunctionDef) and n.name in
@@ -111,7 +111,7 @@ W = worldblocks.World(box[0], box[1], box[2], box[3], l["L"] - 30, l["L"] + 40)
 wps = [p if p[2] is not None or p is wps[0] else (p[0], p[1], feet(nowater(W), p[0], p[1], l["L"] - 4, l["L"] + 6, near=l["L"] + 1)) for p in wps]
 chain("k_leshy", box, l["L"] - 30, l["L"] + 40, wps, jumps=True)
 for f_ in os.listdir(OUT):
-    if f_.startswith("k_") and f_.endswith(".json"): os.remove(os.path.join(OUT, f_))
+    if f_.endswith(".json") and f_[:-5].removesuffix("_b") in ("k_mill", "k_burrow", "k_circle", "k_bank", "k_branch", "k_leshy"): os.remove(os.path.join(OUT, f_))
 for n, p in routes.items():
     s = p[0]
     json.dump(dict(start=[s[0], s[2], s[1]], points=[list(q) for q in p[1:]], jumps=jumpy[n]), open(os.path.join(OUT, n + ".json"), "w"))

@@ -22,6 +22,13 @@ def surfaces(get, x, z, y1, y2):
         if all(kind(get(x, yy, z)) == "air" for yy in range(math.floor(s) if s != int(s) else int(s), math.floor(s + 1.8) + 1) if yy != y):
             out.append((s, k))
     return out
+def clear_step(get, x, z, s, nx, nz, ns):
+    """T-040: head room on the step between two neighbouring standing places: the body passes the edge at the higher of the two levels, so
+    both columns must be free up to there + 1.8 (surfaces only looks over each place: a crown at the head of the lower one stops the
+    walker who comes from the higher one)"""
+    if ns == s: return True
+    h = max(s, ns); x, z = (nx, nz) if ns < s else (x, z)         # over the higher place surfaces has looked already
+    return all(kind(get(x, y, z)) == "air" for y in range(math.floor(min(s, ns) + 1.8) + 1, math.floor(h + 1.8) + 1))
 def reach(get, start, box, y1, y2):
     x1, z1, x2, z2 = box
     seen = {start}; q = [start]

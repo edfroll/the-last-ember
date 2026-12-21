@@ -49,7 +49,7 @@ def main():
         x, y, z = pos(P)
         if math.hypot(x - sx, z - sz) < 1.5 and abs(y - sy) < 2: break
         rc.run(f"tp {P} {sx} {sy} {sz}"); time.sleep(0.5)
-    problems = []; jumps = [0]; marked = False; i = 0; top = -999; pts = route["points"]; held = False; jst = 0; jt = 0     # jst: a jump in flight (1 pressed, 2 released, answer due), kept across points
+    problems = []; jumps = [0]; marked = creep = False; i = 0; top = -999; pts = route["points"]; held = False; jst = 0; jt = 0     # jst: a jump in flight (1 pressed, 2 released, answer due), kept across points
     while i < len(pts):
         tx, tz, ey = pts[i][:3]; prev_ey = pts[i - 1][2] if i else ey; x, y, z = pos(P)
         want_jump = len(pts[i]) > 3 and pts[i][3] == 1
@@ -71,11 +71,13 @@ def main():
         down = len(pts[i]) > 3 and pts[i][3] == 3
         yaw = math.degrees(math.atan2(-(tx - x), tz - z))
         rc.run(f"rotate {P} {yaw:.1f} 20"); cur = yaw
-        if not held: agent("!fwd_on"); held = True          # forward stays held from point to point (a slow agent: a release and a new press run the bot on past the turn)
+        go_jump = want_jump and jst == 0
+        if not held and not go_jump: agent("!fwd_on"); held = True          # forward stays held from point to point (a slow agent: a release and a new press run the bot on past the turn)
         used = False; side = False; last_jump = 0; pj = 0; t0 = time.time(); best = math.hypot(tx - x, tz - z); last_improve = t0
         edge = False
-        if want_jump and jst == 0:                       # stop, then creep (sneaking) to the edge: the run-up would carry the bot off a small tussock
-            agent("!fwd_off"); time.sleep(0.25); agent("!sneak_on"); agent("!fwd_on"); edge = True; edge_t = time.time()
+        if go_jump:                                      # stop, then creep (sneaking) to the edge: the run-up would carry the bot off a small tussock
+            if held: agent("!fwd_off"); time.sleep(0.25)
+            agent("!sneak_on"); agent("!fwd_on"); held = True; creep = False; edge = True; edge_t = last_improve = time.time()
         while True:
             time.sleep(0.12); x, y, z = pos(P); d = math.hypot(tx - x, tz - z)
             if edge and time.time() - last_improve > 0.45 and time.time() - edge_t > 0.6:      # at the edge: stand up and jump
@@ -90,14 +92,19 @@ def main():
                 while y > ey + 0.1 and time.time() - td < 10: time.sleep(0.15); x, y, z = pos(P)
                 if y > ey + 0.1: problems.append(("ladder", i, round(x, 1), round(y, 1), round(z, 1), ey))
                 break
-            if d < 0.6 and not down: break
+            if d < 0.6 and not down and not (marked and jst): break          # T-040: a jump over a gap is finished (landed) first
             if d < best - 0.05: best = d; last_improve = time.time()
             if y < min(ey, prev_ey) - 1.6:
                 problems.append(("fall", i, round(x, 1), round(y, 1), round(z, 1), ey)); break
             if jst == 1 and ready() and time.time() - jt > 0.4: send("!jump_off"); jst = 2
             if jst == 2 and ready():
                 jst = 0; last_jump = time.time()
-                if marked: agent("!fwd_off"); time.sleep(0.35); agent("!fwd_on"); marked = False     # landed on a small target: stop the run-on
+                if marked:                                                     # landed on a small target: stop the run-on
+                    tg = time.time()                                           # T-040: the agent answers at once now - let the jump land first
+                    while time.time() - tg < 1.2 and "1b" not in rc.run(f"data get entity {P} OnGround"): time.sleep(0.03)
+                    agent("!fwd_off"); time.sleep(0.35); marked = False
+                    if i + 1 < len(pts) and len(pts[i + 1]) > 3 and pts[i + 1][3] == 1: agent("!sneak_on"); creep = True     # the next jump starts from this small target: creep to it
+                    agent("!fwd_on"); x, y, z = pos(P); d = math.hypot(tx - x, tz - z)
                 if pj <= 3: best = d; last_improve = time.time()        # the jump may carry the bot past the point: let it walk back
             if edge: continue
             if a.jump and jst == 0 and time.time() - last_improve > 0.5 and time.time() - last_jump > 0.8:
@@ -112,7 +119,7 @@ def main():
                 problems.append(("stuck", i, round(x, 1), round(y, 1), round(z, 1), ey)); break
             yaw = math.degrees(math.atan2(-(tx - x), tz - z))
             if abs((yaw - cur + 180) % 360 - 180) > 4: rc.run(f"rotate {P} {yaw:.1f} 20"); cur = yaw   # rotate only: a tp would cancel step-ups
-        if edge: agent("!sneak_off")
+        if edge or creep and (problems and problems[-1][1] == i or i + 1 == len(pts)): agent("!sneak_off"); creep = False
         if problems and problems[-1][1] == i:
             if jst == 1: agent("!jump_off")
             jst = 0; agent("!fwd_off"); held = False
