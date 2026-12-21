@@ -6,6 +6,7 @@ PASS = ("air", "ladder", "potted", "candle", "carpet", "torch", "rail", "button"
 def kind(s):
     if s is None: return "air"
     n = s.replace("minecraft:", "")
+    if n.startswith("snow[layers=1]") or n == "snow": return "air"      # T-040: one layer of snow has no collision (counted as a block it hid steps of 2)
     if n == "air" or any(n.startswith(p) or p in n.split("[")[0] for p in PASS if p != "air"): return "air"
     if "_slab" in n and "type=bottom" in n: return "lowslab"
     if "_stairs" in n and "half=bottom" in n: return "stair:" + n.split("facing=")[1].split(",")[0].split("]")[0]

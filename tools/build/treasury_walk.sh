@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-034: the walk bot through the treasuries of R1 (routes from tools/build/treasury_routes.py): o_approach (the trail -> the chain of
 # bones -> the oak: natural hill ground, --jump: the bot jumps where it is stuck, the count reported) and back, o_in / o_in_b (the stair,
-# no jumps), gr_in / gr_in_b (the stepping stones, no jumps), t_ledges / t_ledges_b (3 jumps over the gaps, the seal of the colossi on Cam).
+# no jumps), gr_in / gr_in_b (the stepping stones; in: a hop out of the water), t_ledges / t_ledges_b (3 jumps over the gaps, the seal of the colossi on Cam).
 # Peaceful (no owners), --clear. Needs the server and the dev client Cam. Optional filter: a part of the route name.
 # Summary -> server/build/walk/treasury_walk.log.
 set -uo pipefail
@@ -22,7 +22,7 @@ walk() {
 for n in o_approach o_in o_in_b o_approach_b gr_in gr_in_b t_ledges t_ledges_b; do
   [ -n "${1:-}" ] && [[ "$n" != *$1* ]] && continue
   case "$n" in
-    o_approach*) walk $n --jump ;;
+    o_approach*|gr_in) walk $n --jump ;;     # gr_in starts in the water: from a mud bed (14/16) onto the half stone it is 0.62, a hop
     t_*) R "tag Cam add le.cpass"; walk $n ;;     # the pass of the colossi (in the game from the bridge); it lapses after 5 s off the rock
     *) walk $n ;;
   esac
