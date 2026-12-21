@@ -142,4 +142,12 @@ def main():
     x, y, z = pos(P); print("END at", round(x, 1), round(y, 1), round(z, 1), "problems:", len(problems), "jumps:", jumps[0])
     rc.run(f"gamemode spectator {P}"); rc.run(f"effect clear {P}")
     json.dump(problems, open(os.path.join(a.out, "problems.json"), "w"))
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    try: main()
+    except Exception as e:                       # T-040: a crash of the bot is a problem of the run, not an empty line (the walk scripts grep PROBLEM|END); the trace goes to a log
+        import traceback
+        os.makedirs(os.path.join(ROOT, "server/debug"), exist_ok=True)
+        with open(os.path.join(ROOT, "server/debug/walkbot_crash.log"), "a") as f: f.write(time.strftime("%H:%M:%S ") + " ".join(sys.argv[1:]) + "\n" + traceback.format_exc() + "\n")
+        try: agent("!jump_off"); agent("!fwd_off"); agent("!sneak_off")
+        except Exception: pass
+        print("PROBLEM", ("crash", type(e).__name__, str(e)[:120]), flush=True); sys.exit(1)

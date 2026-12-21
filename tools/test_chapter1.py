@@ -64,6 +64,45 @@ FADED = (2, 3, 4, 5, 7, 8, 9); KEPT = (6, 10)
 PLACES_RESET = ["maze/reset", "garden/reset", "fens/reset", "cemetery/reset", "castle/reset", "grove/reset", "heather/reset", "spiders/reset",
                 "mines/reset", "swords/reset", "bands/reset", "junk/reset", "path_traps/on"]
 
+BOXES = {"path_traps": ["path_traps_a", "path_traps_b", "path_traps_chest", "path_traps_scree", "path_traps_spores", "path_traps_tripwire"],
+         "bands": ["camp_1", "camp_2", "camp_3", "mill"], "junk": ["hollow_oak"], "swords": []}          # else the place's own name
+def rects(name):
+    """the chunks of the boxes of a place's steps (server/cache/snap/<box>/box.json, tools/world_cache.py) in forceload rectangles <= 15 x 15"""
+    out = []
+    for n in BOXES.get(name, [name]):
+        f = os.path.join(ROOT, "server/cache/snap", n, "box.json")
+        if not os.path.exists(f): continue
+        x1, z1, x2, z2 = json.load(open(f))["box"]
+        for x in range(x1 >> 4, (x2 >> 4) + 1, 15):
+            for z in range(z1 >> 4, (z2 >> 4) + 1, 15):
+                out.append((x * 16, z * 16, min(x + 14, x2 >> 4) * 16 + 15, min(z + 14, z2 >> 4) * 16 + 15))
+    return out
+class held:
+    """the place loaded while its admin functions run: a reset kills only the loaded entities, but a summon lands in an unloaded chunk too -
+    a reset from afar left the old ones beside the new"""
+    def __init__(self, name): self.r = rects(name)
+    def __enter__(self):
+        for q in self.r: R("forceload add %d %d %d %d" % q)
+        for q in self.r: wait(lambda: loaded(q[0], q[1]) and loaded(q[2], q[3]), 30, 0.3)
+        time.sleep(2.0 if self.r else 0)                                             # the entities of a chunk load later than its blocks
+    def __exit__(self, *a):
+        time.sleep(0.5)
+        for q in self.r: R("forceload remove %d %d %d %d" % q)
+def doubles():
+    """in the saved world: things of the places (le. tags, no mobs that walk) of one kind with the same tags at one point"""
+    import collections
+    sys.path.insert(0, os.path.join(ROOT, "tools")); import entity_census as E
+    R("save-all flush"); time.sleep(3)
+    d = os.path.join(ROOT, "server/world/dimensions/minecraft/overworld/entities"); c = collections.Counter()
+    def walk(e):
+        t = tuple(sorted(str(v) for v in e.get("Tags") or [] if str(v).startswith("le.")))
+        if t and "Pos" in e: c[(str(e.get("id")), t, tuple(round(float(v), 1) for v in e["Pos"]), str(e.get("ItemRotation")))] += 1
+        for q in e.get("Passengers") or []: walk(q)
+    for f in sorted(os.listdir(d)):
+        for ch in E.chunks(os.path.join(d, f)):
+            for e in ch.get("Entities") or []: walk(e)
+    return {k: n for k, n in c.items() if n > 1}
+
 def ensure_clients(two=True):
     l = R("list")
     if re.search(r"\bCam(?!2)\b", l) and ("Cam2" in l or not two): return
@@ -128,10 +167,12 @@ def t_fresh():
     for p in ("Cam", "Cam2"):
         tc.setc(1, 1, 0, p); safe(p); R(f"clear {p}")                               # a people and a class, tier 0 (without a class the tier is not kept)
     go("Cam", 0.5, 101, 20.5); R("tp Cam2 2.5 101 20.5")
-    R("function last_ember:altar/reset {chapter:1}"); R("function last_ember:altar/set_chapters {n:0}"); R("scoreboard players set #tiersync le.alt 1")
+    with held("weepers"): R("function last_ember:altar/reset {chapter:1}")
+    R("function last_ember:altar/set_chapters {n:0}"); R("scoreboard players set #tiersync le.alt 1")
     for k in KEYS: R(f"data modify storage last_ember:keys k.{k} merge value {{got:0b,st:0}}")
     for f in PLACES_RESET:
-        if os.path.exists(os.path.join(ROOT, "datapack/data/last_ember/function/%s.mcfunction" % f)): R(f"function last_ember:{f}")
+        if os.path.exists(os.path.join(ROOT, "datapack/data/last_ember/function/%s.mcfunction" % f)):
+            with held(f.split("/")[0]): R(f"function last_ember:{f}")
         else: print("     (no %s)" % f)
     R("function last_ember:region/gen/unfade_r1"); R('function last_ember:gate/close {id:"west_pass"}')
     for n in FADED + KEPT: R(f"data modify storage last_ember:bonfires by.b{n} merge value {{state:1}}")   # as if lit on the way
@@ -324,6 +365,7 @@ def t_restart():
     chk("... the keys stay on the altar (st 2)", all("st: 2" in sto(f"keys k.{k}") for k in KEYS))
     chk("... no duplicate entities of the places (the same counts with the same chunks loaded)", c1 == c0, (c0, c1))
     for c in fl: R(c.replace("add", "remove"))
+    dd = doubles(); chk("... no doubles of the places' entities anywhere in the saved world (one kind, the same tags, one point)", not dd, list(dd.items())[:6])
     chk("... both players back: tier 1", wait(lambda: score("Cam", "le.tier") == 1 and score("Cam2", "le.tier") == 1, 10), (score("Cam", "le.tier"), score("Cam2", "le.tier")))
 
 if __name__ == "__main__":
