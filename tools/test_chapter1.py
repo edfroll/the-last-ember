@@ -94,12 +94,10 @@ def to_hand(p, k):
     if s is None: return False
     sel = int(re.search(r"(-?\d+)", R(f"data get entity {p} SelectedItemSlot").split(":")[-1]).group(1))
     if s == sel: return True
-    if passed(f"execute if items entity {p} weapon.mainhand *"):          # the hand is not empty: swap through a free slot
-        R(f"item replace entity {p} container.{s} from entity {p} weapon.mainhand")
-        R(f"item replace entity {p} weapon.mainhand with minecraft:air")
-        s2 = key_slot(p, k)
-        if s2 is None or s2 == sel: return s2 == sel
-        s = s2
+    if passed(f"execute if items entity {p} weapon.mainhand *"):          # the hand is not empty: what it holds goes to a free slot first
+        free = next((q for q in range(9, 36) if not passed(f"execute if items entity {p} container.{q} *")), None)
+        if free is None: return False
+        R(f"item replace entity {p} container.{free} from entity {p} weapon.mainhand")
     R(f"item replace entity {p} weapon.mainhand from entity {p} container.{s}"); R(f"item replace entity {p} container.{s} with minecraft:air")
     return passed(f"execute if items entity {p} weapon.mainhand *[minecraft:custom_data~{{le_key:\"{k}\"}}]")
 
@@ -128,8 +126,7 @@ def t_fresh():
     print("[a fresh chapter I]"); ensure_clients()
     R("weather clear 100000"); R("time set noon"); R("gamerule advance_time false"); R("difficulty easy")
     for p in ("Cam", "Cam2"):
-        if not passed(f"execute if entity @a[name={p},tag=le.cinit]"): tc.setc(1, 1, 0, p)
-        safe(p); R(f"clear {p}")
+        tc.setc(1, 1, 0, p); safe(p); R(f"clear {p}")                               # a people and a class, tier 0 (without a class the tier is not kept)
     go("Cam", 0.5, 101, 20.5); R("tp Cam2 2.5 101 20.5")
     R("function last_ember:altar/reset {chapter:1}"); R("function last_ember:altar/set_chapters {n:0}"); R("scoreboard players set #tiersync le.alt 1")
     for k in KEYS: R(f"data modify storage last_ember:keys k.{k} merge value {{got:0b,st:0}}")
@@ -153,11 +150,11 @@ def t_fresh():
 def take_thread():
     print("  -- the Thread of the Labyrinth")
     M = jl("maze"); G = M["G"]; Y = G + 1; SX, SZ = -150, -430; kx, ky, kz = M["key"]
-    go("Cam", SX + 0.5, Y, SZ + 3.5); R(f"tp Cam2 {SX + 2.5} {Y} {SZ + 4.5}"); time.sleep(1.5)
+    go("Cam", SX, Y, SZ + 3); R(f"tp Cam2 {SX + 2} {Y} {SZ + 4}"); time.sleep(1.5)        # the sanctum's centre is a block corner (2 x 2 pedestal)
     check_call("in the sanctum, before the key")
     chk("the Thread on its pedestal", score("#key", "le.mz") == 1 and count("@e[type=minecraft:interaction,tag=le.mzkey]") == 1, score("#key", "le.mz"))
     for _ in range(4):
-        tc.face("Cam", SX + 0.5, Y, SZ + 3.1, SX + 0.5, ky + 0.3, SZ + 0.5); time.sleep(0.4); tc.act("Cam", "!use"); time.sleep(0.8)
+        tc.face("Cam", SX, Y, SZ + 2.6, SX, ky - 0.2, SZ); time.sleep(0.4); tc.act("Cam", "!use"); time.sleep(0.8)
         if has_key("Cam", "thread_labyrinth"): break
     chk("a real click: the Thread at Cam, the pedestal empty, got 1b", has_key("Cam", "thread_labyrinth") and score("#key", "le.mz") == 2 and "got: 1b" in sto("keys k.thread_labyrinth"))
     chk("the secret exit opens", wait(lambda: score("#exit", "le.mz") == 1, 3), score("#exit", "le.mz"))
@@ -229,6 +226,7 @@ def ped_click(p, k):
     tc.face(p, sx, AY, sz, px + 0.5, AY + 0.7, pz + 0.5); time.sleep(0.35); tc.act(p, "!use"); time.sleep(0.6)
 def t_altar():
     print("[Altar I]")
+    R("scoreboard players set #tiersync le.alt 1")                                   # test_class.setc of the places' tests switches it off
     R(f"forceload add {CX - 32} {CZ - 32} {CX + 32} {CZ + 32}"); R("forceload add -680 -210 -630 -170")   # the gate template of the west pass
     go("Cam", CX + 6.5, AY, CZ + 12.5); R(f"tp Cam2 {CX + 8.5} {AY} {CZ + 12.5}"); time.sleep(1.5)
     R("tp Cam %s 120 %s" % (CX + 20.5, CZ + 30.5)); time.sleep(0.5)                  # the Bearer away (> 10) while the keys go in
@@ -240,7 +238,8 @@ def t_altar():
         if "st: 1" not in sto(f"keys k.{k}"): to_hand("Cam", k); ped_click("Cam", k)
     fill = score("#fill_weepers", "le.alt")
     chk("four real clicks: four keys on their pedestals (moved from the inventory, never given)", fill == 4, (fill, [sto(f"keys k.{k}.st") for k in KEYS]))
-    t0 = time.time()
+    chk("the Bearer farther than 10 (at the last pedestal): no event yet", "ev: -1" in sto("altars a.weepers"))
+    R(f"tp Cam {CX + 4.5} {AY} {CZ + 6.5}"); t0 = time.time()                       # the Bearer steps up to the altar
     chk("the Bearer within 10: the event", wait(lambda: "ev: -1" not in sto("altars a.weepers"), 4), sto("altars a.weepers"))
     chk("the event ends: done, #chapters 1", wait(lambda: "done: 1b" in sto("altars a.weepers"), 25) and score("#chapters", "le.alt") == 1,
         (sto("altars a.weepers"), score("#chapters", "le.alt")))
