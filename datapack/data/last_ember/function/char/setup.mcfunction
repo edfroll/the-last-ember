@@ -7,6 +7,8 @@ scoreboard objectives add le.pend dummy
 scoreboard objectives add le.pendt dummy
 scoreboard objectives add le.swcd dummy
 scoreboard objectives add le.hp dummy
+scoreboard objectives add le.hpv health
+scoreboard objectives add le.hpl dummy
 execute unless data storage last_ember:char built run data modify storage last_ember:char built set value {}
 execute in minecraft:overworld run setworldspawn 0 58 -8
 schedule function last_ember:char/loop 1t replace
