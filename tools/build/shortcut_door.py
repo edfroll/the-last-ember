@@ -45,6 +45,10 @@ def model(reg):
                 m[(u, v, dy)] = s
     # the region's sign above the arch: keystone and relief of the second accent
     m[(0, 0, 7)] = "chiseled_stone_bricks"; m[(0, -1, 7)] = acc2; m[(0, 1, 7)] = acc2; m[(0, 0, 8)] = acc2; m[(0, 0, 6)] = acc2
+    if reg == "r2":                                           # T-041: «a wave under a mountain»: the peak over the crest line (a stub for the Architect's drawing)
+        for v in range(-3, 4): m[(0, v, 6)] = acc2 if v % 2 == 0 else acc; m[(0, v, 7)] = acc2 if v % 2 else acc
+        for v, dy in ((-1, 8), (0, 8), (1, 8)): m[(0, v, dy)] = "polished_andesite"
+        m[(0, 0, 9)] = "calcite"
     m[(1, 0, 1)] = "dark_oak_door[facing=south,half=lower,hinge=left,open=false]"
     m[(1, 0, 2)] = "dark_oak_door[facing=south,half=upper,hinge=left,open=false]"
     for c in CHAINS: m[c] = "iron_chain[axis=y]"

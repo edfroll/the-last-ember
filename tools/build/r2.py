@@ -20,7 +20,7 @@ from scanio import Scan, write_grid, NONE
 from lib import Mix, h as hsh, slab
 import r1
 from r1 import smooth, astar, cells_of, simplify, Placer, S_GRASS, S_FOREST, S_COARSE, S_SNOW, S_BED, S_FLAT, S_ROCK, R_STONE, R_NORTH
-import r2_relief as RL
+import r2_relief as RL, r2_trails as TR
 ROOT = r1.ROOT; OUT = os.path.join(ROOT, "server/build/r2"); DOC = os.path.join(ROOT, "docs/reports/T-041")
 
 # ------------------------------------------------------------------ places
@@ -51,7 +51,7 @@ class World:
         self.Wset = np.full(sh, NONE); self.touch = np.zeros(sh, bool); self.allow = np.zeros(sh, bool); self.kind = np.zeros(sh, np.uint8)
         x1, z1, x2, z2 = RL.FOOT; self.foot = (self.X >= x1) & (self.X <= x2) & (self.Z >= z1) & (self.Z <= z2)
         self.free = ~self.foot & (self.X <= -700) & (self.Z >= -660)             # where the relief may be written
-        self.plots = read_plots(); self.pd = np.full(sh, 1e9); self.hard = np.zeros(sh, bool)
+        self.pads = {}; self.plots = read_plots(); self.pd = np.full(sh, 1e9); self.hard = np.zeros(sh, bool)
         for p in self.plots:
             if p["under"]: continue
             d = plot_dist(p, self.X, self.Z); p["dist"] = d
@@ -98,13 +98,120 @@ def render(W, path, box=None, sc=1):
     top = np.maximum(g, np.where(wt == NONE, -99, wt)); gy, gx = np.gradient(top); shade = np.clip(0.8 + (gx * -.7 + gy * -.7) / 5, .35, 1.3)
     pal = np.array([[72, 110, 60], [104, 132, 70], [150, 150, 92], [150, 128, 96], [130, 112, 100], [140, 140, 140], [236, 236, 240]], float)
     lv = np.clip((g - 60) / 25, 0, 5.99); i = lv.astype(int); f = (lv - i)[..., None]; rgb = pal[i] * (1 - f) + pal[np.minimum(i + 1, 6)] * f
-    rgb[W.S[s] == S_SNOW] = [235, 235, 242]; rgb = rgb * shade[..., None]; wat = wt != NONE; dp = np.clip((62 - g) / 30, 0, 1)[..., None]
+    rgb[W.S[s] == S_SNOW] = [235, 235, 242]; rgb[W.S[s] == 99] = [255, 215, 60]; rgb = rgb * shade[..., None]; wat = wt != NONE; dp = np.clip((62 - g) / 30, 0, 1)[..., None]
     rgb = np.where(wat[..., None], np.array([95, 150, 205]) * (1 - dp) + np.array([22, 40, 100]) * dp, rgb)
     im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     if sc != 1: im = im.resize((int(im.width * sc), int(im.height * sc)), Image.LANCZOS)
     im.save(path)
+
+# ------------------------------------------------------------------ plants
+def plants(W, P):
+    """the sea bed that the frame moved gets its kelp and seagrass again; new land gets grass and sparse spruces"""
+    X, Z = W.X.astype(float), W.Z.astype(float); wet = W.touch & (W.Wset == RL.SEA) & (W.X > -1500) & (W.kind != TR.K_DECK); d = np.where(wet, RL.SEA - W.H, 0).astype(int)
+    kp = RL.perlin(X / 31, Z / 31, 4501) + 0.4 * RL.perlin(X / 11, Z / 11, 4502); sp = RL.perlin(X / 23, Z / 23, 4503) + 0.4 * RL.perlin(X / 9, Z / 9, 4504); n = [0, 0, 0, 0]
+    pier = (W.X > -1322) & (W.X < -1236) & (W.Z > 128) & (W.Z < 200); rough = np.zeros(W.H.shape, bool)
+    for p in W.plots:
+        if p["mark"] == "rough" and p["id"] in ("temple", "carrack"): rough |= p["dist"] <= 0
+    for zi, xi in zip(*np.nonzero(wet & (d >= 6) & (kp > 0.33) & ~pier & ~rough)):
+        x, z = int(xi) + W.x0, int(zi) + W.z0
+        if hsh(x, 1, z, 4511) > 0.14: continue
+        y = int(W.H[zi, xi]); h = 2 + int(hsh(x, 2, z, 4512) * min(d[zi, xi] - 3, 14))
+        for k in range(1, h): P.set(x, y + k, z, "kelp_plant")
+        P.set(x, y + h, z, "kelp[age=%d]" % (20 + int(hsh(x, 3, z, 4513) * 5))); n[0] += 1
+    for zi, xi in zip(*np.nonzero(wet & (d >= 2) & (sp > 0.25))):
+        x, z = int(xi) + W.x0, int(zi) + W.z0; y = int(W.H[zi, xi])
+        if hsh(x, 1, z, 4521) > 0.3 or (x, y + 1, z) in P.v: continue
+        if d[zi, xi] >= 4 and hsh(x, 2, z, 4522) < 0.25: P.set(x, y + 1, z, "tall_seagrass[half=lower]"); P.set(x, y + 2, z, "tall_seagrass[half=upper]")
+        else: P.set(x, y + 1, z, "seagrass")
+        n[1] += 1
+    gy, gx = np.gradient(W.H); slope = np.hypot(gx, gy); land = W.touch & (W.Wset == NONE) & (W.S == S_GRASS) & ~W.dry & (W.kind == 1)
+    near = RL.edt(np.isin(W.kind, (2, 4, 6, 7)), 6); keep = (W.pd > 0) & (near > 4)
+    LV = "spruce_leaves[persistent=true,distance=1,waterlogged=false]"; trees = []
+    for zi, xi in zip(*np.nonzero(land & (W.X <= -700))):
+        x, z = int(xi) + W.x0, int(zi) + W.z0; y = int(W.H[zi, xi]); r = hsh(x, 5, z, 4531)
+        if r < 0.004 and slope[zi, xi] < 1.2 and keep[zi, xi] and y < 150 and x < -704 and all(abs(x - a) + abs(z - b) > 5 for a, b in trees):
+            trees.append((x, z)); r1.tree_spruce(P, x, y, z, 6 + int(hsh(x, 6, z, 4532) * 6), LV)
+        elif 0.02 < r < 0.09 and near[zi, xi] > 1 and (x, y + 1, z) not in P.v: P.set(x, y + 1, z, "short_grass" if r < 0.07 else "fern"); n[3] += 1
+    n[2] = len(trees)
+    return n
+
+# ------------------------------------------------------------------ plan picture
+def plan(W, tr, bonf, path):
+    from PIL import Image, ImageDraw
+    tmp = path + ".tmp.png"; render(W, tmp, sc=1); im = Image.open(tmp).convert("RGB"); os.remove(tmp); d = ImageDraw.Draw(im); q = lambda x, z: (x - W.x0, z - W.z0)
+    COL = dict(keep=(210, 30, 30), rough=(255, 150, 0), mixed=(200, 60, 200))
+    for p in W.plots:
+        c = COL[p["mark"]] if not p["under"] else (150, 90, 90)
+        if p["kind"] == "rect":
+            for m, wd in ((0, 2), (p["m"], 1)): d.rectangle([q(p["cx"] - p["w"] / 2 - m, p["cz"] - p["d"] / 2 - m), q(p["cx"] + p["w"] / 2 + m, p["cz"] + p["d"] / 2 + m)], outline=c, width=wd)
+            t = q(p["cx"] - p["w"] / 2 + 3, p["cz"] - p["d"] / 2 + 2)
+        elif p["kind"] == "circle":
+            for m, wd in ((0, 2), (p["m"], 1)): d.ellipse([q(p["cx"] - p["r"] - m, p["cz"] - p["r"] - m), q(p["cx"] + p["r"] + m, p["cz"] + p["r"] + m)], outline=c, width=wd)
+            t = q(p["cx"] - p["r"] + 3, p["cz"] - 6)
+        else: d.line([q(*p["a"]), q(*p["b"])], fill=c, width=p["w"] // 6 + 1); t = q(*p["b"])
+        d.text(t, p["id"], fill=(255, 255, 210))
+    for a, b in (((-1500, W.z0), (-1500, 750)), ((-1599, -620), (-665, -620)), ((-1599, 650), (-600, 650)), ((-665, -620), (-665, 650))): d.line([q(*a), q(*b)], fill=(10, 10, 10), width=2)
+    for t in tr: d.line([q(*c) for c in t["cells"]], fill=(250, 225, 110), width=3)
+    for n, bid, x, y, z, k in bonf: d.ellipse([q(x - 6, z - 6), q(x + 6, z + 6)], fill=(255, 110, 0), outline=(0, 0, 0)); d.text(q(x + 8, z - 6), str(n), fill=(255, 255, 255))
+    x, z = TR.DOOR; d.rectangle([q(x - 4, z - 2), q(x + 4, z + 2)], fill=(120, 220, 120)); x, z = TR.URN; d.rectangle([q(x - 3, z - 3), q(x + 3, z + 3)], fill=(90, 220, 220))
+    for x in range(-1600, -600, 100):
+        for z in range(-600, 750, 100): d.point(q(x, z), fill=(255, 255, 255))
+    d.text((8, 4), "T-041 R2 plan: keep red, rough orange, mixed violet (thin = +margin), trails yellow, bonfires orange dots, borders black, door green, urn cyan; 1 px = 1 block, dots every 100", fill=(255, 255, 255))
+    im.save(path)
+
+# ------------------------------------------------------------------ main
+MASON = Mix({"cobbled_deepslate": 55, "deepslate_bricks": 40, "cracked_deepslate_bricks": 5}, 4601)
+def build():
+    W = World(); relief(W); P = Placer(); bonf = TR.pads(W); door_y = TR.niche(W)
+    ux, uz = TR.URN; uy = W.pads[13][2]
+    for x in range(ux - 4, ux + 5):
+        for z in range(uz - 5, uz + 5):
+            if W.at(x, z) != uy: TR.write(W, x, z, uy, S_GRASS, TR.K_PAD)
+    tr = TR.trails(W, P); signs = TR.signposts(W, P, tr)
+    # the water next to what the trails cut
+    Wc = np.where(W.touch, W.Wset, W.Wn).astype(float); Wc[Wc == NONE] = -1e9; mx = np.full(Wc.shape, -1e9)
+    for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): mx = np.maximum(mx, np.roll(np.roll(Wc, dz, 0), dx, 1))
+    leak = np.isin(W.kind, (2, 3, 4, 5, 6)) & W.touch & (W.Wset == NONE) & (mx > W.H + 0.5); print("cut columns lower than the water next to them:", int(leak.sum()), [(int(x + W.x0), int(z + W.z0)) for z, x in list(zip(*np.nonzero(leak)))[:5]])
+    gtop, gn = RL.gate_masonry(W, P, MASON); print(f"masonry of the Watch gorge: {gn} blocks, top y {gtop}")
+    n = plants(W, P); print(f"plants: kelp {n[0]}, seagrass {n[1]}, spruces {n[2]}, grass {n[3]}; signposts {signs}; blocks {len(P.v)}")
+    for (x, z), y in W.decks.items(): W.kind[z - W.z0, x - W.x0] = TR.K_DECK
+    assert not (W.touch & (W.X > -668)).any() and not (W.touch & (W.Z < -660)).any()
+    H = np.round(W.H).astype(np.int32); lo = H.copy()
+    for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): lo = np.minimum(lo, np.roll(np.roll(H, dz, 0), dx, 1))
+    F = np.minimum(np.minimum(H, W.G.astype(np.int32)), lo) - 4
+    todo = W.touch.copy(); now = os.path.join(OUT, "now.bin")
+    if os.path.exists(now):              # on a world that has the frame already only the columns that differ are written (bonfires, plants stay)
+        s = Scan(now); wn = np.where((s.water != NONE) & (s.water > s.ground), s.water, NONE); diff = W.touch & ((s.ground != H) | (wn != W.Wset)); share = diff.sum() / max(1, W.touch.sum())
+        if share < 0.03: todo = diff
+        print(f"columns of the frame that differ from the world: {int(diff.sum())} of {int(W.touch.sum())}" + (" - the frame stands, only these are written" if share < 0.03 else ""))
+        json.dump([[int(x + W.x0), int(z + W.z0), int(H[z, x]), int(s.ground[z, x]), int(W.Wset[z, x]), int(wn[z, x])] for z, x in list(zip(*np.nonzero(diff)))[:4000]] if share < 0.03 else [], open(os.path.join(OUT, "diff.json"), "w"))
+    write_grid(os.path.join(OUT, "terrain.bin"), W.x0, W.z0, np.where(todo, H, NONE).astype(np.int32), F, W.Wset, W.S, W.R, W.A)
+    with open(os.path.join(OUT, "r2.txt"), "w") as f:
+        for (x, y, z), s in sorted(P.v.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2])): f.write(f"{x} {y} {z} {s}\n")
+    G2 = H.copy(); wat = np.where(W.touch, W.Wset, W.Wn)
+    for (x, z), y in W.decks.items(): G2[z - W.z0, x - W.x0] = y
+    np.savez_compressed(os.path.join(OUT, "ground.npz"), H=G2.astype(np.int16), W=wat.astype(np.int16), kind=W.kind, touch=W.touch, x0=W.x0, z0=W.z0)
+    json.dump(dict(bonfires=bonf, door=[TR.DOOR[0], door_y, TR.DOOR[1]], urn=[ux, uy, uz], trails=tr, signs=signs, gate=dict(x=RL.GATE_X, z=RL.GATE_Z, floor=RL.GATE_FLOOR, top=gtop), columns=int(W.touch.sum())), open(os.path.join(OUT, "r2.json"), "w"))
+    files(bonf, door_y, (ux, uy, uz)); os.makedirs(DOC, exist_ok=True); plan(W, tr, bonf, os.path.join(DOC, "r2_plan.png"))
+    print(f"terrain: {int(todo.sum())} columns to write of {int(W.touch.sum())}")
+def files(bonf, door_y, urn):
+    R = lambda f, keys, new: r1.replace_lines(os.path.join(ROOT, f), keys, new)
+    R("bonfires/bonfires.txt", ["# Р2: "] + [f"{n} " for n in range(12, 23)], ["# Р2: номера 14 r2_poison, 15 r2_black_lake, 17 r2_harbor, 18 r2_isle, 19 r2_thorns, 22 r2_watch заняты местами Р2 (строки добавят их задачи, T-041)."]
+      + [f"{n:<2} {bid:<13} overworld  {x} {y} {z}  {k}  r2" for n, bid, x, y, z, k in bonf])
+    R("death/urns.txt", ["2  r2 "], [f"2  r2  overworld  {urn[0]} {urn[1]} {urn[2]}  front=n"])
+    g = "gates/gates.txt"; a, b = RL.GATE_X
+    R(g, ["border watch_ridge"], [f"border watch_ridge  z -620  -1500 -665  gap={a}..{b}:watch_gates"])
+    R(g, ["gate watch_gates"], ['gate watch_gates   r3    chapter=2 at=-880,~,-620  text="Далеко на севере открылись ворота."'])
+    R(g, ["shortcut r2 "], [f"shortcut r2 door={TR.DOOR[0]},{door_y},{TR.DOOR[1]} yaw=180 open=near:24 build=1      # T-041: подножие южной стены кольца, лицом в долину"])
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["trails"]:
+        W = World(); relief(W); P = Placer(); b = TR.pads(W); TR.niche(W); tr = TR.trails(W, P); print(TR.signposts(W, P, tr), "signposts")
+        for t in tr:
+            for c in t["cells"]: W.S[c[1] - W.z0, c[0] - W.x0] = 99
+        render(W, os.path.join(OUT, "trails.png"), (-1260, -672, -660, 260), 2); sys.exit()
     if sys.argv[1:2] == ["relief"]:
         W = World(); relief(W); np.savez_compressed(os.path.join(OUT, "relief.npz"), H=W.H.astype(np.int16), touch=W.touch, Wset=W.Wset); render(W, os.path.join(OUT, "relief.png"))
         for i, b in enumerate(((-1260, -672, -860, -340), (-1340, 60, -940, 260), (-960, -672, -680, -560), (-960, 560, -660, 751))): render(W, os.path.join(OUT, "relief_%d.png" % i), b, 3)
         sys.exit()
+    build()
