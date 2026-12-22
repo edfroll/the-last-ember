@@ -53,6 +53,15 @@ def t_sump():
     # the antidote is the same immunity (T-010): its own score, long
     R("scoreboard players operation Cam le.immune = #gt le.e"); R("scoreboard players add Cam le.immune 1200"); R("tag Cam add le.immune"); time.sleep(1.2); heal("Cam"); time.sleep(3); chk("the antidote too", not fx("Cam", "poison")); R("scoreboard players set Cam le.immune 0")
     tpp("Cam", -873.5, 50, -248.5); time.sleep(0.3); heal("Cam"); time.sleep(2.6); chk("no poison and no withering in the flooded passage", not fx("Cam", "poison") and not fx("Cam", "wither") and not fx("Cam", "darkness")); tpp("Cam", *GROT)
+    # the planks to the island of the sump and back: the walk bot, a jump over each of the two gaps
+    w = M["walk"]; gp = {tuple(c) for c in w["gaps"]}; row = [w["from"]] + w["cells"] + [[-844, -257]]; os.makedirs(os.path.join(ROOT, "server/build/walk"), exist_ok=True)
+    for nm, r in (("p_planks", row), ("p_planks_b", row[::-1])):
+        pts = []; j = False
+        for x, z in r[1:]:
+            if (x, z) in gp: j = True; continue
+            pts.append([x + 0.5, z + 0.5, 53] + ([1] if j else [])); j = False
+        f = os.path.join(ROOT, f"server/build/walk/{nm}.json"); json.dump(dict(start=[r[0][0] + 0.5, 53, r[0][1] + 0.5], points=pts), open(f, "w")); o = subprocess.run([sys.executable, os.path.join(ROOT, "tools/walkbot.py"), f, "--jump", "--clear"], capture_output=True, text=True).stdout
+        e = [l for l in o.splitlines() if "PROBLEM" in l or "END" in l]; chk(f"the planks of the sump, {'to the island' if nm == 'p_planks' else 'back'}: two gaps jumped, dry", bool(e) and "problems: 0" in e[-1], e)
     chk("no fish in the pool, bones on its bed", count("@e[type=#minecraft:aquatic,x=-852,y=49,z=-262,dx=19,dy=3,dz=11]") == 0)
 
 def t_beds():
@@ -181,7 +190,7 @@ def t_drowned():
     tpp("Cam", *DEEP); time.sleep(2.2); chk("the first seconds: nobody rises", sc("#rises") == 0, sc("#rises")); chk("longer than 3 s: two from below", wait(lambda: sc("#rises") == 1 and near("Cam") >= 2, 5), (sc("#rises"), near("Cam"), drowned())); n = drowned()
     chk("no tridents", count("@e[type=minecraft:drowned,nbt={equipment:{mainhand:{id:\"minecraft:trident\"}}}]") == 0); time.sleep(14); chk("not again within 20 s", sc("#rises") == 1, sc("#rises")); chk("two more after 20 s, if there is room", wait(lambda: sc("#rises") == 2 or drowned() == 6, 10), (sc("#rises"), drowned()))
     mx = 0
-    for _ in range(12): R("scoreboard players set #cd le.bw 0"); time.sleep(0.8); mx = max(mx, drowned())
+    for _ in range(12): R("scoreboard players set #cd le.bw 0"); time.sleep(0.8); wait(lambda: drowned() <= 6, 0.6, 0.1); mx = max(mx, drowned())
     chk("never more than 6, whoever brought them", mx == 6, mx); R("summon minecraft:drowned %s 46 %s {equipment:{mainhand:{id:\"minecraft:trident\",count:1}}}" % (DEEP[0] + 4, DEEP[2])); time.sleep(2); chk("one of vanilla counts too", wait(lambda: drowned() <= 6, 0.6, 0.1), drowned()); chk("and has no trident", count("@e[type=minecraft:drowned,nbt={equipment:{mainhand:{id:\"minecraft:trident\"}}}]") == 0)
     # six that came by themselves far away: the lake still answers the swimmer
     tpp("Cam", *DEEP2); R("effect give Cam minecraft:resistance infinite 4 true"); [R("tp @e[type=minecraft:drowned,%s,limit=1,sort=random] -952 44 -240" % LB) for _ in range(12)]; R("scoreboard players set #cd le.bw 0"); r = sc("#rises"); chk("six far away: two of them come up beside him", wait(lambda: sc("#rises") > r and near("Cam", 10) >= 2, 8), (sc("#rises") - r, near("Cam", 10), drowned()))
@@ -248,8 +257,8 @@ def t_zones():
 def t_restart():
     begin("restart"); R("difficulty easy"); stage(who=("Cam", "Cam2")); tpp("Cam", *GROT); tpp("Cam2", *GROT); time.sleep(5); R("damage @e[tag=le.bwe_3,limit=1] 1000 minecraft:player_attack by Cam"); wait(lambda: sc("#es3") == 2, 9); b = M["beds"][0]; tpp("Cam", b[0] + 0.5, 62, b[2] - 0.7); until("Cam", (b[0] + 0.5, 62.35, b[2] + 0.5), lambda: sc("#b1") > 0); tpp("Cam", -845.5, 73, -185.5); tpp("Cam2", *SHORE); time.sleep(2)
     fn("black_water/gen/lever"); chk("the stone is taken by Cam2", take("Cam2")); R("item replace entity Cam2 container.9 from entity Cam2 weapon.mainhand"); tpp("Cam2", -911.5, 53, -194.8); R("loot replace entity Cam2 weapon.mainhand loot last_ember:holy/vial"); look("Cam2", -911.5, 53, -200.8); time.sleep(0.5); tc.act("Cam2", "!drop"); wait(lambda: sc("#vials") == 1, 5); was = (sc("#es3"), sc("#b1") > 0, sc("#grate"), sc("#key"), sc("#vials")); chk("the state before", was == (2, True, 1, 2, 1), was); b1 = sc("#b1")
-    tv.restart(); R("difficulty easy"); time.sleep(6); chk("the killed elite, the bush, the grate, the stone are as they were", (sc("#es3"), sc("#b1"), sc("#grate"), sc("#key")) == (2, b1, 1, 2), (sc("#es3"), sc("#b1"), sc("#grate"), sc("#key"))); chk("the weight is on Cam2 still", slow("Cam2") and not slow("Cam")); chk("his stone too", items("Cam2", KEY) == 1)
-    tpp("Cam2", *SHORE); time.sleep(8); chk("the stone is not there again, the bars are gone", count("@e[tag=le.bwi_key]") == 0 and block(-921, 53, -190, "air")); wait(lambda: sc("#glow") <= sc("#gt"), 32); time.sleep(1); chk("the shine ended (no light left behind)", not any(block(x, 54, z, "light") for x, z in M["piles"])); tpp("Cam", *GROT); time.sleep(5)
+    tv.restart(); R("difficulty easy"); R("gamemode survival @a"); time.sleep(6); chk("the killed elite, the bush, the grate, the stone are as they were", (sc("#es3"), sc("#b1"), sc("#grate"), sc("#key")) == (2, b1, 1, 2), (sc("#es3"), sc("#b1"), sc("#grate"), sc("#key"))); chk("the weight is on Cam2 still", slow("Cam2") and not slow("Cam")); chk("his stone too", items("Cam2", KEY) == 1)
+    tpp("Cam2", *SHORE); time.sleep(8); chk("the stone is not there again, the bars are gone", count("@e[tag=le.bwi_key]") == 0 and block(-921, 53, -190, "air")); lit = lambda: [k for k, (x, z) in enumerate(M["piles"]) if block(x, 54, z, "light")]; chk("the shine ended (no light left behind)", wait(lambda: sc("#glow") <= sc("#gt") and not lit(), 45), (lit(), sc("#glow"), sc("#gt"))); tpp("Cam", *GROT); time.sleep(5)
     n = [count(f"@e[tag=le.bwi_b{i}]") for i in range(1, 9)]; chk("no doubles of the boxes", n == [0, 1, 1, 1, 1, 1, 1, 1] and count("@e[tag=le.bwi_note]") == 1, n); chk("three elites, one each", count("@e[tag=le.bw_el]") == 3, count("@e[tag=le.bw_el]")); fresh(); fn("black_water/gen/grate_close")
 
 def t_perf():

@@ -66,10 +66,10 @@
       "fog_start": 4, "fog_end": 32, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["spore_blossom_air", 0.01]], "mood": "minecraft:ambient.cave",
       "additions": ["minecraft:block.pointed_dripstone.drip_water", 0.01], "spawns": {"monster": [["cave_spider", 60, 2], ["witch", 20, 1]]}},
     "black_lake": {"sky": "#1A221E", "fog": "#1A221E", "water": "#0B0F0D", "water_fog": "#0E1A12", "grass": "#4A5446", "foliage": "#4A5446",
-      "fog_start": 8, "fog_end": 40, "water_fog_end": 4, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["mycelium", 0.001]],
+      "fog_start": 8, "fog_end": 50, "water_fog_end": 4, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["mycelium", 0.001]],
       "additions": ["minecraft:ambient.cave", 0.0003], "spawns": {"monster": [["drowned", 100, 1]]}},
     "black_lake_healed": {"sky": "#3A4A48", "fog": "#3A4A48", "water": "#5FC8C0", "water_fog": "#2E8A86", "grass": "#4A5446", "foliage": "#4A5446",
-      "fog_start": 8, "fog_end": 40, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["firefly", 0.0003]],
+      "fog_start": 8, "fog_end": 50, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["firefly", 0.0003]],
       "additions": ["minecraft:ambient.cave", 0.0003], "spawns": "none"}
   },
   "_paint_doc": "Порядок = порядок заливки (последний перекрывает). shape: rect [x1,z1,x2,z2] | circle [cx,cz,r]; y [мин,макс] (по умолчанию -64..319); trans = ширина смешанной полосы ВНУТРИ контура у границы, блоков (0 = резкая граница). Биом: свой (last_ember:id) или minecraft:pale_garden.",
