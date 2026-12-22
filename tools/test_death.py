@@ -80,7 +80,7 @@ def kit():
 
 for pl in DIR: R(f"gamemode survival {pl}"); R(f"effect give {pl} minecraft:resistance infinite 255 true"); R(f"effect give {pl} minecraft:saturation infinite 1 true")
 for pl in DIR: R(f"execute as {pl} run function last_ember:char/set {{race:2,class:2,tier:0}}")      # not a human (his second wind outlasts the wall), not a healer (strengthens the potion of the test), not a knight (his resistance)
-R("time set noon"); R("gamerule advance_time false"); R("execute in minecraft:overworld run forceload add 112 112 271 271")
+R("difficulty easy"); R("time set noon"); R("gamerule advance_time false"); R("execute in minecraft:overworld run forceload add 112 112 271 271")
 R("data modify storage last_ember:ash t set value {}"); R("data modify storage last_ember:ash urns.r0.trails set value []"); R("kill @e[tag=le.ash]")
 R("scoreboard objectives add le.deaths_t deathCount")
 for pl in DIR: R(f"scoreboard players add {pl} le.deaths_t 0"); R(f"scoreboard players set {pl} le.ash 0"); R(f"spawnpoint {pl} 230 110 230")
