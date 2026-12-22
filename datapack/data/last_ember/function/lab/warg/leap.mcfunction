@@ -4,7 +4,6 @@ particle minecraft:block{block_state:"minecraft:oak_leaves"} ~ ~0.8 ~ 0.8 0.4 0.
 function last_ember:lab/awake
 function last_ember:lab/rig_pose {r:"warg",p:"leap",d:3}
 scoreboard players set @s le.lan 3
-execute facing entity @p[distance=..24] feet positioned 0.0 0.0 0.0 positioned ^ ^ ^0.75 run summon minecraft:marker ~ ~ ~ {Tags:["le.lvec"]}
-data modify entity @s Motion set from entity @e[type=minecraft:marker,tag=le.lvec,limit=1] Pos
+execute at @s facing entity @p[distance=..24] feet positioned ^ ^ ^0.75 run summon minecraft:marker ~ ~ ~ {Tags:["le.lvec"]}
+function last_ember:lab/vec_motion
 data modify entity @s Motion[1] set value 0.55d
-kill @e[type=minecraft:marker,tag=le.lvec]
