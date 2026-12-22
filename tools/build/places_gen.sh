@@ -44,7 +44,7 @@ py tools/build/r1_bands.py;      gen gen_zones gen_seer gen_loot
 py tools/build/r1_contracts.py;  gen gen_contracts gen_zones gen_seer
 py tools/build/r1_hollow_oak.py; gen gen_traders gen_zones gen_seer
 py tools/build/r1_path_traps.py; gen gen_traps gen_loot gen_zones gen_seer
-py tools/build/r2.py;            gen gen_bonfires gen_death gen_gates gen_zones gen_elites gen_biomes
+py tools/build/r2.py;            gen gen_bonfires gen_death gen_gates gen_zones gen_seer gen_elites gen_biomes
 echo "== check_gen" >> $LOG; tools/check_gen.sh >> $LOG 2>&1 || true    # the rest of the chain (its own verdict is the state below)
 if [ -n "$BK" ]; then rm -rf server/build/r1 && mv "$BK/r1" server/build/r1 && rmdir "$BK"; fi
 after=$(state)

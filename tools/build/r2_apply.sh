@@ -11,7 +11,7 @@ tools/terrain.sh scan -1600 -672 -657 -593 server/build/r2/r2_ridge_pre.bin
 [ -f server/build/r2/base.bin ] || tools/terrain.sh scan $RB server/build/r2/base.bin
 tools/terrain.sh scan $RB server/build/r2/now.bin
 python3 tools/build/r2.py
-for g in gen_bonfires gen_death gen_gates gen_zones gen_elites gen_biomes; do python3 tools/$g.py >/dev/null; done
+for g in gen_bonfires gen_death gen_gates gen_zones gen_seer gen_elites gen_biomes; do python3 tools/$g.py >/dev/null; done
 tools/terrain.sh apply server/build/r2/terrain.bin
 python3 tools/build/validate.py server/build/r2/r2.txt | tail -1
 tools/blockwriter.sh apply server/build/r2/r2.txt | grep -v JAVA_TOOL | tail -1
