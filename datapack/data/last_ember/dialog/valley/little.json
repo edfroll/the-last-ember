@@ -1,0 +1,38 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Хранитель купели",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Приходили с бочками. Вода в бочках к утру становилась просто водой.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Две склянки человек донесёт. Третью он уже несёт не для себя.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Ещё",
+   "color": "green"
+  },
+  "width": 150,
+  "action": {
+   "type": "minecraft:run_command",
+   "command": "trigger le.ktrig set 1"
+  }
+ }
+}

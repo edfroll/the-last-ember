@@ -31,7 +31,7 @@ import hashlib, json, os, re, shutil, struct, subprocess, sys, tarfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRV = os.path.join(ROOT, "server"); WORLD = os.path.join(SRV, "world"); CACHE = os.path.join(SRV, "cache"); R1 = os.path.join(SRV, "build/r1")
-R2 = os.path.join(SRV, "build/r2"); R2_KEEP = ("base.bin", "ground.npz", "r2.json", "r2.txt")   # T-041: what the archive keeps of the frame of R2
+R2 = os.path.join(SRV, "build/r2"); R2_FRAME = ("base.bin", "ground.npz", "r2.json", "r2.txt")   # T-041: what the archive keeps of the frame of R2
 BRANCH = "world-cache"; PART = 95 * 1024 * 1024
 DIMS = ("region", "entities", "poi")
 OW = "dimensions/minecraft/overworld"
@@ -39,11 +39,17 @@ OW = "dimensions/minecraft/overworld"
 WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/terrain.sh", "tools/blockwriter.sh", "tools/biomepaint.sh",
                 "tools/borders.sh", "tools/sculpt.sh", "tools/env.sh", "tools/gen_biomes.py", "tools/gen_bonfires.py", "tools/gen_gates.py",
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
-NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|r2_(check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it)
+NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|valley_dp\.py|landmarks_dp(_only)?\.py|r2_(check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it)
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather
 GEN_INPUTS = ("datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/", "tools/build/pregen.py")
+
+
+def r2_keep():
+    """T-042: + of its places: the first scans of their ground (<box>_before.npz) and their json"""
+    if not os.path.isdir(R2): return []
+    return [f for f in R2_FRAME if os.path.exists(os.path.join(R2, f))] + sorted(f for f in os.listdir(R2) if f not in R2_FRAME and f.endswith(("_before.npz", ".json")))
 
 
 def sh(*a, **kw):
@@ -186,7 +192,26 @@ def apply_sections(text=None):
     close()
     if own and os.path.exists(os.path.join(ROOT, "tools/build/r2_apply.sh")):      # T-041: the frame of R2 = one section between the places of R1 and the tail
         tail = secs.pop("tail", None); secs["r2"] = ["tools/build/r2_apply.sh\n"]
+        secs.update(r2_places())                                                    # T-042: the places of R2 after its frame
         if tail is not None: secs["tail"] = tail
+    return secs
+
+
+def r2_places():
+    """T-042: the places of R2: the sections of tools/build/r2_places.sh (same rules as r1_apply.sh: a section starts at its `# T-0NN:`
+    comment and is named by the tools/build/<place>_step.sh it calls; everything from tools/biomepaint.sh on is the tail of that script,
+    the same as r1_apply.sh's)"""
+    f = os.path.join(ROOT, "tools/build/r2_places.sh")
+    if not os.path.exists(f): return {}
+    secs = {}; buf = []
+    def close():
+        m = re.search(r"^\s*tools/build/(\w+)_step\.sh\b", "".join(buf), re.M)
+        if m: secs[m.group(1)] = list(buf)
+    for line in open(f).read().splitlines(keepends=True):
+        if line.startswith("tools/biomepaint.sh"): break
+        if re.match(r"# T-0\d\d:", line): close(); buf = []
+        buf.append(line)
+    close()
     return secs
 
 
@@ -219,8 +244,7 @@ def save(name):
         else:
             for f in sorted(os.listdir(R1)):
                 if f.endswith((".bin", ".json", ".npz", ".txt")): t.add(os.path.join(R1, f), arcname="r1/" + f)
-            for f in R2_KEEP:
-                if os.path.exists(os.path.join(R2, f)): t.add(os.path.join(R2, f), arcname="r2/" + f)
+            for f in r2_keep(): t.add(os.path.join(R2, f), arcname="r2/" + f)
             snaps = os.path.join(CACHE, "snap")
             if os.path.isdir(snaps): t.add(snaps, arcname="snap")
     os.replace(tmp, out)
@@ -281,8 +305,7 @@ def r1_hash():
     h = hashlib.sha256()
     for f in sorted(os.listdir(R1)):
         if f.endswith((".bin", ".json", ".npz", ".txt")): h.update(f.encode()); h.update(open(os.path.join(R1, f), "rb").read())
-    for f in R2_KEEP:
-        if os.path.exists(os.path.join(R2, f)): h.update(("r2/" + f).encode()); h.update(open(os.path.join(R2, f), "rb").read())
+    for f in r2_keep(): h.update(("r2/" + f).encode()); h.update(open(os.path.join(R2, f), "rb").read())
     return h.hexdigest()
 
 
@@ -406,10 +429,11 @@ def plan(m=None):
         return "gen", [], changed + ["r1_apply.sh: frame/tail lines"]
     rest = []
     for f in changed:
-        if f == "tools/build/r1_apply.sh": continue
+        if f in ("tools/build/r1_apply.sh", "tools/build/r2_places.sh"): continue
         b = os.path.basename(f)
-        owner = [p for p in places if any(b.startswith(("r1_%s." % n, "%s_" % n, "%s." % n)) for n in [p] + aliases(secs[p]))]
-        if owner: redo.update(owner)
+        owner = [p for p in places if any(b.startswith(("r1_%s." % n, "r2_%s." % n, "%s_" % n, "%s." % n)) for n in [p] + aliases(secs[p]))]
+        own = [p for p in owner if p != "r2"] or owner      # T-042: r2_<place>.py is the place's, not the frame's
+        if owner: redo.update(own)
         else: rest.append(f)
     if rest: return "gen", [], rest
     if redo: return "redo", with_deps(redo, places, secs), changed
@@ -448,6 +472,7 @@ def with_deps(names, order, secs=None):
     for i, p in enumerate(order):
         if p not in todo: continue
         todo.update(d for d in DEPENDS.get(p, []) if d in order)
+        if p == "r2": todo.update(q for q in r2_places() if q in order)      # T-042: the snapshot of the frame covers every place of R2
         todo.update(q for q in order[i + 1:] if ch.get(p) and ch[p] & ch.get(q, set()))
     return [p for p in order if p in todo]
 

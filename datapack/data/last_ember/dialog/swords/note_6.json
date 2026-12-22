@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка на седле",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Мы вышли на седло к вечеру. Внизу светло, как до всего этого.\nГальд сказал: вот ради чего несли. Никто не ответил.\nЕсли спуститься, придётся нести Уголь дальше. Отсюда можно просто смотреть.\nРешили остаться до утра. Это третье утро.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

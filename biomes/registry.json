@@ -59,7 +59,9 @@
     "castle_dream_faded": {"sky": "#2A3A4C", "fog": "#544C5C", "water": "#4A5236", "water_fog": "#22261A", "grass": "#6A6440", "foliage": "#5A4A30",
       "fog_start": 32, "fog_end": 160, "music": "lair_castle", "temp": 0.6, "no_sleep": true,
       "particles": [["white_ash", 0.002], ["spore_blossom_air", 0.002]], "mood": "minecraft:ambient.cave",
-      "spawns": {"monster": [["zombie", 100, 4], ["skeleton", 100, 4], ["drowned", 80, 3]]}}
+      "spawns": {"monster": [["zombie", 100, 4], ["skeleton", 100, 4], ["drowned", 80, 3]]}},
+    "healing_vale_faded": {"sky": "#9AA0A6", "fog": "#B0B6B8", "water": "#5C6E62", "water_fog": "#2E3A33", "grass": "#A08A52", "foliage": "#8F7A48",
+      "music": "healing", "temp": 0.6, "spawns": {}}
   },
   "_paint_doc": "Порядок = порядок заливки (последний перекрывает). shape: rect [x1,z1,x2,z2] | circle [cx,cz,r]; y [мин,макс] (по умолчанию -64..319); trans = ширина смешанной полосы ВНУТРИ контура у границы, блоков (0 = резкая граница). Биом: свой (last_ember:id) или minecraft:pale_garden.",
   "paint": [
@@ -88,6 +90,10 @@
       {"from": "weeping_vale", "to": "blood_vale", "rects": [[224, -120, 348, 120], [72, -380, 212, -228]]},
       {"from": "barrows", "to": "barrows_faded", "rects": [[124, 374, 276, 526]]},
       {"from": "castle_dream", "to": "castle_dream_faded", "rects": [[370, -58, 431, 7]], "y": [100, 180]}
+    ],
+    "chapter2": [
+      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-1028, -188, -812, 27]], "y": [64, 143]},
+      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-972, -200, -948, -176]], "y": [104, 143]}
     ]
   }
 }

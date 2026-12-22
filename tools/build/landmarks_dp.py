@@ -2,6 +2,10 @@
 (tools/build/landmarks_dp_only.py: from server/build/r1/landmarks.json only): function/swords/gen/*, advancement swords/note (hand
 written), dialog/swords/note_<n>.
 
+T-042: the swords of Р2 come from a second file, tools/build/valley_swords.json (committed; the step of the place writes it, the same fields):
+sword 6 on the saddle (tools/build/r2_valley.py). They are added to the ones of Р1 in run(); their entities have a generation of their own,
+the numbers, tags and generation of the swords of Р1 do not change. The points of Р2 are looked at only while #r2 le.reg is 1.
+
 Points (meta["swords"]): n 1 the Sword in the Poplars, 2 the Hill of Three Swords (T-027), 3 the sword by the pier (T-028), 4 the sword
 of the Dragon Ridge (T-031), 5 the Burnt Watchtower (a note only, no echo). Each note: an item_display of paper pressed under a stone
 (block_display) + an interaction 0.6 x 0.4 (tags le.snote, le.sn<n>); a click opens dialog swords/note_<n> (score le.swin = n).
@@ -24,22 +28,24 @@ DP = os.path.join(ROOT, "datapack/data/last_ember")
 GEN = os.path.join(DP, "function/swords/gen")
 DLG = os.path.join(DP, "dialog/swords")
 
-TITLES = {1: "Записка под камнем", 2: "Записка у плиты", 3: "Записка у воды", 4: "Записка у головы", 5: "Записка дозорного"}
+TITLES = {1: "Записка под камнем", 2: "Записка у плиты", 3: "Записка у воды", 4: "Записка у головы", 5: "Записка дозорного", 6: "Записка на седле"}
 NOTES = {
     1: "Встали отдохнуть на полдня. Уголь тлеет ровно, Ирме лучше. / Вест говорит, до Плачущих рукой подать, к ночи дойдём. / Я воткнул меч, чтобы было где повесить котелок. / Если кто найдёт — мы ушли на запад. Мы вернёмся за мечом.",
     2: "Мы дошли втроём, и у всех троих был огонь. / Смотритель пустил нас переночевать. Ночью в склепе кто-то ходил. / Утром Уголь был холодный. / Мы не спорили, чей черёд нести. Мы спорили, кто виноват.",
     3: "Остальные пошли через топи, я — к замку, один. / Говорят, короли у воды пропускают своих. / Я поднял Уголь над головой, чтобы они видели. Они видели. / Если найдёшь это — не иди к ним с пустыми руками. Им нужен знак, а не огонь.",
     4: "Мы шли на север, потому что так сказал старший. / Шли по хребту, пока он не кончился головой. / Из пасти виден весь Дол и не виден путь. / Старший говорил, что Стену видно с северного холма, где сгорела дозорная. Я туда не дойду.",
     5: "Третью ночь на Стене огни. Не наши. / Сменщика нет с весны. / Сегодня огни спустились к подножию. / Я зажёг сигнальный, как велено. Пусть видят из Приюта. / Пусть видят и они.",
+    6: "Мы вышли на седло к вечеру. Внизу светло, как до всего этого. / Гальд сказал: вот ради чего несли. Никто не ответил. / Если спуститься, придётся нести Уголь дальше. Отсюда можно просто смотреть. / Решили остаться до утра. Это третье утро.",
 }
 ECHO = {
     1: ["Посидим ещё. Ноги не идут.", "Уголь стал тяжёлый. Как камень.", "Мы же только на полдня…", "Слышите? Плачут. Совсем близко."],
     2: ["Твой черёд. Я больше не удержу.", "Не мой. Ты уронил его у склепа.", "Тише. Он слушает из-под земли.", "Тогда понесём вместе. Все трое."],
     3: ["Смотрите. Я несу его. Я свой.", "Почему вы не открываете глаза?", "Знак… у мёртвых был знак…", "Вода холодная. Очень холодная."],
     4: ["Выше. Ещё выше. Отсюда увижу.", "Только Дол. Один Дол во все стороны.", "Где вы все? Я же звал.", "Посплю немного. У него во рту тепло."],
+    6: ["Смотрите. Там свет. Настоящий.", "Спустимся завтра. Сегодня посмотрим.", "Ты это вчера говорил.", "И завтра скажу."],
 }
 # who speaks each line (index into the silhouettes of the sword): three voices at swords 1 and 2, the fourth line is the first voice's
-SPEAKER = {1: [0, 1, 2, 0], 2: [0, 1, 2, 0], 3: [0, 0, 0, 0], 4: [0, 0, 0, 0]}
+SPEAKER = {1: [0, 1, 2, 0], 2: [0, 1, 2, 0], 3: [0, 0, 0, 0], 4: [0, 0, 0, 0], 6: [0, 1, 2, 1]}
 STEP = 5                            # swords/tick runs every 5 ticks while an echo runs (70 = 14 steps)
 LINE_T = [6, 76, 146, 216]          # ticks of the echo at which the lines come (one every 70 ticks; it starts at 1, +5 a call)
 END_T = 286
@@ -59,6 +65,9 @@ def generation(meta):
     pos = {k: {f: v[f] for f in ("note", "echo", "ghosts") if f in v} for k, v in meta["swords"].items()}
     s = json.dumps([pos, meta.get("deco", [])], sort_keys=True)
     return zlib.crc32(s.encode()) % 100000
+
+
+R2_SWORDS = os.path.join(ROOT, "tools/build/valley_swords.json")
 
 
 def f3(v): return "%.3f" % v
@@ -96,7 +105,7 @@ def note_summons(n, p, G):
              'view_range:0.6f,brightness:{sky:15,block:0}}' % (f3(x), f3(y + 0.04), f3(z), tags, qs(rot)))
     sr = qmul(quat_y(-yaw + 23), quat_x(11))
     sx, sz = x + 0.17 * math.cos(math.radians(yaw)) , z + 0.17 * math.sin(math.radians(yaw))
-    stone = ('summon minecraft:block_display %s %s %s {Tags:[%s,"le.snd"],block_state:{Name:"minecraft:cobblestone"},'
+    stone = ('summon minecraft:block_display %s %s %s {Tags:[%s,"le.snd"],block_state:"minecraft:cobblestone",'
              'transformation:{left_rotation:%s,right_rotation:[0f,0f,0f,1f],translation:[-0.1f,0f,-0.1f],scale:[0.2f,0.13f,0.2f]},'
              'view_range:0.6f}' % (f3(sx), f3(y + 0.02), f3(sz), tags, qs(sr)))
     inter = 'summon minecraft:interaction %s %s %s {Tags:[%s,"le.sni"],width:0.6f,height:0.4f}' % (f3(x), f3(y), f3(z), tags)
@@ -129,7 +138,10 @@ def ghost_draw(pts, speaker, n):
 def run(meta):
     sw = {int(k): v for k, v in meta["swords"].items()}
     deco = meta.get("deco", [])
-    G = generation(meta)
+    G = generation(meta); GN = {n: G for n in sw}; far = set()
+    if os.path.exists(R2_SWORDS):                    # T-042
+        m2 = json.load(open(R2_SWORDS)); g2 = generation(m2)
+        for k, v in m2["swords"].items(): sw[int(k)] = v; GN[int(k)] = g2; far.add(int(k))
     os.makedirs(GEN, exist_ok=True); os.makedirs(DLG, exist_ok=True)
     for f in os.listdir(GEN): os.remove(os.path.join(GEN, f))
     for f in os.listdir(DLG): os.remove(os.path.join(DLG, f))
@@ -143,7 +155,7 @@ def run(meta):
         sites.setdefault(n, {"pt": s["note"], "notes": [n], "deco": []})
     for k, d in enumerate(deco, 1):
         sites[d["site"]]["deco"].append(k)
-    near = []
+    near, near2 = [], []
     for n, st in sorted(sites.items()):
         p = st["pt"]; bx, by, bz = int(math.floor(p["x"])), int(math.floor(p["y"])), int(math.floor(p["z"]))
         L = []
@@ -151,7 +163,7 @@ def run(meta):
             q = sw[m]["note"]
             L.append("execute if loaded %d %d %d unless entity @e[type=minecraft:interaction,tag=le.sn%d] run function last_ember:swords/gen/note_%d"
                      % (int(math.floor(q["x"])), int(math.floor(q["y"])), int(math.floor(q["z"])), m, m))
-            w("note_%d" % m, note_summons(m, q, G), "note %d (paper, stone, click box)" % m)
+            w("note_%d" % m, note_summons(m, q, GN[m]), "note %d (paper, stone, click box)" % m)
             for kind in ("interaction", "item_display", "block_display"):
                 L += ["execute store result score #c le.sw if entity @e[type=minecraft:%s,tag=le.sn%d]" % (kind, m),
                       "execute if score #c le.sw matches 2.. as @e[type=minecraft:%s,tag=le.sn%d,limit=1] run tag @s add le.sone" % (kind, m),
@@ -165,16 +177,16 @@ def run(meta):
                   "execute if score #c le.sw matches 2.. as @e[type=minecraft:item_display,tag=le.sd%d,limit=1] run tag @s add le.sone" % k,
                   "execute if score #c le.sw matches 2.. run kill @e[type=minecraft:item_display,tag=le.sd%d,tag=!le.sone]" % k,
                   "tag @e[type=minecraft:item_display,tag=le.sone] remove le.sone"]
-        L.append("kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg%d,distance=..64]" % G)
-        L.append("kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg%d,distance=..64]" % G)
+        L.append("kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg%d,distance=..64]" % GN[n])
+        L.append("kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg%d,distance=..64]" % GN[n])
         w("ents_%d" % n, L, "the entities of site %d (as the loop at its note, a player within %d)" % (n, NEAR))
-        near.append(OW + "positioned %s %s %s if entity @a[distance=..%d] run function last_ember:swords/gen/ents_%d" % (f3(p["x"]), f3(p["y"]), f3(p["z"]), NEAR + 16, n))
+        (near2 if n in far else near).append(OW + "positioned %s %s %s if entity @a[distance=..%d] run function last_ember:swords/gen/ents_%d" % (f3(p["x"]), f3(p["y"]), f3(p["z"]), NEAR + 16, n))
     # ---- echo points
     for n, s in sorted(sw.items()):
         if "echo" not in s: continue
         e = s["echo"]; ex, ey, ez = e["x"] + 0.5, e["y"], e["z"] + 0.5
         pos = "positioned %s %s %s" % (f3(ex), f3(ey), f3(ez))
-        near.append(OW + "%s if entity @a[distance=..%d] run function last_ember:swords/gen/p%d" % (pos, NEAR, n))
+        (near2 if n in far else near).append(OW + "%s if entity @a[distance=..%d] run function last_ember:swords/gen/p%d" % (pos, NEAR, n))
         w("p%d" % n, [
             "# as the loop, at the echo point %d (a player within %d)" % (n, NEAR),
             "scoreboard players add @a[distance=..%d,predicate=last_ember:sneaking,gamemode=!spectator] le.ssn 1" % REP_R,
@@ -219,6 +231,9 @@ def run(meta):
                   "particle minecraft:white_ash %s %s %s 0.3 0.7 0.3 0.01 40 force @a[tag=le.el%d]" % (f3(x), f3(y + 1.0), f3(z), n)]
         w("end_%d" % n, ["# after the last line: the silhouettes fall apart"] + D + ["scoreboard players add #ends%d le.sw 1" % n, "function last_ember:swords/gen/stop_%d" % n])
         w("stop_%d" % n, ["scoreboard players set #e%d le.sw 0" % n, "scoreboard players set #line%d le.sw 0" % n, "tag @a remove le.el%d" % n])
+    if near2:
+        w("near_r2", near2, "the points of Р2 (a living player is in Р2)")
+        near.append("execute if score #r2 le.reg matches 1 run function last_ember:swords/gen/near_r2")
     w("near", near, "every 10 ticks: the points with a player near")
     ticks = ["execute if score #e%d le.sw matches 1.. run function last_ember:swords/gen/e%d" % (n, n) for n in sorted(sw) if "echo" in sw[n]]
     w("ticks", ticks, "the running echoes")

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# T-042: the places of Р2 onto the world (server STOPPED), after tools/build/r2_apply.sh: one section per place, in this order. A new place =
+# a comment `# T-0NN: ...` and the line of its step script tools/build/<place>_step.sh: the world cache takes its name from there
+# (python3 tools/world_cache.py redo <place>); `redo r2` runs all of them again. A step scans its own boxes into
+# server/build/r2/<name>_pre.bin (several small boxes, not one over the whole region) and keeps the first scan as <name>_before.npz.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+# T-042: the Pass and the Healing Vale (the outpost, the two rockfall stretches, the sword on the saddle; the meadows, the lake floor, the
+# brooks, the sanctuary; the ragged edge of the forest at the border of the Ring Mountain)
+tools/build/valley_step.sh
+tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
+tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
+tools/server.sh sync

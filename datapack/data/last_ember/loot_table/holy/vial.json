@@ -1,0 +1,49 @@
+{
+ "type": "minecraft:generic",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:potion",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:custom_data": {
+         "le_holy": 1
+        },
+        "minecraft:custom_name": {
+         "text": "Вода Исцеляющего озера",
+         "color": "aqua",
+         "italic": false
+        },
+        "minecraft:potion_contents": {
+         "custom_color": 6277312
+        },
+        "minecraft:tooltip_display": {
+         "hidden_components": [
+          "minecraft:potion_contents"
+         ]
+        },
+        "minecraft:lore": [
+         {
+          "text": "Лечит и снимает яд.",
+          "color": "gray",
+          "italic": false
+         },
+         {
+          "text": "Чёрная вода её боится.",
+          "color": "gray",
+          "italic": false
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

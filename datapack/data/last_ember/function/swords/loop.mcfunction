@@ -7,3 +7,4 @@ execute if score #run le.sw matches 0 run tag @a[tag=le.el1] remove le.el1
 execute if score #run le.sw matches 0 run tag @a[tag=le.el2] remove le.el2
 execute if score #run le.sw matches 0 run tag @a[tag=le.el3] remove le.el3
 execute if score #run le.sw matches 0 run tag @a[tag=le.el4] remove le.el4
+execute if score #run le.sw matches 0 run tag @a[tag=le.el6] remove le.el6

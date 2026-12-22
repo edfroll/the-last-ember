@@ -4,4 +4,5 @@ tag @a remove le.echo1
 tag @a remove le.echo2
 tag @a remove le.echo3
 tag @a remove le.echo4
+tag @a remove le.echo6
 scoreboard players set @a le.ssn 0

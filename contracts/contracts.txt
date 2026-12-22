@@ -40,7 +40,7 @@ contract r1_leshy region=r1 board=r0 slot=2 monster=grove_leshy lair=-296,89,-16
 clue r1_leshy 1 -349 92 -17 "Щепа и кровь на траве. Кого-то волокли к тополям." p=blood
 clue r1_leshy 2 -340 92 -17 "Кора содрана на высоте двух ростов." p=bark
 clue r1_leshy 3 -331 92 -17 "Корни вспороли землю и ушли обратно." p=track
-clue r1_leshy 4 -322 90 -18 "Топор дровосека, вросший в корень." p=bark
+clue r1_leshy 4 -324 90 -17 "Топор дровосека, вросший в корень." p=bark
 clue r1_leshy 5 -313 88 -17 "Одно дерево здесь дышит." p=bark
 twin r1_leshy braziers a=-302,90,-25 b=-303,90,-8 kind=brazier facing=north effect=weak dur=20 hint="Две старые жаровни. Дровосеки разжигали их вдвоём." text="Огонь с двух сторон — кора трескается!"
 contract r1_womb region=r1 board=r0 slot=3 monster=bog_womb lair=-346,131,315 spawn=bait need=b bait=-346,136,311,3 bait_item=r1_remains from=-346,133,315 rise=1 warn=10 duo=1 coop=split,bait give_b=r1_remains branch_a="к воде" branch_b="в камыши" fork_text="Здесь следы расходятся: слизь уходит к воде, кровь — в камыши." title="Тварь из протоки" giver="Ольгерд, перевозчик" text="Я возил людей через Топи на лодке, пока у Хижины что-то не утащило под воду лодку вместе с напарником. Вода там стоит чёрная, а по ночам булькает. Ведьмы молчат — им, видно, не мешает. Из воды его не достать: там оно дома."

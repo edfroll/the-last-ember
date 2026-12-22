@@ -111,8 +111,10 @@ def t_chorus():
     R("clear Cam"); R("gamerule fall_damage true"); safe("Cam")
 
 def t_closed():
-    print("[the West pass closed]"); R('function last_ember:gate/close {id:"west_pass"}'); f = os.path.join(ROOT, "server/build/walk/r2_from_r1.json"); s = json.load(open(f))["start"]
+    print("[the West pass closed]"); f = os.path.join(ROOT, "server/build/walk/r2_from_r1.json"); s = json.load(open(f))["start"]
     R("gamemode spectator Cam"); R(f"tp Cam -648 100 -190"); time.sleep(5)
+    # with the chunks there: the template is 33 long, and `place template` into a half loaded area fails while the gate counts as shown (T-042)
+    R('function last_ember:gate/close {id:"west_pass"}'); R("scoreboard players set #gatev_west_pass le.gate 1"); time.sleep(3)
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/walkbot.py"), f, "--clear", "--out", os.path.join(ROOT, "server/build/walk/r2_closed")], capture_output=True, text=True); pr = [l for l in r.stdout.splitlines() if l.startswith("PROBLEM")]; p = pos("Cam")
     chk(f"the bot from Р1 is stopped by the rubble ({len(pr)} problems)", len(pr) > 0, r.stdout[-300:]); [print("   ", l[:160]) for l in pr[:2]]
 
