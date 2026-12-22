@@ -33,3 +33,4 @@ execute if items entity @s contents minecraft:lily_pad run scoreboard players se
 execute if items entity @s contents minecraft:potion run scoreboard players set #bit le.e 1048576
 execute if items entity @s contents minecraft:splash_potion run scoreboard players set #bit le.e 1048576
 execute if items entity @s contents minecraft:lingering_potion run scoreboard players set #bit le.e 1048576
+execute if items entity @s contents *[minecraft:custom_data~{le_holy:1b}] run scoreboard players set #bit le.e 0

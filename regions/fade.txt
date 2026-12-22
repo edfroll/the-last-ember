@@ -6,3 +6,4 @@
 #   hooks — пустые крючки region/hook/fade_<регион>_<место> (и unfade_… для отката) под «угасшие» версии мест: их наполняют задачи мест.
 # Откат (тест/админ): altar/reset {chapter:N} → altar/hook/reset_N → region/gen/unfade_<регион>.
 r1  1  biomes=chapter1  hooks=lake,cemetery  text="Костры Дола гаснут."
+r2  2  biomes=chapter2  hooks=valley  text="Костры Кольцевых гор гаснут."      # T-042; другие места Р2 допишут свои крючки

@@ -1,0 +1,1 @@
+{ "type": "minecraft:entity_properties", "entity": "this", "predicate": { "minecraft:effects": { "minecraft:regeneration": { "amplifier": 0, "duration": { "max": 200 } } } } }

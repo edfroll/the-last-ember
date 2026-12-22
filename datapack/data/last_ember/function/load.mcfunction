@@ -74,3 +74,7 @@ function last_ember:swords/setup
 function last_ember:bands/setup
 # T-038: the Hollow Oak of the junk dealer
 function last_ember:junk/setup
+# T-042: "a living player is in Р2" (#r2 le.reg), the holy water, the Pass and the Healing Vale
+function last_ember:region/r2_setup
+function last_ember:holy/setup
+function last_ember:valley/setup

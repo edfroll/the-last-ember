@@ -47,7 +47,7 @@ json.dump({"values": ["minecraft:potion", "minecraft:splash_potion", "minecraft:
 # ---------------------------------------------------------------- inventory scan: 36 slots
 scan = ["# as a healer, every second: potions without le_boost are boosted, murky vials are identified"]
 for n in range(36):
-    scan.append(f"execute if items entity @s container.{n} #last_ember:potions unless items entity @s container.{n} *[minecraft:custom_data~{{le_boost:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_murky:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_oilitem:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_antidote:1b}}] run function last_ember:potion/boost_slot {{slot:{n}}}")
+    scan.append(f"execute if items entity @s container.{n} #last_ember:potions unless items entity @s container.{n} *[minecraft:custom_data~{{le_boost:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_murky:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_oilitem:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_antidote:1b}}] unless items entity @s container.{n} *[minecraft:custom_data~{{le_holy:1b}}] run function last_ember:potion/boost_slot {{slot:{n}}}")
     scan.append(f"execute if items entity @s container.{n} minecraft:potion[minecraft:custom_data~{{le_murky:1b}}] run function last_ember:potion/identify_slot {{slot:{n}}}")
 w("scan", scan, os.path.join(DP, "function/potion"))
 print("potion/gen:", len(os.listdir(GEN)), "functions")
@@ -86,6 +86,7 @@ ing = ["# as an item entity: #bit le.e = its ingredient value (0 = not an ingred
 for b, (lab, items, ret) in ING.items():
     for it in items: ing.append(f"execute if items entity @s contents minecraft:{it} run scoreboard players set #bit le.e {1 << b}")
 for it in ("potion", "splash_potion", "lingering_potion"): ing.append(f"execute if items entity @s contents minecraft:{it} run scoreboard players set #bit le.e {1 << POT}")
+ing.append("execute if items entity @s contents *[minecraft:custom_data~{le_holy:1b}] run scoreboard players set #bit le.e 0")      # T-042: the holy water is no ingredient
 w("ingredient", ing, CF)
 # valid masks: every subset of every recipe (also POT alone and POT + modifier)
 valid = set()
