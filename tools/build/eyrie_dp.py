@@ -33,18 +33,22 @@ def run(meta):
     w("wind", ["execute unless entity @a[gamemode=!spectator,%s] run return run scoreboard players set #w le.ey 0" % near, "scoreboard players add #w le.ey 1",
                "execute if score #w le.ey matches 17 if score #g le.ey matches 0 run schedule function last_ember:eyrie/gen/wind_tick 1t replace", "execute if score #w le.ey matches 25.. run scoreboard players set #w le.ey 0"],
       "every 5 ticks: a player within 24 of the bridge: 125 ticks a round: 80 quiet, %d of warning, %d of gust" % (WARN, GUST))
-    T = ["scoreboard players add #g le.ey 1", "scoreboard players operation #q le.ey = #g le.ey", "scoreboard players operation #q le.ey %= #4 le.ey"]
-    T += ["execute if score #g le.ey matches ..%d if score #q le.ey matches %d run function last_ember:eyrie/gen/%s_%d" % (WARN, i, "crumbs", i) for i in range(4)]
-    T += ["execute if score #g le.ey matches %d..%d if score #q le.ey matches %d run function last_ember:eyrie/gen/%s_%d" % (WARN + 1, WARN + GUST, i, "gale", i) for i in range(4)]
-    for i, t in enumerate(range(1, WARN, 6)):
-        T.append("execute if score #g le.ey matches %d as @a[%s] at @s run playsound minecraft:entity.breeze.inhale weather @s ~-4 ~1 ~ %.2f %.2f" % (t, near, 0.35 + 0.16 * i, 0.7 + 0.3 * i))
-        T.append("execute if score #g le.ey matches %d as @a[%s] at @s run playsound minecraft:entity.breeze.whirl weather @s ~-4 ~1 ~ %.2f %.2f" % (t + 3, near, 0.3 + 0.16 * i, 0.6 + 0.25 * i))
-    T += ["execute if score #g le.ey matches %d run function last_ember:eyrie/gen/gust_start" % (WARN + 1),
-          "execute if score #g le.ey matches %d..%d run function last_ember:eyrie/gen/gust" % (WARN + 1, WARN + GUST),
-          "execute as @a[scores={le.eyp=1..}] at @s run function last_ember:eyrie/push",
-          "execute if score #g le.ey matches ..%d run return run schedule function last_ember:eyrie/gen/wind_tick 1t replace" % (WARN + GUST - 1),
-          "execute if entity @a[scores={le.eyp=1..}] run return run schedule function last_ember:eyrie/gen/wind_tick 1t replace", "function last_ember:eyrie/gust_end"]
+    # two halves and the whistles apart: only the lines of this tick are read (the load, the profiler of test_eyrie.py)
+    T = ["scoreboard players add #g le.ey 1", "scoreboard players operation #q le.ey = #g le.ey", "scoreboard players operation #q le.ey %= #4 le.ey",
+         "execute if score #g le.ey matches ..%d run return run function last_ember:eyrie/gen/warn" % WARN, "function last_ember:eyrie/gen/blow"]
     w("wind_tick", T, "every tick from the first whistle to the end of the gust (#g): a gust can not come without its warning")
+    again = "schedule function last_ember:eyrie/gen/wind_tick 1t replace"
+    w("warn", [again] + ["execute if score #q le.ey matches %d run function last_ember:eyrie/gen/crumbs_%d" % (i, i) for i in range(4)] +
+      ["scoreboard players operation #q le.ey = #g le.ey", "scoreboard players operation #q le.ey %= #3 le.ey", "execute if score #q le.ey matches 1 run function last_ember:eyrie/gen/whistle"], "every tick of the warning")
+    S = []
+    for i, t in enumerate(range(1, WARN, 6)):
+        S.append("execute if score #g le.ey matches %d as @a[%s] at @s run playsound minecraft:entity.breeze.inhale weather @s ~-4 ~1 ~ %.2f %.2f" % (t, near, 0.35 + 0.16 * i, 0.7 + 0.3 * i))
+        S.append("execute if score #g le.ey matches %d as @a[%s] at @s run playsound minecraft:entity.breeze.whirl weather @s ~-4 ~1 ~ %.2f %.2f" % (t + 3, near, 0.3 + 0.16 * i, 0.6 + 0.25 * i))
+    w("whistle", S, "every third tick of the warning: the whistle rises")
+    w("blow", ["execute if score #g le.ey matches ..%d if score #q le.ey matches %d run function last_ember:eyrie/gen/gale_%d" % (WARN + GUST, i, i) for i in range(4)] +
+      ["execute if score #g le.ey matches %d run function last_ember:eyrie/gen/gust_start" % (WARN + 1), "execute if score #g le.ey matches ..%d run function last_ember:eyrie/gen/gust" % (WARN + GUST),
+       "execute as @a[scores={le.eyp=1..}] at @s run function last_ember:eyrie/push", "execute if score #g le.ey matches ..%d run return run %s" % (WARN + GUST - 1, again),
+       "execute if entity @a[scores={le.eyp=1..}] run return run " + again, "function last_ember:eyrie/gust_end"], "every tick of the gust, and on while somebody is still being pushed")
     for i in range(4):
         z = [B["z1"] + i + 0.5 + 4 * k for k in range(7)]
         w("crumbs_%d" % i, ["particle minecraft:snowflake %s %s %s 1 0 0.06 0.38 0 force @a[%s]" % (n(X - 3 + 0.5 * (k % 2)), n(F + 0.3 + 0.6 * ((k + i) % 3)), n(q), near) for k, q in enumerate(z)], "the warning: crumbs of snow fly across the bridge, over its whole length")

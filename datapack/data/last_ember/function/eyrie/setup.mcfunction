@@ -16,6 +16,7 @@ scoreboard objectives add le.eygen dummy
 scoreboard objectives add le.eyp dummy
 scoreboard objectives add le.eywin dummy
 scoreboard objectives add le.eytrig trigger
+scoreboard players set #3 le.ey 3
 scoreboard players set #4 le.ey 4
 scoreboard players set #w le.ey 0
 scoreboard players set #g le.ey 0
