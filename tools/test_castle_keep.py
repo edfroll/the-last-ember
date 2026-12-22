@@ -376,9 +376,12 @@ def face(p, at, target):
 def take_lectern(p, key):
     x, y, z = K["lectern_" + key]
     fc = {"spring": (1, 0), "summer": (-1, 0), "autumn": (0, -1), "winter": (0, -1)}[key]     # the lecterns' facing (the reader's side)
-    face(p, (x + 0.5 + fc[0] * 1.9, y, z + 0.5 + fc[1] * 1.9), (x + 0.5, y + 0.8, z + 0.5)); time.sleep(0.8)
-    tc.act(p, "!use"); time.sleep(0.8)
-    return passed(f'execute if items entity {p} container.* *[minecraft:custom_data~{{le_citem:"vol_{key}"}}]')
+    got = lambda: passed(f'execute if items entity {p} container.* *[minecraft:custom_data~{{le_citem:"vol_{key}"}}]')
+    for i in range(4):                                  # T-040: a click right after the tp to another hall may be lost on a slow client
+        face(p, (x + 0.5 + fc[0] * 1.9, y, z + 0.5 + fc[1] * 1.9), (x + 0.5, y + 0.8, z + 0.5)); time.sleep(0.8 + i)
+        tc.act(p, "!use")
+        if wait(got, 2.5, 0.1): time.sleep(0.3); return True
+    return False
 
 def t_riddle():
     print("[riddle: real clicks in adventure mode]"); stage(knight=False)
