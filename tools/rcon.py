@@ -46,9 +46,9 @@ def quiet(cmd):
     their software rendering takes the server's CPU and the times of the functions come out too high; the players stay in the world
     (the server waits 15 s for a client)"""
     import subprocess
-    go = "pkill -CONT -f net.minecraft.client.main.Main"
+    go = "pkill -CONT -f 'net.minecraft.client.main.[M]ain'"      # [M]: the shell that runs pkill has the name in its own line, it must not stop itself
     if cmd == "perf start":
-        subprocess.run("pkill -STOP -f net.minecraft.client.main.Main", shell=True)
+        subprocess.run(go.replace("-CONT", "-STOP"), shell=True, timeout=5)
         subprocess.Popen("sleep 12; " + go, shell=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     elif cmd == "perf stop": subprocess.run(go, shell=True)
 
