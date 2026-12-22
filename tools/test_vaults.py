@@ -166,6 +166,9 @@ def open_chest(x, y, z):
     tc.face("Cam", x + 0.5, y, z + 2.3, x + 0.5, y + 0.5, z + 0.5); time.sleep(0.5); tc.act("Cam", "!use"); time.sleep(1.0); tc.act("Cam", "!sneak_off"); time.sleep(0.6)
 def t_open():
     print("[a player opens a treasury]"); platform(); fresh(); rc.run("gamemode survival Cam"); d, st = dump()
+    for _ in range(80):          # T-040: with the map's own treasuries some of the test ones get the filler (99): a layout where tr2a has a main item and another one a staff
+        if d["tr2a"]["m"] in MARK and any(d[x]["m"] in range(1, 6) for x in d if x in TEST and x != "tr2a"): break
+        fresh(); d, st = dump()
     for v in V: rc.run(f"function last_ember:vault/gen/build_{v['id']}")
     # clear the row south of tr2a for the camera
     v = BY["tr2a"]; rc.run(f"fill {v['x'] - 1} {v['y']} {v['z'] + 1} {v['x'] + 1} {v['y'] + 2} {v['z'] + 3} air")
