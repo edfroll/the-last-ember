@@ -92,7 +92,12 @@ def t_keeper():
     R("kill @e[type=minecraft:mannequin,tag=le.vkeeper]"); time.sleep(4); chk("lost: there again", count("@e[type=mannequin,tag=le.vkeeper]") == 1, (count("@e[type=mannequin,tag=le.vkeeper]"), sc("#vmiss"), sc("#kgen")))
 
 def rot(state): x, y, z = M["rotunda"]["probe"]; return passed(f"execute if block {x} {y} {z} {M['rotunda'][state]}")
-def font_try(p): R(f"scoreboard players set {p} le.hlc 0"); R(f"clear {p}"); at_font(p); time.sleep(0.8); click(p); time.sleep(4); return vials(p)
+def font_try(p):
+    R(f"scoreboard players set {p} le.hlc 0"); R(f"clear {p}"); at_font(p); time.sleep(0.8)
+    for i in range(3):                       # a lost click of the agent: see talk
+        look(p, F["x"], F["y"] + 0.6, F["z"]); time.sleep(0.4); click(p)
+        if wait(lambda: vials(p) > 0, 5): break
+    return vials(p)
 def t_fade():
     print("[fade]"); stage(); reset(); at_font("Cam"); tpp("Cam2", *M["out"]); time.sleep(2); R("function last_ember:region/hook/fade_r2_valley"); R("function last_ember:biomes/gen/fade_chapter2")
     chk("the rotunda faded", wait(lambda: rot("faded"), 6)); chk("the biome faded", wait(lambda: biome(-915, 90, -100, "last_ember:healing_vale_faded"), 20))
@@ -118,6 +123,13 @@ def t_restart():
 
 def t_perf():
     print("[perf]"); stage(); s = M["sheep"]["centre"]; r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/r2_load.py"), *map(str, M["stand"][0]), str(s[0]), str(s[1] + 1), str(s[2])], capture_output=True, text=True, env=dict(os.environ, LE_N="16", LE_OFF="r2/second r2/quick")); print(r.stdout)
-    m = re.search(r"mean (-?[\d.]+)", r.stdout); chk("two in the vale: the modules of Р2 add at most 0.3 ms per tick", bool(m) and float(m.group(1)) <= 0.3, m and m.group(1)); R("difficulty easy")
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/r2_load.py")], capture_output=True, text=True, env=dict(os.environ, LE_N="16", LE_OFF="r2/second r2/quick")); print(r.stdout)
-    m = re.search(r"mean (-?[\d.]+)", r.stdout); chk("nobody in Р2: no difference beyond the noise (0.15)", bool(m) and abs(float(m.group(1))) <= 0.15, m and m.group(1)); R("difficulty easy")
+    m = re.search(r"mean (-?[\d.]+)", r.stdout); chk("two in the vale: the modules of Р2 add at most 0.3 ms per tick (sprint)", bool(m) and float(m.group(1)) <= 0.3, m and m.group(1)); R("difficulty easy")
+    # `tick sprint` in the cloud drifts by 0.5 ms and more, so "nobody" is read from the profiler: the share of the two cycles of Р2 in 50 ms
+    s = [s[0], s[1] + 1, s[2]]
+    for nm, a, b, top in (("two in the vale", M["stand"][0], s, 0.3), ("nobody in Р2", (0.5, 103, 12.5), (8.5, 103, 4.5), 0.01)):
+        tpp("Cam", *a); tpp("Cam2", *b); time.sleep(8); v = profile(); chk(f"{nm}: the profiler gives the cycles of Р2 at most {top} ms per tick", v is not None and v <= top, v); print("       ", nm, v)
+def profile():
+    import glob, zipfile
+    d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 1); time.sleep(2); z = max(set(glob.glob(d)) - old, key=os.path.getmtime)
+    t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
+    v = re.findall(r"function last_ember:region/r2_(?:second|quick)\(\d+/\d+\) - [\d.]+%/([\d.]+)%", t); return round(sum(map(float, v)) / 100 * ms, 4) if v else None
