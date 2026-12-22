@@ -76,7 +76,7 @@ def run(meta):
             t0 = WAVES[b["wave"]]; tag = "le.rk%d_%d" % (k, b["id"]); one = "@e[type=minecraft:block_display,tag=%s,limit=1]" % tag
             for a, q in enumerate(b["pts"]):
                 X = tick.setdefault(t0 + a, [])
-                if a == 0: X.append('summon minecraft:block_display %s {Tags:["le.rock","le.rk%d","%s"],block_state:"minecraft:%s",teleport_duration:2,%s}' % (P(q), k, tag, b["block"], transf(b, 0)))
+                if a == 0: X.append('summon minecraft:block_display %s {Tags:["le.rock","le.rk%d","%s"],block_state:"minecraft:%s",teleport_duration:2,brightness:{sky:15,block:0},%s}' % (P(q), k, tag, b["block"], transf(b, 0)))
                 else: X.append("tp %s %s" % (one, P(q)))
                 if a % 6 == 1: X.append("data merge entity %s {start_interpolation:0,interpolation_duration:6,%s}" % (one, transf(b, 90 * (a // 6 + 1))))
                 X.append("execute positioned %s as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] %s at @s run function last_ember:valley/rock_hit"

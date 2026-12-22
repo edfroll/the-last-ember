@@ -34,7 +34,7 @@ def t_rockfall():
             worst = max(worst, sc("Cam", "le.rkh")); p = tc.rc.run("data get entity Cam Pos"); x, _, z = (float(v) for v in re.findall(r"(-?[\d.]+)d", p)); moved = max(moved, abs(x - q[0] - 0.5) + abs(z - q[1] - 0.5))
         chk(f"stretch {k}: in the open 1..2 hits", 1 <= worst <= 2, worst); chk(f"stretch {k}: no push", moved < 0.05, moved); chk(f"stretch {k}: up to 15 boulders in the air, none left", m >= 10 and count("@e[type=minecraft:block_display,tag=le.rock]") == 0, m)
         heal("Cam"); q = r["cells"][len(r["cells"]) // 2]; tpp("Cam", q[0] + 0.5, q[2], q[1] + 0.5); time.sleep(0.6); a = R("data get entity Cam Pos"); d = 0      # ten hits one after another: a standing player stays where he is
-        for i in range(10): R("effect give Cam minecraft:instant_health 1 5 true"); R("scoreboard players set Cam le.rkh 0"); R("scoreboard players set Cam le.rkt -20"); h0 = hp("Cam"); R("execute as Cam at @s run function last_ember:valley/rock_hit"); time.sleep(0.6); d += hp("Cam") < h0
+        for i in range(10): R("effect give Cam minecraft:instant_health 1 5 true"); time.sleep(0.3); R("scoreboard players set Cam le.rkh 0"); R("scoreboard players set Cam le.rkt -20"); h0 = hp("Cam"); R("execute as Cam at @s run function last_ember:valley/rock_hit"); time.sleep(0.6); d += hp("Cam") < h0
         chk(f"stretch {k}: ten hits do not move a standing player", d == 10 and R("data get entity Cam Pos") == a, (d, a, R("data get entity Cam Pos")))
         heal("Cam"); R("damage Cam 17 minecraft:generic_kill"); time.sleep(0.6); q = r["cells"][len(r["cells"]) // 2]; tpp("Cam", q[0] + 0.5, q[2], q[1] + 0.5); ready(k); time.sleep(5.2); h = hp("Cam"); chk(f"stretch {k}: with 3 health left it is not below a heart", h >= 2, h)
         chk(f"stretch {k}: quiet for 45 s for everybody", 700 < sc(f"#rc{k}") - tc.score("#gt", "le.e") <= 900 and sc(f"#rs{k}") == 0, sc(f"#rc{k}"))
@@ -62,7 +62,8 @@ def t_outpost():
     tpp("Cam", *e); R("time set 23990"); R("time set 1000"); chk("at dawn none", wait(lambda: sk() == 0, 5), sk())
     R("time add 13000"); R("time add 24000"); chk("the next night three again", wait(lambda: sk() == 3, 8), sk())
     R("function last_ember:valley/reset"); R("time set 6000"); time.sleep(2)
-    R("time add 24000"); R("time set 14000"); tpp("Cam", OP["points"][2][0], OP["points"][2][1], OP["points"][2][2]); time.sleep(4); chk("nobody appears within 12 of a player", sk() == 0, sk()); R("time set 6000"); R("effect clear Cam")
+    R("time add 24000"); R("time set 14000"); tpp("Cam", OP["points"][2][0], OP["points"][2][1], OP["points"][2][2]); time.sleep(4); n = [count(f"@e[type=minecraft:skeleton,tag=le.osk{i}]") for i in (1, 2, 3)]; chk("a player on the arch: nobody appears within 12 of him (the platform of the tower is 12.5 away)", n[1:] == [0, 0], n)
+    R("function last_ember:valley/reset"); R("time set 6000"); tpp("Cam", *OP["points"][0]); time.sleep(2); R("time add 24000"); R("time set 14000"); time.sleep(4); chk("a player on the platform: nobody there", count("@e[type=minecraft:skeleton,tag=le.osk1]") == 0, sk()); R("time set 6000"); R("effect clear Cam")
 
 def t_sword():
     print("[sword]"); stage(); q = SW6["note"]; s = q["stand"]; tpp("Cam2", *M["out"]); R("tag Cam remove le.echo6"); R("scoreboard players set #cd6 le.sw 0"); d0 = sc("#ends6", "le.sw"); tpp("Cam", s[0] + 0.5, s[1], s[2] + 0.5); time.sleep(3)
