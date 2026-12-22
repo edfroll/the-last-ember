@@ -122,12 +122,9 @@ def run(meta):
                "execute if score #near le.grv matches 0 store result score #near le.grv if entity @a[x=%d,y=%d,z=%d,distance=..64]" % (cp[0], cp[1], cp[2])])
     # the decor entities (once): the maps on the table, a map on the wall, the open books, the spyglass of the observatory
     tb = meta["table"]; sp = meta["spyglass"]
-    D = [hdr + "the decor entities of the house (once; all le.gdeco): 3 maps on the table, 1 on the wall, 2 open books, the spyglass"]
-    for k, (x, y, z) in enumerate(tb + [[tb[0][0], tb[0][1], tb[0][2]]]):
-        if k == 2: x, z = tb[1][0], tb[1][2]
-        rot = [0, 45, 90][k % 3]
-        if k < 3:
-            D.append('summon minecraft:item_frame %d.5 %.3f %d.5 {Tags:["le.gdeco"],Facing:1b,Fixed:1b,Invulnerable:1b,Invisible:%db,ItemRotation:%db,Item:{id:"minecraft:map",count:1}}' % (x, y + 1.0, z, 0, k))
+    D = [hdr + "the decor entities of the house (once; all le.gdeco): 2 maps on the table, 1 on the wall, 2 open books, the spyglass"]
+    for k, (x, y, z) in enumerate(tb):       # one map a table (T-041: two frames stood in one point)
+        D.append('summon minecraft:item_frame %d.5 %.3f %d.5 {Tags:["le.gdeco"],Facing:1b,Fixed:1b,Invulnerable:1b,Invisible:0b,ItemRotation:%db,Item:{id:"minecraft:map",count:1}}' % (x, y + 1.0, z, k))
     fx, fy, fz = tb[0][0] + 1, tb[0][1] + 2, tb[0][2]
     D.append('summon minecraft:item_frame %d.5 %d.5 %d.5 {Tags:["le.gdeco"],Facing:4b,Fixed:1b,Invulnerable:1b,Item:{id:"minecraft:map",count:1}}' % (fx - 1, fy, fz))
     for k, (x, y, z) in enumerate(tb):

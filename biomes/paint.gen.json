@@ -178,6 +178,109 @@
         -64,
         319
       ]
+    },
+    {
+      "biome": "last_ember:weeping_vale",
+      "shape": "rect",
+      "v": [
+        -700,
+        -620,
+        -652,
+        652
+      ],
+      "trans": 0,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:weeping_vale",
+      "shape": "rect",
+      "v": [
+        -1500,
+        -620,
+        -652,
+        -588
+      ],
+      "trans": 0,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:ring_coast",
+      "shape": "rect",
+      "v": [
+        -1500,
+        -620,
+        -652,
+        652
+      ],
+      "trans": 32,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:rotting_harbor",
+      "shape": "rect",
+      "v": [
+        -1320,
+        108,
+        -1200,
+        212
+      ],
+      "trans": 16,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:mist_isle",
+      "shape": "circle",
+      "v": [
+        -1420,
+        -20,
+        110
+      ],
+      "trans": 32,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:healing_vale",
+      "shape": "circle",
+      "v": [
+        -920,
+        -80,
+        105
+      ],
+      "trans": 16,
+      "y": [
+        64,
+        140
+      ]
+    },
+    {
+      "biome": "last_ember:healing_vale",
+      "shape": "rect",
+      "v": [
+        -972,
+        -200,
+        -948,
+        -176
+      ],
+      "trans": 0,
+      "y": [
+        104,
+        140
+      ]
     }
   ]
 }

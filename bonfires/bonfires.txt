@@ -17,3 +17,9 @@
 9  r1_heather    overworld  70 64 -420  normal  r1
 10 r1_grove      overworld  -404 137 72  normal  r1  nofade
 11 r1_throne    overworld  446 167 67  normal  r1
+# Р2: номера 14 r2_poison, 15 r2_black_lake, 17 r2_harbor, 18 r2_isle, 19 r2_thorns, 22 r2_watch заняты местами Р2 (строки добавят их задачи, T-041).
+12 r2_pass       overworld  -700 74 -120  normal  r2
+13 r2_sanctuary  overworld  -915 81 -40  main  r2
+16 r2_tunnel     overworld  -900 73 150  normal  r2
+20 r2_mine       overworld  -925 73 -325  normal  r2
+21 r2_eyrie      overworld  -1010 141 -432  normal  r2

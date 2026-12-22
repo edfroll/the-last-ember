@@ -4,8 +4,8 @@ trade windows through the dev agent: !use, !trade_sel N, !trade_take).
   build     what the step put (tools/build/hollow_oak_check.py build chests walk on the saved world), every chest and barrel of the
             place empty and without a loot table (data get block), one dealer (mannequin: hide_description, immovable, invulnerable,
             riding her seat), one invisible trade villager in her, the junk of the shop (frames fixed)
-  view      the oak from the trails (tools/build/hollow_oak_view.py on the saved world): >= 90 % of the rays blocked, the first pendant
-            seen from a trail cell
+  view      the oak from the trails (tools/build/hollow_oak_view.py on the saved world): the rays blocked >= 90 % right after the build,
+            >= 80 % on a world players were in (HQ T-040), the first pendant seen from a trail cell
   trinkets  one display per pendant (6..10 on the way + 2 on the bough); the head of the dealer turns to the nearest player within 6,
             at most 60 deg off the counter, back to the counter when nobody is near
   chime     a player within 6 of a pendant hears the chime every 4..8 s (counted), a player farther does not; nobody within 48 of the
@@ -102,9 +102,11 @@ def t_build():
 # ---------------------------------------------------------------- view
 def t_view():
     print("[view]"); R("save-all flush"); time.sleep(3)
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/hollow_oak_view.py")], capture_output=True, text=True)
+    gt = int(re.findall(r"-?\d+", R("time query gametime"))[-1]); played = gt > 24000     # HQ T-040: >= 90 % right after the build, >= 80 % on a world players were in (vanilla leaf decay)
+    print("    game time %d ticks: the norm of a %s world" % (gt, "played" if played else "fresh"))
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/hollow_oak_view.py")] + (["--played"] if played else []), capture_output=True, text=True)
     print("   " + r.stdout.strip().replace("\n", "\n   "))
-    chk("the view from the trails (>= 90 %% blocked, the first pendant seen)", r.returncode == 0 and "OK" in r.stdout, r.stderr[-300:])
+    chk("the view from the trails (>= %d %% blocked, the first pendant seen)" % (80 if played else 90), r.returncode == 0 and "OK" in r.stdout, r.stderr[-300:])
 
 # ---------------------------------------------------------------- trinkets
 def t_trinkets():

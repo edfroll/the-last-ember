@@ -1,0 +1,86 @@
+{
+  "attributes": {
+    "minecraft:visual/sky_color": "#D4D8DA",
+    "minecraft:visual/fog_color": "#E4E6E6",
+    "minecraft:visual/water_fog_color": "#2E3A40",
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "minecraft:drowned",
+              "weight": 100,
+              "count": 2
+            }
+          ],
+          "creature": [],
+          "ambient": [],
+          "axolotls": [],
+          "underground_water_creature": [],
+          "water_creature": [],
+          "water_ambient": [
+            {
+              "type": "minecraft:cod",
+              "weight": 10,
+              "count": 4
+            }
+          ],
+          "misc": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": {
+          "sound_id": "last_ember:music.lair_temple"
+        },
+        "min_delay": 6000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:visual/fog_start_distance": 4.0,
+    "minecraft:visual/fog_end_distance": 28.0,
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      },
+      "additions": {
+        "sound": {
+          "sound_id": "last_ember:ambient.isle_guardian"
+        },
+        "tick_chance": 0.0008
+      }
+    },
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "error_message": {
+        "translate": "block.minecraft.bed.no_sleep"
+      }
+    },
+    "minecraft:gameplay/straw_bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "destroy_on_leave": true,
+      "error_message": {
+        "translate": "block.minecraft.bed.no_sleep"
+      }
+    }
+  },
+  "carvers": [],
+  "features": [],
+  "downfall": 0.8,
+  "temperature": 0.6,
+  "has_precipitation": true,
+  "effects": {
+    "grass_color": "#8A9078",
+    "foliage_color": "#7A8068",
+    "dry_foliage_color": "#7A8068",
+    "water_color": "#5E6A70"
+  }
+}

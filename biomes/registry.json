@@ -1,6 +1,12 @@
 {
-  "_doc": "Реестр биомов Р0/Р1 (источник: docs/design/biomes/registry.md v1.4 + ответы Штаба). Генератор: python3 tools/gen_biomes.py. Цвета #RRGGBB.",
+  "_doc": "Реестр биомов Р0/Р1/Р2 (источник: docs/design/biomes/registry.md v1.4 + ответы Штаба). Генератор: python3 tools/gen_biomes.py. Цвета #RRGGBB.",
   "slots": ["refuge", "grove", "healing", "r1_vale", "r2_ring", "r3_silence", "lair_castle", "lair_temple", "lair_crown"],
+  "_sounds_doc": "Свои события звука для биомов (T-041): имя -> список записей sounds.json. type event = ванильное событие с нашей громкостью (в биоме громкость не задаётся).",
+  "sounds": {
+    "ambient.isle_guardian": [{"name": "minecraft:entity.elder_guardian.ambient", "type": "event", "volume": 0.25}],
+    "ambient.harbor_splash": [{"name": "minecraft:ambient.underwater.loop.additions", "type": "event", "volume": 0.35}],
+    "ambient.vale_drops": [{"name": "minecraft:block.pointed_dripstone.drip_water", "type": "event", "volume": 0.6}]
+  },
   "biomes": {
     "twilight_refuge": {"sky": "#4E5872", "fog": "#9A7F62", "water": "#1F2D4A", "water_fog": "#121A2E", "grass": "#7C7B4E", "foliage": "#6E6E44",
       "music": "refuge", "temp": 0.6, "light_tint": "#ffb060", "spawns": "none"},
@@ -28,6 +34,19 @@
     "hedge_maze": {"sky": "#6B7586", "fog": "#B8B5AA", "water": "#5C6E62", "water_fog": "#2E3A33", "grass": "#A08A52", "foliage": "#8F7A48",
       "fog_start": 6, "fog_end": 24, "music": "r1_vale", "temp": 0.6,
       "spawns": {"monster": [["zombie", 95, 4], ["skeleton", 100, 4], ["spider", 100, 4], ["creeper", 8, 1], ["witch", 3, 1]]}},
+    "ring_coast": {"sky": "#7D8A99", "fog": "#A9B4BC", "water": "#3F5A66", "water_fog": "#1E2E36", "grass": "#6F7F5A", "foliage": "#5E7050",
+      "music": "r2_ring", "temp": 0.29,
+      "spawns": {"monster": [["zombie", 95, 4], ["skeleton", 100, 4], ["spider", 100, 4], ["creeper", 8, 1], ["drowned", 5, 1]],
+        "creature": [["goat", 8, 3], ["rabbit", 8, 3], ["fox", 4, 3]], "water_creature": [["squid", 2, 2]], "water_ambient": [["cod", 12, 4], ["salmon", 8, 3]]}},
+    "healing_vale": {"sky": "#C9CED6", "fog": "#DCE3E8", "water": "#5FC8C0", "water_fog": "#2E8A86", "grass": "#7FA65A", "foliage": "#6E9A4A",
+      "music": "healing", "temp": 0.6, "particles": [["firefly", 0.002]], "additions": ["last_ember:ambient.vale_drops", 0.0015],
+      "spawns": {"creature": [["sheep", 12, 4], ["rabbit", 6, 3]]}},
+    "rotting_harbor": {"sky": "#7C8488", "fog": "#8F9A8E", "water": "#3E5A54", "water_fog": "#1E302C", "grass": "#6E7A5A", "foliage": "#5E6A4A",
+      "fog_start": 24, "fog_end": 120, "music": "r2_ring", "temp": 0.6, "particles": [["underwater", 0.001]], "mood": "minecraft:ambient.cave", "additions": ["last_ember:ambient.harbor_splash", 0.004],
+      "spawns": {"monster": [["drowned", 100, 4]], "water_ambient": [["cod", 12, 4], ["salmon", 8, 3]]}},
+    "mist_isle": {"sky": "#D4D8DA", "fog": "#E4E6E6", "water": "#5E6A70", "water_fog": "#2E3A40", "grass": "#8A9078", "foliage": "#7A8068",
+      "fog_start": 4, "fog_end": 28, "music": "lair_temple", "temp": 0.6, "no_sleep": true, "mood": "minecraft:ambient.cave", "additions": ["last_ember:ambient.isle_guardian", 0.0008],
+      "spawns": {"monster": [["drowned", 100, 2]], "water_ambient": [["cod", 10, 4]]}},
     "early_winter": {"sky": "#8A93A0", "fog": "#C4CAD0", "water": "#3E5468", "water_fog": "#1C2834", "grass": "#9A9A86", "foliage": "#84876E",
       "fog_start": 32, "fog_end": 160, "music": "r1_vale", "temp": 0.0, "particles": [["snowflake", 0.0005]], "spawns": "none"},
     "blood_vale": {"sky": "#5A4A4E", "fog": "#8A6A62", "water": "#4A3A36", "water_fog": "#2A1C1A", "grass": "#7E3A2C", "foliage": "#9A2E22",
@@ -54,7 +73,14 @@
     {"id": "hedge_maze", "shape": "rect", "v": [-219, -499, -82, -362], "trans": 8, "y": [40, 150]},
     {"id": "minecraft:pale_garden", "shape": "rect", "v": [232, -448, 428, -252], "trans": 16},
     {"id": "early_winter", "shape": "rect", "v": [-620, -852, -500, -780], "trans": 16},
-    {"id": "early_winter", "shape": "rect", "v": [-800, -848, -620, -700], "trans": 32}
+    {"id": "early_winter", "shape": "rect", "v": [-800, -848, -620, -700], "trans": 32},
+    {"id": "weeping_vale", "shape": "rect", "v": [-700, -620, -652, 652], "trans": 0, "_": "T-041: подложка шва Р1–Р2: переход ring_coast смешивается с Долом, а не с ванильным биомом сида (новые слои только в конце: зерно смешения слоя = его номер)"},
+    {"id": "weeping_vale", "shape": "rect", "v": [-1500, -620, -652, -588], "trans": 0, "_": "T-041: то же у Дозорного хребта"},
+    {"id": "ring_coast", "shape": "rect", "v": [-1500, -620, -652, 652], "trans": 32},
+    {"id": "rotting_harbor", "shape": "rect", "v": [-1320, 108, -1200, 212], "trans": 16},
+    {"id": "mist_isle", "shape": "circle", "v": [-1420, -20, 110], "trans": 32},
+    {"id": "healing_vale", "shape": "circle", "v": [-920, -80, 105], "trans": 16, "y": [64, 140]},
+    {"id": "healing_vale", "shape": "rect", "v": [-972, -200, -948, -176], "trans": 0, "y": [104, 140]}
   ],
   "_fade_doc": "Угасшие версии (событие главы): заменяют биом from → to в контуре. 'replace' сохраняет смешанные границы.",
   "fade": {

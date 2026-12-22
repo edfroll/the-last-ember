@@ -42,7 +42,7 @@ NOT = ",".join("type=!" + t for t in ("player", "item", "arrow", "spectral_arrow
                                       "block_display", "marker", "armor_stand", "item_frame", "glow_item_frame", "painting", "leash_knot", "area_effect_cloud")) + ",tag=!le.npc"   # T-038: not our people (the dealer in the oak, traders)
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("route"); ap.add_argument("--player", default="Cam"); ap.add_argument("--out", default=os.path.join(ROOT, "server/build/walk")); ap.add_argument("--jump", action="store_true"); ap.add_argument("--clear", action="store_true", help="remove mobs within 6 blocks of the bot while it walks (tests the route, not the fauna)")
-    a = ap.parse_args(); route = json.load(open(a.route)); os.makedirs(a.out, exist_ok=True); P = a.player
+    a = ap.parse_args(); route = json.load(open(a.route)); os.makedirs(a.out, exist_ok=True); P = a.player; globals()["CL"] = CL if P == "Cam" else os.path.join(ROOT, "server/client" + P[3:])      # T-041: a second bot (Cam2) at the same time
     rc.run(f"gamemode survival {P}"); rc.run(f"effect give {P} minecraft:saturation infinite 1 true"); rc.run(f"effect give {P} minecraft:resistance infinite 4 true")
     sx, sy, sz = route["start"]; rc.run(f"tp {P} {sx} {sy} {sz}"); time.sleep(2)
     for _ in range(20):                       # far routes: wait until the client is really there (chunks loaded, the tp applied)

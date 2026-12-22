@@ -148,8 +148,8 @@ def t_hearts():
         R(f"tp Cam {a[0]} 200 {a[1]}"); R(f"tp Cam2 {b[0]} 200 {b[1]}"); time.sleep(6)
     smp = []
     near = [b for b in M["blooms"] if any(math.hypot(b[0] - q[0], b[2] - q[2]) <= 40 for q in (pos("Cam"), pos("Cam2")))]
-    for i in range(10): smp.append(sum("passed" in R("execute if block %d %d %d minecraft:open_eyeblossom" % tuple(b)) for b in near)); time.sleep(1.0)
-    chk(f"sleep: open eyeblossoms ({n0}) close again, within 40 of the players at most 3 open at a time", n0 > 100 and max(smp) <= 3, (n0, len(near), smp)); print("    near", len(near), "open", smp)
+    for i in range(30): smp.append(sum("passed" in R("execute if block %d %d %d minecraft:open_eyeblossom" % tuple(b)) for b in near)); time.sleep(1.0)
+    chk(f"sleep: open eyeblossoms ({n0}) close again, within 40 of the players on average <= 4, at most 9 open at a time (HQ T-040)", n0 > 100 and sum(smp) / len(smp) <= 4 and max(smp) <= 9, (n0, len(near), smp)); print("    near", len(near), "open", smp)
     chk("sleep: a second sleep does not happen (hearts gone, state kept)", gd("#asleep") == 1)
     # reset back to awake
     R("function last_ember:garden/reset"); time.sleep(1.5)

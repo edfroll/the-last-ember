@@ -3,6 +3,7 @@
 #   fresh world (seed 10845, the datapack is in place before the world is created) -> chunks of the hub, the Vale with its borders,
 #   the Ring Mountain and the Wall map (forceload) -> natural ground scan -> Refuge (T-008) -> Ring Mountain (T-003 tool)
 #   -> R1 frame (tools/build/r1.py: border relief, the Wall, the rift and the bridge, the gorge, bonfire pads, trails, forests)
+#   -> the places of R1 -> the R2 frame (tools/build/r2_apply.sh: the coast and the sea, the massif, the Watch ridge, the fjord, trails)
 #   -> biomes -> barriers on the border axes -> start + dev client Cam.
 # Usage: tools/build/rebuild.sh [--no-client] [--cache | --start-only]      (Linux cloud or Mac; ~17 min from scratch)
 #   --cache       take the generated chunks from the world cache (tools/world_cache.py, branch world-cache) when its key matches (~12 min)
@@ -16,7 +17,7 @@ CLIENT=1; MODE=scratch
 for a in "$@"; do case "$a" in --no-client) CLIENT=0 ;; --cache) MODE=cache ;; --start-only) MODE=start ;; *) echo "unknown option $a"; exit 1 ;; esac; done
 pkill -f "net.minecraft.client.main.Main" || true; tools/server.sh stop >/dev/null 2>&1 || true
 for i in $(seq 1 30); do pgrep -f server-26.3.jar >/dev/null || break; sleep 1; done
-[ $MODE = start ] || { rm -rf server/world server/build/r1/nat.bin server/build/r1/base.bin; mkdir -p server/build/r1 server/build/refuge; }
+[ $MODE = start ] || { rm -rf server/world server/build/r1/nat.bin server/build/r1/base.bin server/build/r2; mkdir -p server/build/r1 server/build/refuge; }
 grep -q '^level-seed=10845' server/server.properties || { echo "server.properties: level-seed must be 10845"; exit 1; }
 start_server() {
   (tools/server.sh start > server/console.out 2>&1 &)
@@ -32,8 +33,11 @@ say "generating chunks"; start_server
 # positions of the previous build into the "natural" ground the scans read), no flowing water, no freezing, no falling blocks
 tools/server.sh rcon "tick freeze" >/dev/null
 python3 tools/build/pregen.py -736 -1024 751 751  -1232 -400 -737 239  -1504 -1024 -737 -592 | tail -1
+# T-041: the area of R2 in a second pass: the chunks of R1 are generated in the same order as before it
+python3 tools/build/pregen.py -1600 -672 -737 751 | tail -1
 stop_server
 say "natural ground"; tools/terrain.sh scan -1504 -1024 751 751 server/build/r1/nat.bin | grep -v JAVA_TOOL
+python3 tools/build/r1_mask.py server/build/r1/nat.bin      # T-041: the frame of Р1 sees only the area it was built on
 python3 tools/world_cache.py save gen
 fi
 if [ $MODE != start ]; then
@@ -44,7 +48,9 @@ tools/sculpt.sh apply server/build/refuge/terrain.json | grep -v JAVA_TOOL | tai
 tools/blockwriter.sh apply server/build/refuge/refuge.txt | grep -v JAVA_TOOL | tail -1
 say "Ring Mountain (T-003)"; tools/sculpt.sh apply tools/sculpt_specs/ring_mountain.json | grep -v JAVA_TOOL | tail -1
 tools/terrain.sh scan -1504 -1024 751 751 server/build/r1/base.bin | grep -v JAVA_TOOL
+python3 tools/build/r1_mask.py server/build/r1/base.bin
 say "R1 frame (T-022)"; rm -rf server/cache/snap; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r1_apply.sh
+say "R2 frame (T-041)"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r2_apply.sh
 python3 tools/world_cache.py save final
 fi
 say "start"; start_server

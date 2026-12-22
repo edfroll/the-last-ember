@@ -46,6 +46,10 @@ public class Terrain {
         return !lv.equals("0");
     }
 
+    static boolean wetBarrier(Tag t) {
+        return t instanceof CompoundTag c && nameOf(t).equals("barrier") && c.getCompound("properties").map(p -> p.getStringOr("waterlogged", "false")).orElse("false").equals("true");
+    }
+
     static Tag[] decode(CompoundTag sec) {
         Tag[] out = new Tag[4096]; CompoundTag bs = sec.getCompoundOrEmpty("block_states"); ListTag pal = bs.getListOrEmpty("palette");
         if (pal.isEmpty()) { Arrays.fill(out, AIR); return out; }
@@ -118,6 +122,7 @@ public class Terrain {
                     for (int y = MAXY; y >= MINY; y--) {
                         Tag bt = at(b, lx, y, lz); int k = kind(nameOf(bt));
                         if (k == 4 && flowing(bt)) k = 1;
+                        if (k == 1 && wetBarrier(bt)) k = 4;      // T-041: the sea in the plane of a border (tools/borders.sh)
                         if (k != 1 && top[i] == NONE) top[i] = (short) y;
                         if (k == 4) { if (wat[i] == NONE) wat[i] = (short) y; f |= 4; }
                         else if (k == 5) f |= 8;
@@ -219,6 +224,9 @@ public class Terrain {
             case 10: return depth == 0 ? pick(x, y, z, 29, 4, "stone", 3, "andesite", 2, "tuff", 1, "cobblestone") : null;  // bare rock top
             case 11: return castleTop(x, y, z, depth, H);  // T-028 castle rock top: rock with patches of moss and grass
             case 12: return depth == 0 ? pick(x, y, z, 34, 4, "gravel", 3, "mud", 2, "clay", 1, "dirt") : depth < 3 ? pick(x, y, z, 35, 2, "dirt", 1, "clay") : null;  // T-028 lake bed
+            case 13: { double q = vnoise(x / 9.0, z / 9.0, 41) * 0.7 + vnoise(x / 3.0, z / 3.0, 42) * 0.3;   // T-041 sea bed: patches of gravel, sand, clay and bare stone
+                String t = q < 0.42 ? "gravel" : q < 0.62 ? "sand" : q < 0.70 ? "clay" : q < 0.8 ? "gravel" : "stone";
+                return depth == 0 ? T(t) : depth < 3 ? T(t.equals("sand") ? "sandstone" : t) : null; }
             default: return null;
         }
     }
