@@ -225,6 +225,9 @@ def t_fall():
     R("scoreboard players set #lair_hold le.tr 1")            # T-040: the owners sleep on: only the fall is measured (the first blow in the cavity added 4)
     for k in ("a", "b"):
         m = PT[k]; R("effect give Cam minecraft:instant_health 1 10 true"); wait(lambda: (hp("Cam") or 0) >= 19.5, 4); R("effect clear Cam minecraft:resistance"); time.sleep(0.6)
+        # T-040: a slow client falls at the far point until its chunks come, and a teleport keeps the fall: only from a firm stand
+        firm = lambda: "1b" in nbt("Cam", "OnGround") and (tc.num(nbt("Cam", "fall_distance"), r"(-?[\d.]+)d?$") or 0) < 0.1 and (hp("Cam") or 0) >= 19.5
+        chk("lair %s: Cam stands firm before the fall" % k, wait(lambda: firm() and not time.sleep(1.0) and firm(), 30), nbt("Cam", "fall_distance"))
         d0 = taken("Cam"); h0 = hp("Cam")
         tpp("Cam", *on_cover(m)); time.sleep(4)
         d = taken("Cam") - d0; print("     health %.1f -> %.1f" % (h0 or -1, hp("Cam") or -1))
