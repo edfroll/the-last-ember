@@ -250,7 +250,8 @@ def run(R, meta, out):
         if g["kind"] != "pit":
             for d in (0, 1):
                 F.append("execute if score #g%d le.cem matches 0 run fill %d %d %d %d %d %d minecraft:air replace minecraft:soul_soil" % (n, x, y, z + d, x, y + 1, z + d))
-                U.append("execute if score #g%d le.cem matches 0 run fill %d %d %d %d %d %d minecraft:soul_soil replace minecraft:air" % (n, x, y, z + d, x, y + 1, z + d))
+                for was in ("minecraft:air", "minecraft:water"):       # T-040: water: grave 11 stands in a puddle that runs into the open pit
+                    U.append("execute if score #g%d le.cem matches 0 run fill %d %d %d %d %d %d minecraft:soul_soil replace %s" % (n, x, y, z + d, x, y + 1, z + d, was))
         cx, cy, cz = g["candle"]
         F.append("setblock %d %d %d minecraft:soul_lantern[hanging=false,waterlogged=false]" % (cx, cy, cz))
         U.append("setblock %d %d %d minecraft:candle[candles=1,lit=%s,waterlogged=false]" % (cx, cy, cz, "false" if g["kind"] == "pit" else "true"))
