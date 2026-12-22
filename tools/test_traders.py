@@ -104,7 +104,7 @@ def t_smith():
     chk("Halvard stands at the marker smith_trader (58, 101, 27)", "passed" in rc.run("execute if entity @e[tag=le.tr_smith]") and "Кузнец Хальвард" in tdata(tdt, "CustomName"), tdata(tdt, "CustomName"))
     chk("a weaponsmith, plains, facing north (yaw 180)", "weaponsmith" in tdata(tdt, "VillagerData") and "plains" in tdata(tdt, "VillagerData") and "180.0f" in tdata(tdt, "Rotation"))
     rc.run("data get entity @e[tag=le.tr_smith,limit=1] Offers"); o = tdata(tdt, "Offers")
-    chk("8 deals; the uses 3,3,3,3,3,5,3,2", sorted(int(x) for x in re.findall(r"maxUses: (\d+)", o)) == sorted([3, 3, 3, 3, 3, 5, 3, 2]), re.findall(r"maxUses: (\d+)", o))
+    chk("9 deals (the ninth: the letter of Bran, T-033); the uses 3,3,3,3,3,5,3,2,1", sorted(int(x) for x in re.findall(r"maxUses: (\d+)", o)) == sorted([3, 3, 3, 3, 3, 5, 3, 2, 1]), re.findall(r"maxUses: (\d+)", o))
     chk("the blade: iron sword, Sharpness I, named Клинок Приюта", "Клинок Приюта" in o and "minecraft:sharpness" in o)
     chk("only the trophies of the region r1 are taken (by custom_data)", o.count('le_trophy: "r1"') >= 8 and 'le_trophy: "r2"' not in o)
     prep("Cam", 2); rc.run("give Cam minecraft:nautilus_shell[minecraft:custom_data={le_trophy:\"r1\"},minecraft:custom_name='{\"text\":\"Трофей Дола\",\"italic\":false}',minecraft:max_stack_size=16] 4"); rc.run("effect clear Cam")
