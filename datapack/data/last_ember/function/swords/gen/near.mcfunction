@@ -8,3 +8,4 @@ execute in minecraft:overworld positioned -250.500 118.000 -92.500 if entity @a[
 execute in minecraft:overworld positioned 235.500 120.000 491.500 if entity @a[distance=..32] run function last_ember:swords/gen/p2
 execute in minecraft:overworld positioned 413.500 117.000 -48.500 if entity @a[distance=..32] run function last_ember:swords/gen/p3
 execute in minecraft:overworld positioned 117.500 83.000 -570.500 if entity @a[distance=..32] run function last_ember:swords/gen/p4
+execute if score #r2 le.reg matches 1 run function last_ember:swords/gen/near_r2

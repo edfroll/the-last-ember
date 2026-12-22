@@ -3,7 +3,7 @@ scoreboard players remove #rd1 le.vl 1
 execute if score #rd1 le.vl matches 1.. run return 0
 execute store result score #rd1 le.vl run random value 4..6
 execute store result score #q le.vl run random value 0..3
-execute if score #q le.vl matches 0 positioned -720 108 -125 run function last_ember:valley/gen/rock_dust
-execute if score #q le.vl matches 1 positioned -719 108 -125 run function last_ember:valley/gen/rock_dust
-execute if score #q le.vl matches 2 positioned -718 108 -125 run function last_ember:valley/gen/rock_dust
-execute if score #q le.vl matches 3 positioned -717 108 -125 run function last_ember:valley/gen/rock_dust
+execute if score #q le.vl matches 0 positioned -733.23 99.3 -97.23 run function last_ember:valley/gen/rock_dust
+execute if score #q le.vl matches 1 positioned -730.48 96.3 -99.98 run function last_ember:valley/gen/rock_dust
+execute if score #q le.vl matches 2 positioned -727.73 96.3 -102.73 run function last_ember:valley/gen/rock_dust
+execute if score #q le.vl matches 3 positioned -731.58 97.3 -98.88 run function last_ember:valley/gen/rock_dust

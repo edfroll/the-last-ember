@@ -4,4 +4,4 @@ execute if entity @e[type=minecraft:skeleton,tag=le.osk2] run return run scorebo
 execute if score #sk2 le.vl matches 1 run scoreboard players add #skm2 le.vl 1
 execute if score #sk2 le.vl matches 1 if score #skm2 le.vl matches 3.. run scoreboard players set #sk2 le.vl 2
 execute unless score #sk2 le.vl matches 0 run return 0
-execute positioned -770.5 110 -70.5 if entity @e[type=minecraft:player,gamemode=!spectator,distance=..40] unless entity @a[gamemode=!spectator,distance=..12] run function last_ember:valley/gen/sk_put_2
+execute positioned -771.5 123 -72.5 if entity @e[type=minecraft:player,gamemode=!spectator,distance=..40] unless entity @a[gamemode=!spectator,distance=..12] run function last_ember:valley/gen/sk_put_2

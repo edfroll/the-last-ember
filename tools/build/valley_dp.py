@@ -4,7 +4,7 @@ python3 tools/build/valley_dp.py, from server/build/r2/valley.json): function/va
 the zones `outpost` and `sanctuary` in zones/zones.txt. Generated, do not edit; the hand-written logic is in function/valley/*.mcfunction and
 function/holy/*.mcfunction (the scores: valley/setup, holy/setup).
 
-meta: rocks [{k, box, niches [box], centre, slope [[x,y,z]], length [[x,y,z]], boulders [{id, wave, size, block, axis [ax,az], pts [[x,y,z] x 25]}]}],
+meta: rocks [{k, box, boxes [box], niches [box], centre, slope [[x,y,z]], length [[x,y,z]], boulders [{id, wave, size, block, axis [ax,az], pts [[x,y,z] x 25]}]}],
 outpost {box, points [[x,y,z] x 3]}, sheep {centre, spots [[x,y,z]]}, brooks [{probe, source}], font {x, y, z}, sign {x, y, z, yaw},
 lake {cx, cz, r, w}, rotunda {origin, probe, alive, faded}, keeper {x, y, z, yaw}, sanctuary {cx, cz, r, y1, y2}"""
 import json, math, os, re, sys
@@ -57,7 +57,9 @@ def run(meta):
     L = []; T = []; stop = []; hint = []
     for r in meta["rocks"]:
         k = r["k"]; c = P(r["centre"])
-        L.append("execute if score #rs%d le.vl matches 0 if score #rc%d le.vl <= #gt le.e if entity @e[type=minecraft:player,gamemode=!creative,gamemode=!spectator,tag=!le.race.halfling,%s] run function last_ember:valley/gen/rock_start_%d" % (k, k, sel(r["box"]), k))
+        L.append("execute if score #rs%d le.vl matches 0 if score #rc%d le.vl <= #gt le.e positioned %s if entity @a[distance=..20] run function last_ember:valley/gen/rock_in_%d" % (k, k, c, k))
+        w("rock_in_%d" % k, ["execute if entity @e[type=minecraft:player,gamemode=!creative,gamemode=!spectator,tag=!le.race.halfling,%s] run return run function last_ember:valley/gen/rock_start_%d" % (sel(q), k) for q in r["boxes"]],
+          "stretch %d is ready and somebody is near: is he on the road of the stretch (a box for every run of its columns)" % k)
         w("rock_start_%d" % k, ["scoreboard players set #rs%d le.vl 1" % k, "execute positioned %s run scoreboard players set @a[distance=..64] le.rkh 0" % c,
                                 "execute positioned %s run scoreboard players set @a[distance=..64] le.rkt -20" % c,
                                 "kill @e[type=minecraft:block_display,tag=le.rk%d]" % k, "scoreboard players add #falls%d le.vl 1" % k,

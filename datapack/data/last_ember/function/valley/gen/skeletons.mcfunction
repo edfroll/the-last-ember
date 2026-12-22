@@ -2,6 +2,6 @@
 execute as @e[type=minecraft:skeleton,tag=le.osk] unless score @s le.vgen = #day le.vl at @s run function last_ember:valley/sk_vanish
 execute unless predicate last_ember:night run return run function last_ember:valley/gen/sk_day
 execute if score #df le.vl matches 0 run return run function last_ember:valley/gen/sk_day
-execute if loaded -771 110 -91 run function last_ember:valley/gen/sk_1
-execute if loaded -771 110 -71 run function last_ember:valley/gen/sk_2
-execute if loaded -771 108 -81 run function last_ember:valley/gen/sk_3
+execute if loaded -770 129 -87 run function last_ember:valley/gen/sk_1
+execute if loaded -772 123 -73 run function last_ember:valley/gen/sk_2
+execute if loaded -770 127 -80 run function last_ember:valley/gen/sk_3

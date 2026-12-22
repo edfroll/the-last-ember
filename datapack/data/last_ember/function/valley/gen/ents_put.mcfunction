@@ -2,11 +2,11 @@
 scoreboard players set #vmiss le.vl 0
 scoreboard players add #kgen le.vl 1
 kill @e[type=#last_ember:valley_ents,tag=le.vent]
-summon minecraft:interaction -914.5 81 -57.5 {Tags:["le.hfont","le.vent","le.vnew"],width:3.2f,height:1.15f,response:1b}
-summon minecraft:text_display -914.5 82 -54.5 {Tags:["le.vsign","le.vent","le.vnew"],billboard:"fixed",Rotation:[0.0f,0.0f],text:{"text": "Детям пепла вода даёт половину.\nНе от скупости: огонь внутри спорит с ней.", "color": "white"},line_width:400,background:1073741824,shadow:1b,view_range:0.4f,brightness:{sky:15,block:10},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.45f,0.45f,1f]}}
-summon minecraft:armor_stand -911.5 81.6 -57.5 {Tags:["le.vseat","le.vent","le.vnew"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Rotation:[90.0f,0f]}
-summon minecraft:mannequin -911.5 81.6 -57.5 {Tags:["le.npc","le.keep","le.noelite","le.vkeeper","le.vent","le.vnew"],profile:{texture:"last_ember:entity/keeper"},CustomName:{text:"Хранитель купели",color:"gold"},CustomNameVisible:1b,hide_description:1b,immovable:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90.0f,0f]}
+summon minecraft:interaction -914.5 81 -58.5 {Tags:["le.hfont","le.vent","le.vnew"],width:3.2f,height:1.15f,response:1b}
+summon minecraft:text_display -914.5 81.3 -55.97 {Tags:["le.vsign","le.vent","le.vnew"],billboard:"fixed",Rotation:[0.0f,0.0f],text:{"text": "Детям пепла вода даёт половину.\nНе от скупости: огонь внутри спорит с ней.", "color": "white"},line_width:400,background:1073741824,shadow:1b,view_range:0.4f,brightness:{sky:15,block:10},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.42f,0.42f,1f]}}
+summon minecraft:armor_stand -909.5 81.6 -57.5 {Tags:["le.vseat","le.vent","le.vnew"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Rotation:[90.0f,0f]}
+summon minecraft:mannequin -909.5 81.6 -57.5 {Tags:["le.npc","le.keep","le.noelite","le.vkeeper","le.vent","le.vnew"],profile:{texture:"last_ember:entity/keeper"},CustomName:{text:"Хранитель купели",color:"gold"},CustomNameVisible:1b,hide_description:1b,immovable:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,Rotation:[90.0f,0f]}
 ride @e[type=minecraft:mannequin,tag=le.vnew,limit=1] mount @e[type=minecraft:armor_stand,tag=le.vnew,limit=1]
-summon minecraft:interaction -911.5 81 -57.5 {Tags:["le.vtalk","le.vent","le.vnew"],width:1.0f,height:1.6f,response:1b}
+summon minecraft:interaction -909.5 81 -57.5 {Tags:["le.vtalk","le.vent","le.vnew"],width:1.0f,height:1.6f,response:1b}
 scoreboard players operation @e[type=#last_ember:valley_ents,tag=le.vnew] le.vgen = #kgen le.vl
 tag @e[type=#last_ember:valley_ents,tag=le.vnew] remove le.vnew

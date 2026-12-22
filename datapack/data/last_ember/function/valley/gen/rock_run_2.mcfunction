@@ -7,7 +7,7 @@ execute if score #rt le.vl matches 12 run function last_ember:valley/gen/rock_wa
 execute if score #rt le.vl matches 17 run function last_ember:valley/gen/rock_warn_2
 execute if score #rt le.vl matches 22 run function last_ember:valley/gen/rock_warn_2
 execute if score #rt le.vl matches 27 run function last_ember:valley/gen/rock_warn_2
-execute if score #rt le.vl matches 2 positioned -741 101 -119 run playsound minecraft:entity.lightning_bolt.thunder block @a[distance=..40] ~ ~ ~ 0.7 0.5
+execute if score #rt le.vl matches 2 positioned -747.5 108 -82.5 run playsound minecraft:entity.lightning_bolt.thunder block @a[distance=..40] ~ ~ ~ 0.7 0.5
 execute if score #rt le.vl matches 31 run function last_ember:valley/gen/r2_31
 execute if score #rt le.vl matches 32 run function last_ember:valley/gen/r2_32
 execute if score #rt le.vl matches 33 run function last_ember:valley/gen/r2_33
