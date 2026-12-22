@@ -216,7 +216,7 @@ def ore_cell(kind, h, far_from_caves=12):
                 return (x, y, z), (x + a + 0.5, y - 1, z + e + 0.5)
     return None, None
 def t_ore():
-    print("[ore]"); stage(); base(); restore_ore()
+    print("[ore]"); tm.fresh(); stage(); base(); restore_ore()          # T-040: digging needs a fresh client (T-033: after an hour of input Cam breaks no blocks)
     R("save-all flush"); time.sleep(4)
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/mines_check.py")], capture_output=True, text=True)
     line = [l for l in r.stdout.split("\n") if l.startswith("ore found")]
@@ -349,8 +349,9 @@ def t_dead():
     chk("a hit by Cam from 10 wakes dead miner 5", wait(lambda: not noai(dsel(5)), 3))
     tpp("Cam", *YARD); tpp("Cam2", *YARDW)
     R("damage %s 4 minecraft:generic" % dsel(k1))
-    back = wait(lambda: all(at_point(k) and noai(dsel(k)) for k in (k1, k2, 5)), 8)
-    chk("all players beyond 32: the awake ones back on their points, resting, full health", back and tc.hp(dsel(k1)) >= 19.9)
+    back = wait(lambda: all(at_point(k) and noai(dsel(k)) for k in (k1, k2, 5)), 20)
+    chk("all players beyond 32: the awake ones back on their points, resting, full health", back and wait(lambda: (tc.hp(dsel(k1)) or 0) >= 19.9, 3),
+        [(k, at_point(k), noai(dsel(k)), pos(dsel(k)), DEAD[k - 1][:3], tc.hp(dsel(k))) for k in (k1, k2, 5)])
     # a killed one: back 20 min of game time later with nobody within 48
     tpp("Cam", *YARDW); tpp("Cam2", *YARDW)
     k = 3; R("kill %s" % dsel(k)); time.sleep(5)

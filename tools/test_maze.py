@@ -248,8 +248,9 @@ def t_key():
     g = {"__file__": os.path.join(ROOT, "tools/test_weepers.py"), "__name__": "tw"}; exec(src, g)
     slot = re.search(r"Slot: (\d+)b[^}]*?le_key: \"thread_labyrinth\"", R("data get entity Cam Inventory"))
     if slot and int(slot.group(1)) != 0: R(f"item replace entity Cam hotbar.0 from entity Cam container.{slot.group(1)}"); R(f"item replace entity Cam container.{slot.group(1)} with minecraft:air")
-    R("tp Cam -416.5 111 -185.5"); wait(lambda: passed("execute if loaded -420 111 -180"), 15); time.sleep(2)
-    f0 = g["filled"](); g["click"]("Cam", "thread_labyrinth"); time.sleep(0.5)
+    R("tp Cam -416.5 111 -185.5"); wait(lambda: passed("execute if loaded -420 111 -180"), 15); time.sleep(3)
+    f0 = g["filled"](); g["click"]("Cam", "thread_labyrinth")
+    if not wait(lambda: g["filled"]() == f0 + 1, 4) and g["hand"]("Cam", "thread_labyrinth"): g["click"]("Cam", "thread_labyrinth"); wait(lambda: g["filled"]() == f0 + 1, 4)   # T-040: the client after a far tp
     chk("the key from the maze stands on its pedestal in the Circle", g["filled"]() == f0 + 1 and "filled: 1b" in R("data get storage last_ember:altars p"), (f0, g["filled"]()))
     g["click"]("Cam", "thread_labyrinth"); R("tp Cam -149.5 112 -357.5")
     unstage()

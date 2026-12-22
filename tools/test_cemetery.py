@@ -510,6 +510,8 @@ def t_fade():
     chk("back: the soul soil on unopened graves, the opened one open, the candles, the lodge lit, the sword up",
         blk(g1["x"], g1["y"] + 1, g1["z"], "minecraft:soul_soil") and blk(g3["x"], g3["y"] + 1, g3["z"], "#minecraft:air") and blk(*g1["candle"], "minecraft:candle[lit=true]") and
         blk(*LO["post_lantern"], "minecraft:lantern") and blk(233, y + 4, 482, "#minecraft:air"))
+    bare = [k for k, g in G.items() if k != 3 and g["kind"] != "pit" and not all(blk(g["x"], g["y"] + h, g["z"] + d, "minecraft:soul_soil") for h in (0, 1) for d in (0, 1))]
+    chk("back: soul soil in all cells of every unopened grave (T-040: also the one in the puddle)", not bare, bare)
     time.sleep(2.5)
     chk("the keeper home again", near(kpos(), DPM["keeper_day"]) or near(kpos(), DPM["keeper_night"]))
     reset_all(); unstage()

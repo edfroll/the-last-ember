@@ -238,7 +238,7 @@ def t_ambush():
     R("kill @e[type=minecraft:skeleton,tag=le.camb]")
     R("tp Cam 400.5 %d -52.5" % (W + 2)); R("tp Cam2 300 200 200"); R("tp Cam 300 200 205")       # nobody within 32
     R("scoreboard players set #ambt le.cas 0"); R("tick sprint 12100")
-    chk("10 minutes without players within 32: the ambush ready again", wait(lambda: sc("#amb") == 0, 120, 1), (sc("#amb"), sc("#ambt")))
+    chk("10 minutes without players within 32: the ambush ready again", wait(lambda: sc("#amb") == 0, 400, 1), (sc("#amb"), sc("#ambt")))      # T-040: a loaded machine sprints at ~60 ticks a second
     R("tick sprint stop"); R("tp Cam %.1f %d %.1f" % (rest[0], rest[1], rest[2]))
     chk("and it springs again", wait(lambda: count("@e[type=minecraft:skeleton,tag=le.camb]") >= 2, 3))
     R("kill @e[type=minecraft:skeleton,tag=le.camb]"); R("tag Cam remove le.cpass"); R("tag Cam2 remove le.cpass"); R("tp Cam 400.5 %d -52.5" % (W + 2)); R("tp Cam2 400.5 %d -50.5" % (W + 2)); unstage()

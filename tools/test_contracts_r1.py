@@ -285,9 +285,11 @@ def t_reward():
     def claim(p):
         R(f"xp set {p} 0 levels"); R(f"xp set {p} 0 points"); tpp(p, -57.5, 102, 20.5)
         n0 = sc("#clicks"); click(p, BOARD[1], (-57.5, 102, 20.5), done=lambda: sc("#clicks") > n0); time.sleep(1.0)
-        r = (len(re.findall(r'id: "', inv(p))), int((re.search(r"has (\d+)", R(f"xp query {p} levels")) or [0, -1])[1]), items(p, "*", '[minecraft:custom_data~{le_trophy:"r1"}]'))
+        ember = 1 if passed(f"execute if items entity {p} container.* *[minecraft:custom_data~{{le_ember:1b}}]") else 0       # T-040: the Bearer's Ember comes back after every clear: not a reward
+        r = (len(re.findall(r'id: "', inv(p))) - ember, int((re.search(r"has (\d+)", R(f"xp query {p} levels")) or [0, -1])[1]), items(p, "*", '[minecraft:custom_data~{le_trophy:"r1"}]'))
         tc.act(p, "!sneak_off"); away(p); return r                  # (the window closed; out of the other's line of sight)
-    stage(); R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0")
+    stage(); R("forceload add -64 16 -50 30"); time.sleep(3)           # T-040: the shelf's chunk loaded: the heads of the tests before really go
+    R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0"); R("forceload remove -64 16 -50 30")
     t_wolf_kill(); stage()                           # (stage clears the inventories)
     for p in ("Cam", "Cam2"): R(f"execute as {p} run function last_ember:contract/gen/part_r1_wolf")
     a = claim("Cam"); b = claim("Cam2"); time.sleep(0.6)

@@ -197,7 +197,8 @@ def t_ogre():
     R("scoreboard players set #o.bt le.tr 1"); R(f"data merge entity {OGRE} {{NoAI:0b}}")
     hit = wait(lambda: (sc("#o.bonehits") or 0) > b0, 5)
     slow = passed("execute if entity @a[name=Cam2,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"); d = taken("Cam2") - h2
-    chk("a bone thrown at Cam2 (farther than 7) hits (%d hit): %.1f (4 on normal), slowness %s" % ((sc("#o.bonehits") or 0) - b0, d, slow), hit and slow and 3.5 <= d <= 4.5)
+    want = 4 * (0.8 if passed("execute if entity @a[name=Cam2,tag=le.class.knight]") else 1)      # T-040: a knight's Resistance I (T-010) takes a fifth away
+    chk("a bone thrown at Cam2 (farther than 7) hits (%d hit): %.1f (%.1f: 4 on normal, a knight 3.2), slowness %s" % ((sc("#o.bonehits") or 0) - b0, d, want, slow), hit and slow and abs(d - want) <= 0.5)
     # the death
     R("tp Cam %s %s %s" % DEN_IN); tpp("Cam2", *DEN_IN)
     R(f"damage {OGRE} 5 minecraft:player_attack by Cam2"); time.sleep(0.7)

@@ -41,7 +41,19 @@ def exchange(s, cmd):
             out += body
     return out
 
+def quiet(cmd):
+    """LE_QUIET_PERF=1 (T-040): the dev clients stand still (SIGSTOP) from `perf start` to `perf stop`, 12 s at most: on a small cloud machine
+    their software rendering takes the server's CPU and the times of the functions come out too high; the players stay in the world
+    (the server waits 15 s for a client)"""
+    import subprocess
+    go = "pkill -CONT -f net.minecraft.client.main.Main"
+    if cmd == "perf start":
+        subprocess.run("pkill -STOP -f net.minecraft.client.main.Main", shell=True)
+        subprocess.Popen("sleep 12; " + go, shell=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    elif cmd == "perf stop": subprocess.run(go, shell=True)
+
 def run(cmd, host="127.0.0.1"):
+    if cmd.startswith("perf ") and os.environ.get("LE_QUIET_PERF"): quiet(cmd)
     p = props()
     s = socket.create_connection((host, int(p.get("rcon.port", 25575))), timeout=30)
     pkt(s, 1, 3, p["rcon.password"])

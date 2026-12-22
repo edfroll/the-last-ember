@@ -27,6 +27,9 @@ def stand(kid, back=2.6):
     return px + 0.5 + dx / L * back, pz + 0.5 + dz / L * back
 def click(p, kid):
     px, pz = PEDS[kid]; sx, sz = stand(kid); tc.face(p, sx, Y, sz, px + 0.5, Y + 0.7, pz + 0.5); time.sleep(0.35); tc.act(p, "!use"); time.sleep(0.5)
+def pose(name):
+    """all Weepers in the pose `name` (T-040: `execute if function f` without run is an incomplete command: the old check could not fail)"""
+    return "returned 1" in rc.run("function last_ember:weepers/gen/loaded") and "returned 0" in rc.run(f"function last_ember:weepers/gen/probe_{name}")
 def carrier(p="Cam"):
     for q in ("Cam", "Cam2"): rc.run(f"tag {q} remove le.carrier"); rc.run(f"clear {q} minecraft:trial_key")
     rc.run("data remove storage last_ember:ember carrier"); rc.run(f"execute as {p} run function last_ember:ember/give_to_me")
@@ -36,6 +39,17 @@ def wait(cond, t=10.0, step=0.5):
         if cond(): return True
         time.sleep(step)
     return cond()
+def low_candles():
+    """the lit candles while they are out (the event's ticks 200..238); T-040: counted with the time frozen: a hundred questions take longer than these two seconds"""
+    t0 = time.time()
+    while time.time() - t0 < 20:
+        if (score("#ev", "le.alt") or 0) >= 201:
+            rc.run("tick freeze")
+            try: e = score("#ev", "le.alt") or 0; n = rc_candles(True)
+            finally: rc.run("tick unfreeze")
+            print(f"     tick {e} of the event (frozen): lit candles {n} of {len(CANDLES)}"); return n if e < 239 else 99
+        time.sleep(0.05)
+    return 99
 def stage():
     rc.run(f"tp Cam {CX + 6}.5 {Y} {CZ + 12}.5"); rc.run(f"tp Cam2 {CX + 8}.5 {Y} {CZ + 12}.5")
     wait(lambda: passed(f"execute if loaded {CX - 30} {Y} {CZ - 30}") and passed(f"execute if loaded {CX + 30} {Y} {CZ + 30}"), 20)
@@ -43,7 +57,7 @@ def stage():
     tc.setc(1, 1, 0, "Cam"); tc.setc(2, 2, 0, "Cam2")
     for p in ("Cam", "Cam2"): rc.run(f"gamemode survival {p}"); rc.run(f"effect give {p} minecraft:resistance infinite 4 true")
     rc.run("function last_ember:altar/reset {chapter:1}"); rc.run("function last_ember:altar/set_chapters {n:0}"); rc.run("scoreboard players set #tiersync le.alt 1")
-    wait(lambda: not passed("execute if function last_ember:weepers/gen/probe_up") and score("#wpc", "le.alt") == 1, 8)
+    wait(lambda: pose("up") and score("#wpc", "le.alt") == 1, 15)
     for n in FADED + KEPT: rc.run(f"data modify storage last_ember:bonfires by.b{n} merge value {{state:1}}")   # as if lit on the way
     carrier()
 CANDLES = []
@@ -63,14 +77,27 @@ def t_peds():
     rc.run("clear Cam2"); hand_key("Cam2", "signet_king"); click("Cam2", "signet_king")
     chk("the right key stands on its pedestal", filled() == 1 and hand_empty("Cam2"), filled())
     click("Cam2", "signet_king"); chk("an empty hand takes it back", filled() == 0 and hand("Cam2", "signet_king"))
-    # both players at once, different pedestals
-    rc.run("clear Cam2"); hand_key("Cam", "thread_labyrinth"); hand_key("Cam2", "crown_witches")
-    for p, k in (("Cam", "thread_labyrinth"), ("Cam2", "crown_witches")):
-        px, pz = PEDS[k]; sx, sz = stand(k); tc.face(p, sx, Y, sz, px + 0.5, Y + 0.7, pz + 0.5)
-    time.sleep(0.4); tc.act("Cam", "!use"); tc.act("Cam2", "!use"); time.sleep(0.8)
-    chk("two players place two keys in the same tick", filled() == 2, filled())
-    for k in ("thread_labyrinth", "crown_witches"): click("Cam" if k == "thread_labyrinth" else "Cam2", k)
-    chk("taken back", filled() == 0)
+    # both players at once, different pedestals (T-040: a click of a slow client may be lost: then both keys are taken back and both click again)
+    pair = (("Cam", "thread_labyrinth"), ("Cam2", "crown_witches")); rc.run("clear Cam2"); time.sleep(2.5); two = tries = 0
+    while two != 2 and tries < 4:
+        tries += 1
+        for p, k in pair:
+            if not hand(p, k): hand_key(p, k)
+            px, pz = PEDS[k]; sx, sz = stand(k); tc.face(p, sx, Y, sz, px + 0.5, Y + 0.7, pz + 0.5)
+        time.sleep(0.8); tc.act("Cam", "!use"); tc.act("Cam2", "!use")
+        wait(lambda: filled() == 2, 3, 0.1); two = filled()
+        if two == 1 and tries < 4:
+            p, k = next((p, k) for p, k in pair if not hand(p, k))
+            for _ in range(3):
+                click(p, k)
+                if wait(lambda: filled() == 0, 1.5, 0.1): break
+    chk("two players place two keys at once", two == 2, two); print(f"     tries: {tries}")
+    for p, k in pair:
+        n = filled()
+        for _ in range(3):
+            click(p, k)
+            if wait(lambda: filled() == n - 1, 1.5, 0.1): break
+    chk("taken back", filled() == 0 and all(hand(p, k) for p, k in pair), filled())
 
 def t_event():
     print("[the event]"); stage()
@@ -78,18 +105,21 @@ def t_event():
     G0 = {k: int(tc.num(sto(f"keys k.{k}.gen")) or 0) for k in PEDS}
     rc_candles(True)                                      # find the candle cells before the event
     rc.run(f"tp Cam {CX + 20}.5 120 {CZ + 30}.5")         # the carrier is away (> 10)
-    for k in PEDS: hand_key("Cam2", k); time.sleep(0.2); click("Cam2", k)
+    for i, k in enumerate(PEDS):
+        for _ in range(3):                                # T-040: a click of a slow client may be lost: the key still in the hand -> once more
+            if not hand("Cam2", k): hand_key("Cam2", k); time.sleep(0.2)
+            click("Cam2", k)
+            if wait(lambda: filled() == i + 1, 2, 0.2): break
     time.sleep(2.2)
     chk("4 keys, the carrier away: no event", filled() == 4 and "ev: -1" in sto("altars a.weepers") and score("#chapters", "le.alt") == 0, (filled(), sto("altars a.weepers")))
     rc.run(f"tp Cam {CX + 7}.5 {Y} {CZ + 3}.5"); t0 = time.time()
     chk("the carrier within 10: the event starts", wait(lambda: "ev: -1" not in sto("altars a.weepers"), 3), sto("altars a.weepers"))
     k = "signet_king"; click("Cam2", k); chk("keys cannot be taken during the event", filled() == 4)
     chk("tears are falling (tick 1..200)", wait(lambda: 5 < (score("#ev", "le.alt") or 0) < 200, 5))
-    wait(lambda: 205 < (score("#ev", "le.alt") or 0) < 238, 14, 0.2)
-    chk("candles out after tick 200", rc_candles(True) == 0, rc_candles(True))
+    low = low_candles(); chk("candles out after tick 200", low == 0, low)
     chk("the event ends: done, chapters 1", wait(lambda: "done: 1b" in sto("altars a.weepers"), 12) and score("#chapters", "le.alt") == 1, (sto("altars a.weepers"), score("#chapters", "le.alt")))
     print("     event length", round(time.time() - t0, 1), "s")
-    chk("the Weepers lowered their hands (template 'down' everywhere)", not passed("execute if function last_ember:weepers/gen/probe_down"))
+    chk("the Weepers lowered their hands (template 'down' everywhere)", pose("down"))
     chk("the core burns", passed(f"execute if block {CX} {Y + 5} {CZ} #last_ember:weepers_core_on"))
     chk("the candles are lit again", rc_candles(True) > 20 and rc_candles(False) == 0, (rc_candles(True), rc_candles(False)))
     chk("no vanilla lightning, no fire in the crown", not passed("execute if entity @e[type=lightning_bolt]") and not passed(f"execute positioned {CX} {Y + 28} {CZ} if block ~ ~ ~ fire"))
@@ -135,7 +165,7 @@ def t_reset():
     rc.run(f"tp Cam {CX + 6}.5 {Y} {CZ + 12}.5"); rc.run(f"tp Cam2 {CX + 8}.5 {Y} {CZ + 12}.5"); time.sleep(3)
     rc.run("function last_ember:altar/reset {chapter:1}"); time.sleep(2.5)
     chk("chapters back to 0, altar not done", score("#chapters", "le.alt") == 0 and "done: 0b" in sto("altars a.weepers"), sto("altars a.weepers"))
-    chk("the Weepers raise their hands again, the core is dark", not passed("execute if function last_ember:weepers/gen/probe_up") and score("#wpc", "le.alt") == 1)
+    chk("the Weepers raise their hands again, the core is dark", pose("up") and score("#wpc", "le.alt") == 1)
     chk("the bonfires are lit again", all(lit(n) for n in FADED), {n: sto(f"bonfires by.b{n}")[-80:] for n in FADED})
     chk("the biomes come back", score("#fade_chapter1", "le.bio") == 0)
     chk("the region flag is cleared, the gate is closed", score("#fade_r1", "le.alt") == 0 and score("#gate_west_pass", "le.gate") == 0)
@@ -163,7 +193,7 @@ def t_restart():
         except Exception: pass
     time.sleep(6); rc.run(f"tp Cam {CX + 6}.5 {Y} {CZ + 12}.5"); time.sleep(4)
     chk("after a restart: chapters 1, altar done, pose down, core burning", score("#chapters", "le.alt") == 1 and "done: 1b" in sto("altars a.weepers")
-        and not passed("execute if function last_ember:weepers/gen/probe_down") and score("#wpc", "le.alt") == 2)
+        and pose("down") and score("#wpc", "le.alt") == 2)
     chk("after a restart: the faded bonfires stay out", all("state: 0" in sto(f"bonfires by.b{n}") for n in FADED if n != 2))
 
 def t_zones():
@@ -198,5 +228,6 @@ def t_perf():
     chk("60 s after the event the tick is back (within 1 ms of before)", max(after60) <= max(idle) + 1.0, (idle, after60))
 
 T = {"peds": t_peds, "event": t_event, "fade": t_fade, "reset": t_reset, "restart": t_restart, "zones": t_zones, "perf": t_perf}
-for n in (sys.argv[1:] or ["peds", "event", "fade", "reset", "zones"]): T[n]()
-print(f"\n{ok} ok, {bad} failed")
+if __name__ == "__main__":                       # T-040: an import must not run the tests
+    for n in (sys.argv[1:] or ["peds", "event", "fade", "reset", "zones"]): T[n]()
+    print(f"\n{ok} ok, {bad} failed")

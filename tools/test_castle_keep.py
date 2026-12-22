@@ -300,7 +300,7 @@ def t_full():
         R("clear Cam"); tc.setc(1, 4, 0, "Cam"); R("gamemode survival Cam"); R("tp Cam 446.5 %d 72.5" % (L.P + 1)); fill_inv("Cam")
         R("setblock 448 %d 72 minecraft:cauldron" % (L.P + 1))
         R('summon minecraft:interaction 448.5 %d 72.5 {Tags:["le.pot","le.ktestpot"%s],width:1.0f,height:1.0f}' % (L.P + 1, ',"le.pot_old"' if old else ""))
-        tc.act("Cam", "!sneak_on"); time.sleep(0.6); R("tag Cam add le.clicker")
+        tc.act("Cam", "!sneak_on"); wait(lambda: passed("execute as Cam if predicate last_ember:sneaking"), 5, 0.1); R("tag Cam add le.clicker")
         R("execute as @e[type=minecraft:interaction,tag=le.ktestpot,limit=1] at @s run function last_ember:bonfire/cauldron_take"); R("tag Cam remove le.clicker")
         tc.act("Cam", "!sneak_off"); time.sleep(0.5)
         chk("the %s cauldron, the inventory full: at the feet" % ("old" if old else "healer's"), ground("Cam", "*[minecraft:custom_data~{le_cauldron:1b}]") == 1)
@@ -355,15 +355,15 @@ def put(p, key, side):
     """p puts the volume `key` into the empty cell of the shelf `side` (a real click; up to 3 tries)"""
     for _ in range(5):
         if not hold(p, key): return False
-        aim_shelf(p, side); tc.act(p, "!use"); time.sleep(0.7)
-        if in_shelf(side, key): return True
+        aim_shelf(p, side); tc.act(p, "!use")
+        if wait(lambda: in_shelf(side, key), 3, 0.1): return True          # T-040: a second click before the first one landed took the volume out again
     x, y, z = K["shelves"][side]["pos"]
     print("     put %s %s failed: hand %s | shelf %s" % (key, side, R(f"data get entity {p} SelectedItem.components.minecraft:custom_data")[-60:], R(f"data get block {x} {y} {z} Items")[-200:]))
     return False
 def take(p, side):
     for _ in range(5):
-        empty_hand(p); aim_shelf(p, side); tc.act(p, "!use"); time.sleep(0.7)
-        if not in_shelf(side): return True
+        empty_hand(p); aim_shelf(p, side); tc.act(p, "!use")
+        if wait(lambda: not in_shelf(side), 3, 0.1): time.sleep(0.2); return True
     return False
 def in_shelf(side, key=None):
     x, y, z = K["shelves"][side]["pos"]
@@ -467,12 +467,12 @@ def t_cap():
     R("effect give Cam minecraft:resistance infinite 255 true"); R("effect give Cam minecraft:invisibility infinite 0 true")
     R("tp Cam 452.5 %d 46.5" % (L.P + 1)); time.sleep(2)
     boxes = [b for _, b in K["zones"]["halls"]]
-    def halls(): return sum(count("@e[type=#last_ember:monsters,x=%d,y=%d,z=%d,dx=%d,dy=%d,dz=%d]" % (b[0], b[1], b[2], b[3] - b[0], b[4] - b[1], b[5] - b[2])) for b in boxes)
-    c0 = sc("#capped") or 0; mx = 0
+    def halls(more=""): return sum(count("@e[type=#last_ember:monsters%s,x=%d,y=%d,z=%d,dx=%d,dy=%d,dz=%d]" % (more, b[0], b[1], b[2], b[3] - b[0], b[4] - b[1], b[5] - b[2])) for b in boxes)
+    c0 = sc("#capped") or 0; mx = new = 0
     R("tick rate 100")
-    for _ in range(14): time.sleep(5); mx = max(mx, halls())
+    for _ in range(14): time.sleep(5); mx = max(mx, halls(",tag=le.cseen") + halls(",tag=!le.cseen,tag=le.keep")); new = max(new, halls(",tag=!le.cseen,tag=!le.keep"))   # T-040: the newest (up to 10 ticks old) are not counted by the cap yet
     R("tick rate 20")
-    print(f"     max in castle_halls {mx}, removed by the cap {(sc('#capped') or 0) - c0}")
+    print(f"     max in castle_halls {mx} (and up to {new} new ones the cap has not looked at yet), removed by the cap {(sc('#capped') or 0) - c0}")
     chk("never more than 20 monsters in castle_halls", mx <= 20, mx)
     R("time set noon"); R("difficulty normal"); R("effect clear Cam")
 
