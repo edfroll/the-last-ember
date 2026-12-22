@@ -38,6 +38,12 @@ def at_font(p, item="minecraft:glass_bottle"):
     q = AT[p]; tpp(p, *q); look(p, F["x"], F["y"] + 0.6, F["z"])
     if item: R(f"item replace entity {p} weapon.mainhand with {item}")
 def click(p): tc.act(p, "!use")
+def fclick(p):
+    """a click on the font that did reach the server (a click of the agent is lost now and then): the time of the last click of its box moved"""
+    q = lambda: R("data get entity @e[type=minecraft:interaction,tag=le.hfont,limit=1] interaction.timestamp"); t = q()
+    for _ in range(4):
+        look(p, F["x"], F["y"] + 0.6, F["z"]); time.sleep(0.4); click(p)
+        if wait(lambda: q() != t, 1.5): return
 def stage(race=1, cls=1, who=("Cam", "Cam2")):
     for p in who:
         tc.act(p, "!sneak_off"); tc.setc(race, cls, 0, p); R(f"gamemode survival {p}"); R(f"clear {p}"); heal(p)
@@ -74,16 +80,16 @@ def t_fill():
 
 def t_limit():
     print("[limit]"); stage()
-    at_font("Cam", "minecraft:glass_bottle 5"); out(); time.sleep(1); click("Cam"); time.sleep(4); n1 = vials("Cam"); click("Cam"); time.sleep(4)
+    at_font("Cam", "minecraft:glass_bottle 5"); out(); time.sleep(1); fclick("Cam"); time.sleep(4); n1 = vials("Cam"); fclick("Cam"); time.sleep(4)
     chk("a second one within 5 minutes: refused", n1 == 1 and vials("Cam") == 1, (n1, vials("Cam")))
     left = tc.score("Cam", "le.hlc") - tc.score("#gt", "le.e"); chk("the cooldown is 5 minutes (6000 ticks) from the vial", 5700 <= left <= 6000, left)
-    R("kick Cam"); time.sleep(3); relaunch("Cam"); join("Cam"); time.sleep(8); tc.act("Cam", "!sneak_off"); at_font("Cam", None); time.sleep(1.5); click("Cam"); time.sleep(4)
+    R("kick Cam"); time.sleep(3); relaunch("Cam"); join("Cam"); time.sleep(8); tc.act("Cam", "!sneak_off"); at_font("Cam", None); time.sleep(1.5); fclick("Cam"); time.sleep(4)
     chk("still refused after leaving the game", vials("Cam") == 1, vials("Cam"))
-    R("scoreboard players set Cam le.hlc 0"); at_font("Cam", None); time.sleep(0.6); click("Cam"); time.sleep(4); chk("after the cooldown: the second", vials("Cam") == 2, vials("Cam"))
-    R("scoreboard players set Cam le.hlc 0"); click("Cam"); time.sleep(4); chk("a third: refused", vials("Cam") == 2, vials("Cam"))
+    R("scoreboard players set Cam le.hlc 0"); at_font("Cam", None); time.sleep(0.6); fclick("Cam"); time.sleep(4); chk("after the cooldown: the second", vials("Cam") == 2, vials("Cam"))
+    R("scoreboard players set Cam le.hlc 0"); fclick("Cam"); time.sleep(4); chk("a third: refused", vials("Cam") == 2, vials("Cam"))
     # one of them in the ender chest: they count together
-    R(f"clear Cam {HOLY} 1"); R("loot replace entity Cam enderchest.5 loot last_ember:holy/vial"); time.sleep(0.4); click("Cam"); time.sleep(4)
-    chk("one in the bag, one in the ender chest: refused", vials("Cam") == 1, vials("Cam")); R("item replace entity Cam enderchest.5 with minecraft:air"); time.sleep(0.8); click("Cam"); time.sleep(4.5)
+    R(f"clear Cam {HOLY} 1"); R("loot replace entity Cam enderchest.5 loot last_ember:holy/vial"); time.sleep(0.4); fclick("Cam"); time.sleep(4)
+    chk("one in the bag, one in the ender chest: refused", vials("Cam") == 1, vials("Cam")); R("item replace entity Cam enderchest.5 with minecraft:air"); time.sleep(0.8); fclick("Cam"); time.sleep(4.5)
     chk("the one from the chest is gone: filled", vials("Cam") == 2, vials("Cam"))
 
 def give_vial(p): R(f"item replace entity {p} weapon.mainhand with minecraft:air"); R(f"loot replace entity {p} weapon.mainhand loot last_ember:holy/vial")
@@ -138,6 +144,7 @@ def t_bathe():
 
 # ---------------------------------------------------------------- clients, restart
 def relaunch(name):
+    who = "--username " + name; [os.kill(int(q), 9) for q in subprocess.run(["pgrep", "-f", "client.main.Main.*%s( |$)" % who], capture_output=True, text=True).stdout.split() if open(f"/proc/{q}/comm").read().startswith("java")]      # the kicked client still runs: two of a name eat the memory
     extra = "" if name == "Cam" else " --name Cam2 --dir server/client2 --mem 1500M --size 640x360"
     subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py{extra} > server/{'client' if name == 'Cam' else 'client2'}.out 2>&1", shell=True)
 def join(name):
