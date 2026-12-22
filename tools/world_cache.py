@@ -18,6 +18,8 @@ Branch `world-cache` = one orphan commit (overwritten on every push): manifest.j
                                                  chunk with a redone one) are redone too; snapshots go back latest first, steps
                                                  run in the order of r1_apply.sh.
   python3 tools/world_cache.py save gen|final    (rebuild.sh) pack the current world into server/cache/<name>.tar.gz + manifest
+  python3 tools/world_cache.py rekey             (T-043) an archive made with the old composition of the generation key (our biomes in it): put the
+                                                 new keys of `gen` and `final` into server/cache/manifest.json, after fetch
   python3 tools/world_cache.py push              upload server/cache/ to the branch: only worlds of origin/main (a commit in it, or one whose
                                                  world inputs equal main's); refuses to overwrite a newer cache; T-035b: refuses when the
                                                  generators of the places over this world (tools/build/places_gen.sh --check) give an output
@@ -39,11 +41,12 @@ OW = "dimensions/minecraft/overworld"
 WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/terrain.sh", "tools/blockwriter.sh", "tools/biomepaint.sh",
                 "tools/borders.sh", "tools/sculpt.sh", "tools/env.sh", "tools/gen_biomes.py", "tools/gen_bonfires.py", "tools/gen_gates.py",
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
-NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|valley_dp\.py|landmarks_dp(_only)?\.py|r2_(check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it)
+NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|valley_dp\.py|landmarks_dp(_only)?\.py|(bands|path_traps)_dp(_only)?\.py|r2_(check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it)
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather
 GEN_INPUTS = ("datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/", "tools/build/pregen.py")
+OUR_BIOMES = "datapack/data/last_ember/worldgen/biome/"
 
 
 def r2_keep():
@@ -63,17 +66,39 @@ def sha256(path):
     return h.hexdigest()
 
 
-def gen_key():
-    """hash of what the generated natural world depends on (working tree, so an uncommitted change counts)"""
+def gen_key(ref=None, legacy=False):
+    """hash of what the generated natural world depends on (working tree, so an uncommitted change counts; ref: the files of that commit).
+    T-043: without our biomes (last_ember/worldgen/biome/): no chunk is generated with them, they are painted afterwards (tools/biomepaint.sh);
+    legacy = the key of the archives made before that, with them (only for `rekey`)"""
+    def names(top):
+        if ref: return sh("git", "ls-tree", "-r", "--name-only", ref, "--", top.rstrip("/")).splitlines()
+        p = os.path.join(ROOT, top)
+        return [top] if os.path.isfile(p) else sorted(os.path.relpath(os.path.join(d, f), ROOT) for d, _, fs in os.walk(p) for f in fs)
+    def data(f):
+        if ref: return subprocess.run(["git", "show", "%s:%s" % (ref, f)], cwd=ROOT, capture_output=True, check=True).stdout
+        return open(os.path.join(ROOT, f), "rb").read()
     h = hashlib.sha1()
     h.update(open(os.path.join(SRV, "server.properties")).read().split("level-seed=")[1].split("\n")[0].encode())
     h.update(sha256(os.path.join(SRV, "server-26.3.jar")).encode())
-    h.update("".join(l for l in open(os.path.join(ROOT, "tools/build/rebuild.sh")) if "pregen.py" in l and not l.startswith("#")).encode())
+    h.update("".join(l for l in data("tools/build/rebuild.sh").decode().splitlines(keepends=True) if "pregen.py" in l and not l.startswith("#")).encode())
     for top in GEN_INPUTS:
-        p = os.path.join(ROOT, top)
-        files = [p] if os.path.isfile(p) else sorted(os.path.join(d, f) for d, _, fs in os.walk(p) for f in fs)
-        for f in files: h.update(os.path.relpath(f, ROOT).encode()); h.update(open(f, "rb").read())
+        for f in names(top):
+            if f.startswith(OUR_BIOMES) and not legacy: continue
+            h.update(f.encode()); h.update(data(f))
     return h.hexdigest()
+
+
+def rekey():
+    """T-043: the keys of a manifest made with the old composition of gen_key -> the new one, for `gen` and for `final`; only when the stored
+    key is really the old key of the commit the snapshot was made from. Harmless to repeat."""
+    m = load_manifest()
+    for name, field in (("gen", "key"), ("final", "gen_key")):
+        if name not in m: continue
+        c = m[name]["commit"]; new = gen_key(c)
+        if m[name].get(field) == new: print("%s: the key is already the new one (%s)" % (name, new[:10])); continue
+        if m[name].get(field) != gen_key(c, legacy=True): sys.exit("%s: the stored key %s is neither the old nor the new key of %s" % (name, m[name].get(field), c[:10]))
+        print("%s: %s -> %s" % (name, m[name][field][:10], new[:10])); m[name][field] = new
+    json.dump(m, open(manifest_path(), "w"), indent=1)
 
 
 # ---------------------------------------------------------------- chunk snapshots (anvil files: 4 KiB sectors, header of 1024 offsets)
@@ -517,6 +542,7 @@ def main():
     elif cmd == "unsnap": print("unsnap: %d chunks" % snap_restore(a[1], a[2]))
     elif cmd == "sections": print({k: len(v) for k, v in apply_sections().items()})
     elif cmd == "key": print(gen_key())
+    elif cmd == "rekey": rekey()
     else: print(__doc__); sys.exit(1)
 
 
