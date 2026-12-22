@@ -123,7 +123,8 @@ def t_womb():
     p1 = pos("@e[tag=le.lab_womb,limit=1]"); tr = R("execute if entity @e[type=minecraft:area_effect_cloud,tag=le.lab_trail]")
     chk("it crawls at the prey in surges, not vanilla hops (shapes seen: %s, z %.1f -> %.1f)" % (sorted(x for x in sq if x is not None), p0[2], p1[2]), 5 in sq and p1[2] < p0[2] - 3, sq)
     chk("it leaves a stinking trail (%s)" % tr, "passed" in tr)
-    pw = pos("@e[tag=le.lab_womb,limit=1]"); R(f"tp Cam2 {pw[0]:.2f} 200 {pw[2] - 3.5:.2f} 0 0")
+    # T-040: it crawls 20 blocks now, to the edge of the field (z 770): the prey stands on the side of the middle, not over the edge
+    pw = pos("@e[tag=le.lab_womb,limit=1]"); R(f"tp Cam2 {pw[0]:.2f} 200 {pw[2] + (3.5 if pw[2] < 785 else -3.5):.2f} 0 0")
     for i in range(30):
         time.sleep(0.1)
         if score("@e[tag=le.lab_womb,limit=1]", "le.lan") == 1: break
@@ -131,9 +132,9 @@ def t_womb():
     time.sleep(2.0); look("le.lab_womb", 4, 1.0, 50); shot("womb_attack"); shot("womb_attack", "Cam2")
     chk("its touch muddles: the Murk wound (nausea, le.wmu)", (score("Cam2", "le.wmu") or 0) > 0, score("Cam2", "le.wmu"))
     look("le.lab_womb", 20, 2, 20); shot("womb_far20")
-    kill("le.lab_womb"); look("le.lab_womb", 5, 2.0, 40); shot("womb_death1"); time.sleep(0.8); shot("womb_death2"); time.sleep(2.0)
-    n = R("execute if entity @e[tag=le.lw_small]")
-    chk("the big one spread into a puddle and threw out two small wombs", "2" in n or "Test passed, count: 2" in n, n)
+    at = pos("@e[tag=le.lab_womb,limit=1]"); kill("le.lab_womb"); look("le.lab_womb", 5, 2.0, 40); shot("womb_death1"); time.sleep(0.8); shot("womb_death2"); time.sleep(2.0)
+    n = R("execute if entity @e[tag=le.lw_small]") + " at %s, died at %s" % (re.findall(r"Pos|\[[-0-9.d, ]+\]", R("execute as @e[tag=le.lw_small] run data get entity @s Pos")), at)
+    chk("the big one spread into a puddle and threw out two small wombs", re.search(r"[Cc]ount: 2", n) is not None, n)
     R("kill @e[tag=le.lw_small]")
 
 def t_leshy():
