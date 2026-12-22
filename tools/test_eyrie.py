@@ -182,7 +182,7 @@ def t_ore():
     print("[ore] (the saved world)"); R("save-all flush"); time.sleep(1.5); o = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/eyrie_check.py")], capture_output=True, text=True).stdout
     for l in o.splitlines():
         if "ore" in l or "live" in l or "infested" in l: chk(l[5:], l.startswith("ok"))
-    o = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/r2_scan.py")], capture_output=True, text=True); chk("no ore outside the mine in the whole region", "ore: 0" in o.stdout, o.stdout[-400:])
+    o = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/r2_scan.py")], capture_output=True, text=True); chk("no ore outside the mine in the whole region", "ore: 0 outside" in o.stdout, o.stdout[-400:])
 
 F = "@e[type=minecraft:silverfish]"; MID = [-961.5, 73, -405.5]
 def t_silverfish():

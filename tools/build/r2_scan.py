@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """T-041: the saved world block by block over the frame of Р2 (x -1600..-700, z -672..751), 4 processes:
-  ore      ore blocks in every chunk of the area: 0 (gen_no_ore); reads the palettes, 26.x layout
+  ore      ore blocks in every chunk of the area outside the mine of T-044 (its own list in server/build/r2/eyrie.json): 0 (gen_no_ore)
   flow     flowing water (level 1..15) within 12 blocks of the trails, pads and the door, from 6 below the ground of the trail up: 0
            (run it after the server has ticked there: r2_walk.sh)
 Usage: python3 tools/build/r2_scan.py [world_dir]      exit 1 when any"""
@@ -9,6 +9,7 @@ from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import fens_scan as FS
 ROOT = FS.ROOT; ORE = re.compile(r"_ore$|raw_(iron|copper|gold)_block|ancient_debris"); BOX = (-1600, -672, -700, 751)
 M = json.load(open(os.path.join(ROOT, "server/build/r2/r2.json"))); NEAR = {}
+EY = os.path.join(ROOT, "server/build/r2/eyrie.json"); MINE = {(o[0], o[1], o[2]) for o in json.load(open(EY))["ore"]} if os.path.exists(EY) else set()
 def mark(x, z, y):
     for cx in range((int(x) - 12) >> 4, ((int(x) + 12) >> 4) + 1):
         for cz in range((int(z) - 12) >> 4, ((int(z) + 12) >> 4) + 1): NEAR.setdefault((cx, cz), []).append((x, y, z))
@@ -32,10 +33,13 @@ def region(path):
         n += 1; pts = NEAR.get((cx, cz))
         for s in c.get("sections", []):
             bs = s.get("block_states") or {}; pal = bs.get("palette", [])
-            for p in pal:
+            Y = s.get("Y", 0) * 16; hot = {}
+            for i, p in enumerate(pal):
                 nm = p if isinstance(p, str) else (p.get("id") or p.get("Name") or p.get("") or "")
-                if ORE.search(nm): ore[nm] += 1
-            Y = s.get("Y", 0) * 16
+                if ORE.search(nm): hot[i] = nm
+            if hot:
+                for k, i in enumerate(idx(bs, len(pal))):
+                    if i in hot: ore["mine" if (cx * 16 + k % 16, Y + k // 256, cz * 16 + (k // 16) % 16) in MINE else hot[i]] += 1
             if not pts or not any(p[1] - 6 - 16 < Y < p[1] + 20 for p in pts): continue
             fl = {i for i, p in enumerate(pal) if isinstance(p, dict) and (p.get("id") or p.get("Name")) == "minecraft:water" and str((p.get("properties") or p.get("Properties") or {}).get("level", "0")) != "0"}
             if not fl: continue
@@ -50,4 +54,5 @@ if __name__ == "__main__":
     ps = [p for p in ps if os.path.exists(p)]; n = 0; ore = collections.Counter(); flow = []
     with Pool(4) as po:
         for a, b, c in po.imap_unordered(region, ps): n += a; ore += b; flow += c
-    print(f"{n} chunks: sections with ore {sum(ore.values())} {dict(ore)}; flowing water near trails, pads, the door: {len(flow)} {flow[:8]}"); sys.exit(1 if ore or flow else 0)
+    mine = ore.pop("mine", 0); ore = +ore
+    print(f"{n} chunks: ore: {sum(ore.values())} outside the mine {dict(ore)}, {mine} in it; flowing water near trails, pads, the door: {len(flow)} {flow[:8]}"); sys.exit(1 if ore or flow else 0)
