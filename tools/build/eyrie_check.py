@@ -41,6 +41,15 @@ b = M["bridge"]; X = b["x"]; air = lambda x, y, z: WC.kind(get(x, y, z)) == "air
 st = [(x, y, z) for z in range(b["z1"] + 1, b["z2"]) for x in range(X - 5, X + 6) for y in range(P.gh(x, z) + 2, P.TOP + 1) if x != X and not air(x, y, z)]
 rep(not st, "under the bridge, 5 to each side, nothing sticks out (%d blocks %s)" % (len(st), st[:4]))
 rep(all(not air(X, P.TOP, z) and air(X, P.F, z) and air(X, P.F + 1, z) for z in range(b["z1"], b["z2"] + 1)) and "slab" in get(X, P.TOP, b["mid"]), "the bridge: %d cells, 1 wide, a slab in the middle" % (b["z2"] - b["z1"] + 1))
+# ---- the view from the top of the tower (the eye of a standing player at the south parapet, through the bars)
+def sees(e, t):
+    n = int(math.dist(e, t) * 20)
+    for i in range(1, n):
+        g = get(*(math.floor(e[k] + (t[k] - e[k]) * i / n) for k in range(3))) or P.AIR
+        if g != P.AIR and "bars" not in g: return False
+    return True
+tb = M["tower"]["box"]; seen = max(sum(sees((x + .5, P.DECK + 1.62, tb[5] - .35), (X + .5, P.F + .3, z + .5)) for z in range(b["z1"], b["z2"] + 1)) for x in range(tb[0] + 1, tb[3], 2))
+rep(seen >= 10, "from the top of the tower %d of the %d cells of the bridge are seen" % (seen, b["z2"] - b["z1"] + 1))
 # ---- the ore and the live stone
 box = P.BOXES["eyrie_mine"]; cnt = Counter(); shut = []; inf = Counter(); D6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)); zmax = -999
 for x in range(box[0], box[2] + 1):

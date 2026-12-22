@@ -11,13 +11,13 @@ os.makedirs(OUT, exist_ok=True); R = rc.run; CL = os.path.join(ROOT, "server/cli
 BW = M["grotto"]["bowl"]; MB = M["mine"]
 S = [   # name, eye, target, time, stage
     ("eyrie_day", (-1004, 143, -434), (-1012, 146, -484), 5000, None), ("eyrie_night", (-1004, 143, -434), (-1012, 146, -484), 16500, None),
-    ("bridge_gust", (-1009.5, 143, -443), (-1009.5, 140, -470), 5000, "gust"), ("bridge_down", (-1009.2, 142.7, -454), (-1007, 86, -457), 5500, None), ("bridge_side", (-985, 138, -430), (-1010, 138, -458), 5000, None),
-    ("yard", (-1008, 143.5, -470), (-1020, 143, -484), 5000, None), ("yard_top", (-998, 156, -468), (-1014, 141, -482), 5000, None),
-    ("falconer", (-1022.4, 142.7, -484.6), (-1025.5, 142.2, -484.9), 5000, None), ("perch", (-1009, 143.5, -489), (-1005.5, 141, -494.5), 5000, None), ("perch_in", (-1005.5, 142.7, -491), (-1005.5, 141, -497), 5000, None),
-    ("tower_top", (-1021, 166, -484), (-1025, 164, -488), 5000, None), ("tower_view", (-1022.5, 165.8, -485.5), (-1009, 141, -445), 5000, None),
+    ("bridge_gust", (-1009.5, 143, -443), (-1009.5, 140, -470), 5000, "gust"), ("bridge_down", (-1009.2, 142.7, -454), (-1007, 86, -457), 5500, None), ("bridge_side", (-1000, 136, -446), (-1010, 138, -459), 5000, None),
+    ("yard", (-1000, 143.5, -473), (-1020, 143, -484), 5000, None), ("yard_top", (-998, 156, -468), (-1014, 141, -482), 5000, None),
+    ("falconer", (-1022.4, 142.7, -484.6), (-1025.5, 142.2, -484.9), 5000, None), ("perch", (-998, 146, -501), (-1006, 141, -493), 5000, None), ("perch_in", (-1005.5, 142.7, -491), (-1005.5, 141, -497), 5000, None),
+    ("tower_top", (-1021, 166, -484), (-1025, 164, -488), 5000, None), ("tower_view", (-1020.5, 165.62, -482.4), (-1009.5, 141, -450), 5000, None), ("tower_east", (-1020.9, 165.62, -484.5), (-930, 185, -430), 5000, None),
     ("grotto_empty", (-1006, 101.4, -481.5), (-995, 101, -481.5), 5000, "bowl0"), ("grotto_full", (-1003.2, 101.2, -482.6), (-1000.4, 100, -481.5), 5000, "bowl3"), ("grotto_mouth", (-975, 104, -478), (-1002, 102, -482), 5000, None), ("phantoms", (-1007.5, 101.6, -482.5), (-995, 103, -481.5), 5000, "ph"),
-    ("old_stair", (-1010, 118, -462), (-1008, 116, -437), 5000, None), ("chasm_floor", (-1000, 88, -450), (-997, 87, -439), 5000, None), ("hut", (-1015, 143, -433), (-1023, 142.5, -427), 5000, None),
-    ("portal", (-934, 76, -349), (-938, 75, -361), 5000, None), ("copper", (-964.5, 74.6, -382.5), (-980, 74, -382.5), 5000, None), ("warning", (-961.5, 74.6, -379), (-961.5, 74, -388), 5000, None), ("infested", (-961.5, 74.6, -399), (-961.5, 74, -412), 5000, None), ("face", (-956.8, 75.2, -411.2), (-944, 74, -420), 5000, None), ("grate", (-994, 88, -434), (-994, 87.5, -440), 5000, None)]
+    ("old_stair", (-1010, 118, -462), (-1008, 116, -437), 5000, None), ("chasm_floor", (-1000, 91, -452), (-997, 87, -439), 5000, None), ("hut", (-1015, 143, -433), (-1023, 142.5, -427), 5000, None),
+    ("portal", (-934, 76, -349), (-938, 75, -361), 5000, None), ("copper", (-964.5, 74.6, -382.5), (-980, 74, -382.5), 5000, None), ("warning", (-961.5, 74.6, -379), (-961.5, 74, -388), 5000, None), ("infested", (-961.5, 74.6, -399), (-961.5, 74, -412), 5000, None), ("infested_bright", (-961.5, 74.6, -399), (-961.5, 74, -412), 5000, "nv"), ("face", (-956.8, 75.2, -411.2), (-944, 74, -420), 5000, None), ("face_bright", (-956.8, 75.2, -411.2), (-944, 74, -420), 5000, "nv"), ("warning_near", (-961.5, 74.62, -382), (-961.5, 74.4, -387), 5000, None), ("grate", (-994, 88, -434), (-994, 87.5, -440), 5000, None)]
 def shoot(n, c, t):
     dx, dy, dz = (t[i] - c[i] for i in range(3)); y, p = round(math.degrees(math.atan2(-dx, dz)), 1), round(-math.degrees(math.atan2(dy, math.hypot(dx, dz))), 1)
     R("gamemode spectator Cam"); R("tp Cam %s %s %s %s %s" % (c[0], c[1] - 1.62, c[2], y, p)); time.sleep(9)
@@ -42,7 +42,9 @@ def main():
             time.sleep(1.0)
         if st == "ph":
             R("tp Cam2 -1002.5 100 -481.5"); time.sleep(2); R("scoreboard players set #dr le.ey 1"); R("scoreboard players set #dt le.ey 19"); time.sleep(3.2)
+        if st == "nv": R("effect give Cam minecraft:night_vision 60 0 true"); time.sleep(1.5)      # for the report only: these places are dark
         snap(n)
+        if st == "nv": R("effect clear Cam minecraft:night_vision")
         if st == "gust": R("tp Cam2 -1009.5 141 -435")
         if st in ("ph", "bowl3"): R("function last_ember:eyrie/reset"); R("tp Cam2 -1009.5 141 -435"); R("kill @e[type=minecraft:phantom,tag=le.eyph]")
     R("gamerule locator_bar true"); R("time set noon")

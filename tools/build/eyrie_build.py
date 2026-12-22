@@ -115,6 +115,7 @@ def tower(b, meta):
     b.set(x1 + 3, f + 10, z1 + 2, "minecraft:gray_wool"); b.set(x1 + 4, f + 10, z1 + 2, "minecraft:white_wool"); b.set(x1 + 5, f + 10, z1 + 2, lantern())
     b.set(x1 + 4, f + 21, z1 + 4, lantern(True)); b.set(x1 + 1 + 2, f + 21, z1 + 3, "minecraft:iron_chain[axis=y]")
     b.set(x1 + 1, P.DECK, z1 + 1, lantern())
+    for x in range(x1 + 1, x2, 2): b.set(x, P.DECK, z2, "minecraft:iron_bars")      # the gaps of the south parapet: over a solid block one doesn't see the bridge from up here
     meta["tower"] = {"box": [x1, F, z1, x2, P.DECK + 1, z2], "top": [x1 + 5.5, P.DECK, z1 + 4.5], "door": [x2 + 1.5, F, dz + 0.5], "way": way}
     meta["seat"] = {"x": sx + 0.5, "y": sy, "z": sz + 0.5, "yaw": -90.0}; meta["pole"] = [px + 0.5, py, pz + 0.5]; meta["customer"] = [sx + 2.6, F, sz + 0.5]; meta["block"] = [sx, sy, sz]
 
