@@ -222,10 +222,23 @@ def t_call():
     rc.run("function last_ember:altar/set_chapters {n:0}")
 def t_simul():
     print("[two players at once]"); stage(); classes(); carrier()
-    hand_key("Cam", "test_a"); hand_key("Cam2", "test_b"); time.sleep(0.3)
-    tc.face("Cam", 696.5, AY, 703.5, 696.5, AY + 0.7, 700.5); tc.face("Cam2", 704.5, AY, 703.5, 704.5, AY + 0.7, 700.5); time.sleep(0.4)
-    a = threading.Thread(target=lambda: tc.act("Cam", "!use")); b = threading.Thread(target=lambda: tc.act("Cam2", "!use")); a.start(); b.start(); a.join(); b.join(); time.sleep(1.0)
-    chk("two players click different pedestals in the same moment: both keys stand", filled() == 2 and hand_empty("Cam") and hand_empty("Cam2"), (filled(), hand_empty("Cam"), hand_empty("Cam2")))
+    AT = {"Cam": ("test_a", 696), "Cam2": ("test_b", 704)}
+    for p, (kid, x) in AT.items(): hand_key(p, kid); tc.face(p, x + 0.5, AY, 703.5, x + 0.5, AY + 0.7, 700.5)
+    time.sleep(0.6); st = lambda: (filled(), hand_empty("Cam"), hand_empty("Cam2"))
+    # T-040: the clicks of two players in one tick, without the clients: the interactions remember who clicked, one command gives both rewards
+    U = {p: re.search(r"\[I;[^\]]*\]", rc.run(f"data get entity {p} UUID")).group(0) for p in AT}; rounds = []
+    def both():
+        for p, (kid, x) in AT.items(): rc.run(f"data modify entity @e[type=interaction,tag=le.ped,x={x},y={AY-1},z=700,dx=0,dy=3,dz=0,limit=1] interaction set value {{player:{U[p]},timestamp:1L}}")
+        rc.run("advancement grant @a[distance=0..] only last_ember:altar/click"); time.sleep(0.15); return st()
+    for _ in range(10): rounds += [both(), both()]
+    chk("both clicks in one tick, 10 times: two keys stand, then both are back in the hands", rounds == [(2, True, True), (0, False, False)] * 10, rounds)
+    n = 0                                # the real clicks; a slow client loses a click now and then: again, only who still holds the key
+    while n < 4 and st() != (2, True, True):
+        n += 1; th = [threading.Thread(target=tc.act, args=(p, "!use")) for p in AT if not hand_empty(p)]
+        for t in th: t.start()
+        for t in th: t.join()
+        time.sleep(1.0); print("     real clicks, try %d: %s" % (n, st()))
+    chk("two players click different pedestals in the same moment: both keys stand", st() == (2, True, True), st())
 if __name__ == "__main__":
     want = sys.argv[1:] or ["pedestals", "simul", "event", "keys", "light", "warm", "call"]
     for w in want: globals()["t_" + w]()
