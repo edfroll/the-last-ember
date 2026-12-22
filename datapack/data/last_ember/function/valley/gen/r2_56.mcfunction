@@ -4,33 +4,33 @@ kill @e[type=minecraft:block_display,tag=le.rk2_1,limit=1]
 kill @e[type=minecraft:block_display,tag=le.rk2_2,limit=1]
 kill @e[type=minecraft:block_display,tag=le.rk2_3,limit=1]
 kill @e[type=minecraft:block_display,tag=le.rk2_4,limit=1]
-tp @e[type=minecraft:block_display,tag=le.rk2_5,limit=1] -750.756 113.025 -82.856
+tp @e[type=minecraft:block_display,tag=le.rk2_5,limit=1] -751.249 109.81 -84.31
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_5,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,-0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.5250f,0.5250f,-0.5250f],scale:[1.05f,1.05f,1.05f]}}
-execute positioned -750.756 112.525 -82.856 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_6,limit=1] -749.863 113.099 -82.856
+execute positioned -751.249 109.31 -84.31 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_6,limit=1] -749.994 108.884 -84.31
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_6,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,-0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.6000f,0.6000f,-0.6000f],scale:[1.20f,1.20f,1.20f]}}
-execute positioned -749.863 112.599 -82.856 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_7,limit=1] -748.122 112.114 -82.856
+execute positioned -749.994 108.384 -84.31 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_7,limit=1] -748.497 108.399 -84.31
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_7,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,-0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.6150f,0.6150f,-0.6150f],scale:[1.23f,1.23f,1.23f]}}
-execute positioned -748.122 111.614 -82.856 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_8,limit=1] -746.481 112.891 -82.856
+execute positioned -748.497 107.899 -84.31 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_8,limit=1] -747.028 108.427 -84.31
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_8,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,-0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.6400f,0.6400f,-0.6400f],scale:[1.28f,1.28f,1.28f]}}
-execute positioned -746.481 112.391 -82.856 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_9,limit=1] -745.084 113.478 -82.856
+execute positioned -747.028 107.927 -84.31 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_9,limit=1] -745.629 107.763 -84.31
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_9,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,-0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.4800f,0.4800f,-0.4800f],scale:[0.96f,0.96f,0.96f]}}
-execute positioned -745.084 112.978 -82.856 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_10,limit=1] -750.798 119.252 -94.038
+execute positioned -745.629 107.263 -84.31 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_10,limit=1] -750.799 117.502 -93.95
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_10,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.5000f,-0.5000f,0.5000f],scale:[1.00f,1.00f,1.00f]}}
-execute positioned -750.798 118.752 -94.038 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_11,limit=1] -749.622 116.632 -94.038
+execute positioned -750.799 117.002 -93.95 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_11,limit=1] -749.463 116.632 -93.95
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_11,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.6300f,-0.6300f,0.6300f],scale:[1.26f,1.26f,1.26f]}}
-execute positioned -749.622 116.132 -94.038 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_12,limit=1] -748.17 115.413 -94.038
+execute positioned -749.463 116.132 -93.95 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_12,limit=1] -748.049 115.413 -93.95
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_12,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.4150f,-0.4150f,0.4150f],scale:[0.83f,0.83f,0.83f]}}
-execute positioned -748.17 114.913 -94.038 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_13,limit=1] -746.894 115.645 -94.038
+execute positioned -748.049 114.913 -93.95 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_13,limit=1] -746.684 115.645 -93.95
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_13,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.6450f,-0.6450f,0.6450f],scale:[1.29f,1.29f,1.29f]}}
-execute positioned -746.894 115.145 -94.038 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
-tp @e[type=minecraft:block_display,tag=le.rk2_14,limit=1] -744.931 110.175 -94.038
+execute positioned -746.684 115.145 -93.95 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+tp @e[type=minecraft:block_display,tag=le.rk2_14,limit=1] -745.123 109.425 -93.95
 data merge entity @e[type=minecraft:block_display,tag=le.rk2_14,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{left_rotation:[-0.7071f,0.0000f,-0.0000f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[-0.4250f,-0.4250f,0.4250f],scale:[0.85f,0.85f,0.85f]}}
-execute positioned -744.931 109.675 -94.038 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit
+execute positioned -745.123 108.925 -93.95 as @a[gamemode=!creative,gamemode=!spectator,distance=..1.2] unless entity @s[x=-747,y=107,z=-86,dx=1,dy=2,dz=1] unless entity @s[x=-752,y=108,z=-87,dx=1,dy=3,dz=1] at @s run function last_ember:valley/rock_hit

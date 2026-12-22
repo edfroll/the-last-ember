@@ -74,7 +74,11 @@ def t_sheep():
 
 def by_keeper(p, k=0): tpp(p, KP["x"] - 2.2, KP["y"], KP["z"] + k); look(p, KP["x"], KP["y"] + 0.9, KP["z"])
 def talk(p):
-    R(f"scoreboard players set {p} le.kwin 0"); click(p); wait(lambda: sc(p, "le.kwin") != 0, 7); v = sc(p, "le.kwin"); tc.act(p, "!sneak_off"); return v
+    R(f"scoreboard players set {p} le.kwin 0")
+    for i in range(3):                       # a click of the agent is lost now and then (it never reaches the server: `interaction.timestamp` of the box stays)
+        tc.act(p, "!sneak_off"); time.sleep(0.4); click(p)
+        if wait(lambda: sc(p, "le.kwin") != 0, 3): break
+    v = sc(p, "le.kwin"); tc.act(p, "!sneak_off"); return v
 def trig(p, k): R(f"scoreboard players set {p} le.kwin 0"); R(f"scoreboard players set {p} le.ktrig {k}"); time.sleep(0.6); v = sc(p, "le.kwin"); tc.act(p, "!sneak_off"); return v
 def t_keeper():
     print("[keeper]"); stage(1, 1, ("Cam",)); stage(5, 1, ("Cam2",)); reset(); by_keeper("Cam"); by_keeper("Cam2", -0.9); time.sleep(3)

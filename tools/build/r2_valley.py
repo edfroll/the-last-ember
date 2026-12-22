@@ -164,7 +164,7 @@ def outpost(b, S, meta):
         for z in range(-76, -71):
             if x <= -771 or z >= -73:
                 if hsh(x, 5, z) < 0.92: b.set(x, 122, z, WALL)
-            elif hsh(x, 6, z) < 0.5: b.set(x, FL, z, slab("cobblestone_slab"))
+            elif z > -76 and hsh(x, 6, z) < 0.5: b.set(x, FL, z, slab("cobblestone_slab"))
     for y in (123, 124, 125): b.set(-771, y, -74, AIR); b.set(-770, y, -72, AIR)
     b.set(-768, FL, -72, "minecraft:cobblestone"); b.set(-768, FL + 1, -72, slab("cobblestone_slab")); b.set(-769, FL, -72, "minecraft:mossy_cobblestone"); b.set(-768, FL, -73, "minecraft:cobblestone")
     for x, y, z in ((-771, FL, -76), (-771, FL, -75), (-772, FL, -76), (-772, FL, -75)): b.set(x, y, z, "minecraft:hay_block[axis=x]" if x == -772 else "minecraft:brown_carpet")
@@ -281,15 +281,15 @@ def rockfall(b, S, st, meta):
     hw = max(abs((c[0] + 0.5 - cx) * u[0] + (c[1] + 0.5 - cz) * u[1]) for c in cells)
     for w in range(3):
         for i in range(5):
-            j = hsh(i, w, k, 9); a = lo + (hi - lo) * (i + 0.15 + 0.7 * j) / 5; size = 0.8 + 0.6 * hsh(i, w, k, 10); r = size / 2
-            sx, sz = cx + 0.0 + along[0] * a, cz + along[1] * a; y = None; vy = 0; pts = []
-            for t in range(25):                    # down the slope, over the edge of the wall, across the road (it bounces there), away
-                d = float(np.interp(t, [0, 8, 18, 24], [12.5, hw + 0.4, -hw, -hw - 5.5])); x, z = sx + u[0] * d, sz + u[1] * d
-                g = max(top(x + ox, z + oz) for ox in (-0.25, 0.25) for oz in (-0.25, 0.25)) + r
-                if y is None: y = g
-                else:
-                    vy -= 0.25; y += vy
-                    if y <= g: y = g; vy = 0.45 if vy < -0.7 else 0
+            j = (0.17, 0.5, 0.83)[(w + k) % 3] + 0.2 * (hsh(i, w, k, 9) - 0.5); a = lo + (hi - lo) * (i + j) / 5; size = 0.8 + 0.6 * hsh(i, w, k, 10); r = size / 2
+            sx, sz = cx + along[0] * a, cz + along[1] * a; pts = []; y = vy = 0; edge = None
+            for t in range(25):                    # 7 ticks down the slope, 4 off the edge of the wall, 10 across the road (low hops: every cell of it), away
+                d = float(np.interp(t, [0, 7, 11, 21, 24], [12.5, hw + 0.9, hw - 0.3, -hw, -hw - 3.2])); x, z = sx + u[0] * d, sz + u[1] * d
+                g = max(top(x + ox, z + oz) for ox in (-0.25, 0.25) for oz in (-0.25, 0.25)) + r; rd = min(road, key=lambda c: (c[0] + 0.5 - x) ** 2 + (c[1] + 0.5 - z) ** 2)
+                if t <= 7: y = edge = g
+                elif t <= 11: y = edge + (road[rd] + r - edge) * ((t - 7) / 4) ** 2
+                elif t <= 21: y = road[rd] + r + 0.3 * abs(math.sin((t - 11) * math.pi / 5)); vy = 0
+                else: vy -= 0.35; y = max(y + vy, g)
                 pts.append([round(x, 3), round(y, 3), round(z, 3)])
             ax = (-u[1], u[0]) if False else (-along[0], -along[1]) if (u[0] * along[1] - u[1] * along[0]) > 0 else along
             bould.append({"id": w * 5 + i, "wave": w, "size": round(size, 2), "block": ["stone", "andesite"][(i + w) % 2], "axis": [round(ax[0], 4), round(ax[1], 4)], "pts": pts})
