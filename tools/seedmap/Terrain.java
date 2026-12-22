@@ -219,6 +219,9 @@ public class Terrain {
             case 10: return depth == 0 ? pick(x, y, z, 29, 4, "stone", 3, "andesite", 2, "tuff", 1, "cobblestone") : null;  // bare rock top
             case 11: return castleTop(x, y, z, depth, H);  // T-028 castle rock top: rock with patches of moss and grass
             case 12: return depth == 0 ? pick(x, y, z, 34, 4, "gravel", 3, "mud", 2, "clay", 1, "dirt") : depth < 3 ? pick(x, y, z, 35, 2, "dirt", 1, "clay") : null;  // T-028 lake bed
+            case 13: { double q = vnoise(x / 9.0, z / 9.0, 41) * 0.7 + vnoise(x / 3.0, z / 3.0, 42) * 0.3;   // T-041 sea bed: patches of gravel, sand, clay and bare stone
+                String t = q < 0.42 ? "gravel" : q < 0.62 ? "sand" : q < 0.70 ? "clay" : q < 0.8 ? "gravel" : "stone";
+                return depth == 0 ? T(t) : depth < 3 ? T(t.equals("sand") ? "sandstone" : t) : null; }
             default: return null;
         }
     }
