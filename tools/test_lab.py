@@ -157,8 +157,9 @@ def t_leshy():
 def t_fish():
     print("[5 giant scolopendra: a body that follows the head, burrows]"); field(); prey(800.5, 783.5); cam(806.5, 202.5, 793.5, 40, 12); station("fish"); time.sleep(1)
     chk("dormant under the ground", ls("le.lab_fish") == 0 and pos("@e[tag=le.lab_fish,limit=1]")[1] < 199)
-    wake(); time.sleep(0.6); shot("fish_cracks"); time.sleep(0.5)
-    lev = "levitation" in R("data get entity Cam2 active_effects")
+    R("scoreboard players reset Cam2 le.wqk"); wake(); time.sleep(0.5); shot("fish_cracks"); R("tp Cam2 800.5 200 797.5 0 0"); lev = False   # within 4 of the place it bursts out of
+    for _ in range(12):
+        lev = lev or "levitation" in R("data get entity Cam2 active_effects"); time.sleep(0.05)
     time.sleep(0.4); shot("fish_emerge"); time.sleep(0.5)
     chk("it burst out of the ground and is alive", ls("le.lab_fish") == 2)
     chk("the quake threw the near player up (levitation for 4 ticks, le.wqk)", lev or (score("Cam2", "le.wqk") is not None), (lev, score("Cam2", "le.wqk")))

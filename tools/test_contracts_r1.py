@@ -390,6 +390,13 @@ def t_womb_land():
     print("[womb: water strong, bank weak, half: two small]"); stage(); fl(MBOX)
     if S("r1_womb", "m") != 1: t_womb_bait()
     wait(lambda: sc(ME("r1_womb"), "le.ls") == 2, 6)
+    # T-040: the push was a marker at the origin of the world: with nobody at the Refuge it did not exist and the womb stood still
+    p0 = pos(ME("r1_womb")); far = 0.0
+    for _ in range(24):
+        time.sleep(0.4); p = pos(ME("r1_womb"))
+        if p and p0: far = max(far, dist(p, p0))
+        if far > 2: break
+    chk(f"it heaves itself at its prey with nobody at the Refuge ({far:.1f} blocks off its place; the origin of the world {'loaded' if 'passed' in R('execute if loaded 0 0 0') else 'not loaded'})", far > 1.0, far)
     x1, z1, x2, z2 = MB["pool"]; W = MB["W"]
     pin = Pin("r1_womb", (x1 + x2) / 2 + 0.5, W - 2, (z1 + z2) / 2 + 0.5); time.sleep(1.5)
     chk("in the water: no dry tag", not has("@e[tag=le.ct_r1_womb,tag=le.cdry]")); pin.stop()
