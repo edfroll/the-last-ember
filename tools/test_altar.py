@@ -70,7 +70,10 @@ def t_event():
     # Cam2 puts all three keys (he is not the carrier); the carrier is far away
     G0 = {k: keygen(k) for k in PEDS}; rc.run(f"tp Cam {AX}.5 {AY} {AZ+40}.5"); time.sleep(0.6)
     for kid in PEDS:
-        hand_key("Cam2", kid); time.sleep(0.2); px, pz = PEDS[kid]; tc.face("Cam2", px + 0.5, AY, pz + 3.5, px + 0.5, AY + 0.7, pz + 0.5); time.sleep(0.35); tc.act("Cam2", "!use"); time.sleep(0.5)
+        hand_key("Cam2", kid); time.sleep(0.2); px, pz = PEDS[kid]; n0 = filled() or 0
+        for _ in range(4):       # T-040: a slow client loses a click now and then: again while the key is still in the hand
+            tc.face("Cam2", px + 0.5, AY, pz + 3.5, px + 0.5, AY + 0.7, pz + 0.5); time.sleep(0.35); tc.act("Cam2", "!use"); time.sleep(0.6)
+            if (filled() or 0) > n0 or not hand("Cam2", kid): break
     time.sleep(2.0)
     chk("all pedestals filled, the carrier is 40 blocks away: no event", filled() == 3 and "ev: -1" in sto("altars a.test_altar") and score("#chapters", "le.alt") == 0, (filled(), sto("altars a.test_altar")))
     chk("pedestals are not taken by accident: keys are on the altar (state placed)", all("st: 1" in sto(f"keys k.{k}") for k in PEDS))
