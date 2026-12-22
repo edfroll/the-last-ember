@@ -133,6 +133,7 @@ def plants(W, P):
             trees.append((x, z)); r1.tree_spruce(P, x, y, z, 6 + int(hsh(x, 6, z, 4532) * 6), LV)
         elif 0.02 < r < 0.09 and near[zi, xi] > 1 and (x, y + 1, z) not in P.v: P.set(x, y + 1, z, "short_grass" if r < 0.07 else "fern"); n[3] += 1
     n[2] = len(trees)
+    for q in [q for q, b in P.v.items() if b.endswith(LV) and q[1] <= round(W.H[q[2] - W.z0, q[0] - W.x0])]: del P.v[q]      # the crown on a steep slope: not into the ground
     return n
 
 # ------------------------------------------------------------------ plan picture
@@ -181,8 +182,14 @@ def build():
     F = np.minimum(np.minimum(H, W.G.astype(np.int32)), lo) - 4
     todo = W.touch.copy(); now = os.path.join(OUT, "now.bin")
     if os.path.exists(now):              # on a world that has the frame already only the columns that differ are written (bonfires, plants stay)
-        s = Scan(now); wn = np.where((s.water != NONE) & (s.water > s.ground), s.water, NONE); diff = W.touch & ((s.ground != H) | (wn != W.Wset)); share = diff.sum() / max(1, W.touch.sum())
-        if share < 0.03: todo = diff
+        top = H.copy()                   # what the scan reads as ground: the blocks of the frame that stand on it (posts, signs, the masonry)
+        for (x, y, z), b in P.v.items():
+            if y > top[z - W.z0, x - W.x0] and not any(k in b for k in ("leaves", "log", "grass", "fern", "kelp", "barrier")): top[z - W.z0, x - W.x0] = y
+        stand = np.zeros(H.shape, bool)  # built by the datapack at the first start: bonfires, the urn, the door
+        for b in bonf: stand |= np.hypot(W.X - b[2], W.Z - b[4]) <= 5.5
+        stand |= (abs(W.X - ux) <= 4) & (abs(W.Z - uz) <= 5); stand |= (abs(W.X - TR.DOOR[0]) <= 4) & (abs(W.Z - TR.DOOR[1]) <= 4)
+        s = Scan(now); wn = np.where((s.water != NONE) & (s.water > s.ground), s.water, NONE); diff = W.touch & ((s.ground != top) | (wn != W.Wset)); share = diff.sum() / max(1, W.touch.sum())
+        if share < 0.03: diff &= ~stand; todo = diff
         print(f"columns of the frame that differ from the world: {int(diff.sum())} of {int(W.touch.sum())}" + (" - the frame stands, only these are written" if share < 0.03 else ""))
         json.dump([[int(x + W.x0), int(z + W.z0), int(H[z, x]), int(s.ground[z, x]), int(W.Wset[z, x]), int(wn[z, x])] for z, x in list(zip(*np.nonzero(diff)))[:4000]] if share < 0.03 else [], open(os.path.join(OUT, "diff.json"), "w"))
     write_grid(os.path.join(OUT, "terrain.bin"), W.x0, W.z0, np.where(todo, H, NONE).astype(np.int32), F, W.Wset, W.S, W.R, W.A)

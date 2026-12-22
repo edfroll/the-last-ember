@@ -3,7 +3,7 @@
 
 Two snapshots, both taken by tools/build/rebuild.sh with the server STOPPED (before the first start, so datapack state is pristine):
   gen    the generated natural world (pregen under `tick freeze`) + server/build/r1/nat.bin       key: seed, server jar, worldgen of the datapack, pregen area
-  final  the built world before its first start + server/build/r1/*.bin/json/npz (inputs of the place steps) + `snap/<place>/`:
+  final  the built world before its first start + server/build/r1/*.bin/json/npz (inputs of the place steps), server/build/r2 (base.bin, ground.npz) + `snap/<place>/`:
          the chunks (region, entities, poi) of each place's box as they were just before its step of tools/build/r1_apply.sh
          (taken by tools/terrain.sh when it scans `<place>_pre.bin` with LE_SNAPDIR set)
 Branch `world-cache` = one orphan commit (overwritten on every push): manifest.json + gen.tar.gz.NN + final.tar.gz.NN (parts < 95 MB).
@@ -31,6 +31,7 @@ import hashlib, json, os, re, shutil, struct, subprocess, sys, tarfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRV = os.path.join(ROOT, "server"); WORLD = os.path.join(SRV, "world"); CACHE = os.path.join(SRV, "cache"); R1 = os.path.join(SRV, "build/r1")
+R2 = os.path.join(SRV, "build/r2"); R2_KEEP = ("base.bin", "ground.npz", "r2.json", "r2.txt")   # T-041: what the archive keeps of the frame of R2
 BRANCH = "world-cache"; PART = 95 * 1024 * 1024
 DIMS = ("region", "entities", "poi")
 OW = "dimensions/minecraft/overworld"
@@ -38,7 +39,7 @@ OW = "dimensions/minecraft/overworld"
 WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/terrain.sh", "tools/blockwriter.sh", "tools/biomepaint.sh",
                 "tools/borders.sh", "tools/sculpt.sh", "tools/env.sh", "tools/gen_biomes.py", "tools/gen_bonfires.py", "tools/gen_gates.py",
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
-NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py)$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it)
+NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|r2_(check|routes|shots|walk|perf|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it)
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather
@@ -164,7 +165,8 @@ def sec_hash(lines): return hashlib.sha1(place_text(lines).encode()).hexdigest()
 def apply_sections(text=None):
     """{'frame': lines, '<place>': lines, 'tail': lines} of tools/build/r1_apply.sh: a place's section starts at its `# T-0NN:` comment,
     it is named by the `<place>_pre.bin` it scans; the tail starts at tools/biomepaint.sh"""
-    if text is None: text = open(os.path.join(ROOT, "tools/build/r1_apply.sh")).read()
+    own = text is None
+    if own: text = open(os.path.join(ROOT, "tools/build/r1_apply.sh")).read()
     secs = {}; cur = "head"; buf = []
     def close():
         if not buf: return
@@ -182,6 +184,9 @@ def apply_sections(text=None):
             close(); cur = "frame"; buf.clear()
         buf.append(line)
     close()
+    if own and os.path.exists(os.path.join(ROOT, "tools/build/r2_apply.sh")):      # T-041: the frame of R2 = one section between the places of R1 and the tail
+        tail = secs.pop("tail", None); secs["r2"] = ["tools/build/r2_apply.sh\n"]
+        if tail is not None: secs["tail"] = tail
     return secs
 
 
@@ -214,6 +219,8 @@ def save(name):
         else:
             for f in sorted(os.listdir(R1)):
                 if f.endswith((".bin", ".json", ".npz", ".txt")): t.add(os.path.join(R1, f), arcname="r1/" + f)
+            for f in R2_KEEP:
+                if os.path.exists(os.path.join(R2, f)): t.add(os.path.join(R2, f), arcname="r2/" + f)
             snaps = os.path.join(CACHE, "snap")
             if os.path.isdir(snaps): t.add(snaps, arcname="snap")
     os.replace(tmp, out)
@@ -237,12 +244,13 @@ def restore(name):
         p = os.path.join(WORLD, top)
         if os.path.isdir(p): shutil.rmtree(p)
         elif os.path.exists(p): os.remove(p)
-    if name == "final": shutil.rmtree(os.path.join(CACHE, "snap"), ignore_errors=True)
+    if name == "final": shutil.rmtree(os.path.join(CACHE, "snap"), ignore_errors=True); shutil.rmtree(R2, ignore_errors=True)
     os.makedirs(R1, exist_ok=True)
     with tarfile.open(arc) as t:
         for mem in t.getmembers():
             if mem.name.startswith("world/"): mem.name = mem.name[6:]; t.extract(mem, WORLD, filter="data")
             elif mem.name.startswith("r1/"): mem.name = mem.name[3:]; t.extract(mem, R1, filter="data")
+            elif mem.name.startswith("r2/"): mem.name = mem.name[3:]; os.makedirs(R2, exist_ok=True); t.extract(mem, R2, filter="data")
             elif mem.name.startswith("snap"): t.extract(mem, CACHE, filter="data")
     os.makedirs(os.path.join(WORLD, "datapacks"), exist_ok=True)   # the datapack of this checkout (offline tools read its biomes)
     subprocess.run(["rsync", "-a", "--delete", os.path.join(ROOT, "datapack") + "/", os.path.join(WORLD, "datapacks/last_ember") + "/"], check=True)
@@ -273,6 +281,8 @@ def r1_hash():
     h = hashlib.sha256()
     for f in sorted(os.listdir(R1)):
         if f.endswith((".bin", ".json", ".npz", ".txt")): h.update(f.encode()); h.update(open(os.path.join(R1, f), "rb").read())
+    for f in R2_KEEP:
+        if os.path.exists(os.path.join(R2, f)): h.update(("r2/" + f).encode()); h.update(open(os.path.join(R2, f), "rb").read())
     return h.hexdigest()
 
 

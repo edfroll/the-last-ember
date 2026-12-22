@@ -8,3 +8,12 @@ r1 drowned Топляк
 r1 bogged Трясинный стрелок
 r1 slime Болотная утроба
 r1 phantom Бессонный
+r2 zombie Замёрзший паломник
+r2 skeleton Стрелок заставы
+r2 stray Бродяга гребня
+r2 drowned Утопленник Гавани
+r2 spider Скальная паучиха
+r2 cave_spider Пещерная мать
+r2 witch Горная травница
+r2 phantom Небесный падальщик
+r2 slime Студень отстойника

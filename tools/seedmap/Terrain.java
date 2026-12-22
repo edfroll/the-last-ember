@@ -46,6 +46,10 @@ public class Terrain {
         return !lv.equals("0");
     }
 
+    static boolean wetBarrier(Tag t) {
+        return t instanceof CompoundTag c && nameOf(t).equals("barrier") && c.getCompound("properties").map(p -> p.getStringOr("waterlogged", "false")).orElse("false").equals("true");
+    }
+
     static Tag[] decode(CompoundTag sec) {
         Tag[] out = new Tag[4096]; CompoundTag bs = sec.getCompoundOrEmpty("block_states"); ListTag pal = bs.getListOrEmpty("palette");
         if (pal.isEmpty()) { Arrays.fill(out, AIR); return out; }
@@ -118,6 +122,7 @@ public class Terrain {
                     for (int y = MAXY; y >= MINY; y--) {
                         Tag bt = at(b, lx, y, lz); int k = kind(nameOf(bt));
                         if (k == 4 && flowing(bt)) k = 1;
+                        if (k == 1 && wetBarrier(bt)) k = 4;      // T-041: the sea in the plane of a border (tools/borders.sh)
                         if (k != 1 && top[i] == NONE) top[i] = (short) y;
                         if (k == 4) { if (wat[i] == NONE) wat[i] = (short) y; f |= 4; }
                         else if (k == 5) f |= 8;

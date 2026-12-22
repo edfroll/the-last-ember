@@ -5,7 +5,8 @@ Rays from the eye (feet + 1.62, the feet of the trail's profile in r1.json) on e
 the oak's axis to the top of its trunk (HQ T-038, 1: >= 90 % of them must end in leaves or ground before it). The blocks of the place
 itself (the oak, its roots, the seam) do not count: a ray that reaches them has reached the oak.
 Also the first pendant (HQ T-038, 4): seen from at least one trail cell (a clear ray from the eye to it).
-  python3 tools/build/hollow_oak_view.py          (server stopped or after save-all) -> numbers, OK / CHECK"""
+  python3 tools/build/hollow_oak_view.py          (server stopped or after save-all) -> numbers, OK / CHECK
+  python3 tools/build/hollow_oak_view.py --played  the norm of a world players were in (HQ T-040: leaves decay, >= 80 %; right after the build >= 90 %)"""
 import json, math, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +14,7 @@ import fens_scan as FS
 from cemetery_view import CLEAR
 ROOT = FS.ROOT
 OUT = os.path.join(ROOT, "server/build/r1")
-RADIUS = 96; NEED = 0.90; EYE = 1.62
+RADIUS = 96; NEED = 0.80 if "--played" in sys.argv else 0.90; EYE = 1.62
 
 
 def grid(box, y1, y2, world=None):

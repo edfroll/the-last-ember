@@ -37,6 +37,9 @@ def biome(bid, b):
         a["minecraft:visual/ambient_particles"] = {"argument": [{"particle": {"type": f"minecraft:{p}"}, "probability": pr} for p, pr in b["particles"]], "modifier": "append"}
     if b.get("mood"):
         a["minecraft:audio/ambient_sounds"] = {"mood": {"sound": b["mood"], "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}
+    if b.get("additions"):                       # T-041: [sound, chance a tick]; our events (registry "sounds") as inline sound events
+        snd, ch = b["additions"]
+        a.setdefault("minecraft:audio/ambient_sounds", {})["additions"] = {"sound": {"sound_id": snd} if snd.startswith("last_ember:") else snd, "tick_chance": ch}
     if b.get("no_sleep"):
         a["minecraft:gameplay/bed_rule"] = {"can_set_spawn": "never", "can_sleep": "never", "error_message": {"translate": "block.minecraft.bed.no_sleep"}}
         a["minecraft:gameplay/straw_bed_rule"] = {"can_set_spawn": "never", "can_sleep": "never", "destroy_on_leave": True, "error_message": {"translate": "block.minecraft.bed.no_sleep"}}

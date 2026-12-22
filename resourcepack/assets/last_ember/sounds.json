@@ -89,6 +89,36 @@
    }
   ]
  },
+ "ambient.isle_guardian": {
+  "category": "ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.elder_guardian.ambient",
+    "type": "event",
+    "volume": 0.25
+   }
+  ]
+ },
+ "ambient.harbor_splash": {
+  "category": "ambient",
+  "sounds": [
+   {
+    "name": "minecraft:ambient.underwater.loop.additions",
+    "type": "event",
+    "volume": 0.35
+   }
+  ]
+ },
+ "ambient.vale_drops": {
+  "category": "ambient",
+  "sounds": [
+   {
+    "name": "minecraft:block.pointed_dripstone.drip_water",
+    "type": "event",
+    "volume": 0.6
+   }
+  ]
+ },
  "creature.alghoul.agressive_snarl": {
   "sounds": [
    {

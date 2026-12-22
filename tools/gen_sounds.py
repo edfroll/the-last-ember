@@ -11,6 +11,7 @@ SND = os.path.join(ROOT, "resourcepack/assets/last_ember/sounds")
 out = {}
 reg = json.load(open(os.path.join(ROOT, "biomes/registry.json"), encoding="utf-8"))
 for s in reg["slots"]: out[f"music.{s}"] = {"category": "music", "sounds": [{"name": "minecraft:music/game/ancestry", "stream": True, "volume": 0.6}]}
+for k, v in reg.get("sounds", {}).items(): out[k] = {"category": "ambient", "sounds": v}      # T-041: quiet ambience of the biomes (vanilla events with our volume)
 def dist(ev):
     # the server sends a sound of the pack within 16 blocks x volume, the client hears it within attenuation_distance x max(volume, 1):
     # steps keep 12 (played at volume <= 1), voices keep the default 16 and are played at volume 1.8 (~29 blocks)
@@ -47,6 +48,7 @@ missing = []
 for k, v in out.items():
     for s in v["sounds"]:
         nm = s["name"] if isinstance(s, dict) else s
+        if isinstance(s, dict) and s.get("type") == "event": continue
         if nm.startswith("last_ember:") and not os.path.exists(os.path.join(SND, nm[len("last_ember:"):] + ".ogg")): missing.append(nm)
 if missing: raise SystemExit("missing files: %s" % missing[:5])
 json.dump(out, open(os.path.join(ROOT, "resourcepack/assets/last_ember/sounds.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
