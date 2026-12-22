@@ -23,6 +23,8 @@ def stage(chapters=0):
     time.sleep(1.0); rc.run("fill 690 199 690 710 199 710 stone"); rc.run("fill 690 200 690 710 206 710 air"); rc.run("difficulty normal"); rc.run("weather clear 100000")
     rc.run("kill @e[type=item]")
     for p in ("Cam", "Cam2"): rc.run(f"gamemode survival {p}"); rc.run(f"clear {p}")
+    if '"test_a"' not in sto("altars p.p1"):       # T-040: a copy of the map's world: Altar I has registered the same pedestal numbers; the test altar takes them (a throwaway world)
+        rc.run("data remove storage last_ember:altars p"); rc.run("function last_ember:altar/gen/register")
     rc.run("function last_ember:altar/reset {chapter:4}"); rc.run(f"function last_ember:altar/set_chapters {{n:{chapters}}}")
     for _ in range(10):
         if num(rc.run("execute positioned 700 200 700 if entity @e[type=interaction,tag=le.ped,distance=..10]") and "0") is not None and "passed" in rc.run("execute positioned 700 200 700 if entity @e[type=interaction,tag=le.ped,distance=..10]"): break
