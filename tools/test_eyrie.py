@@ -41,7 +41,7 @@ def t_build():
     print("[build]"); stage(); fresh(); tpp("Cam", *M["customer"]); away(); time.sleep(5)
     for n, k, t in (("the Falconer", 1, "minecraft:mannequin,tag=le.eyman"), ("his seat", 1, "minecraft:armor_stand,tag=le.eyseat"), ("the empty pole", 1, "minecraft:interaction,tag=le.eytalk"), ("the bowl", 1, "minecraft:interaction,tag=le.eybowl")):
         chk(f"{n}: {k}", count(f"@e[type={t}]") == k, count(f"@e[type={t}]"))
-    v = "@e[type=minecraft:villager,tag=le.tr_r2_falconer]"; chk("one invisible trader in him, 7 deals", count(v) == 1 and R(f"data get entity {v[:-1]},limit=1] Offers.Recipes").count("maxUses") == 7, count(v))
+    v = "@e[type=minecraft:villager,tag=le.tr_r2_falconer]"; chk("one invisible trader in him, 7 deals", count(v) == 1 and R(f"data get entity {v[:-1]},limit=1] Offers.Recipes").count("sell:") == 7, count(v))
     chk("he sits", passed("execute as @e[type=minecraft:mannequin,tag=le.eyman] on vehicle if entity @s[type=minecraft:armor_stand]"))
     tpp("Cam", *MN["warn"]); time.sleep(4); chk("two broken picks on the ground", count("@e[type=minecraft:item_display,tag=le.eypick]") == 2, count("@e[type=minecraft:item_display,tag=le.eypick]"))
     s = M["hut"]["sign"]; t = R("data get block %d %d %d front_text.messages" % tuple(s)); chk("the sign of the hut", all(w in t for w in ("Ветер толкает", "того, кто идёт.", "Того, кто стоит,", "он не замечает.")), t)
@@ -92,13 +92,15 @@ def t_wind():
     tpp("Cam", -925.5, 73, -331.5); tpp("Cam2", -925.5, 73, -331.5); time.sleep(4); chk("nobody within 24: the wind sleeps", sc("#w") == 0 and sc("#g") == 0)
 
 def t_fall():
-    print("[fall]"); stage(); fresh(); away(); R("give Cam minecraft:cobblestone 7"); R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); d0 = tc.score("Cam", "le.deaths") or 0; hit = False
+    print("[fall]"); stage(); fresh(); away(); R("item replace entity Cam container.12 with minecraft:feather 7"); R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); d0 = tc.score("Cam", "le.deaths") or 0; hit = False
     for i in range(4):
         tpp("Cam", BX, 141, -450.5, 180); wait(lambda: sc("#g") == 0, 8, 0.02); time.sleep(1); gust(24); tc.act("Cam", "!fwd_on"); time.sleep(0.7); tc.act("Cam", "!fwd_off")
         if wait(lambda: count("@e[type=minecraft:interaction,tag=le.ashclick]") > 0, 6): hit = True; break
     chk("pushed off the bridge: he dies", hit); e = "@e[type=minecraft:interaction,tag=le.ashclick,limit=1]"; q = pos(e) if hit else [0, 0, 0]
     chk("the trail lies on the floor of the chasm", hit and 80 <= q[1] <= 92 and abs(q[0] - BX) < 6, q); time.sleep(4); ready(("Cam",)); safe("Cam")
-    tpp("Cam", q[0], q[1] + 0.2, q[2] + 1.8); time.sleep(1.5); look("Cam", q[0], q[1] + 0.2, q[2]); time.sleep(0.5); tc.act("Cam", "!use"); time.sleep(1.5); chk("he takes it: his things are back", have("Cam", "minecraft:cobblestone") == 7 and not count("@e[type=minecraft:interaction,tag=le.ashclick]"), have("Cam", "minecraft:cobblestone"))
+    tpp("Cam", q[0], q[1] + 6, q[2]); time.sleep(2)
+    side = next(((dx, dz) for dx, dz in ((0, 1.4), (0, -1.4), (1.4, 0), (-1.4, 0)) if all(passed("execute if block %d %d %d #minecraft:air" % (math.floor(q[0] + dx), math.floor(q[1]) + k, math.floor(q[2] + dz))) for k in (0, 1))), (0, 0))      # the floor is uneven: from an open side
+    tpp("Cam", q[0] + side[0], q[1] + 0.1, q[2] + side[1]); time.sleep(1.5); look("Cam", q[0], q[1] + 0.2, q[2]); time.sleep(0.5); n0 = have("Cam", "minecraft:feather"); click_on("Cam", "le.ashclick"); time.sleep(1.5); chk("he takes it: his things are back", n0 == 0 and have("Cam", "minecraft:feather") == 7 and not count("@e[type=minecraft:interaction,tag=le.ashclick]"), have("Cam", "minecraft:feather"))
 
 def t_stairs():
     print("[stairs] (the whole way: the bot, e_stair)"); stage(); fresh(); away(); b = M["stair"]["bottom"]; tpp("Cam", *b); time.sleep(3)
@@ -106,7 +108,7 @@ def t_stairs():
     bw = json.load(open(os.path.join(ROOT, "server/build/walk/e_stair.json"))); chk("the route has no jumps", all(len(p) == 3 for p in bw["points"]), len(bw["points"]))
 
 TR = "@e[type=minecraft:villager,tag=le.tr_r2_falconer,limit=1]"
-def uses(i): m = re.search(r"(\d+)$", R(f"data get entity {TR} Offers.Recipes[{i}].uses").strip()); return int(m.group(1)) if m else -1
+def uses(i): m = re.search(r"(\d+)$", R(f"data get entity {TR} Offers.Recipes[{i}].uses").strip()); return int(m.group(1)) if m else 0      # a default value is not saved: 0 uses, 4 times
 def buy(p, i, tries=3):
     u = uses(i)
     for _ in range(tries):
@@ -118,19 +120,19 @@ def pay(p, tr, pk):
     if tr: R(f'loot give {p} loot last_ember:contract/trophy_r2'); n = have(p, "minecraft:nautilus_shell"); [R(f'loot give {p} loot last_ember:contract/trophy_r2') for _ in range(tr - n)] if n < tr else None
     if pk: R(f"give {p} minecraft:pumpkin {pk}")
 def t_trade():
-    print("[trade]"); stage(); fresh(); R('function last_ember:trader/reset {id:"r2_falconer"}'); R("tag Cam remove le.hi_r2_falconer"); tpp("Cam", *M["customer"]); tpp("Cam2", *HUT); time.sleep(5)
+    print("[trade] (an elf: people have the hero of the village discount)"); stage(); tc.setc(2, 1, 0, "Cam"); fresh(); R('function last_ember:trader/reset {id:"r2_falconer"}'); R("tag Cam remove le.hi_r2_falconer"); tpp("Cam", *M["customer"]); tpp("Cam2", *HUT); time.sleep(5)
     D = [(1, 2, "minecraft:tipped_arrow[potion_contents={potion:\"minecraft:slowness\"}]", 8, 4), (1, 0, "minecraft:arrow", 16, 4), (0, 4, "minecraft:feather", 8, 3), (1, 0, "minecraft:pumpkin_seeds", 6, 2), (3, 0, "minecraft:spyglass", 1, 2),
          (4, 6, 'minecraft:enchanted_book[stored_enchantments~[{enchantments:"minecraft:power",levels:2}]]', 1, 1), (3, 6, 'minecraft:bow[enchantments~[{enchantments:"minecraft:unbreaking",levels:2},{enchantments:"minecraft:punch",levels:1}]]', 1, 1)]
     for i, (t, k, item, n, m) in enumerate(D):
         pay("Cam", t, k); u = uses(i); buy("Cam", i); got = have("Cam", item); left = have("Cam", "minecraft:nautilus_shell") + have("Cam", "minecraft:pumpkin")
         chk(f"deal {i + 1}: {n} x {item.split('[')[0][10:]}, the price is gone", got == n and uses(i) == u + 1 and left == 0, (got, uses(i), left))
-        chk(f"  {m} times", str(m) == re.search(r"(\d+)$", R(f"data get entity {TR} Offers.Recipes[{i}].maxUses").strip()).group(1))
+        chk(f"  {m} times", m == int((re.findall(r"(\d+)$", R(f"data get entity {TR} Offers.Recipes[{i}].maxUses").strip()) or [4])[0]))
         if i == 0: chk("the greeting, once", passed("execute if entity @a[name=Cam,tag=le.hi_r2_falconer]"))
     pay("Cam", 3, 6); u = uses(6); buy("Cam", 6, 1); chk("the bow is sold out", uses(6) == 1 and have("Cam", "minecraft:bow") == 0, (u, uses(6)))
     R("scoreboard players set #q le.ey 0"); R('function last_ember:trader/reset {id:"r2_falconer"}'); R("clear Cam")
 
 def t_talk():
-    print("[talk]"); stage(); fresh(); c = M["pole"]; tpp("Cam", c[0] + 2, 141, c[2] + 0.4); tpp("Cam2", c[0] + 2.4, 141, c[2] + 1.2); time.sleep(4); [st(p, 0, "le.eywin") for p in ("Cam", "Cam2")]
+    print("[talk]"); stage(); fresh(); c = M["pole"]; tpp("Cam", c[0] + 2, 141, c[2] + 0.4); tpp("Cam2", c[0] + 1.5, 141, c[2] + 1.6); time.sleep(4); [st(p, 0, "le.eywin") for p in ("Cam", "Cam2")]
     for p in ("Cam", "Cam2"): look(p, c[0], 142.2, c[2])
     time.sleep(0.4); T = [threading.Thread(target=tc.act, args=(p, "!use")) for p in ("Cam", "Cam2")]; [t.start() for t in T]; [t.join() for t in T]
     chk("both click the pole at once: both get his window", wait(lambda: sc("Cam", "le.eywin") == 1 and sc("Cam2", "le.eywin") == 1, 3), (sc("Cam", "le.eywin"), sc("Cam2", "le.eywin")))
@@ -187,18 +189,16 @@ def t_silverfish():
     print("[silverfish]"); stage(); fresh(); away(); safe("Cam"); R(f"kill {F}"); a = [-961.5, 73, -396.5]; tpp("Cam", *a, 180); time.sleep(3); tc.act("Cam", "!fwd_on"); wait(lambda: pos("Cam")[2] < -424, 12, 0.1); tc.act("Cam", "!fwd_off"); time.sleep(0.5)
     chk("through the live part without a blow: no silverfish", pos("Cam")[2] < -423 and count(F) == 0, (pos("Cam"), count(F)))
     # a real dig: the wall of the drift (the nearest infested block beside z -405)
-    R("effect give Cam minecraft:haste infinite 9 true"); R("item replace entity Cam weapon.mainhand with minecraft:iron_pickaxe"); q = next((x, y, z) for z in range(-404, -400) for y in (74, 73) for x in (-964, -960) if passed(f"execute if block {x} {y} {z} #last_ember:eyrie_infested")); tpp("Cam", -961.5, 73, q[2] + 0.5); time.sleep(0.8); look("Cam", q[0] + 0.5, q[1] + 0.5, q[2] + 0.5)
+    R("effect give Cam minecraft:haste infinite 9 true"); R("item replace entity Cam weapon.mainhand with minecraft:diamond_pickaxe[enchantments={\"minecraft:efficiency\":5}]"); q = next((x, y, z) for z in range(-404, -400) for y in (74, 73) for x in (-964, -960) if passed(f"execute if block {x} {y} {z} #last_ember:eyrie_infested")); tpp("Cam", -961.5, 73, q[2] + 0.5); time.sleep(0.8); look("Cam", q[0] + 0.5, q[1] + 0.5, q[2] + 0.5)
     tc.act("Cam", "!attack_on"); hit = wait(lambda: count(F) >= 1, 6, 0.1); tc.act("Cam", "!attack_off"); chk("a dug block lets a silverfish out", hit, q); R(f"kill {F}"); R("item replace entity Cam weapon.mainhand with minecraft:air")
     n = 0; tot = []
     for i in range(6):
         tpp("Cam", *MID); R(f"kill {F}"); st("#fc", 0); w = sc("#woken"); R(f'summon minecraft:silverfish {MID[0]} 73 {MID[2] - 1.2} {{Tags:["le.test"],NoAI:1b,Health:8f}}'); time.sleep(0.6); look("Cam", MID[0], 73.1, MID[2] - 1.2); time.sleep(0.3)
-        for _ in range(3):
-            tc.act("Cam", "!attack_on"); time.sleep(0.15); tc.act("Cam", "!attack_off")
-            if wait(lambda: sc("#woken") > w, 0.8, 0.1): break
+        R("damage @e[tag=le.test,limit=1] 1 minecraft:player_attack by Cam"); wait(lambda: sc("#woken") > w, 0.8, 0.1)      # the agent has no click on an entity: the blow of Cam by command (the same trigger)
         d = sc("#woken") - w; tot.append((d, count(F))); n += 1 <= d <= 3 and count(F) >= d
         if i == 0:
             w = sc("#woken"); R("damage @e[tag=le.test,limit=1] 1 minecraft:player_attack by Cam"); time.sleep(0.3); chk("a second blow within 2 s wakes nothing", sc("#woken") == w); time.sleep(2.2); R("damage @e[tag=le.test,limit=1] 1 minecraft:player_attack by Cam"); time.sleep(0.4); chk("after 2 s it does", sc("#woken") > w)
-    chk("a real blow at one wakes 1..3 blocks round it, one comes out of each", n == 6, tot); R(f"kill {F}")
+    chk("a blow at one wakes 1..3 blocks round it, one comes out of each", n == 6, tot); R(f"kill {F}")
 
 def t_cap():
     print("[cap]"); stage(); fresh(); away(); safe("Cam"); tpp("Cam", *MID); R(f"kill {F}"); time.sleep(3); [R(f"summon minecraft:silverfish {MID[0] + (i % 3) - 1} 73 {MID[2] - 6 + i % 5}") for i in range(20)]; time.sleep(1.5); chk("20 come, 12 stay", count(F) == 12, count(F)); R(f"kill {F}"); time.sleep(1.5)
