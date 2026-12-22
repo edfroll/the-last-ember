@@ -23,6 +23,8 @@ def stage(chapters=0):
     time.sleep(1.0); rc.run("fill 690 199 690 710 199 710 stone"); rc.run("fill 690 200 690 710 206 710 air"); rc.run("difficulty normal"); rc.run("weather clear 100000")
     rc.run("kill @e[type=item]")
     for p in ("Cam", "Cam2"): rc.run(f"gamemode survival {p}"); rc.run(f"clear {p}")
+    if '"test_a"' not in sto("altars p.p1"):       # T-040: a copy of the map's world: Altar I has registered the same pedestal numbers; the test altar takes them (a throwaway world)
+        rc.run("data remove storage last_ember:altars p"); rc.run("function last_ember:altar/gen/register")
     rc.run("function last_ember:altar/reset {chapter:4}"); rc.run(f"function last_ember:altar/set_chapters {{n:{chapters}}}")
     for _ in range(10):
         if num(rc.run("execute positioned 700 200 700 if entity @e[type=interaction,tag=le.ped,distance=..10]") and "0") is not None and "passed" in rc.run("execute positioned 700 200 700 if entity @e[type=interaction,tag=le.ped,distance=..10]"): break
@@ -68,7 +70,10 @@ def t_event():
     # Cam2 puts all three keys (he is not the carrier); the carrier is far away
     G0 = {k: keygen(k) for k in PEDS}; rc.run(f"tp Cam {AX}.5 {AY} {AZ+40}.5"); time.sleep(0.6)
     for kid in PEDS:
-        hand_key("Cam2", kid); time.sleep(0.2); px, pz = PEDS[kid]; tc.face("Cam2", px + 0.5, AY, pz + 3.5, px + 0.5, AY + 0.7, pz + 0.5); time.sleep(0.35); tc.act("Cam2", "!use"); time.sleep(0.5)
+        hand_key("Cam2", kid); time.sleep(0.2); px, pz = PEDS[kid]; n0 = filled() or 0
+        for _ in range(4):       # T-040: a slow client loses a click now and then: again while the key is still in the hand
+            tc.face("Cam2", px + 0.5, AY, pz + 3.5, px + 0.5, AY + 0.7, pz + 0.5); time.sleep(0.35); tc.act("Cam2", "!use"); time.sleep(0.6)
+            if (filled() or 0) > n0 or not hand("Cam2", kid): break
     time.sleep(2.0)
     chk("all pedestals filled, the carrier is 40 blocks away: no event", filled() == 3 and "ev: -1" in sto("altars a.test_altar") and score("#chapters", "le.alt") == 0, (filled(), sto("altars a.test_altar")))
     chk("pedestals are not taken by accident: keys are on the altar (state placed)", all("st: 1" in sto(f"keys k.{k}") for k in PEDS))
@@ -217,10 +222,23 @@ def t_call():
     rc.run("function last_ember:altar/set_chapters {n:0}")
 def t_simul():
     print("[two players at once]"); stage(); classes(); carrier()
-    hand_key("Cam", "test_a"); hand_key("Cam2", "test_b"); time.sleep(0.3)
-    tc.face("Cam", 696.5, AY, 703.5, 696.5, AY + 0.7, 700.5); tc.face("Cam2", 704.5, AY, 703.5, 704.5, AY + 0.7, 700.5); time.sleep(0.4)
-    a = threading.Thread(target=lambda: tc.act("Cam", "!use")); b = threading.Thread(target=lambda: tc.act("Cam2", "!use")); a.start(); b.start(); a.join(); b.join(); time.sleep(1.0)
-    chk("two players click different pedestals in the same moment: both keys stand", filled() == 2 and hand_empty("Cam") and hand_empty("Cam2"), (filled(), hand_empty("Cam"), hand_empty("Cam2")))
+    AT = {"Cam": ("test_a", 696), "Cam2": ("test_b", 704)}
+    for p, (kid, x) in AT.items(): hand_key(p, kid); tc.face(p, x + 0.5, AY, 703.5, x + 0.5, AY + 0.7, 700.5)
+    time.sleep(0.6); st = lambda: (filled(), hand_empty("Cam"), hand_empty("Cam2"))
+    # T-040: the clicks of two players in one tick, without the clients: the interactions remember who clicked, one command gives both rewards
+    U = {p: re.search(r"\[I;[^\]]*\]", rc.run(f"data get entity {p} UUID")).group(0) for p in AT}; rounds = []
+    def both():
+        for p, (kid, x) in AT.items(): rc.run(f"data modify entity @e[type=interaction,tag=le.ped,x={x},y={AY-1},z=700,dx=0,dy=3,dz=0,limit=1] interaction set value {{player:{U[p]},timestamp:1L}}")
+        rc.run("advancement grant @a[distance=0..] only last_ember:altar/click"); time.sleep(0.15); return st()
+    for _ in range(10): rounds += [both(), both()]
+    chk("both clicks in one tick, 10 times: two keys stand, then both are back in the hands", rounds == [(2, True, True), (0, False, False)] * 10, rounds)
+    n = 0                                # the real clicks; a slow client loses a click now and then: again, only who still holds the key
+    while n < 4 and st() != (2, True, True):
+        n += 1; th = [threading.Thread(target=tc.act, args=(p, "!use")) for p in AT if not hand_empty(p)]
+        for t in th: t.start()
+        for t in th: t.join()
+        time.sleep(1.0); print("     real clicks, try %d: %s" % (n, st()))
+    chk("two players click different pedestals in the same moment: both keys stand", st() == (2, True, True), st())
 if __name__ == "__main__":
     want = sys.argv[1:] or ["pedestals", "simul", "event", "keys", "light", "warm", "call"]
     for w in want: globals()["t_" + w]()

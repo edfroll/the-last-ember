@@ -12,7 +12,7 @@ rules of tools/build/walkcheck.py (every step walked back too; with jumps: a ste
 import heapq, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import worldblocks
-from walkcheck import surfaces, DIRS
+from walkcheck import surfaces, clear_step, DIRS
 import mill_build as MB
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "server/build/walk"); os.makedirs(OUT, exist_ok=True)
@@ -41,7 +41,7 @@ def path(get, a, goal, box, jumps=False):
                 back = -up <= 0.5 + 1e-9 or (-up <= 1.0 + 1e-9 and kinds[(x, z, s_)] == "stair:" + OPP[face])
                 jump = jumps and not fwd and up <= 1.0 + 1e-9 or jumps and not back and -up <= 1.0 + 1e-9
                 if (fwd and back) or jump:
-                    if up < -3: continue
+                    if up < -3 or not clear_step(get, x, z, s_, nx, nz, ns): continue
                     n = (nx, nz, ns); j = 0 if (fwd and back) else 1; nc = cc + 1 + 3 * j + 2 * tight(get, nx, ns, nz)
                     if n not in cost or nc < cost[n]:
                         cost[n] = nc; prev[n] = (x, z, s_); kinds[n] = k; nj[n] = nj[(x, z, s_)] + j; heapq.heappush(q, (nc + hh(n), nc, n))

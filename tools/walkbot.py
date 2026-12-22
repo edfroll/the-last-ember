@@ -49,9 +49,9 @@ def main():
         x, y, z = pos(P)
         if math.hypot(x - sx, z - sz) < 1.5 and abs(y - sy) < 2: break
         rc.run(f"tp {P} {sx} {sy} {sz}"); time.sleep(0.5)
-    problems = []; jumps = [0]; marked = False; i = 0; top = -999; pts = route["points"]; held = False; jst = 0; jt = 0     # jst: a jump in flight (1 pressed, 2 released, answer due), kept across points
+    problems = []; jumps = [0]; marked = creep = False; i = 0; top = -999; pts = route["points"]; held = False; jst = 0; jt = 0     # jst: a jump in flight (1 pressed, 2 released, answer due), kept across points
     while i < len(pts):
-        tx, tz, ey = pts[i][:3]; prev_ey = pts[i - 1][2] if i else ey; x, y, z = pos(P)
+        tx, tz, ey = pts[i][:3]; prev_ey = pts[i - 1][2] if i else min(ey, sy); x, y, z = pos(P)
         want_jump = len(pts[i]) > 3 and pts[i][3] == 1
         if len(pts[i]) > 3 and pts[i][3] == 2:            # a ladder up: face the wall, forward held until the top
             rc.run(f"rotate {P} {pts[i][4]:.1f} -30")
@@ -68,14 +68,17 @@ def main():
                 agent("!fwd_off"); held = False; problems.append(("ladder", i, round(x, 1), round(y, 1), round(z, 1), ey))
                 agent(f"walk_{len(problems)}_ladder 0"); print("PROBLEM", problems[-1], flush=True); rc.run(f"tp {P} {tx} {ey} {tz}"); time.sleep(0.5)
             i += 1; continue
-        down = len(pts[i]) > 3 and pts[i][3] == 3
+        down = len(pts[i]) > 3 and pts[i][3] == 3; nj = i + 1 < len(pts) and len(pts[i + 1]) > 3 and pts[i + 1][3] == 1
         yaw = math.degrees(math.atan2(-(tx - x), tz - z))
         rc.run(f"rotate {P} {yaw:.1f} 20"); cur = yaw
-        if not held: agent("!fwd_on"); held = True          # forward stays held from point to point (a slow agent: a release and a new press run the bot on past the turn)
+        go_jump = want_jump and jst == 0
+        if not held and not go_jump: agent("!fwd_on"); held = True          # forward stays held from point to point (a slow agent: a release and a new press run the bot on past the turn)
         used = False; side = False; last_jump = 0; pj = 0; t0 = time.time(); best = math.hypot(tx - x, tz - z); last_improve = t0
         edge = False
-        if want_jump and jst == 0:                       # stop, then creep (sneaking) to the edge: the run-up would carry the bot off a small tussock
-            agent("!fwd_off"); time.sleep(0.25); agent("!sneak_on"); agent("!fwd_on"); edge = True; edge_t = time.time()
+        if go_jump:                                      # stop, then creep (sneaking) to the edge: the run-up would carry the bot off a small tussock
+            if held and not creep: agent("!fwd_off"); time.sleep(0.25)
+            if not creep or not held: agent("!sneak_on"); agent("!fwd_on"); held = True
+            creep = False; edge = True; edge_t = last_improve = time.time()
         while True:
             time.sleep(0.12); x, y, z = pos(P); d = math.hypot(tx - x, tz - z)
             if edge and time.time() - last_improve > 0.45 and time.time() - edge_t > 0.6:      # at the edge: stand up and jump
@@ -90,14 +93,28 @@ def main():
                 while y > ey + 0.1 and time.time() - td < 10: time.sleep(0.15); x, y, z = pos(P)
                 if y > ey + 0.1: problems.append(("ladder", i, round(x, 1), round(y, 1), round(z, 1), ey))
                 break
-            if d < 0.6 and not down: break
+            if nj and not creep and not jst and not edge and not down:                    # T-040: the next point is a jump: come to its edge sneaking (at a walk the bot ran off the last cell)
+                if y > ey + 0.3 and d < 1.3:                                 # a step down first (sneaking does not go down it): short taps until it is down
+                    agent("!fwd_off"); time.sleep(0.35)
+                    for _ in range(10):
+                        x, y, z = pos(P)
+                        if y <= ey + 0.3: break
+                        rc.run(f"rotate {P} {math.degrees(math.atan2(-(tx - x), tz - z)):.1f} 20"); agent("!fwd_on\n!fwd_off"); time.sleep(0.4)
+                    agent("!sneak_on"); agent("!fwd_on"); held = creep = True; last_improve = time.time(); continue
+                if y <= ey + 0.3 and d < 2.0: agent("!sneak_on"); creep = True
+            if d < 0.6 and not down and not (marked and jst): break          # T-040: a jump over a gap is finished (landed) first
             if d < best - 0.05: best = d; last_improve = time.time()
             if y < min(ey, prev_ey) - 1.6:
                 problems.append(("fall", i, round(x, 1), round(y, 1), round(z, 1), ey)); break
-            if jst == 1 and ready() and time.time() - jt > 0.4: send("!jump_off"); jst = 2
+            if jst == 1 and ready() and time.time() - jt > (0.05 if marked else 0.4): send("!jump_off"); jst = 2       # T-040: a jump over a gap - the key off in the air (held to the landing it jumps again)
             if jst == 2 and ready():
                 jst = 0; last_jump = time.time()
-                if marked: agent("!fwd_off"); time.sleep(0.35); agent("!fwd_on"); marked = False     # landed on a small target: stop the run-on
+                if marked:                                                     # over the gap: let go of forward in the air (after the landing the run-on crosses a small target)
+                    tg = time.time(); gr = lambda: "1b" in rc.run(f"data get entity {P} OnGround")
+                    while time.time() - tg < 1.2 and math.hypot(tx - x, tz - z) > 0.95 and not gr(): time.sleep(0.03); x, y, z = pos(P)
+                    agent("!sneak_on\n!fwd_off" if nj else "!fwd_off"); creep = nj; marked = False     # the next jump starts from this target: creep on it (sneaking does not step off)
+                    while time.time() - tg < 1.5 and not gr(): time.sleep(0.03)
+                    time.sleep(0.25); agent("!fwd_on"); x, y, z = pos(P); d = math.hypot(tx - x, tz - z)
                 if pj <= 3: best = d; last_improve = time.time()        # the jump may carry the bot past the point: let it walk back
             if edge: continue
             if a.jump and jst == 0 and time.time() - last_improve > 0.5 and time.time() - last_jump > 0.8:
@@ -112,7 +129,7 @@ def main():
                 problems.append(("stuck", i, round(x, 1), round(y, 1), round(z, 1), ey)); break
             yaw = math.degrees(math.atan2(-(tx - x), tz - z))
             if abs((yaw - cur + 180) % 360 - 180) > 4: rc.run(f"rotate {P} {yaw:.1f} 20"); cur = yaw   # rotate only: a tp would cancel step-ups
-        if edge: agent("!sneak_off")
+        if edge or creep and (problems and problems[-1][1] == i or i + 1 == len(pts)): agent("!sneak_off"); creep = False
         if problems and problems[-1][1] == i:
             if jst == 1: agent("!jump_off")
             jst = 0; agent("!fwd_off"); held = False
@@ -125,4 +142,12 @@ def main():
     x, y, z = pos(P); print("END at", round(x, 1), round(y, 1), round(z, 1), "problems:", len(problems), "jumps:", jumps[0])
     rc.run(f"gamemode spectator {P}"); rc.run(f"effect clear {P}")
     json.dump(problems, open(os.path.join(a.out, "problems.json"), "w"))
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    try: main()
+    except Exception as e:                       # T-040: a crash of the bot is a problem of the run, not an empty line (the walk scripts grep PROBLEM|END); the trace goes to a log
+        import traceback
+        os.makedirs(os.path.join(ROOT, "server/debug"), exist_ok=True)
+        with open(os.path.join(ROOT, "server/debug/walkbot_crash.log"), "a") as f: f.write(time.strftime("%H:%M:%S ") + " ".join(sys.argv[1:]) + "\n" + traceback.format_exc() + "\n")
+        try: agent("!jump_off"); agent("!fwd_off"); agent("!sneak_off")
+        except Exception: pass
+        print("PROBLEM", ("crash", type(e).__name__, str(e)[:120]), flush=True); sys.exit(1)

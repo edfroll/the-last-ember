@@ -14,13 +14,14 @@ def chk(n, c, e=""):
     if c: ok += 1; print("  ok  ", n)
     else: bad += 1; print("  FAIL", n, e)
 # ------------------------------------------------------------------ the test treasuries (the same file the generator read)
-V = []
-for line in open(os.path.join(ROOT, "treasury/test_vaults.txt"), encoding="utf-8"):
+V, MAPV = [], []        # MAPV: the map's own (treasury/vaults.txt): the generator lays the main items out over both lists (T-040)
+for fn, L in (("test_vaults", V), ("vaults", MAPV)):
+  for line in open(os.path.join(ROOT, f"treasury/{fn}.txt"), encoding="utf-8"):
     if line.startswith("vault "):
-        p = line.split(); V.append({"id": p[1], "r": p[2], "x": int(p[4]), "y": int(p[5]), "z": int(p[6]), "danger": "danger" in p, "fixed": any(a.startswith("main=") for a in p)})
-BY = {v["id"]: v for v in V}
+        p = line.split("#")[0].split(); L.append({"id": p[1], "r": p[2], "x": int(p[4]), "y": int(p[5]), "z": int(p[6]), "danger": "danger" in p, "fixed": any(a.startswith("main=") for a in p)})
+BY = {v["id"]: v for v in V + MAPV}; TEST = {v["id"] for v in V}
 REG = collections.defaultdict(list)
-for v in V: REG[v["r"]].append(v["id"])
+for v in V + MAPV: REG[v["r"]].append(v["id"])
 MAIN_REG = {13: ["r6"], 6: ["r5", "r6"], 7: ["r2", "r4"], 8: ["r2", "r4"], 11: ["r2", "r4"], 12: ["r2", "r4"], 9: ["r3", "r5"], 10: ["r3", "r5"]}
 STAFF_REG = ["r1", "r2", "r3", "r4", "r5"]
 MARK = {1: 'le_staff: "blink"', 2: 'le_staff: "frost"', 3: 'le_staff: "flame"', 4: 'le_staff: "lift"', 5: 'le_staff: "banish"', 6: 'le_staff: "wrath"', 7: "le_guard: 1b", 8: "le_watch: 1b",
@@ -33,7 +34,7 @@ def dump():
     return d, st
 def fresh():
     """all test treasuries closed, no staff taken, a new layout"""
-    for v in V: rc.run(f"scoreboard players set #o.{v['id']} le.vt 0")
+    for v in V + MAPV: rc.run(f"scoreboard players set #o.{v['id']} le.vt 0")
     rc.run("function last_ember:vault/reset_staffs"); rc.run("function last_ember:vault/relayout_auto")
 def platform():
     rc.run("forceload add 1090 1090 1120 1130")
@@ -165,6 +166,9 @@ def open_chest(x, y, z):
     tc.face("Cam", x + 0.5, y, z + 2.3, x + 0.5, y + 0.5, z + 0.5); time.sleep(0.5); tc.act("Cam", "!use"); time.sleep(1.0); tc.act("Cam", "!sneak_off"); time.sleep(0.6)
 def t_open():
     print("[a player opens a treasury]"); platform(); fresh(); rc.run("gamemode survival Cam"); d, st = dump()
+    for _ in range(80):          # T-040: with the map's own treasuries some of the test ones get the filler (99): a layout where tr2a has a main item and another one a staff
+        if d["tr2a"]["m"] in MARK and any(d[x]["m"] in range(1, 6) for x in d if x in TEST and x != "tr2a"): break
+        fresh(); d, st = dump()
     for v in V: rc.run(f"function last_ember:vault/gen/build_{v['id']}")
     # clear the row south of tr2a for the camera
     v = BY["tr2a"]; rc.run(f"fill {v['x'] - 1} {v['y']} {v['z'] + 1} {v['x'] + 1} {v['y'] + 2} {v['z'] + 3} air")
@@ -173,7 +177,7 @@ def t_open():
     open_chest(v["x"], v["y"], v["z"]); it2 = rc.run(f"data get block {v['x']} {v['y']} {v['z']} Items")
     chk("opened again: nothing new appears", it2 == it)
     # a treasury with a staff: opening takes the staff
-    sv = next((x for x in d if x in BY and d[x]["m"] in range(1, 6) and x != "tr2a"), None)
+    sv = next((x for x in d if x in TEST and d[x]["m"] in range(1, 6) and x != "tr2a"), None)
     if sv:
         b = BY[sv]; rc.run(f"fill {b['x'] - 1} {b['y']} {b['z'] + 1} {b['x'] + 1} {b['y'] + 2} {b['z'] + 2} air"); open_chest(b["x"], b["y"], b["z"]); d2, st2 = dump()
         chk(f"opening {sv} (staff {d[sv]['m']}) marks the staff taken", st2.get(d[sv]["m"]) == 1, st2)

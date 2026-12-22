@@ -5,7 +5,7 @@ execute positioned -355.5 89 -66.5 as @a[distance=..8,gamemode=!spectator] run f
 execute positioned 143.5 111 -374.5 as @a[distance=..6,gamemode=!spectator] run function last_ember:path_traps/gen/creak
 execute positioned 143.5 111 -374.5 if loaded ~ ~ ~ run function last_ember:path_traps/gen/rearm
 execute positioned 31.0 88 -223.5 as @a[distance=..6,gamemode=!spectator] run function last_ember:path_traps/gen/rustle
-execute positioned 83.5 216.0 364.5 if entity @a[distance=..16] if predicate last_ember:chance_30 run particle minecraft:white_ash ~ ~0.4 ~ 0.4 0.3 0.4 0 6 normal
+execute positioned 83.5 218.0 364.5 if entity @a[distance=..16] if predicate last_ember:chance_30 run particle minecraft:white_ash ~ ~0.4 ~ 0.4 0.3 0.4 0 6 normal
 function last_ember:path_traps/gen/note_1
 function last_ember:path_traps/gen/note_2
 function last_ember:path_traps/gen/note_3

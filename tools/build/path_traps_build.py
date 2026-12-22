@@ -344,10 +344,21 @@ def lair_decor(b, L, pt):
                     b.set(q[0], y + 1, q[1], "rooted_dirt" if k == "a" else "packed_mud")
         L.meta.setdefault("piles", []).append([x, z])
     # cobwebs in the corners (the cells by two walls, high), hanging roots from the vault
+    # T-040 (review T-039): lair a - no cobweb in the cells of the sleeping Horned One (ravager x1.3: 2.5 wide -> the bed +-2) nor on the
+    # lines of his charge to the pillars (the bed -> each pillar, +-2): a web there would hold the dash and the stun would not come
+    noweb = set()
+    if k == "a":
+        bx, bz = pt["bed"]
+        for (px, pz) in [(bx, bz)] + list(pt["pillars"]):
+            n = max(abs(px - bx), abs(pz - bz)) or 1
+            for t in range(n + 1):
+                cx, cz = round(bx + (px - bx) * t / n), round(bz + (pz - bz) * t / n)
+                for a in range(-2, 3):
+                    for c in range(-2, 3): noweb.add((cx + a, cz + c))
     for (x, z) in sorted(L.cells):
         e = L.edge(x, z); top = L.top[(x, z)]
         x1, z1, x2, z2 = L.rect
-        corner = min(x - x1, x2 - x) <= 1 and min(z - z1, z2 - z) <= 1
+        corner = min(x - x1, x2 - x) <= 1 and min(z - z1, z2 - z) <= 1 and (x, z) not in noweb
         if corner:
             for y in range(top - 2, top + 1):
                 if (x, y, z) in L.air and hsh(x, y, z, 3925) < 0.6: b.set(x, y, z, "cobweb")
@@ -448,6 +459,32 @@ def lair_exit(b, L):
         for yy in range(max(gn, oy) + 1, oy + 4):
             if gr.top(nx, nz) >= yy: b.set(nx, yy, nz, "air")
         beyond_y = max(gn, oy)
+    # T-040 (review T-039, exit b): where the roof of the doorway and its side column stand up out of flat ground (a lone pillar 1 x 2
+    # with the azalea on top), a hummock round them: the cells round the two at Chebyshev 1 / 2 / 3 up to the roof (oy + 3) / oy + 2 /
+    # oy + 1 (a 1:1 bank, only raised, never dug), the line out along d left free (the walk out stays level, no jump), 2 more azalea
+    # leaves on its top by the doorway
+    ctr = [(ox, oz), (qx, qz)]; front = {(nx + d[0] * t, nz + d[1] * t) for t in range(4)}
+    tops = {}
+    for cx_, cz_ in ctr:
+        for a in range(-3, 4):
+            for c in range(-3, 4):
+                x, z = cx_ + a, cz_ + c
+                if (x, z) in ctr or (x, z) in front: continue
+                hh = oy + 3 - (max(abs(a), abs(c)) - 1)
+                tops[(x, z)] = max(tops.get((x, z), -999), hh)
+    leaf_spots = []
+    for (x, z), hh in sorted(tops.items()):
+        g0 = gr.g(x, z)
+        if g0 >= hh or gr.wet(x, z): continue
+        for yy in range(g0 + 1, hh + 1):
+            if b.get(x, yy, z) is not None: continue
+            top_ = yy == hh
+            b.set(x, yy, z, ("moss_block" if hsh(x, yy, z, 3943) < 0.55 else "rooted_dirt") if top_ else "dirt")
+        for yy in range(hh + 1, hh + 4):                   # the grass and flowers of the ground that is now inside the hummock's top
+            if b.get(x, yy, z) is None and yy <= gr.top(x, z): b.set(x, yy, z, "air")
+        if hh == oy + 3 and max(abs(x - ox), abs(z - oz)) == 1: leaf_spots.append((x, z))
+    for (x, z) in sorted(leaf_spots, key=lambda q: hsh(q[0], 2, q[1], 3944))[:2]:
+        if b.get(x, oy + 4, z) is None: b.set(x, oy + 4, z, "azalea_leaves[distance=1,persistent=true,waterlogged=false]")
     L.meta["exit"] = dict(corridor=corridor, out=[ox, oy, oz], beyond=[nx, beyond_y, nz], ramp=ramp, d=list(d), p=list(p), start=[sx, fy, sz])
     return air
 
@@ -535,6 +572,14 @@ def build_tripwire(b, p, gr):
         for bb in ((2, 3, 4, 5) if abs(a) == 2 else (4, 5)):      # (at a = +-2 the verge too: the way in and out of the bend)
             x, z = ab(a, bb * around)
             if abs(gr.g(x, z) - s) >= 1: set_col(b, gr, x, z, s, "coarse_dirt" if hsh(x, 1, z, 3940) < 0.5 else "grass_block[snowy=false]")
+    # T-040: the crown of a tree beside the trail may hang into the way round (the control build: other trees grew, oak leaves at the head's
+    # height over b = 2 shut it): only its leaves go, in the 2 blocks a player passes; where there are none nothing is written
+    import worldblocks
+    cs = [ab(a, bb * around) for a in range(-3, 4) for bb in range(2, 6)]
+    W = worldblocks.World(min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs), s + 1, s + 2, world=os.path.join(ROOT, "server/world"))
+    for (x, z) in cs:
+        for y in (s + 1, s + 2):
+            if "leaves" in (W.get(x, y, z) or "") and b.get(x, y, z) is None: b.set(x, y, z, "air")
     # the posts: 2 logs and a fence, the hooks on their trail side, the string over b = -1..1
     wire_axis_e = pp[0] != 0          # the string runs along x (east-west connections)
     hooks = []
@@ -696,16 +741,20 @@ def build_spores(b, p, gr):
 
 
 def build_chest(b, p, gr):
-    """the wayfarer's chest 3 off the trail (b = 3*sd) by a marker stone (a = 1) with 3 unlit candles on it"""
+    """the wayfarer's chest 3 off the trail (b = 3*sd) by a marker stone (a = 1) with 3 unlit candles on it; T-040 (review T-039): the
+    stone is a standing marker 3 high (mossy cobblestone, cobblestone, a mossy cobblestone wall post on top: 2 over the chest's top),
+    the candles on the post"""
     s = int(p["feet"]) - 1; ab = lambda a, bb: AB(p, a, bb); ax = tuple(p["ax"]); pp = (-ax[1], ax[0]); sd = p["info"]["side"]
     cx, cz = ab(0, 3 * sd); mx, mz = ab(1, 3 * sd)
     for (x, z) in ((cx, cz), (mx, mz), ab(0, 2 * sd), ab(1, 2 * sd)):
         if gr.g(x, z) != s: set_col(b, gr, x, z, s, "coarse_dirt")
     face = FACE[(-pp[0] * sd, -pp[1] * sd)]
     b.set(cx, s + 1, cz, "chest[facing=%s,type=single,waterlogged=false]{LootTable:\"last_ember:chests/r1/common\"}" % face)
-    b.set(mx, s + 1, mz, "mossy_cobblestone"); b.set(mx, s + 2, mz, "candle[candles=3,lit=false,waterlogged=false]")
+    b.set(mx, s + 1, mz, "mossy_cobblestone"); b.set(mx, s + 2, mz, "cobblestone")
+    b.set(mx, s + 3, mz, "mossy_cobblestone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]")
+    b.set(mx, s + 4, mz, "candle[candles=3,lit=false,waterlogged=false]")
     box = [min(cx, mx) - 4, s, min(cz, mz) - 4, max(cx, mx) + 4, s + 3, max(cz, mz) + 4]
-    return dict(s=s, chest=[cx, s + 1, cz], stone=[mx, s + 1, mz], candles=[mx, s + 2, mz], box=box, face=face)
+    return dict(s=s, chest=[cx, s + 1, cz], stone=[mx, s + 1, mz], candles=[mx, s + 4, mz], box=box, face=face)
 
 
 # ================================================================ main

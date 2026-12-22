@@ -116,8 +116,9 @@ def t_build():
     import r1_heather as RH
     snow = RH.world_scan(RH.SNOW, lambda x, z: P.in_village(x, z) or P.in_ridge(x, z))
     ours = {}
-    for line in open(os.path.join(ROOT, "server/build/r1/heather.txt")):
-        x, y, z, s_ = line.split(" ", 3); ours[(int(x), int(y), int(z))] = s_.strip().split("[")[0]
+    for f in ("heather.txt", "contracts.txt"):        # T-040: the wolf's den (T-037, a later step) has its roots of dark oak at the edge of the village
+        for line in open(os.path.join(ROOT, "server/build/r1", f)):
+            x, y, z, s_ = line.split(" ", 3); ours[(int(x), int(y), int(z))] = s_.strip().split("[")[0]
     trees = [t for t in RH.world_scan(RH.VANILLA_TREE, lambda x, z: P.in_village(x, z)) if ours.get(t[:3]) != t[3]]
     chk("no snow in the places, no vanilla tree blocks in the village", not snow and not trees, (snow + trees)[:4])
     hs = M["houses"]; kinds = sorted({h["kind"] for h in hs})

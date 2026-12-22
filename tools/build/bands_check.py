@@ -142,7 +142,7 @@ if "trail" in what:
     tr = {tuple(c[:2]) for t in json.load(open(os.path.join(OUT, "r1.json")))["trails"] for c in t["cells"]}
     x0, z0, v0 = tm["path"][0]
     def surf_at(x, z):
-        for y in range(200, 60, -1):
+        for y in range(v0 // 2 + 4, 60, -1):             # T-040: from 4 over the first cell, not from the sky: a branch (oak_log) 9 over the trail was taken for its surface
             s = W.get(x, y, z)
             if s is None or free(s) or "leaves" in nm(s): continue
             return 2 * y - 1 if nm(s).endswith("_slab") and "type=bottom" in s else 2 * y

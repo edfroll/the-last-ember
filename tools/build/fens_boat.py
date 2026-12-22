@@ -29,7 +29,7 @@ if sys.argv[1:2] == ["grotto"]:
     G = json.load(open(os.path.join(B, "grotto.json")))
     wx = [c[0] for c in M["boats"]] + [G["rect"][0], G["rect"][2]]; wz = [c[2] for c in M["boats"]] + [G["rect"][1], G["rect"][3]]
     WB = worldblocks.World(min(wx) - 60, min(wz) - 10, max(wx) + 60, max(wz) + 10, W - 1, W + 3)
-    def gfree(s): return s is None or s.split("[")[0] in ("minecraft:air", "minecraft:cave_air", "minecraft:lily_pad", "minecraft:hanging_roots")
+    def gfree(s): return s is None or s.split("[")[0] in ("minecraft:air", "minecraft:cave_air", "minecraft:lily_pad", "minecraft:hanging_roots", "minecraft:vine")   # T-040: vanilla vines grow down over the water: no collision
     def water(x, z):
         s = WB.get(x, W, z) or ""
         return (s.startswith("minecraft:water") and "level=0" in s or "waterlogged=true" in s and "slab" not in s) and gfree(WB.get(x, W + 1, z)) and gfree(WB.get(x, W + 2, z))

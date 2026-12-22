@@ -33,10 +33,12 @@ B = Blocks(); get = B.get
 
 def c(x, z, f): return [x + 0.5, z + 0.5, float(f)]
 def simplify(pts):
+    """the turns and the steps, and on the straights every second cell (T-040: after a turn the bot is up to half a block off the line, the
+    lane between the pit's edge and a trunk is one cell wide - with the next point 12 cells away it ran into the trunk)"""
     if len(pts) < 3: return pts
     out = [pts[0]]
     for a, b, cc in zip(pts, pts[1:], pts[2:]):
-        if (round(b[0] - a[0], 3), round(b[1] - a[1], 3)) != (round(cc[0] - b[0], 3), round(cc[1] - b[1], 3)) or abs((b[2] - a[2]) - (cc[2] - b[2])) > 0.01: out.append(b)
+        if abs(b[0] - out[-1][0]) + abs(b[1] - out[-1][1]) >= 2 or (round(b[0] - a[0], 3), round(b[1] - a[1], 3)) != (round(cc[0] - b[0], 3), round(cc[1] - b[1], 3)) or abs((b[2] - a[2]) - (cc[2] - b[2])) > 0.01: out.append(b)
     out.append(pts[-1]); return out
 def stand_at(x, z, near):
     best = None

@@ -22,7 +22,7 @@ public class ShotAgent {
             try { Thread.sleep(25000); } catch (InterruptedException e) { return; }  // do not touch Minecraft during startup
             while (true) {
                 try {
-                    Thread.sleep(200);
+                    Thread.sleep(50);    // T-040: was 200 (with the 500 below every answer took ~0.85 s: the walk bot ran on past its jumps)
                     if (!Files.exists(req)) {
                         // camera must never sit on the death screen: auto-respawn (saved player data may be dead)
                         Minecraft m = Minecraft.getInstance();
@@ -38,12 +38,14 @@ public class ShotAgent {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc == null || mc.player == null) { Files.writeString(done, "no-player\n"); continue; }
                     StringBuilder res = new StringBuilder();
+                    boolean slow = false;   // T-040: only movement keys (the walk bot) and !fps are answered at once; clicks and frames keep the old 0.5 s
                     for (String line : lines) {
                         String[] p = line.trim().split("\\s+");
                         if (p[0].isEmpty()) continue;
                         if (p[0].equals("!fps")) { res.append("fps ").append(mc.getFps()).append('\n'); continue; }  // perf report (T-008)
                         if (p[0].startsWith("!")) { // input actions for tests: !use (right click), !drop (Q), !sneak_on / !sneak_off
                             String act = p[0].substring(1);
+                            if (!java.util.Set.of("fwd_on", "fwd_off", "sneak_on", "sneak_off", "jump_on", "jump_off", "hop").contains(act)) slow = true;
                             mc.execute(() -> {
                                 if (mc.gui.screen() != null && !act.startsWith("trade") && !act.startsWith("menu")) { if (mc.player != null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen) mc.player.closeContainer(); else mc.gui.setScreen(null); }   // a container is closed properly (the server gets the packet: the items of a trade window come back)
                                 switch (act) {
@@ -72,6 +74,7 @@ public class ShotAgent {
                             res.append(p[0]).append(" ok\n");
                             continue;
                         }
+                        slow = true;
                         boolean hud = p.length > 1 && p[1].equals("1");
                         java.util.Set<String> fl = new java.util.HashSet<>(java.util.Arrays.asList(p).subList(Math.min(2, p.length), p.length));
                         boolean keep = fl.contains("keep");     // "<name> 1 keep": the open screen (a book, the inventory) stays in the frame
@@ -106,7 +109,7 @@ public class ShotAgent {
                         if (found != null) Files.move(found, target, StandardCopyOption.REPLACE_EXISTING); else ok[0] = false;
                         res.append(p[0]).append(ok[0] ? " ok\n" : " timeout\n");
                     }
-                    Thread.sleep(500);
+                    if (slow) Thread.sleep(500);
                     Files.writeString(done, res.toString());
                 } catch (Throwable e) { try { Files.writeString(dir.resolve("shot-done.txt"), "error " + e + "\n"); } catch (Exception ignored) {} }
             }

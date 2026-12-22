@@ -222,13 +222,18 @@ def t_pit():
 
 def t_fall():
     print("[fall]"); stage(prot=False); away("Cam"); away("Cam2"); reset_all(); time.sleep(2)
+    R("scoreboard players set #lair_hold le.tr 1")            # T-040: the owners sleep on: only the fall is measured (the first blow in the cavity added 4)
     for k in ("a", "b"):
-        m = PT[k]; R("effect give Cam minecraft:instant_health 1 10 true"); time.sleep(0.6)
-        d0 = taken("Cam")
+        m = PT[k]; R("effect give Cam minecraft:instant_health 1 10 true"); wait(lambda: (hp("Cam") or 0) >= 19.5, 4); R("effect clear Cam minecraft:resistance"); time.sleep(0.6)
+        # T-040: a slow client falls at the far point until its chunks come, and a teleport keeps the fall: only from a firm stand
+        firm = lambda: "1b" in nbt("Cam", "OnGround") and (tc.num(nbt("Cam", "fall_distance"), r"(-?[\d.]+)d?$") or 0) < 0.1 and (hp("Cam") or 0) >= 19.5
+        chk("lair %s: Cam stands firm before the fall" % k, wait(lambda: firm() and not time.sleep(1.0) and firm(), 30), nbt("Cam", "fall_distance"))
+        d0 = taken("Cam"); h0 = hp("Cam")
         tpp("Cam", *on_cover(m)); time.sleep(4)
-        d = taken("Cam") - d0
+        d = taken("Cam") - d0; print("     health %.1f -> %.1f" % (h0 or -1, hp("Cam") or -1))
         chk("lair %s: the fall %d: Cam with full health lost %.1f (<= 7), alive" % (k, m["fall"], d), d <= 7.01 and (hp("Cam") or 0) > 0)
         away("Cam"); time.sleep(1); reset(k)
+    R("scoreboard players set #lair_hold le.tr 0")
 
 def t_owner():
     print("[owner]"); stage(); away("Cam"); away("Cam2"); reset_all(); time.sleep(2)
@@ -254,7 +259,7 @@ def t_owner():
 def t_charge():
     print("[charge]"); stage(diff="normal", prot=False); away("Cam"); away("Cam2"); reset_all(); time.sleep(2)
     m = A; o = OWN["a"]
-    into("Cam", "a", near_bed(m, 4)); time.sleep(1.5)
+    into("Cam", "a", near_bed(m, 4)); awake = wait(lambda: sc("#a.st") == 1, 10, 0.2); time.sleep(1.5)
     R("effect give Cam minecraft:regeneration infinite 2 true")
     bp = pos(o); cp = pos("Cam")
     # Cam 10 off in the line the bed -> the pit (open floor: the walk check)
@@ -264,6 +269,8 @@ def t_charge():
     c0, r0 = sc("#a.charges"), sc("#a.rams"); h0 = taken("Cam"); p0 = pos("Cam")
     R("scoreboard players set #a.cd le.tr 1"); R(f"data merge entity {o} {{NoAI:0b}}")
     pawing = wait(lambda: sc("#a.charges") > c0, 3, 0.05)
+    if not pawing: print("     awake %s, st %s ch %s cd %s stun %s hp %s, the owner %s, Cam %s hp %s, in the lair %s, loaded %s" % (awake, sc("#a.st"), sc("#a.ch"), sc("#a.cd"), sc("#a.stun"), sc("#a.hp"), pos(o), pos("Cam"),
+        hp("Cam"), passed("execute if entity @a[name=Cam,tag=le.trin_a]"), passed("execute if loaded %d %d %d" % tuple(int(v) for v in m["bed"][:3]))), flush=True)       # T-040
     t0 = time.time(); still = pos(o); time.sleep(0.6); still2 = pos(o)
     chk("Cam 10 away: the pawing starts (it stands still while pawing)", pawing and still and still2 and math.dist(still, still2) < 0.3)
     rammed = wait(lambda: sc("#a.rams") > r0, 4, 0.05); time.sleep(1.5)
@@ -483,8 +490,8 @@ def t_hints():
     R("scoreboard players set #path_off le.tr 1"); c0 = sc("#pt.creaks"); time.sleep(9)
     chk("the traps off: no creak", sc("#pt.creaks") == c0)
     R("scoreboard players set #path_off le.tr 0"); away("Cam")
-    c = PT["scree"]; r0 = sc("#pt.rustles"); tpp("Cam", c["cell"][0] + 0.5 + 4 * c["ax"][0], c["s"] + 1, c["cell"][1] + 0.5 + 4 * c["ax"][1]); time.sleep(8)
-    chk("the rustle within 6 of the scree (%d in 8 s)" % (sc("#pt.rustles") - r0), sc("#pt.rustles") - r0 >= 2)
+    c = PT["scree"]; r0 = sc("#pt.rustles"); tpp("Cam", c["cell"][0] + 0.5 + 4 * c["ax"][0], c["s"] + 1, c["cell"][1] + 0.5 + 4 * c["ax"][1]); time.sleep(16)        # T-040: the player's counter may still hold up to 12 s of the pit's voice
+    chk("the rustle within 6 of the scree (%d in 16 s)" % (sc("#pt.rustles") - r0), sc("#pt.rustles") - r0 >= 2)
     away("Cam")
 
 def t_halfling():

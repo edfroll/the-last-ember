@@ -5,13 +5,13 @@ saved world (tools/build/worldblocks.py; run after a save) with the rules of too
                the natural ground of a hill country: steps up of a full block need a jump (tools/build/treasury_walk.sh runs it with
                --jump: the bot jumps where it is stuck; the count is reported); o_approach_b back
   o_in         from the mouth down the stair to the front of the bed (no jumps); o_in_b back up
-  g_in         from the water at the foot of the stepping stones up to the front of the chest on the ledge (no jumps); g_in_b back
+  gr_in        from the water at the foot of the stepping stones up to the front of the chest on the ledge (no jumps); gr_in_b back
   t_ledges     from the barbican along the ledges to the window and into the room (3 jumps over the gaps: points [x, z, y, 1]; the walk
                of tools/build/treasury_check.py, server/build/r1/tower_walk.json); t_ledges_b back"""
 import heapq, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import worldblocks
-from walkcheck import surfaces, DIRS
+from walkcheck import surfaces, clear_step, DIRS
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "server/build/walk"); os.makedirs(OUT, exist_ok=True)
 R1 = os.path.join(ROOT, "server/build/r1")
@@ -36,7 +36,7 @@ def path(get, a, goal, box, jumps=False):
                 back = -up <= 0.5 + 1e-9 or (-up <= 1.0 + 1e-9 and kinds[(x, z, s_)] == "stair:" + OPP[face])
                 jump = jumps and not fwd and up <= 1.0 + 1e-9 or jumps and not back and -up <= 1.0 + 1e-9
                 if (fwd and back) or jump:
-                    if up < -3: continue
+                    if up < -3 or not clear_step(get, x, z, s_, nx, nz, ns): continue
                     n = (nx, nz, ns); nc = cc + 1 + (3 if jump and not (fwd and back) else 0)
                     if n not in cost or nc < cost[n]: cost[n] = nc; prev[n] = (x, z, s_); kinds[n] = k; heapq.heappush(q, (nc + hh(n), nc, n))
     if end is None: raise SystemExit("no way from %s to %s" % (a, goal))
@@ -50,6 +50,14 @@ def simplify(pts):
     for a, b, c in zip(pts, pts[1:], pts[2:]):
         if (round(b[0] - a[0], 3), round(b[1] - a[1], 3)) != (round(c[0] - b[0], 3), round(c[1] - b[1], 3)) or abs((b[2] - a[2]) - (c[2] - b[2])) > 0.01: out.append(b)
     out.append(pts[-1]); return out
+
+def steps(pts):
+    """T-040: simplify, but a step of more than half a block keeps its own two points (the bot jumps cell by cell: three such steps in a
+    row as one point made it slide off the slope beside the way)"""
+    cuts = sorted({0, len(pts) - 1} | {j for i in range(1, len(pts)) if abs(pts[i][2] - pts[i - 1][2]) > 0.5 for j in (i - 1, i)})
+    out = [pts[0]]
+    for a, b in zip(cuts, cuts[1:]): out += simplify(pts[a:b + 1])[1:]
+    return out
 
 def feet(get, x, z, lo, hi, near=None):
     """the standing level in a column (the highest, or the one nearest to `near`: the ground, not a lantern or a sign over it)"""
@@ -65,6 +73,7 @@ Wo = worldblocks.World(min(xs) - 6, min(zs) - 6, max(xs) + 6, max(zs) + 6, 120, 
 def go(x, y, z):
     s = Wo.get(x, y, z)
     if s and (s.startswith("minecraft:water") or "leaves" in s.split("[")[0]): return "minecraft:barrier"
+    if s and "skull" in s: return "minecraft:oak_fence"          # T-040: a skull of the chain is half a block high: the way goes round it
     return s
 a = (ts[0], ts[1], feet(go, ts[0], ts[1], 150, 225, near=O["signs"][0][1]))
 m = (ex[0][0], ex[0][1], float(O["top"]))          # the first exit row, under the fallen trunk (not on top of it)
@@ -72,8 +81,11 @@ legs = [a] + [(s[0], s[2], None) for s in O["signs"][::3]] + [m]
 pts = [[a[0] + 0.5, a[1] + 0.5, a[2]]]; cur = a
 box = (min(xs) - 5, min(zs) - 5, max(xs) + 5, max(zs) + 5)
 for g in legs[1:]:
+    if g[2] is None:                                                # a sign: its cell, or the one beside a skull
+        near = [(g[0] + dx, g[1] + dz, None) for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+        g = next(n for n in near if feet(go, n[0], n[1], 120, 229) is not None and "skull" not in (Wo.get(n[0], int(feet(go, n[0], n[1], 120, 229)), n[1]) or ""))
     seg = path(go, cur, g, box, jumps=True); pts += seg[1:]; cur = (int(seg[-1][0] - 0.5), int(seg[-1][1] - 0.5), seg[-1][2])
-routes["o_approach"] = simplify(pts)
+routes["o_approach"] = steps(pts)
 mouth = cur
 bx1, bz1, bx2, bz2 = O["bed"]
 bed = (bx2 + 2, (bz1 + bz2) // 2, None)
@@ -92,7 +104,7 @@ def gg(x, y, z):
 fx, fy, fz = G["water_foot"]; ch = G["chest"]; face = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[G["chest_facing"]]
 st = (int(fx // 1), int(fz // 1), feet(gg, int(fx // 1), int(fz // 1), W - 1, W + 1))
 seg = path(gg, st, (ch[0] + face[0], ch[2] + face[1], float(W + 2)), (x1, z1, x2, z2))
-routes["g_in"] = simplify(seg); routes["g_in_b"] = routes["g_in"][::-1]
+routes["gr_in"] = simplify(seg); routes["gr_in_b"] = routes["gr_in"][::-1]      # T-040: g_* are the garden's
 # ---- the Tower: the ledges (the walk of treasury_check with its jumps), then into the room
 pts = [p[:3] + ([1] if len(p) > 3 else []) for p in TW]
 pts.append([477.5, 33.5 + 2, pts[-1][2]])
@@ -105,7 +117,7 @@ for i, p in enumerate(rev):
     back.append(q)
 routes["t_ledges_b"] = back
 for f_ in os.listdir(OUT):
-    if f_[:2] in ("o_", "g_", "t_") and f_.endswith(".json"): os.remove(os.path.join(OUT, f_))
+    if f_.startswith(("o_", "gr_", "t_")) and f_.endswith(".json"): os.remove(os.path.join(OUT, f_))
 for n, p in routes.items():
     s = p[0]
     json.dump(dict(start=[s[0], s[2], s[1]], points=[list(q) for q in p[1:]]), open(os.path.join(OUT, n + ".json"), "w"))

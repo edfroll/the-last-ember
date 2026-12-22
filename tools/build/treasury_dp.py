@@ -479,14 +479,17 @@ tag @e[type=minecraft:player] remove le.trin_g
 tag @e[«ALIVE»,«ROOM»] add le.trin_g
 scoreboard players remove @e[type=minecraft:player,scores={le.trcd=1..}] le.trcd 1
 execute as @e[type=minecraft:player,tag=le.trcool] unless score @s le.trcd matches 1.. run tag @s remove le.trcool
+scoreboard players operation #g.odd le.tr = #g.t le.tr
+scoreboard players operation #g.odd le.tr %= #2 le.tr
 execute as @e[type=minecraft:ghast,tag=le.tr_jelly] at @s run function last_ember:treasury/gen/grotto/body
 execute store result score #g.bodies le.tr if entity @e[type=minecraft:ghast,tag=le.tr_jelly]
 execute if score #g.bodies le.tr > #g.peak le.tr run scoreboard players operation #g.peak le.tr = #g.bodies le.tr
 execute if score #g.alive le.tr matches ..0 if score #g.made le.tr matches 1.. run function last_ember:treasury/gen/grotto/won
 """, **kw)
-    write(sub, "body", "as/at a body in the fight: torn (true health 0) -> 1 s of tearing then the split; else the breathing, the dash, the move, the touch, the leash", """
+    write(sub, "body", "as/at a body in the fight (its health read every 2nd tick, #g.odd: T-040, reading the NBT of up to 9 bodies every tick was a third of the fight): torn (true health 0) -> 1 s of tearing then the split; else the breathing, the dash, the move, the touch, the leash", """
 execute if score @s le.trp matches 0.. run return run function last_ember:treasury/gen/grotto/rip
-execute store result score #h le.tr run data get entity @s Health
+scoreboard players set #h le.tr 501
+execute if score #g.odd le.tr matches 0 store result score #h le.tr run data get entity @s Health
 execute if score #h le.tr matches ..500 run return run function last_ember:treasury/gen/grotto/rip_start
 scoreboard players operation #b le.tr = #g.t le.tr
 scoreboard players operation #b le.tr %= #4 le.tr

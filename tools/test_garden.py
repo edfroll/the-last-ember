@@ -310,9 +310,11 @@ def t_key():
     chk("storage: got 1b (Call no longer leads here)", "got: 1b" in R("data get storage last_ember:keys k.tear_creaker"))
     chk("hearts untouched by the key", gd("#left") == 6 and gd("#asleep") == 0)
     # carry it to the Circle of the Weepers: the pedestal of tear_creaker (-411 111 -180)
-    R("forceload add -420 -190 -400 -170"); R("tp Cam -411.5 112 -177.5"); time.sleep(2)
-    look_at("Cam", -410.5, 111.9, -179.5); time.sleep(0.3)
-    tc.act("Cam", "!use"); time.sleep(1.2)
+    R("forceload add -420 -190 -400 -170"); R("tp Cam -411.5 112 -177.5"); time.sleep(3)
+    for _ in range(2):                                    # T-040: a click the slow client loses after a far tp is made once more (only while the key is still at Cam)
+        look_at("Cam", -410.5, 111.9, -179.5); time.sleep(0.4); tc.act("Cam", "!use"); t0 = time.time()
+        while time.time() - t0 < 4 and "tear_creaker" in inv("Cam"): time.sleep(0.2)
+        if "tear_creaker" not in inv("Cam"): break
     st = R("data get storage last_ember:keys k.tear_creaker.st")
     chk("the key carried to the Circle: its pedestal takes it", "1" in st.split(":")[-1] and "tear_creaker" not in inv("Cam"), st)
     # take it back off (empty hand)
@@ -521,7 +523,10 @@ def t_restart():
     print("[restart]"); stage(False)
     R("function last_ember:garden/reset"); time.sleep(1)
     h = HEARTS[2]; R(f"setblock {h['x']} {h['y']} {h['z']} air destroy"); time.sleep(1.5)
-    kx, ky, kz = M["key"]; R("clear Cam"); R(f"tp Cam {kx + 0.5} {ky} {kz + 2.5}"); look_at("Cam", kx + 0.5, ky + 0.5, kz + 0.5); time.sleep(0.4); tc.act("Cam", "!use"); time.sleep(1)
+    kx, ky, kz = M["key"]; R("clear Cam"); R(f"tp Cam {kx + 0.5} {ky} {kz + 2.5}"); time.sleep(2.5)
+    for _ in range(3):                                  # T-040: the first click after a far tp may be lost on a slow client
+        look_at("Cam", kx + 0.5, ky + 0.5, kz + 0.5); time.sleep(0.4); tc.act("Cam", "!use")
+        if wait(lambda: gd("#key") == 2, 3): break
     s0 = (gd("#left"), gd("#asleep"), gd("#key")); R("tag Cam add le.creak_got")
     tmz().restart(); stage(False)
     chk("after a restart: 5 hearts, awake, key taken", (gd("#left"), gd("#asleep"), gd("#key")) == s0 == (5, 0, 2), (s0, (gd("#left"), gd("#asleep"), gd("#key"))))

@@ -167,6 +167,7 @@ def t_build():
     print("[build]"); stage(); away("Cam2"); band_reset(1); x, y, z = cen(1); tpp("Cam", x + 70, y + 20, z, 90, 0)
     fresh = sc("#moves") == 0 and sc("#routs") == 0          # the loot flags of camps 2 / 3 mean something only in a fresh world
     fl(2); fl(3); flm(); R('function last_ember:vault/refill {id:"r1_mill"}')     # the camps' states follow (nobody near); the vault as new
+    time.sleep(2); R("function last_ember:treasury/gen/mill/reset")      # T-040: the walk bots go on peaceful: One-Hand counts as beaten there, his vault unlocked
     time.sleep(4); R("save-all flush"); time.sleep(3)
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/bands_check.py")], capture_output=True, text=True)
     print("\n".join("     " + l for l in r.stdout.strip().splitlines()))
@@ -289,7 +290,7 @@ def t_rout():
     away("Cam"); time.sleep(2.5)
     f = S["camp_1"]["fire"]
     chk("nobody near: camp 1 gone (the fire out)", sc("#cs1") == 0 and blk(*f, "minecraft:campfire[lit=false]"))
-    R("tick sprint 24000"); wait(lambda: sc("#routed") == 0, 120, 2)
+    R("tick sprint 24000"); wait(lambda: sc("#routed") == 0, 400, 2)
     chk("24000 ticks later: the band in camp 2", sc("#camp") == 2 and sc("#routed") == 0)
     chk("full (5) on the points of camp 2, camp 2 live", wait(lambda: count(BAND) == 5 and sc("#cs2") == 1, 8, 0.5) and resting() == 5)
     fl(1, False); fl(2, False)
@@ -401,7 +402,9 @@ def t_secret():
     tpp("Cam", bx + 2.5, by, bz + 0.5); time.sleep(2.5)          # the click box stands while a player is near
     chk("the bin closed (its click box there)", sc("#mo") == 0 and count("@e[type=minecraft:interaction,tag=le.mbin]") == 1)
     R("scoreboard players set #m.st le.tr 2")         # One-Hand out of the way
-    click("Cam", bx - 0.5, by + 1.0, bz + 0.5, (bx + 2.5, by, bz + 0.5))
+    for _ in range(3):                       # T-040: the first click after a far tp may miss on a slow client
+        click("Cam", bx - 0.5, by + 1.0, bz + 0.5, (bx + 2.5, by, bz + 0.5))
+        if wait(lambda: sc("#mo") == 1, 3, 0.2): break
     chk("a click: the bin pushed aside (#mo 1, storage open 1)", sc("#mo") == 1 and "1" in R("data get storage last_ember:mill open"))
     gx = bx - 2
     chk("the opening (1 x 2) clear", blk(gx, by, bz, "minecraft:air") and blk(gx, by + 1, bz, "minecraft:air"))

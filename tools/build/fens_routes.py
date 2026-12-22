@@ -20,7 +20,10 @@ def simplify(pts):
         if d1 != d2 or abs(b[2] - a[2]) > 0.01 and abs(c[2] - b[2]) > 0.01 and False: out.append(b)
     out.append(pts[-1]); return out
 # the climb: cells with the feet level (s2 / 2)
-climb = [[c[0] + 0.5, c[1] + 0.5, s2 / 2.0] for c, s2 in zip(M["cpath"], M["cprof"])]
+tops = {(x, z): y + (0.5 if slab else 1.0) for x, y, z, slab in sorted(M["climb"], key=lambda c: c[1])}      # T-040: the levels as laid (cprof is a block higher)
+climb = [[c[0] + 0.5, c[1] + 0.5, tops.get(tuple(c), s2 / 2.0)] for c, s2 in zip(M["cpath"], M["cprof"])]
+c1, c2 = M["cpath"][-2:]; last = (2 * c2[0] - c1[0], 2 * c2[1] - c1[1])       # the last half step lies in the row after the line's last cell: turn onto the pier from it
+if last in tops: climb.append([last[0] + 0.5, last[1] + 0.5, tops[last]])
 hx, hy, hz = M["hearth"]
 cp_ = M["climb_pad"]; pad = [cp_[0] + 0.5, cp_[1] + 0.5, hy * 1.0]       # the cell of the pad next to the first cell of the climb
 pier_end = [M["pier_out"][0] - 0.5 + 0.5, M["pier_out"][2] + 0.5, W + 2.0]

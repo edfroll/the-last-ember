@@ -285,9 +285,11 @@ def t_reward():
     def claim(p):
         R(f"xp set {p} 0 levels"); R(f"xp set {p} 0 points"); tpp(p, -57.5, 102, 20.5)
         n0 = sc("#clicks"); click(p, BOARD[1], (-57.5, 102, 20.5), done=lambda: sc("#clicks") > n0); time.sleep(1.0)
-        r = (len(re.findall(r'id: "', inv(p))), int((re.search(r"has (\d+)", R(f"xp query {p} levels")) or [0, -1])[1]), items(p, "*", '[minecraft:custom_data~{le_trophy:"r1"}]'))
+        ember = 1 if passed(f"execute if items entity {p} container.* *[minecraft:custom_data~{{le_ember:1b}}]") else 0       # T-040: the Bearer's Ember comes back after every clear: not a reward
+        r = (len(re.findall(r'id: "', inv(p))) - ember, int((re.search(r"has (\d+)", R(f"xp query {p} levels")) or [0, -1])[1]), items(p, "*", '[minecraft:custom_data~{le_trophy:"r1"}]'))
         tc.act(p, "!sneak_off"); away(p); return r                  # (the window closed; out of the other's line of sight)
-    stage(); R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0")
+    stage(); R("forceload add -64 16 -50 30"); time.sleep(3)           # T-040: the shelf's chunk loaded: the heads of the tests before really go
+    R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0"); R("forceload remove -64 16 -50 30")
     t_wolf_kill(); stage()                           # (stage clears the inventories)
     for p in ("Cam", "Cam2"): R(f"execute as {p} run function last_ember:contract/gen/part_r1_wolf")
     a = claim("Cam"); b = claim("Cam2"); time.sleep(0.6)
@@ -388,6 +390,13 @@ def t_womb_land():
     print("[womb: water strong, bank weak, half: two small]"); stage(); fl(MBOX)
     if S("r1_womb", "m") != 1: t_womb_bait()
     wait(lambda: sc(ME("r1_womb"), "le.ls") == 2, 6)
+    # T-040: the push was a marker at the origin of the world: with nobody at the Refuge it did not exist and the womb stood still
+    p0 = pos(ME("r1_womb")); far = 0.0
+    for _ in range(24):
+        time.sleep(0.4); p = pos(ME("r1_womb"))
+        if p and p0: far = max(far, dist(p, p0))
+        if far > 2: break
+    chk(f"it heaves itself at its prey with nobody at the Refuge ({far:.1f} blocks off its place; the origin of the world {'loaded' if 'passed' in R('execute if loaded 0 0 0') else 'not loaded'})", far > 1.0, far)
     x1, z1, x2, z2 = MB["pool"]; W = MB["W"]
     pin = Pin("r1_womb", (x1 + x2) / 2 + 0.5, W - 2, (z1 + z2) / 2 + 0.5); time.sleep(1.5)
     chk("in the water: no dry tag", not has("@e[tag=le.ct_r1_womb,tag=le.cdry]")); pin.stop()
