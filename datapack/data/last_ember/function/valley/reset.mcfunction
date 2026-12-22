@@ -11,3 +11,4 @@ execute as @e[type=minecraft:skeleton,tag=le.osk] at @s run function last_ember:
 scoreboard players add #met le.vl 1
 scoreboard players set @a le.hlc 0
 scoreboard players add #kgen le.vl 1
+scoreboard players set #stands le.vl 0

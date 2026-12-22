@@ -135,8 +135,8 @@ def t_bathe():
     for p in ("Cam", "Cam2"): R(f"damage {p} 14 minecraft:generic_kill")
     time.sleep(6); chk("6 s after damage: no regeneration yet", not fx("Cam", "regeneration"), sc("Cam", "le.hlq")); time.sleep(6)
     chk("10 s without damage: regeneration", fx("Cam", "regeneration"), (sc("Cam", "le.hlq"), sc("Cam", "le.hlw")))
-    h = {p: hp(p) for p in ("Cam", "Cam2")}; time.sleep(20); g = {p: hp(p) - h[p] for p in h}
-    chk("regeneration I: about 8 in 20 s; the ashborn about half", 7 <= g["Cam"] <= 9 and 3 <= g["Cam2"] <= 5, g)
+    h = {p: hp(p) for p in ("Cam", "Cam2")}; time.sleep(30); g = {p: hp(p) - h[p] for p in h}
+    chk("regeneration I: 12 in 30 s (+-1); the ashborn 6 (+-1)", 11 <= g["Cam"] <= 13 and 5 <= g["Cam2"] <= 7, g)
     R("damage Cam 1 minecraft:generic_kill"); time.sleep(1.6); chk("damage in the water: 10 s again", not fx("Cam", "regeneration"))
     o = M["shore"]["stand"]; time.sleep(11); a = fx("Cam", "regeneration"); tpp("Cam", *o); time.sleep(1.8); chk("out of the water: it ends", a and not fx("Cam", "regeneration"), a)
     tpp("Cam", *M["pond"]); time.sleep(3); chk("water that is not the lake does not heal", sc("Cam", "le.hlw") == 0, sc("Cam", "le.hlw"))

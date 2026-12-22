@@ -7,6 +7,7 @@ scoreboard players operation #day le.vl /= #24000 le.vl
 function last_ember:valley/gen/rock_hint
 function last_ember:valley/gen/skeletons
 function last_ember:valley/gen/sheep
+function last_ember:valley/gen/stands
 function last_ember:valley/gen/brooks
 function last_ember:valley/gen/ents_check
 function last_ember:valley/gen/fade_sync

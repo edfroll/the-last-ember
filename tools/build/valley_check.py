@@ -38,12 +38,12 @@ def both(get, a, goals, box, y1, y2, what):
         ok = bool(c) and a in WC.reach(get, min(c, key=lambda q: math.hypot(q[0] - g[0], q[1] - g[2])), box, y1, y2); rep(ok, "%s: %s, there and back without jumps" % (what, t))
 st = (-714, -97, 84.5); st = min(((x, z, s) for x in range(-717, -712) for z in range(-101, -94) for s, k in WC.surfaces(gs, x, z, 80, 92) if V.gk(x, z) == 2), key=lambda q: abs(q[0] + 714) + abs(q[1] + 98))
 o = M["outpost"]; fl = math.floor
-goals = [("the western gate of the pass", (-780, 110.5, -80, 1)), ("the top of the whole tower", (fl(o["top"][0]), o["top"][1], fl(o["top"][2]), 0)), ("the ground floor, the barrel", (-770, 117, -86, 1)),
-         ("the ruined tower", (-770, 117, -74, 1)), ("the arch", (-770, 127, -80, 1)), ("the note of the sword", (*M["sword"]["note"]["stand"], 0))]
+goals = [("the western gate of the pass", (-780, 110.5, -80, 1)), ("the top of the whole tower", (fl(o["top"][0]), o["top"][1], fl(o["top"][2]), 0)), ("the ground floor, the barrel", (-770, 117, -74, 1)),
+         ("the ruined tower", (-770, 117, -86, 1)), ("the upper floor of the ruin", (-770, 127, -84, 1)), ("the arch", (-770, 127, -80, 1)), ("the note of the sword", (*M["sword"]["note"]["stand"], 0))]
 for r in M["rocks"]:
     for i, q in enumerate(r["niches"]):
         s = WC.surfaces(gs, q[0], q[2], q[1] - 1, q[1]); goals += [("rockfall %d, niche %d" % (r["k"], i + 1), (x, s[-1][0] if s else 0, z, 0)) for x in (q[0], q[3]) for z in (q[2], q[5])]
-both(gs, st, goals, V.BOXES["saddle"][:4], 78, 140, "the pass")
+both(gs, st, goals, V.BOXES["saddle"][:4], 78, 142, "the pass")
 both(gl, (-915, -45, 81.0), [("the font", (-915, 81, -56, 0)), ("the Keeper", (-911, 81, -58, 0)), ("his bed", (-919, 81, -58, 1)), ("the pier", (-915, 77, -80, 0)), ("the northern floor", (-917, 81, -64, 1))], (-960, -150, -870, -28), 70, 100, "the vale")
 
 # ---- the rockfalls
@@ -72,8 +72,15 @@ for i in range(0, saddle, 4):
 far = max((d for d, k in seen if k >= 3), default=0); rep(far >= 40, "the sword is seen %d blocks before the saddle; %s" % (far, seen))
 lake = [(x + 0.5, 77.0, z + 0.5) for x in range(-945, -885, 6) for z in range(-130, -70, 6)]; ro = [(-915 + dx, y + 0.5, -59 + dz) for dx in (-6, 0, 6) for dz in (-6, 0, 6) for y in (84, 92, 96)]
 best = max((sum(clear((x + 0.5, V.gh(x, -80) + 2.62, -79.5), p) for p in lake), x) for x in range(-764, -756)); rep(best[0] >= 1, "from the road before the arch: %d of %d points of the lake seen (x %d)" % (best[0], len(lake), best[1]))
-t = tuple(o["top"]); e = [(t[0] + dx, t[1] + 1.62, t[2] + dz) for dx in (-0.9, 0) for dz in (-1, 0, 1, 2)]
+t = tuple(o["top"]); e = [(x + 0.5, t[1] + 1.62, z + 0.5) for x in (-771, -770, -769, -768) for z in range(-76, -71)]
 a1 = max(sum(clear(q, p) for p in lake) for q in e); a2 = max(sum(clear(q, p) for p in ro) for q in e); rep(a1 >= 10 and a2 >= 1, "from the top of the tower: %d points of the lake, %d of the rotunda" % (a1, a2))
+
+# both towers stand over the slope: points of the walls above the arch, seen from the road before the saddle and from the vale
+from_e = [(tr["cells"][i][0] + 0.5, V.gh(*tr["cells"][i]) + 2.62, tr["cells"][i][1] + 0.5) for i in range(0, saddle, 3)]; from_w = [(-905.5, 82.62, -40.5), (-880.5, V.gh(-881, -90) + 2.62, -89.5), (-914.5, 78.62, -79.5), (-840.5, V.gh(-841, -80) + 2.62, -79.5), (-815.5, V.gh(-816, -80) + 2.62, -79.5)]
+for nm, z1, z2, hi in (("the whole tower", -77, -71, 139), ("the ruin", -89, -83, 134)):
+    for side, xw, eyes in (("from the climb", V.TX2 + 1.05, from_e), ("from the vale", V.TX1 - 0.05, from_w)):
+        q = [(xw, y + 0.5, z + 0.5) for y in range(129, hi) for z in range(z1, z2 + 1)]; q = [p for p in q if V.gh(fl(p[0]), fl(p[2])) < p[1]]; k = [sum(clear(x, p) for p in q) for x in eyes]
+        rep(max(k) >= 6, "%s %s: at most %d of %d points of its walls over the slope seen, from %d of %d places" % (nm, side, max(k), len(q), sum(v >= 3 for v in k), len(k)))
 
 # ---- palettes and counts
 cnt = Counter(); 

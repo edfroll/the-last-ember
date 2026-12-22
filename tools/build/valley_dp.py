@@ -117,25 +117,38 @@ def run(meta):
         ld = "%d %d %d" % tuple(math.floor(v) for v in q); D += ["scoreboard players set #sk%d le.vl 0" % i, "scoreboard players set #skm%d le.vl 0" % i]
         S += ["execute if loaded %s run function last_ember:valley/gen/sk_%d" % (ld, i)]
         w("sk_%d" % i, ["execute unless score #sk%d le.vl matches 0 unless score #skd%d le.vl = #day le.vl run scoreboard players set #sk%d le.vl 0" % (i, i, i),
-                        "execute if entity @e[type=minecraft:skeleton,tag=le.osk%d] run return run scoreboard players set #skm%d le.vl 0" % (i, i),
+                        "execute as @e[type=minecraft:skeleton,tag=le.osk%d,limit=1] at @s run return run function last_ember:valley/gen/sk_seen_%d" % (i, i),
+                        "execute if score #sk%d le.vl matches 1 store success score #q le.vl run function last_ember:valley/sk_gone with storage last_ember:valley sk%d" % (i, i),
+                        "execute if score #sk%d le.vl matches 1 if score #q le.vl matches 0 run return run scoreboard players set #skm%d le.vl 0" % (i, i),
                         "execute if score #sk%d le.vl matches 1 run scoreboard players add #skm%d le.vl 1" % (i, i),
                         "execute if score #sk%d le.vl matches 1 if score #skm%d le.vl matches 3.. run scoreboard players set #sk%d le.vl 2" % (i, i, i),
                         "execute unless score #sk%d le.vl matches 0 run return 0" % i,
                         "execute positioned %s if entity @e[type=minecraft:player,gamemode=!spectator,distance=..40] unless entity @a[gamemode=!spectator,distance=..12] run function last_ember:valley/gen/sk_put_%d" % (P(q), i)],
-          "point %d of the outpost at night: killed = missing for 3 s (not again this night); a player within 40 and nobody within 12: a skeleton" % i)
+          "point %d of the outpost at night: killed = missing for 3 s while the place where he was last seen is loaded with its entities (a skeleton whose chunk went away is alive: no second one); a player within 40 and nobody within 12: a skeleton" % i)
+        w("sk_seen_%d" % i, ["scoreboard players set #skm%d le.vl 0" % i, "scoreboard players set #sk%d le.vl 1" % i, "execute store result storage last_ember:valley sk%d.x int 1 run data get entity @s Pos[0]" % i,
+                             "execute store result storage last_ember:valley sk%d.y int 1 run data get entity @s Pos[1]" % i, "execute store result storage last_ember:valley sk%d.z int 1 run data get entity @s Pos[2]" % i,
+                             "return 1"], "as/at the living skeleton of point %d: where he is" % i)
         w("sk_put_%d" % i, ['summon minecraft:skeleton %s {Tags:["le.osk","le.osk%d","le.osknew"],PersistenceRequired:1b,equipment:{mainhand:{id:"minecraft:bow",count:1}}}' % (P(q), i),
                             "scoreboard players operation @e[type=minecraft:skeleton,tag=le.osknew] le.vgen = #day le.vl", "tag @e[type=minecraft:skeleton,tag=le.osknew] remove le.osknew",
-                            "scoreboard players set #sk%d le.vl 1" % i, "scoreboard players set #skm%d le.vl 0" % i, "scoreboard players operation #skd%d le.vl = #day le.vl" % i], "a skeleton at point %d" % i)
+                            "data modify storage last_ember:valley sk%d set value {x:%d,y:%d,z:%d}" % (i, *[math.floor(v) for v in q]), "scoreboard players set #sk%d le.vl 1" % i, "scoreboard players set #skm%d le.vl 0" % i, "scoreboard players operation #skd%d le.vl = #day le.vl" % i], "a skeleton at point %d" % i)
     w("skeletons", S, "every second: the three skeletons of the outpost"); w("sk_day", D, "day (or peaceful): none")
     # ------------------------------------------------------------------ the sheep
-    sh = meta["sheep"]; c = sh["centre"]; ld = " ".join("if loaded %d %d %d" % (c[0] + dx, c[1], c[2] + dz) for dx in (-40, 40) for dz in (-40, 40))
+    sh = meta["sheep"]; c = sh["centre"]; hx, hz, hr = -915, -80, 104          # the whole hollow of the vale: a sheep that walked round the lake counts too
+    ld = " ".join("if loaded %d %d %d" % (hx + dx, c[1], hz + dz) for dx, dz in ((-64, 0), (64, 0), (0, -64), (0, 64), (-44, -44), (44, -44), (-44, 44), (44, 44), (0, 0)))
     put = ["summon minecraft:sheep %s {Color:%db}" % (P(q), 0 if i % 5 else 8) for i, q in enumerate(sh["spots"][:10])]
-    w("sheep", ["execute if score #sheep le.vl matches 0 %s run return run function last_ember:valley/gen/sheep_first" % ld,
-                "execute positioned %s if entity @a[distance=..48] run return 0" % P(c), "execute unless entity @a[x=%d,y=%d,z=%d,distance=..160] run return 0" % tuple(c), "execute %s run function last_ember:valley/gen/sheep_more" % ld],
-      "every second: ten sheep by the water once; fewer than 4 and nobody within 48: up to 6")
+    first = " ".join("if loaded %d %d %d" % (c[0] + dx, c[1], c[2] + dz) for dx in (-40, 40) for dz in (-40, 40))
+    w("sheep", ["execute if score #sheep le.vl matches 0 %s run return run function last_ember:valley/gen/sheep_first" % first, "scoreboard players set #q le.vl 0", "execute %s run scoreboard players set #q le.vl 1" % ld, "execute if score #q le.vl matches 0 run return run scoreboard players set #shl le.vl 0",
+                "scoreboard players add #shl le.vl 1", "execute unless score #shl le.vl matches 4.. run return 0",
+                "execute positioned %s if entity @a[distance=..48] run return 0" % P(c), "function last_ember:valley/gen/sheep_more"],
+      "every second: ten sheep by the water once; fewer than 4 in the vale and nobody within 48: up to 6. Counted only when the meadows have ticked for more than 3 s (`loaded` = ticking within 8 chunks; what lies further, up to the wall, is inside the view distance: @e sees it, but the entities of a chunk come later than its blocks)")
     w("sheep_first", ["scoreboard players set #sheep le.vl 1"] + put, "the first ten")
-    w("sheep_more", ["execute store result score #n le.vl positioned %s if entity @e[type=minecraft:sheep,distance=..48]" % P(c), "execute if score #n le.vl matches 4.. run return 0"] +
+    w("sheep_more", ["execute store result score #n le.vl positioned %d %d %d if entity @e[type=minecraft:sheep,distance=..%d]" % (hx, c[1], hz, hr), "execute if score #n le.vl matches 4.. run return 0"] +
       ["execute if score #n le.vl matches ..%d run %s" % (5 - i, put[i]) for i in range(6)], "fewer than 4: up to 6")
+    # ------------------------------------------------------------------ the empty stands of the outpost
+    st = meta["outpost"]["stands"]
+    w("stands", ["execute unless score #stands le.vl matches 0 run return 0", "execute unless loaded %s run return 0" % P([math.floor(v) for v in st[0][:3]]), "execute unless loaded %s run return 0" % P([math.floor(v) for v in st[1][:3]]),
+                 "scoreboard players set #stands le.vl 1", "kill @e[type=minecraft:armor_stand,tag=le.ostand]"] +
+      ['summon minecraft:armor_stand %s {Tags:["le.ostand"],Rotation:[%df,0f]}' % (P(q[:3]), q[3]) for q in st], "once: two empty stands on the ground floors of the towers")
     # ------------------------------------------------------------------ the brooks (T-027: a source written offline does not run until something moves it)
     w("brooks", ["execute if loaded %s unless block %s minecraft:water if block %s minecraft:water run function last_ember:valley/gen/brook_%d" % (P(b["probe"]), P(b["probe"]), P(b["source"]), i) for i, b in enumerate(meta["brooks"])],
       "every second: a dry brook: its source is set anew")

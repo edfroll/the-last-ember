@@ -33,6 +33,9 @@ def t_rockfall():
             while time.time() - t0 < 4.6: low = min(low, hp("Cam")); m = max(m, count("@e[type=minecraft:block_display,tag=le.rock]")); time.sleep(0.15)
             worst = max(worst, sc("Cam", "le.rkh")); p = tc.rc.run("data get entity Cam Pos"); x, _, z = (float(v) for v in re.findall(r"(-?[\d.]+)d", p)); moved = max(moved, abs(x - q[0] - 0.5) + abs(z - q[1] - 0.5))
         chk(f"stretch {k}: in the open 1..2 hits", 1 <= worst <= 2, worst); chk(f"stretch {k}: no push", moved < 0.05, moved); chk(f"stretch {k}: up to 15 boulders in the air, none left", m >= 10 and count("@e[type=minecraft:block_display,tag=le.rock]") == 0, m)
+        heal("Cam"); q = r["cells"][len(r["cells"]) // 2]; tpp("Cam", q[0] + 0.5, q[2], q[1] + 0.5); time.sleep(0.6); a = R("data get entity Cam Pos"); d = 0      # ten hits one after another: a standing player stays where he is
+        for i in range(10): R("effect give Cam minecraft:instant_health 1 5 true"); R("scoreboard players set Cam le.rkh 0"); R("scoreboard players set Cam le.rkt -20"); h0 = hp("Cam"); R("execute as Cam at @s run function last_ember:valley/rock_hit"); time.sleep(0.6); d += hp("Cam") < h0
+        chk(f"stretch {k}: ten hits do not move a standing player", d == 10 and R("data get entity Cam Pos") == a, (d, a, R("data get entity Cam Pos")))
         heal("Cam"); R("damage Cam 17 minecraft:generic_kill"); time.sleep(0.6); q = r["cells"][len(r["cells"]) // 2]; tpp("Cam", q[0] + 0.5, q[2], q[1] + 0.5); ready(k); time.sleep(5.2); h = hp("Cam"); chk(f"stretch {k}: with 3 health left it is not below a heart", h >= 2, h)
         chk(f"stretch {k}: quiet for 45 s for everybody", 700 < sc(f"#rc{k}") - tc.score("#gt", "le.e") <= 900 and sc(f"#rs{k}") == 0, sc(f"#rc{k}"))
         # in the niches: 10 rockfalls, a player in each
@@ -53,6 +56,9 @@ def t_outpost():
     R("time set 14000"); w = wait(lambda: sk() == 3, 8); chk("at night three", w, sk()); time.sleep(3); chk("still three", sk() == 3, sk())
     for i, q in enumerate(OP["points"], 1): chk(f"point {i}: at its place", count(f"@e[type=minecraft:skeleton,tag=le.osk{i},x={q[0]},y={q[1]},z={q[2]},distance=..9]") == 1, R(f"data get entity @e[type=minecraft:skeleton,tag=le.osk{i},limit=1] Pos"))
     R("damage @e[type=minecraft:skeleton,tag=le.osk2,limit=1] 100 minecraft:player_attack by Cam"); time.sleep(5); tpp("Cam", e[0] + 22, 125, e[2]); R("gamemode creative Cam"); time.sleep(5); chk("the killed one does not return this night", sk() == 2 and count("@e[type=minecraft:skeleton,tag=le.osk2]") == 0, sk()); R("gamemode survival Cam")
+    tpp("Cam", -640.5, 110, -640.5); R("gamemode spectator Cam"); R("gamemode spectator Cam2"); tpp("Cam2", -640.5, 112, -640.5); time.sleep(7); far = sk(); tpp("Cam", *e); R("gamemode survival Cam"); time.sleep(9); n = [count(f"@e[type=minecraft:skeleton,tag=le.osk{i}]") for i in (1, 2, 3)]; chk("the outpost unloaded and loaded again the same night: the same two, no second copy, the killed one is gone", far == 0 and n == [1, 0, 1], (far, n))
+    R("reload"); time.sleep(3); tpp("Cam", e[0] + 100, 110, e[2]); R("gamemode creative Cam"); time.sleep(8); tpp("Cam", *e); R("gamemode survival Cam"); time.sleep(6); chk("100 blocks away and back the same night: not more than three", 2 <= sk() <= 3 and max(count(f"@e[type=minecraft:skeleton,tag=le.osk{i}]") for i in (1, 2, 3)) == 1, sk())
+    tpp("Cam2", *M["out"]); R("gamemode survival Cam2"); chk("two empty stands in the towers", count("@e[type=minecraft:armor_stand,tag=le.ostand]") == 2, count("@e[type=minecraft:armor_stand,tag=le.ostand]"))
     tpp("Cam", *e); R("time set 23990"); R("time set 1000"); chk("at dawn none", wait(lambda: sk() == 0, 5), sk())
     R("time add 13000"); R("time add 24000"); chk("the next night three again", wait(lambda: sk() == 3, 8), sk())
     R("function last_ember:valley/reset"); R("time set 6000"); time.sleep(2)
@@ -71,6 +77,13 @@ def t_sheep():
     for i in range(8): R(f"kill @e[type=minecraft:sheep,{a},limit=1]")
     time.sleep(2); chk("with a player near they do not come back", count(f"@e[type=minecraft:sheep,{a}]") == 2); R("kill @e[type=item]")
     tpp("Cam", c[0] - 85, 100, c[2]); R("gamemode spectator Cam"); time.sleep(3); chk("fewer than 4 and nobody within 48: up to 6 (vanilla may add its own)", 6 <= count(f"@e[type=minecraft:sheep,{a}]") <= 10, count(f"@e[type=minecraft:sheep,{a}]")); R("gamemode survival Cam")
+
+    # out of the vale (unloaded) and back, three times
+    all_ = "@e[type=minecraft:sheep,x=-915,y=%d,z=-80,distance=..104]" % c[1]; R("gamemode spectator Cam"); R("gamemode spectator Cam2"); n0 = count(all_); n = []; un = []
+    for i in range(3):
+        for p in ("Cam", "Cam2"): tpp(p, -620.5, 110, -640.5)
+        time.sleep(7); un.append(count(all_)); R("gamemode survival Cam"); R("effect give Cam minecraft:slow_falling 60 0 true"); tpp("Cam", *M["out"]); time.sleep(9); n.append(count(all_)); R("gamemode spectator Cam")
+    chk("the vale unloaded and loaded three times: not one sheep more", un == [0, 0, 0] and max(n) <= n0, (n0, un, n)); R("gamemode survival Cam"); R("gamemode survival Cam2"); tpp("Cam2", *M["out"])
 
 def by_keeper(p, k=0): tpp(p, KP["x"] - 2.2, KP["y"], KP["z"] + k); look(p, KP["x"], KP["y"] + 0.9, KP["z"])
 def talk(p):
@@ -114,6 +127,11 @@ def t_zones():
         tpp("Cam", *q); time.sleep(2.5); a = passed("execute if entity @a[name=Cam,tag=le.zadv]"); chk(f"{t}: {'adventure' if z else 'survival'}", a == z, a)
         if fl: chk(f"{t}: calm", passed(f"execute if entity @a[name=Cam,tag=le.zf.{fl}]"))
     tpp("Cam", *M["out"]); time.sleep(1.5); R("summon minecraft:zombie %s %s %s" % (M["out"][0] + 4, M["out"][1], M["out"][2])); time.sleep(2.5); chk("no monsters in the sanctuary", count("@e[type=minecraft:zombie,x=%s,y=%s,z=%s,distance=..14]" % tuple(M["out"])) == 0)
+
+    # the biome is safe (tag #last_ember:safe): monsters on the meadow go, ours (le.keep) stay
+    m = pts[2][1]; tpp("Cam", *m); time.sleep(2)
+    for t, g in (("zombie", "[]"), ("phantom", "[]"), ("husk", '["le.keep"]')): R("summon minecraft:%s %s %s %s {Tags:%s,PersistenceRequired:1b}" % (t, m[0] + 5, m[1] + 1, m[2], g))
+    time.sleep(2.5); n = [count("@e[type=minecraft:%s,x=%s,y=%s,z=%s,distance=..40]" % (t, *m)) for t in ("zombie", "phantom", "husk")]; chk("the vale is a safe biome: a zombie and a phantom go, a monster of ours stays", n == [0, 0, 1], n); R("kill @e[type=minecraft:husk,tag=le.keep]")
 
 def t_restart():
     print("[restart]"); stage(); reset(); at_font("Cam"); time.sleep(2); R(f"scoreboard players set Cam le.hlc 0"); chk("a vial before the restart", font_try("Cam") == 1); at_font("Cam2"); c = tc.score("Cam", "le.hlc"); k = 1; ready(k); q = RK[k]["cells"][9]; tpp("Cam2", q[0] + 0.5, q[2], q[1] + 0.5); time.sleep(2.2); mid_ = sc("#rs1")

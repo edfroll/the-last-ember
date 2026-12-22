@@ -87,12 +87,11 @@ def floor_at(b, x, z, f, full=WALL, sl=BRICKS_SLAB % "bottom"):
 OX1, OZ1, OX2, OZ2 = -777, -92, -764, -69           # the plot of r2_plots.txt: rect -770 -80 14 24
 TX1, TX2 = -773, -767; NZ, SZ = (-89, -83), (-77, -71)     # the towers 7 x 7 on both sides of the road
 FL = 117                                                     # feet on the ground floors = the road at x -769 (their doors)
-DECK = 127; TOP = 129
+DECK = 127; TOP = 138                                      # feet on the arch; feet on the platform of the whole (southern) tower (HQ, the correction of T-042)
 
 
 def outpost(b, S, meta):
-    F = {x: road_feet(S, x, -80 if gk(x, -80) == 2 else -81) for x in range(OX1, OX2 + 1)}
-    F = {x: road_feet(S, x, -81) for x in F}
+    F = {x: road_feet(S, x, -81) for x in range(OX1, OX2 + 1)}
     # the corridor 5 wide between the towers: the road stays as it is, its missing side cells are paved at its level, everything over it is open
     for x in range(OX1, OX2 + 1):
         for z in range(-82, -77):
@@ -100,15 +99,14 @@ def outpost(b, S, meta):
             else:
                 near = min((q for q in range(-83, -77) if gk(x, q) == 2), key=lambda q: abs(q - z)); y = floor_at(b, x, z, road_feet(S, x, near))
             for yy in range(y, max(gh(x, z), 125) + 3): b.set(x, yy, z, AIR)
-    # the slope behind and beside the towers steps back, so that no wall of rock stands over the platforms
-    def cut(x, z, top):
-        if gh(x, z) > top:
-            for yy in range(top + 1, gh(x, z) + 3): b.set(x, yy, z, AIR)
-            b.set(x, top, z, FACE)
+    # the southern slope steps back next to the platform, so that no wall of rock stands over it
     for x in range(OX1, OX2 + 1):
         dx = max(TX1 - x, x - TX2, 0)
-        for z in range(OZ1, -82): cut(x, z, 127 + 2 * dx + (0 if z >= NZ[0] else 5 * (NZ[0] - z)))
-        for z in range(-77, OZ2 + 1): cut(x, z, 125 + 2 * dx + (0 if z <= SZ[1] else 5 * (z - SZ[1])))
+        for z in range(-77, OZ2 + 1):
+            top = TOP - 1 + 2 * dx + (0 if z <= SZ[1] else 5 * (z - SZ[1]))
+            if gh(x, z) > top:
+                for yy in range(top + 1, gh(x, z) + 3): b.set(x, yy, z, AIR)
+                b.set(x, top, z, FACE)
     # the rock on both sides of the corridor out of the towers: a retaining wall of the outpost's stone, 3 high
     for x in range(OX1, OX2 + 1):
         if TX1 <= x <= TX2: continue
@@ -118,38 +116,51 @@ def outpost(b, S, meta):
                 if any(w in (S.get(x, y, z) or "") for w in ("dirt", "grass_block")) and b.get(x, y, z) is None: b.set(x, y, z, FACE)
             for y in range(y0, y0 + 5):
                 if y <= gh(x, z): b.set(x, y, z, WALL if y < y0 + 4 or hsh(x, y, z, 7) < 0.5 else FACE)
-    # ---- the towers
-    def tower(z1, z2, ruined, door):
+    def door(z):
+        for y in (FL, FL + 1): b.set(-769, y, z, AIR)
+        b.set(-769, FL + 2, z, stairs("stone_brick_stairs", "east", "top"))
+    def shell(z1, z2, top):              # the rock inside the outline goes, walls up to top(x, z) (the first free level)
         for x in range(TX1, TX2 + 1):
             for z in range(z1, z2 + 1):
-                edge = x in (TX1, TX2) or z in (z1, z2); low = min(gh(x, z), FL - 1) - 1
-                top = TOP + 1
-                if ruined: top = 122 + int(5.9 * noise(x + z * 0.6, z - x * 0.4, 3.0, 11))          # broken off at 9..10 over the road, ragged
-                for y in range(min(low, 112), FL): b.set(x, y, z, WALL)
+                for y in range(min(gh(x, z) - 1, FL - 2, 112), FL): b.set(x, y, z, WALL)
                 for y in range(FL, max(gh(x, z), TOP + 3) + 3): b.set(x, y, z, AIR)
-                if not edge: continue
-                for y in range(FL, top + 1):
-                    if y == TOP + 1 and (x + z) % 2: continue                                        # merlons
-                    b.set(x, y, z, WALL)
-        for y in (FL, FL + 1): b.set(-769, y, door, AIR)
-        b.set(-769, FL + 2, door, stairs("stone_brick_stairs", "east", "top"))
-    tower(NZ[0], NZ[1], False, -83); tower(SZ[0], SZ[1], True, -77)
-    # the whole tower: one turn of stairs round the 5 x 5 inside, 12 up, corners flat
-    ring = [(-768, -85, "north"), (-768, -86, "north"), (-768, -87, "north"), (-768, -88, None), (-769, -88, "west"), (-770, -88, "west"), (-771, -88, "west"), (-772, -88, None),
-            (-772, -87, "south"), (-772, -86, "south"), (-772, -85, "south"), (-772, -84, None), (-771, -84, "east"), (-770, -84, "east"), (-769, -84, "east")]
+                if x in (TX1, TX2) or z in (z1, z2):
+                    for y in range(FL, top(x, z)): b.set(x, y, z, WALL)
+    # ---- the whole tower, south of the road: its platform stands over the slope (rock around it: 121..139)
+    shell(*SZ, lambda x, z: TOP + 1 + (x + z) % 2)          # a parapet with merlons
+    door(SZ[0])
+    # nearly two turns of stairs round the 5 x 5 inside, 21 up, corners flat; a floor in the middle of the turn at the level of the arch
+    side = [[(-768, -75, "south"), (-768, -74, "south"), (-768, -73, "south"), (-768, -72, None)], [(-769, -72, "west"), (-770, -72, "west"), (-771, -72, "west"), (-772, -72, None)],
+            [(-772, -73, "north"), (-772, -74, "north"), (-772, -75, "north"), (-772, -76, None)], [(-771, -76, "east"), (-770, -76, "east"), (-769, -76, "east"), (-768, -76, None)]]
     f = FL; opp = {"north": "south", "south": "north", "west": "east", "east": "west"}
-    for x, z, d in ring:
+    for x, z, d in (side[0] + side[1] + side[2] + side[3] + side[0] + side[1] + side[2])[:-1]:
         if d: f += 1
         b.set(x, f - 1, z, stairs("stone_brick_stairs", d) if d else WALL)
         if f - 2 >= FL: b.set(x, f - 2, z, stairs("stone_brick_stairs", opp[d], "top") if d else WALL)
+    if f != TOP: raise SystemExit("the stair of the outpost ends at %s, the platform is at %s" % (f, TOP))
+    for x in range(-771, -768):
+        for z in range(-75, -72): b.set(x, DECK - 1, z, WALL)
     for x in range(-772, -767):
-        for z in range(-88, -83):
-            if z == -84 and x <= -769: continue                 # the opening over the last flight
-            b.set(x, TOP - 1, z, WALL)
-    for x in range(-772, -768): b.set(x, TOP, -85, "minecraft:stone_brick_wall") if x != -769 else None
-    for z in (-86, -88): b.set(-773, 122, z, AIR); b.set(-773, 123, z, AIR)        # slits to the west
-    b.set(-773, 121, -86, WALL)
-    # the arch 5 x 7: its deck joins the stair of the whole tower (feet 127) and the ruin
+        for z in range(-76, -71):
+            if not (x == -772 and z >= -75): b.set(x, TOP - 1, z, WALL)               # the opening over the last flight
+    for z in range(-75, -71): b.set(-771, TOP, z, "minecraft:stone_brick_wall")
+    for x, y, z in ((-773, 131, -74), (-767, 124, -74), (-767, 135, -74), (-770, 132, -77)):       # slits, none of them at the feet of the stair
+        b.set(x, y, z, AIR); b.set(x, y + 1, z, AIR)
+    # ---- the ruin, north of the road: 135 at the road down to 131, the far side is buried: the scree runs on into the slope
+    back = {x: gh(x, NZ[0] - 1) - 2 for x in range(TX1, TX2 + 1)}
+    def scree(x, z): return DECK - 1 + max(0, round((back[x] - DECK + 1) * (-85 - z) / 4 + 1.2 * (noise(x, z, 2.5, 12) - 0.5)))      # its upper block
+    shell(*NZ, lambda x, z: 1 + min(135, max(131, round(135.4 + (z + 83) * 0.6 - 2.2 * noise(x + z * 0.6, z - x * 0.4, 2.2, 11)))))
+    door(NZ[1])
+    for x in range(TX1, TX2 + 1):
+        for z in range(NZ[0], NZ[1] + 1):
+            wall = x in (TX1, TX2) or z in NZ
+            if z == NZ[1] or z >= -85 and wall: continue
+            t = scree(x, z)
+            for y in range(DECK - 1, t + 1):
+                if not wall or b.get(x, y, z) == AIR: b.set(x, y, z, SCREE if y > t - 2 else ROCK)
+    for x in range(-772, -767):
+        for z in range(-88, -83): b.set(x, DECK - 1, z, WALL)
+    # the arch 5 x 7: its deck joins the stair of the whole tower (feet 127) and what is left of the upper floor of the ruin
     for x in range(-772, -767):
         for z in range(-82, -77):
             b.set(x, DECK - 1, z, WALL); b.set(x, DECK - 2, z, WALL)
@@ -158,22 +169,17 @@ def outpost(b, S, meta):
         for x in (-772, -768):
             if (z + x) % 2 == 0 or z in (-82, -78): b.set(x, DECK, z, WALL)
             elif hsh(x, 3, z) < 0.6: b.set(x, DECK, z, BRICKS_SLAB % "bottom")
-    for y in (DECK, DECK + 1): b.set(-771, y, -83, AIR); b.set(-770, y, -77, AIR); b.set(-769, y, -77, AIR)
-    # the ruin: what is left of its upper floor along the west and the south, rubble under the breach
-    for x in range(-772, -767):
-        for z in range(-76, -71):
-            if x <= -771 or z >= -73:
-                if hsh(x, 5, z) < 0.92: b.set(x, 122, z, WALL)
-            elif z > -76 and hsh(x, 6, z) < 0.5: b.set(x, FL, z, slab("cobblestone_slab"))
-    for y in (123, 124, 125): b.set(-771, y, -74, AIR); b.set(-770, y, -72, AIR)
-    b.set(-768, FL, -72, "minecraft:cobblestone"); b.set(-768, FL + 1, -72, slab("cobblestone_slab")); b.set(-769, FL, -72, "minecraft:mossy_cobblestone"); b.set(-768, FL, -73, "minecraft:cobblestone")
-    for x, y, z in ((-771, FL, -76), (-771, FL, -75), (-772, FL, -76), (-772, FL, -75)): b.set(x, y, z, "minecraft:hay_block[axis=x]" if x == -772 else "minecraft:brown_carpet")
-    for x, z in ((-770, -87), (-770, -86), (-771, -87), (-771, -86)): b.set(x, FL, z, "minecraft:gray_carpet" if x == -770 else "minecraft:white_carpet")
-    b.set(-769, FL, -87, "minecraft:barrel[facing=up,open=false]{LootTable:\"last_ember:chests/r2/common\"}")
-    b.set(-769, FL, -86, "minecraft:cobweb"); b.set(-772, FL + 1, -72, "minecraft:cobweb"); b.set(-772, 125, -87, AIR)
-    meta["outpost"] = {"box": [OX1, 110, OZ1, OX2, 134, OZ2], "points": [[-769.5, TOP, -86.5], [-771.5, 123, -72.5], [-769.5, DECK, -79.5]],
-                       "stands": [[-770.5, FL, -84.6, 160], [-768.5, FL, -74.5, 60]], "barrel": [-769, FL, -87], "top": [-771.5, TOP, -86.5], "door": [-768.5, FL, -82.5],
-                       "east": [-761.5, 116.0, -80.5], "feet": {str(k): v for k, v in F.items()}}
+    for y in (DECK, DECK + 1): b.set(-771, y, -77, AIR); b.set(-770, y, -83, AIR); b.set(-769, y, -83, AIR)
+    b.set(-769, DECK + 2, -83, AIR)
+    # ---- the ground floors: beds, empty stands, the barrel; rubble in the ruin
+    b.set(-768, FL, -88, "minecraft:cobblestone"); b.set(-768, FL + 1, -88, slab("cobblestone_slab")); b.set(-769, FL, -88, "minecraft:mossy_cobblestone"); b.set(-768, FL, -87, "minecraft:cobblestone")
+    for x, y, z in ((-771, FL, -84), (-771, FL, -85), (-772, FL, -84), (-772, FL, -85)): b.set(x, y, z, "minecraft:hay_block[axis=x]" if x == -772 else "minecraft:brown_carpet")
+    for x, z in ((-770, -73), (-770, -74), (-771, -73), (-771, -74)): b.set(x, FL, z, "minecraft:gray_carpet" if x == -770 else "minecraft:white_carpet")
+    b.set(-769, FL, -73, "minecraft:barrel[facing=up,open=false]{LootTable:\"last_ember:chests/r2/common\"}")
+    b.set(-769, FL, -74, "minecraft:cobweb"); b.set(-772, FL + 1, -88, "minecraft:cobweb"); b.set(-769, 129, -85, "minecraft:cobweb") if b.get(-769, 129, -85) == AIR else None
+    meta["outpost"] = {"box": [OX1, 110, OZ1, OX2, 144, OZ2], "points": [[-769.5, TOP, -73.5], [-770.5, DECK, -83.5], [-769.5, DECK, -79.5]],
+                       "stands": [[-770.5, FL, -75.4, 20], [-768.5, FL, -85.5, 120]], "barrel": [-769, FL, -73], "top": [-769.5, TOP, -73.5], "door": [-768.5, FL, -77.5],
+                       "ruin": [-770, FL, -86], "east": [-761.5, 116.0, -80.5], "feet": {str(k): v for k, v in F.items()}}
 
 
 # ======================================================================== the rockfalls

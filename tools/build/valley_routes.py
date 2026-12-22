@@ -28,6 +28,6 @@ for r in M["rocks"]:
     for n in sorted(r["niches"], key=lambda n: -n[0] - n[3]): stops.append((n[0], n[2], n[1] + (0.5 if n[4] - n[1] == 3 else 0)))
 run("y_niches", S, bx, stops + [st(road[-1])])
 run("y_tower", S, bx, [st(at(-760)), (math.floor(O["top"][0]), math.floor(O["top"][2]), O["top"][1]), ])
-run("y_ruin", S, bx, [st(at(-760)), (-770, -74, 117.0)])
+run("y_ruin", S, bx, [st(at(-760)), (-770, -86, 117.0)])
 run("y_note", S, bx, [st(at(-754)), (-759, -81, feet((-759, -81)))])
 vb = (-945, -90, -895, -30); L = P.no_water(worldblocks.World(*vb, 62, 100)); run("y_pier", L, vb, [(-915, -46, 81.0), (-915, -56, 81.0), (-913, -63, 81.0), (-915, -80, 77.0)])
