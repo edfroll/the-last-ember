@@ -572,6 +572,14 @@ def build_tripwire(b, p, gr):
         for bb in ((2, 3, 4, 5) if abs(a) == 2 else (4, 5)):      # (at a = +-2 the verge too: the way in and out of the bend)
             x, z = ab(a, bb * around)
             if abs(gr.g(x, z) - s) >= 1: set_col(b, gr, x, z, s, "coarse_dirt" if hsh(x, 1, z, 3940) < 0.5 else "grass_block[snowy=false]")
+    # T-040: the crown of a tree beside the trail may hang into the way round (the control build: other trees grew, oak leaves at the head's
+    # height over b = 2 shut it): only its leaves go, in the 2 blocks a player passes; where there are none nothing is written
+    import worldblocks
+    cs = [ab(a, bb * around) for a in range(-3, 4) for bb in range(2, 6)]
+    W = worldblocks.World(min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs), s + 1, s + 2, world=os.path.join(ROOT, "server/world"))
+    for (x, z) in cs:
+        for y in (s + 1, s + 2):
+            if "leaves" in (W.get(x, y, z) or "") and b.get(x, y, z) is None: b.set(x, y, z, "air")
     # the posts: 2 logs and a fence, the hooks on their trail side, the string over b = -1..1
     wire_axis_e = pp[0] != 0          # the string runs along x (east-west connections)
     hooks = []
