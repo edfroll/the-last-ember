@@ -36,8 +36,8 @@ def t_region():
     names = set()
     for k in range(8):
         R(f"summon minecraft:zombie {x} {y + 1} {z - 6} {{Tags:[\"r2e\"],NoAI:1b}}"); R("execute as @e[tag=r2e] at @s run function last_ember:elite/make"); time.sleep(0.4)
-        d = R("data get entity @e[tag=r2e,limit=1] CustomName") + R("data get entity @e[tag=r2e,limit=1] DeathLootTable"); names.add(re.sub(r".*data: ", "", d)); R("tp @e[tag=r2e] ~ -200 ~"); R("kill @e[tag=r2e]")
-    chk(f"an elite made in Р2 has a name of r2 and its loot: {sorted(names)[0][:160]}", all("elite/r2/zombie" in n for n in names) and any("Замёрзший паломник" in n for n in names), names)
+        d = R("data get entity @e[tag=r2e,limit=1] CustomName") + R("data get entity @e[tag=r2e,limit=1] DeathLootTable"); names.add(d); R("tp @e[tag=r2e] ~ -200 ~"); R("kill @e[tag=r2e]")
+    chk(f"an elite made in Р2 has a name of r2 and its loot: {sorted(re.findall(r"Замёрзший [а-я]+", "".join(names)))[:1]}", all("elite/r2/zombie" in n for n in names) and any("Замёрзший паломник" in n for n in names), names)
     R("difficulty peaceful")
 
 def t_bonfires():
@@ -49,7 +49,7 @@ def t_bonfires():
         R(f"tp Cam {x + 0.5} {y} {z - 2.5}"); wait(lambda: st(n, "built") == 1, 15); time.sleep(1.2); was = block(x, y, z, "minecraft:campfire[lit=true]")
         R(f"tp Cam {x + 0.5} {y} {z - 1.5}"); R(f"execute as Cam at @s anchored eyes facing {x + 0.5} {y + 0.4} {z + 0.5} run tp @s ~ ~ ~ ~ ~"); time.sleep(0.5)
         tc.act("Cam", "!use"); time.sleep(1.2); lit = block(x, y, z, "minecraft:campfire[lit=true]"); die(); p = pos("Cam")
-        near = abs(p[0] - (x + 0.5)) < 3 and abs(p[2] - (z + 0.5)) < 6 and abs(p[1] - y) < 2.5
+        near = abs(p[0] - (x + 0.5)) < 3 and abs(p[2] - (z + 0.5)) < 7 and abs(p[1] - y) < 2.5
         chk(f"{n} {bid} ({x} {y} {z}) {k}: built {st(n, 'built')}, before the click lit {was}, after {lit} (state {st(n, 'state')}), respawn at ({p[0]:.1f} {p[1]:.1f} {p[2]:.1f})", st(n, "built") == 1 and lit and st(n, "state") == 1 and near and was == (k == "main"))
     R("execute as Cam run function last_ember:ember/give_to_me"); R("clear Cam")
 

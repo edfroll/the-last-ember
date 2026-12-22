@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Minimal RCON client. Usage: rcon.py <command...>  (host/port/password from server/server.properties)"""
-import os, socket, struct, sys
+import fcntl, os, socket, struct, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -59,7 +59,9 @@ def run(cmd, host="127.0.0.1"):
     pkt(s, 1, 3, p["rcon.password"])
     if read(s)[0] == -1:
         raise SystemExit("RCON auth failed")
-    out = exchange(s, cmd)
+    # T-041: one command at a time over all processes: the server answers every connection from one buffer, two bots at once got each other's answers
+    with open(os.path.join(tempfile.gettempdir(), "le-rcon.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX); out = exchange(s, cmd)
     s.close()
     return out
 

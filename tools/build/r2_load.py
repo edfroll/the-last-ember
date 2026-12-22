@@ -4,7 +4,7 @@
 Usage: python3 tools/build/r2_load.py [x y z x y z]     (server + clients Cam, Cam2; LE_ROOT=<clone> for another clone's server)"""
 import os, re, signal, statistics as st, subprocess, sys, time
 ROOT = os.environ.get("LE_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, "tools")); import rcon as rc
-R = rc.run; LOG = os.path.join(ROOT, "server/logs/latest.log"); a = [float(v) for v in sys.argv[1:7]] or [0.5, 103, 12.5, 8.5, 103, 4.5]; N = 6
+R = rc.run; LOG = os.path.join(ROOT, "server/logs/latest.log"); a = [float(v) for v in sys.argv[1:7]] or [0.5, 103, 12.5, 8.5, 103, 4.5]; N = int(os.environ.get("LE_N", 6))
 pids = [int(p) for p in subprocess.run(["pgrep", "-f", "net.minecraft.client.main.Main"], capture_output=True, text=True).stdout.split()]
 pids = [p for p in pids if "java" in open(f"/proc/{p}/comm").read()]
 def sprint():
@@ -18,7 +18,7 @@ def sprint():
     finally: [os.kill(p, signal.SIGCONT) for p in pids]
 def series(nm):
     time.sleep(4); sprint(); v = []
-    for _ in range(N): time.sleep(1.5); v.append(sprint())
+    for _ in range(N): time.sleep(0.8); v.append(sprint())
     print(f"{nm:16} median {st.median(v):.3f}  spread {min(v):.2f}..{max(v):.2f}  {v}", flush=True); return st.median(v)
 for p, q in (("Cam", a[:3]), ("Cam2", a[3:])): R(f"gamemode survival {p}"); R(f"effect give {p} minecraft:resistance infinite 255 true"); R(f"tp {p} {q[0]} {q[1]} {q[2]}")
 R("gamerule send_command_feedback true"); R("difficulty peaceful"); time.sleep(12)
