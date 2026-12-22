@@ -130,7 +130,8 @@ def main():
     files = [os.path.join(ROOT, "gates/gates.txt")] + sys.argv[1:]
     borders, gates_, shorts = [], [], []
     for i, f in enumerate(files):
-        b, g, s = parse(f, i > 0); borders += b; gates_ += g; shorts += s
+        b, g, s = parse(f, i > 0); borders += b; gates_ += g
+        shorts = [x for x in shorts if i == 0 or x["reg"] not in {y["reg"] for y in s}] + s      # T-040: a test file's shortcut stands in for the map's one of that region (R1 has its own since T-022)
     ids = [g["id"] for g in gates_] + [b["id"] for b in borders]
     if len(ids) != len(set(ids)): raise SystemExit("duplicate ids")
     if len({s["reg"] for s in shorts}) != len(shorts): raise SystemExit("one shortcut per region")
