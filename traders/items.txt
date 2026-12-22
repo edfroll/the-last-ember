@@ -16,3 +16,7 @@ book_sharpness2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"mine
 arrows_poison minecraft:tipped_arrow {"minecraft:potion_contents":{potion:"minecraft:poison"}}
 book_bane2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:bane_of_arthropods":2}}
 book_unbreaking1 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:unbreaking":1}}
+# T-044: the Falconer (Eagle's Eyrie)
+arrows_slowness minecraft:tipped_arrow {"minecraft:potion_contents":{potion:"minecraft:slowness"}}
+book_power2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:power":2}}
+falconer_bow minecraft:bow {"minecraft:custom_name":{text:"Лук сокольника",italic:false},"minecraft:enchantments":{"minecraft:unbreaking":2,"minecraft:punch":1}}

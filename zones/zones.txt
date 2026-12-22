@@ -77,3 +77,9 @@ lair_b_pit overworld box -357 78 -76 -355 89 -66 no_spawn   # T-039: lair b, the
 lair_b_exit overworld box -370 77 -69 -360 90 -68 no_spawn   # T-039: lair b, the way out
 outpost         overworld box  -777 110 -92  -764 144 -69   # T-042: the outpost on the saddle (adventure)
 sanctuary       overworld cyl  -915 -59 24  60 110   no_spawn,calm   # T-042: the sanctuary of the Healing Vale
+eyrie           overworld box  -1025 78 -493  -996 139 -468   # T-044: the pillar from the floor of the chasm
+eyrie_bridge    overworld box  -1010 131 -467  -1010 141 -440   # T-044: the bridge
+eyrie_walls     overworld box  -1028 128 -497  -992 170 -468   # T-044: the fortress with its struts and perches
+eyrie_yard      overworld box  -1025 140 -493  -996 149 -468  no_spawn # T-044: inside the fortress
+eyrie_tower     overworld box  -1028 140 -490  -1020 167 -482  no_spawn # T-044: inside the tower
+eyrie_grotto    overworld box  -1023 98 -488  -996 109 -471  no_spawn # T-044: the grotto of the spring and the foot of its stair

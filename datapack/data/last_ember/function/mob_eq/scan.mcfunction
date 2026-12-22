@@ -8,3 +8,5 @@ schedule function last_ember:mob_eq/scan 10t replace
 execute in minecraft:overworld run function last_ember:castle/kg/cap
 # T-033: the miners' helmets and pickaxes, at most 10 vanilla monsters in the workings of the Iron Ore Mines
 execute in minecraft:overworld run function last_ember:mines/gen/scan
+# T-044: at most 12 silverfish in the mine under the gorge
+execute in minecraft:overworld run function last_ember:eyrie/gen/scan
