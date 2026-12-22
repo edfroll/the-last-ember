@@ -7,6 +7,10 @@ book_feather_falling2 minecraft:enchanted_book {"minecraft:stored_enchantments":
 book_looting1 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:looting":1}}
 junk_grotto_note minecraft:paper {"minecraft:custom_name":{text:"Рисунок углём",italic:false},"minecraft:item_model":"last_ember:junk/note","minecraft:lore":[{text:"Протока за хижиной ведьм уходит под холм.",color:"gray",italic:false},{text:"Кто-то нарисовал там лодку и много-много глаз.",color:"gray",italic:false}],"minecraft:custom_data":{le_citem:"junk_note",le_keep:1b}}
 junk_memory_compass minecraft:recovery_compass {"minecraft:custom_name":{text:"Компас памяти",italic:false}}
+# T-044: the Falconer (Eagle's Eyrie)
+arrows_slowness minecraft:tipped_arrow {"minecraft:potion_contents":{potion:"minecraft:slowness"}}
+book_power2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:power":2}}
+falconer_bow minecraft:bow {"minecraft:custom_name":{text:"Лук сокольника",italic:false},"minecraft:enchantments":{"minecraft:unbreaking":2,"minecraft:punch":1}}
 potion_healing2 minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:strong_healing"}}
 potion_strength minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:strength"}}
 antidote minecraft:potion {"minecraft:custom_data":{le_antidote:1b},"minecraft:custom_name":{text:"Противоядие",italic:false,color:"green"},"minecraft:potion_contents":{custom_color:11141120},"minecraft:lore":[{text:"Снимает отравление и иссушение.",color:"gray",italic:false},{text:"60 секунд невосприимчивости к ним.",color:"gray",italic:false}]}
@@ -16,7 +20,3 @@ book_sharpness2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"mine
 arrows_poison minecraft:tipped_arrow {"minecraft:potion_contents":{potion:"minecraft:poison"}}
 book_bane2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:bane_of_arthropods":2}}
 book_unbreaking1 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:unbreaking":1}}
-# T-044: the Falconer (Eagle's Eyrie)
-arrows_slowness minecraft:tipped_arrow {"minecraft:potion_contents":{potion:"minecraft:slowness"}}
-book_power2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:power":2}}
-falconer_bow minecraft:bow {"minecraft:custom_name":{text:"Лук сокольника",italic:false},"minecraft:enchantments":{"minecraft:unbreaking":2,"minecraft:punch":1}}
