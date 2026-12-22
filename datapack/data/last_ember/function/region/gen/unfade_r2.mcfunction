@@ -5,5 +5,8 @@ execute if data storage last_ember:bonfires by.b12{faded:1b} run data modify sto
 execute if data storage last_ember:bonfires by.b16{faded:1b} run data modify storage last_ember:bonfires by.b16 merge value {state:1,faded:0b,lv:0b}
 execute if data storage last_ember:bonfires by.b20{faded:1b} run data modify storage last_ember:bonfires by.b20 merge value {state:1,faded:0b,lv:0b}
 execute if data storage last_ember:bonfires by.b21{faded:1b} run data modify storage last_ember:bonfires by.b21 merge value {state:1,faded:0b,lv:0b}
+execute if data storage last_ember:bonfires by.b14{faded:1b} run data modify storage last_ember:bonfires by.b14 merge value {state:1,faded:0b,lv:0b}
+execute if data storage last_ember:bonfires by.b15{faded:1b} run data modify storage last_ember:bonfires by.b15 merge value {state:1,faded:0b,lv:0b}
 function last_ember:bonfire/gen/build_pending
 function last_ember:region/hook/unfade_r2_valley
+function last_ember:region/hook/unfade_r2_black_lake

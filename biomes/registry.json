@@ -61,7 +61,16 @@
       "particles": [["white_ash", 0.002], ["spore_blossom_air", 0.002]], "mood": "minecraft:ambient.cave",
       "spawns": {"monster": [["zombie", 100, 4], ["skeleton", 100, 4], ["drowned", 80, 3]]}},
     "healing_vale_faded": {"sky": "#9AA0A6", "fog": "#B0B6B8", "water": "#5C6E62", "water_fog": "#2E3A33", "grass": "#A08A52", "foliage": "#8F7A48",
-      "music": "healing", "temp": 0.6, "spawns": {}}
+      "music": "healing", "temp": 0.6, "spawns": {}},
+    "poison_caves": {"sky": "#4E7A2A", "fog": "#4E7A2A", "water": "#3E6B1E", "water_fog": "#1E3A0E", "grass": "#4F6A2A", "foliage": "#3F5A22",
+      "fog_start": 4, "fog_end": 32, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["spore_blossom_air", 0.01]], "mood": "minecraft:ambient.cave",
+      "additions": ["minecraft:block.pointed_dripstone.drip_water", 0.01], "spawns": {"monster": [["cave_spider", 60, 2], ["witch", 20, 1]]}},
+    "black_lake": {"sky": "#1A221E", "fog": "#1A221E", "water": "#0B0F0D", "water_fog": "#0E1A12", "grass": "#4A5446", "foliage": "#4A5446",
+      "fog_start": 8, "fog_end": 40, "water_fog_end": 4, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["mycelium", 0.001]],
+      "additions": ["minecraft:ambient.cave", 0.0003], "spawns": {"monster": [["drowned", 100, 1]]}},
+    "black_lake_healed": {"sky": "#3A4A48", "fog": "#3A4A48", "water": "#5FC8C0", "water_fog": "#2E8A86", "grass": "#4A5446", "foliage": "#4A5446",
+      "fog_start": 8, "fog_end": 40, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["firefly", 0.0003]],
+      "additions": ["minecraft:ambient.cave", 0.0003], "spawns": "none"}
   },
   "_paint_doc": "Порядок = порядок заливки (последний перекрывает). shape: rect [x1,z1,x2,z2] | circle [cx,cz,r]; y [мин,макс] (по умолчанию -64..319); trans = ширина смешанной полосы ВНУТРИ контура у границы, блоков (0 = резкая граница). Биом: свой (last_ember:id) или minecraft:pale_garden.",
   "paint": [
@@ -82,7 +91,10 @@
     {"id": "rotting_harbor", "shape": "rect", "v": [-1320, 108, -1200, 212], "trans": 16},
     {"id": "mist_isle", "shape": "circle", "v": [-1420, -20, 110], "trans": 32},
     {"id": "healing_vale", "shape": "circle", "v": [-920, -80, 105], "trans": 16, "y": [64, 140]},
-    {"id": "healing_vale", "shape": "rect", "v": [-972, -200, -948, -176], "trans": 0, "y": [104, 140]}
+    {"id": "healing_vale", "shape": "rect", "v": [-972, -200, -948, -176], "trans": 0, "y": [104, 140]},
+    {"id": "minecraft:lush_caves", "shape": "rect", "v": [-870, -212, -820, -170], "trans": 0, "y": [72, 84]},
+    {"id": "poison_caves", "shape": "rect", "v": [-868, -268, -812, -208], "trans": 4, "y": [48, 71]}, {"id": "poison_caves", "shape": "rect", "v": [-848, -212, -832, -200], "trans": 0, "y": [60, 71]},
+    {"id": "black_lake", "shape": "rect", "v": [-960, -272, -880, -188], "trans": 4, "y": [36, 76]}
   ],
   "_fade_doc": "Угасшие версии (событие главы): заменяют биом from → to в контуре. 'replace' сохраняет смешанные границы.",
   "fade": {
@@ -93,7 +105,8 @@
     ],
     "chapter2": [
       {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-1028, -188, -812, 27]], "y": [64, 143]},
-      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-972, -200, -948, -176]], "y": [104, 143]}
+      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-972, -200, -948, -176]], "y": [104, 143]},
+      {"from": "black_lake", "to": "black_lake_healed", "rects": [[-964, -276, -876, -184]], "y": [32, 79]}
     ]
   }
 }

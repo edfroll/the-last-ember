@@ -77,3 +77,11 @@ lair_b_pit overworld box -357 78 -76 -355 89 -66 no_spawn   # T-039: lair b, the
 lair_b_exit overworld box -370 77 -69 -360 90 -68 no_spawn   # T-039: lair b, the way out
 outpost         overworld box  -777 110 -92  -764 144 -69   # T-042: the outpost on the saddle (adventure)
 sanctuary       overworld cyl  -915 -59 24  60 110   no_spawn,calm   # T-042: the sanctuary of the Healing Vale
+poison_caves_1 overworld box  -852 82 -174  -846 92 -156   dungeon   # T-043: the Poison Caves
+poison_caves_2 overworld box  -869 70 -210  -832 84 -171   dungeon   # T-043: the Poison Caves
+poison_caves_3 overworld box  -869 59 -247  -811 74 -199   dungeon   # T-043: the Poison Caves
+poison_caves_4 overworld box  -868 47 -267  -829 66 -238   dungeon   # T-043: the Poison Caves
+poison_caves_5 overworld box  -881 48 -252  -866 58 -247   dungeon   # T-043: the Poison Caves
+black_lake_1 overworld box  -961 38 -271  -879 77 -187   # T-043: the Black Lake and its dry stairs
+black_lake_2 overworld box  -937 72 -188  -917 89 -184   # T-043: the Black Lake and its dry stairs
+black_lake_3 overworld box  -937 51 -186  -917 77 -177   # T-043: the Black Lake and its dry stairs

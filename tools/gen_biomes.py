@@ -32,6 +32,7 @@ def biome(bid, b):
         "minecraft:audio/background_music": {"default": {"sound": {"sound_id": f"last_ember:music.{b['music']}"}, "min_delay": 6000, "max_delay": 24000}},
     }
     if "fog_start" in b: a["minecraft:visual/fog_start_distance"] = float(b["fog_start"]); a["minecraft:visual/fog_end_distance"] = float(b["fog_end"])
+    if "water_fog_end" in b: a["minecraft:visual/water_fog_start_distance"] = float(b.get("water_fog_start", 0)); a["minecraft:visual/water_fog_end_distance"] = float(b["water_fog_end"])      # T-043
     if "light_tint" in b: a["minecraft:visual/block_light_tint"] = b["light_tint"]
     if b.get("particles"):
         a["minecraft:visual/ambient_particles"] = {"argument": [{"particle": {"type": f"minecraft:{p}"}, "probability": pr} for p, pr in b["particles"]], "modifier": "append"}

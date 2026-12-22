@@ -15,3 +15,5 @@ bonfire_r2_sanctuary overworld cyl -915 -40 6 78 87
 bonfire_r2_tunnel overworld cyl -900 150 6 70 79
 bonfire_r2_mine overworld cyl -925 -325 6 70 79
 bonfire_r2_eyrie overworld cyl -1010 -432 6 138 147
+bonfire_r2_poison overworld cyl -845 -190 6 70 79
+bonfire_r2_black_lake overworld cyl -930 -195 6 50 59

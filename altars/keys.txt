@@ -8,7 +8,7 @@ crown_witches 1 -390,140,336 Венец Трёх Ведьм
 thread_labyrinth 1 -150,114,-430 Нить Лабиринта
 drop_source 2 - Капля Истока
 shell_sea_gods 2 - Раковина Морских Богов
-stone_black_water 2 - Камень Чёрной Воды
+stone_black_water 2 -924,60,-228 Камень Чёрной Воды
 anchor_drowned 2 - Якорь Утопленников
 candle_unfading 3 - Неугасимая Свеча
 tear_titan 3 - Слеза Исполина
