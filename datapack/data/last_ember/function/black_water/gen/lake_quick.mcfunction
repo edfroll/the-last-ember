@@ -4,3 +4,6 @@ execute as @e[type=minecraft:item,x=-960,y=36,z=-270,dx=80,dy=17,dz=82] at @s if
 execute if score #glow le.bw > #gt le.bw run function last_ember:black_water/gen/glow
 execute if score #glow le.bw <= #gt le.bw if loaded -912 54 -201 if block -912 54 -201 minecraft:light run function last_ember:black_water/gen/glow_off
 execute as @e[type=minecraft:drowned,x=-966,y=34,z=-276,dx=91,dy=58,dz=100] at @s if entity @a[distance=..4,gamemode=!spectator,gamemode=!creative,scores={le.bwd=0,le.bwb=0}] run function last_ember:black_water/dunk
+function last_ember:black_water/gen/count_drowned
+execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many
+execute as @e[type=minecraft:drowned,tag=!le.bwdr,x=-966,y=34,z=-276,dx=91,dy=58,dz=100] run function last_ember:black_water/newcomer

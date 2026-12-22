@@ -2,6 +2,9 @@
 execute if score #cd le.bw > #gt le.bw run return 0
 execute if score #df le.bw matches 0 run return 0
 function last_ember:black_water/gen/count_drowned
+# six are there already (the vanilla ones fill the lake by themselves): the two farthest of them dive and these come up instead
+execute if score #dr le.bw matches 5.. as @e[type=minecraft:drowned,tag=le.bwdr,distance=12..110,sort=furthest,limit=2] at @s run function last_ember:black_water/vanish
+execute if score #dr le.bw matches 5.. run function last_ember:black_water/gen/count_drowned
 execute if score #dr le.bw matches 6.. run return 0
 scoreboard players operation #cd le.bw = #gt le.bw
 scoreboard players add #cd le.bw 400
