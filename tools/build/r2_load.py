@@ -22,5 +22,11 @@ def series(nm):
     print(f"{nm:16} median {st.median(v):.3f}  spread {min(v):.2f}..{max(v):.2f}  {v}", flush=True); return st.median(v)
 for p, q in (("Cam", a[:3]), ("Cam2", a[3:])): R(f"gamemode survival {p}"); R(f"effect give {p} minecraft:resistance infinite 255 true"); R(f"tp {p} {q[0]} {q[1]} {q[2]}")
 R("gamerule send_command_feedback true"); R("difficulty peaceful"); time.sleep(12)
-x = series("datapack on (1)"); R('datapack disable "file/last_ember"'); time.sleep(6); o = series("datapack off"); R('datapack enable "file/last_ember"'); time.sleep(8); y = series("datapack on (2)")
+OFF = os.environ.get("LE_OFF", "")          # T-042: LE_OFF="r2/second r2/quick" = only these function tags of the world's copy are emptied, not the whole datapack
+def off(on):
+    if not OFF: R(f'datapack {"enable" if on else "disable"} "file/last_ember"'); time.sleep(8); return
+    for t in OFF.split():
+        r = f"data/last_ember/tags/function/{t}.json"; w = os.path.join(ROOT, "server/world/datapacks/last_ember", r); open(w, "w").write(open(os.path.join(ROOT, "datapack", r)).read() if on else '{"values": []}')
+    R("reload"); time.sleep(8)
+x = series("datapack on (1)"); off(False); o = series("datapack off"); off(True); y = series("datapack on (2)")
 print(f"the datapack: {x - o:.2f} and {y - o:.2f} ms per tick, mean {(x + y) / 2 - o:.2f}")

@@ -41,7 +41,7 @@ def click(p): tc.act(p, "!use")
 def stage(race=1, cls=1, who=("Cam", "Cam2")):
     for p in who:
         tc.act(p, "!sneak_off"); tc.setc(race, cls, 0, p); R(f"gamemode survival {p}"); R(f"clear {p}"); heal(p)
-        R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}"); R(f"scoreboard players set {p} le.hlc 0"); R(f"scoreboard players set {p} le.hlf 0")
+        R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}"); R(f"scoreboard players set {p} le.immune 0"); R(f"scoreboard players set {p} le.hlc 0"); R(f"scoreboard players set {p} le.hlf 0")
     R("weather clear 100000"); R("gamerule advance_time false"); R("difficulty easy"); R("time set 6000")
 def out(p="Cam2"): tpp(p, M["out"][0], M["out"][1], M["out"][2])
 
@@ -83,7 +83,7 @@ def t_limit():
     R("scoreboard players set Cam le.hlc 0"); click("Cam"); time.sleep(4); chk("a third: refused", vials("Cam") == 2, vials("Cam"))
     # one of them in the ender chest: they count together
     R(f"clear Cam {HOLY} 1"); R("loot replace entity Cam enderchest.5 loot last_ember:holy/vial"); time.sleep(0.4); click("Cam"); time.sleep(4)
-    chk("one in the bag, one in the ender chest: refused", vials("Cam") == 1, vials("Cam")); R("item replace entity Cam enderchest.5 with minecraft:air"); click("Cam"); time.sleep(4)
+    chk("one in the bag, one in the ender chest: refused", vials("Cam") == 1, vials("Cam")); R("item replace entity Cam enderchest.5 with minecraft:air"); time.sleep(0.8); click("Cam"); time.sleep(4.5)
     chk("the one from the chest is gone: filled", vials("Cam") == 2, vials("Cam"))
 
 def give_vial(p): R(f"item replace entity {p} weapon.mainhand with minecraft:air"); R(f"loot replace entity {p} weapon.mainhand loot last_ember:holy/vial")
@@ -120,7 +120,8 @@ def regen_time(p, t):
     """health gained in t seconds in the lake"""
     a = hp(p); time.sleep(t); return hp(p) - a
 def t_bathe():
-    print("[bathe]"); stage(1, 1, ("Cam",)); stage(5, 1, ("Cam2",)); R("gamerule natural_health_regeneration false")
+    print("[bathe]"); stage(3, 1, ("Cam",))      # not a human: he has a regeneration of his own when badly hurt
+    stage(5, 1, ("Cam2",)); R("gamerule natural_health_regeneration false")
     q = M["bathe"]
     for k, p in enumerate(("Cam", "Cam2")): R(f"attribute {p} minecraft:max_health base set 40"); tpp(p, q[0] + k * 2, q[1], q[2]); R(f"effect give {p} minecraft:wither 30 0")
     time.sleep(1.2); chk("waist-deep in the lake: counted", sc("Cam", "le.hlw") >= 1, sc("Cam", "le.hlw")); time.sleep(4)

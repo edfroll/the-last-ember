@@ -39,7 +39,7 @@ def both(get, a, goals, box, y1, y2, what):
 st = (-714, -97, 84.5); st = min(((x, z, s) for x in range(-717, -712) for z in range(-101, -94) for s, k in WC.surfaces(gs, x, z, 80, 92) if V.gk(x, z) == 2), key=lambda q: abs(q[0] + 714) + abs(q[1] + 98))
 o = M["outpost"]; fl = math.floor
 goals = [("the western gate of the pass", (-780, 110.5, -80, 1)), ("the top of the whole tower", (fl(o["top"][0]), o["top"][1], fl(o["top"][2]), 0)), ("the ground floor, the barrel", (-770, 117, -86, 1)),
-         ("the ruined tower", (-770, 117, -74, 1)), ("the arch", (-770, 127, -80, 1)), ("the note of the sword", (-760, V.road_feet(V.Before("saddle"), -760, -81), -81, 0))]
+         ("the ruined tower", (-770, 117, -74, 1)), ("the arch", (-770, 127, -80, 1)), ("the note of the sword", (*M["sword"]["note"]["stand"], 0))]
 for r in M["rocks"]:
     for i, q in enumerate(r["niches"]):
         s = WC.surfaces(gs, q[0], q[2], q[1] - 1, q[1]); goals += [("rockfall %d, niche %d" % (r["k"], i + 1), (x, s[-1][0] if s else 0, z, 0)) for x in (q[0], q[3]) for z in (q[2], q[5])]
