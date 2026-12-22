@@ -22,8 +22,8 @@ def getter():
 
 def ways(M):
     fl = lambda p: (math.floor(p[0]), math.floor(p[2]), p[1]); hearth = (-1007, -433, 141.0); t = M["tower"]; br = M["bridge"]; m = M["mine"]; f20 = (-931, -331, 73.0)
-    R = {"e_fort": [hearth, (br["x"], br["z2"], 141), (br["x"], br["z1"], 141), fl(t["door"]), fl(t["top"])] + [fl(p["at"]) for p in M["perches"]] + [fl(M["spiral"]["door"]), fl(M["grotto"]["stand"][0])],
-         "e_stair": [fl(M["stair"]["bottom"]), fl(M["stair"]["top"]), fl(M["hut"]["in"]), hearth],
+    R = {"e_fort": [hearth, (-1007, -436, 141.0), (br["x"], -436, 141.0), (br["x"], br["z2"], 141), (br["x"], br["z1"], 141), fl(t["door"]), fl(t["top"])] + [fl(p["at"]) for p in M["perches"]] + [fl(M["spiral"]["door"]), fl(M["grotto"]["stand"][0])],
+         "e_stair": [fl(M["stair"]["bottom"]), fl(M["stair"]["top"]), fl(M["hut"]["in"]), (-1016, -433, 141.0)],
          "e_mine": [f20, fl(m["portal"]), fl(m["warn"]), (P.GRATE[0] + 1, P.GRATE[4], 86.0), fl(M["stair"]["bottom"])],
          "e_face": [fl(m["warn"]), (-957, P.CRACK[0] + 1, 73.0), (math.floor(m["note"][0]) - 1, math.floor(m["note"][2]), 73.0)]}
     for i, (a, b) in enumerate(m["work"], 1): R["e_work%d" % i] = [fl(b), fl(a)]
