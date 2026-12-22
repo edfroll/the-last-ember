@@ -2,7 +2,7 @@
 (tools/build/landmarks_dp_only.py: from server/build/r1/landmarks.json only): function/swords/gen/*, advancement swords/note (hand
 written), dialog/swords/note_<n>.
 
-T-042: the swords of Р2 come from a second file, tools/build/r2_swords.json (committed; the step of the place writes it, the same fields):
+T-042: the swords of Р2 come from a second file, tools/build/valley_swords.json (committed; the step of the place writes it, the same fields):
 sword 6 on the saddle (tools/build/r2_valley.py). They are added to the ones of Р1 in run(); their entities have a generation of their own,
 the numbers, tags and generation of the swords of Р1 do not change. The points of Р2 are looked at only while #r2 le.reg is 1.
 
@@ -67,7 +67,7 @@ def generation(meta):
     return zlib.crc32(s.encode()) % 100000
 
 
-R2_SWORDS = os.path.join(ROOT, "tools/build/r2_swords.json")
+R2_SWORDS = os.path.join(ROOT, "tools/build/valley_swords.json")
 
 
 def f3(v): return "%.3f" % v
@@ -105,7 +105,7 @@ def note_summons(n, p, G):
              'view_range:0.6f,brightness:{sky:15,block:0}}' % (f3(x), f3(y + 0.04), f3(z), tags, qs(rot)))
     sr = qmul(quat_y(-yaw + 23), quat_x(11))
     sx, sz = x + 0.17 * math.cos(math.radians(yaw)) , z + 0.17 * math.sin(math.radians(yaw))
-    stone = ('summon minecraft:block_display %s %s %s {Tags:[%s,"le.snd"],block_state:{Name:"minecraft:cobblestone"},'
+    stone = ('summon minecraft:block_display %s %s %s {Tags:[%s,"le.snd"],block_state:"minecraft:cobblestone",'
              'transformation:{left_rotation:%s,right_rotation:[0f,0f,0f,1f],translation:[-0.1f,0f,-0.1f],scale:[0.2f,0.13f,0.2f]},'
              'view_range:0.6f}' % (f3(sx), f3(y + 0.02), f3(sz), tags, qs(sr)))
     inter = 'summon minecraft:interaction %s %s %s {Tags:[%s,"le.sni"],width:0.6f,height:0.4f}' % (f3(x), f3(y), f3(z), tags)

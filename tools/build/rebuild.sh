@@ -51,6 +51,7 @@ tools/terrain.sh scan -1504 -1024 751 751 server/build/r1/base.bin | grep -v JAV
 python3 tools/build/r1_mask.py server/build/r1/base.bin
 say "R1 frame (T-022)"; rm -rf server/cache/snap; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r1_apply.sh
 say "R2 frame (T-041)"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r2_apply.sh
+say "places of R2 (T-042...)"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r2_places.sh
 python3 tools/world_cache.py save final
 fi
 say "start"; start_server

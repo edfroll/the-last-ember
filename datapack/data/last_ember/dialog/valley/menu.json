@@ -1,0 +1,85 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Хранитель купели",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Садись. Здесь никто не гонит.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "columns": 2,
+ "actions": [
+  {
+   "label": {
+    "text": "О воде",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ktrig set 2"
+   }
+  },
+  {
+   "label": {
+    "text": "Почему так мало",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ktrig set 3"
+   }
+  },
+  {
+   "label": {
+    "text": "О другой воде",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ktrig set 4"
+   }
+  },
+  {
+   "label": {
+    "text": "О дорогах",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ktrig set 5"
+   }
+  },
+  {
+   "label": {
+    "text": "О себе",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ktrig set 6"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Уйти",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}
