@@ -2,7 +2,7 @@
 """T-044 checks on the built world (world_cache.py redo eyrie, tools/build/rebuild.sh --start-only): the Eagle's Eyrie and the silverfish
 mine. Clients Cam and Cam2 in the game (real keys and clicks through the dev agent), nobody in the Refuge. The points come from
 server/build/r2/eyrie.json, the scores are explained in function/eyrie/setup. The parts change one world: one process at a time.
-Usage: python3 tools/test_eyrie.py [build wind stand fall stairs trade talk drip pause phantoms key ore silverfish cap grate carts zones restart perf]"""
+Usage: python3 tools/test_eyrie.py [build wind stand fall stairs trade talk drip pause phantoms key ore silverfish cap grate carts zones restart perf profile]"""
 import importlib.util, json, math, os, re, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -234,6 +234,16 @@ def t_restart():
 def t_perf():
     print("[perf] two on the bridge and at the bowl"); stage(); fresh(); safe("Cam", "Cam2"); tpp("Cam", BX, 141, -453.5); bowl_look("Cam2"); time.sleep(3); st("#dr", 1); st("#dt", 0)
     e = dict(os.environ, LE_N="16", LE_OFF="r2/second r2/quick"); o = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/r2_load.py")] + PERF, env=e, capture_output=True, text=True); print(o.stdout[-1500:], o.stderr[-300:])
+    m = re.search(r"mean (-?[\d.]+)", o.stdout); chk("the modules of Р2 add at most 0.3 ms per tick (sprint)", bool(m) and float(m.group(1)) <= 0.3, m and m.group(1)); t_profile()
+def t_profile():      # `tick sprint` drifts by 0.5 ms in the cloud (T-042): the same by the profiler, with the ticks of the gust
+    print("[profile]"); stage(); fresh(); safe("Cam", "Cam2"); [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in ("Cam", "Cam2")]; tpp("Cam", BX, 141, -453.5); bowl_look("Cam2"); time.sleep(3); st("#dr", 1); st("#dt", 15)
+    v = profile(); chk("two on the bridge and at the bowl, a wave of phantoms: at most 0.3 ms per tick (profiler)", v is not None and v <= 0.3, v); print("       ", v)
+    fresh(); tpp("Cam", 0.5, 103, 12.5); tpp("Cam2", 8.5, 103, 4.5); time.sleep(8); v = profile(); chk("nobody in Р2: at most 0.01", v is not None and v <= 0.01, v); print("       ", v)
+def profile():
+    import glob, zipfile
+    d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 1); time.sleep(2); z = max(set(glob.glob(d)) - old, key=os.path.getmtime)
+    t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
+    v = re.findall(r"function last_ember:(?:region/r2_(?:second|quick)|eyrie/gen/wind_tick)\(\d+/\d+\) - [\d.]+%/([\d.]+)%", t); return round(sum(map(float, v)) / 100 * ms, 4) if v else None
 PERF = [str(v) for v in (BX, 141, -453.5, *G["stand"][0])]
 ALL = "build wind stand fall stairs trade talk drip pause phantoms key ore silverfish cap grate carts zones restart perf".split()
 if __name__ == "__main__":
