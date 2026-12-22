@@ -127,7 +127,7 @@ def outpost(b, S, meta):
                 if x in (TX1, TX2) or z in (z1, z2):
                     for y in range(FL, top(x, z)): b.set(x, y, z, WALL)
     # ---- the whole tower, south of the road: its platform stands over the slope (rock around it: 121..139)
-    shell(*SZ, lambda x, z: TOP + 1 + (x + z) % 2)          # a parapet with merlons
+    shell(*SZ, lambda x, z: TOP + 1 + (x + z + 1) % 2)      # a parapet with merlons; a gap at the platform cell (-772, -76): the view of the vale
     door(SZ[0])
     # nearly two turns of stairs round the 5 x 5 inside, 21 up, corners flat; a floor in the middle of the turn at the level of the arch
     side = [[(-768, -75, "south"), (-768, -74, "south"), (-768, -73, "south"), (-768, -72, None)], [(-769, -72, "west"), (-770, -72, "west"), (-771, -72, "west"), (-772, -72, None)],

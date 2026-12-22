@@ -72,7 +72,7 @@ for i in range(0, saddle, 4):
 far = max((d for d, k in seen if k >= 3), default=0); rep(far >= 40, "the sword is seen %d blocks before the saddle; %s" % (far, seen))
 lake = [(x + 0.5, 77.0, z + 0.5) for x in range(-945, -885, 6) for z in range(-130, -70, 6)]; ro = [(-915 + dx, y + 0.5, -59 + dz) for dx in (-6, 0, 6) for dz in (-6, 0, 6) for y in (84, 92, 96)]
 best = max((sum(clear((x + 0.5, V.gh(x, -80) + 2.62, -79.5), p) for p in lake), x) for x in range(-764, -756)); rep(best[0] >= 1, "from the road before the arch: %d of %d points of the lake seen (x %d)" % (best[0], len(lake), best[1]))
-t = tuple(o["top"]); e = [(x + 0.5, t[1] + 1.62, z + 0.5) for x in (-771, -770, -769, -768) for z in range(-76, -71)]
+t = tuple(o["top"]); e = [(-771.68, t[1] + 1.62, z) for z in (-75.7, -75.5, -75.3)]      # at the parapet
 a1 = max(sum(clear(q, p) for p in lake) for q in e); a2 = max(sum(clear(q, p) for p in ro) for q in e); rep(a1 >= 10 and a2 >= 1, "from the top of the tower: %d points of the lake, %d of the rotunda" % (a1, a2))
 
 # both towers stand over the slope: points of the walls above the arch, seen from the road before the saddle and from the vale
