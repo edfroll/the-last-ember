@@ -82,3 +82,5 @@ function last_ember:valley/setup
 function last_ember:eyrie/setup
 # T-043: the Poison Caves and the Black Lake
 function last_ember:black_water/setup
+# T-045: the Rotting Harbor
+function last_ember:harbor/setup

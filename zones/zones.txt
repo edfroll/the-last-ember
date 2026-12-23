@@ -91,3 +91,7 @@ poison_caves_5 overworld box  -881 48 -252  -866 58 -247   dungeon   # T-043: th
 black_lake_1 overworld box  -961 38 -271  -879 77 -187   # T-043: the Black Lake and its dry stairs
 black_lake_2 overworld box  -937 72 -188  -917 89 -184   # T-043: the Black Lake and its dry stairs
 black_lake_3 overworld box  -937 51 -186  -917 77 -177   # T-043: the Black Lake and its dry stairs
+harbor_colossus   overworld box  -1350 45 144  -1290 132 182   # T-045: the colossus, standing and fallen, and the water round it
+harbor_anchor     overworld box  -1244 53 153  -1227 76 174   # T-045: the middle warehouse, both floors
+harbor_anchor_low overworld box  -1244 53 153  -1227 62 174  no_spawn # T-045: its flooded floor
+harbor_light      overworld box  -1297 99 113  -1289 108 121   # T-045: the top of the lighthouse

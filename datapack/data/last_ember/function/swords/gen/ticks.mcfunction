@@ -5,3 +5,4 @@ execute if score #e3 le.sw matches 1.. run function last_ember:swords/gen/e3
 execute if score #e4 le.sw matches 1.. run function last_ember:swords/gen/e4
 execute if score #e6 le.sw matches 1.. run function last_ember:swords/gen/e6
 execute if score #e7 le.sw matches 1.. run function last_ember:swords/gen/e7
+execute if score #e8 le.sw matches 1.. run function last_ember:swords/gen/e8

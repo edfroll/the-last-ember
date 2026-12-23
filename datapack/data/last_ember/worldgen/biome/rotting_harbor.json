@@ -47,17 +47,6 @@
     },
     "minecraft:visual/fog_start_distance": 24.0,
     "minecraft:visual/fog_end_distance": 120.0,
-    "minecraft:visual/ambient_particles": {
-      "argument": [
-        {
-          "particle": {
-            "type": "minecraft:underwater"
-          },
-          "probability": 0.001
-        }
-      ],
-      "modifier": "append"
-    },
     "minecraft:audio/ambient_sounds": {
       "mood": {
         "sound": "minecraft:ambient.cave",

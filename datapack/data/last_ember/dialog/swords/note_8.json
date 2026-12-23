@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка у меча",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "На остров пошли трое, я остался с вещами. Туман сошёлся за ними, как дверь.\nЛодка вернулась утром. Пустая, вёсла уложены ровно.\nМоряки вяжут к мечу канаты, говорят, держит в любой шторм. Пусть вяжут.\nЯ подожду ещё один прилив.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

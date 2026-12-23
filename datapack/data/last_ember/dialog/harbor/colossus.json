@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Рыбак",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Стоит спиной к нам. Говорили, сторожит. А я думаю, ждёт кого-то с моря.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Ещё",
+   "color": "green"
+  },
+  "width": 150,
+  "action": {
+   "type": "minecraft:run_command",
+   "command": "trigger le.hbtrig set 1"
+  }
+ }
+}

@@ -5,9 +5,11 @@ function last_ember:swords/gen/stop_3
 function last_ember:swords/gen/stop_4
 function last_ember:swords/gen/stop_6
 function last_ember:swords/gen/stop_7
+function last_ember:swords/gen/stop_8
 scoreboard players set #cd1 le.sw 0
 scoreboard players set #cd2 le.sw 0
 scoreboard players set #cd3 le.sw 0
 scoreboard players set #cd4 le.sw 0
 scoreboard players set #cd6 le.sw 0
 scoreboard players set #cd7 le.sw 0
+scoreboard players set #cd8 le.sw 0

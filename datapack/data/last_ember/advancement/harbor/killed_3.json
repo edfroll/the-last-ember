@@ -1,0 +1,20 @@
+{
+ "criteria": {
+  "hit": {
+   "trigger": "minecraft:player_killed_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:entity_type": "minecraft:drowned",
+      "minecraft:nbt": "{Tags:[\"le.hba3\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:harbor/gen/killed_3"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Рыбак",
+  "color": "gold"
+ },
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "columns": 2,
+ "actions": [
+  {
+   "label": {
+    "text": "О порте",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.hbtrig set 2"
+   }
+  },
+  {
+   "label": {
+    "text": "О складе",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.hbtrig set 3"
+   }
+  },
+  {
+   "label": {
+    "text": "О дыхании",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.hbtrig set 4"
+   }
+  },
+  {
+   "label": {
+    "text": "О маяке",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.hbtrig set 5"
+   }
+  },
+  {
+   "label": {
+    "text": "О колоссе",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.hbtrig set 6"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Уйти",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}

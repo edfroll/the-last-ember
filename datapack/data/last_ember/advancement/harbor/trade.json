@@ -1,0 +1,19 @@
+{
+ "criteria": {
+  "click": {
+   "trigger": "minecraft:player_interacted_with_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:nbt": "{Tags:[\"le.tr_r2_harbor\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:harbor/gift_try"
+ }
+}

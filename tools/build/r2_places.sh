@@ -13,6 +13,8 @@ tools/build/eyrie_step.sh
 # T-043: the Poison Caves and the Black Lake (three storeys of caves, the flooded passage, the cave of the lake with the hidden bridge, the
 # dry stairs; at the surface only the two doors)
 tools/build/black_water_step.sh
+# T-045: the Rotting Harbor (the town, the quay, the anchor, the lighthouse, the grotto, the colossus)
+tools/build/harbor_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

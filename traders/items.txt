@@ -20,3 +20,9 @@ book_sharpness2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"mine
 arrows_poison minecraft:tipped_arrow {"minecraft:potion_contents":{potion:"minecraft:poison"}}
 book_bane2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:bane_of_arthropods":2}}
 book_unbreaking1 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:unbreaking":1}}
+# T-045: Рыбак из Гавани (строки пишет tools/build/harbor_dp.py)
+wb_potion minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:water_breathing"}}
+wb_potion_long minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:long_water_breathing"}}
+harbor_drawing minecraft:paper {"minecraft:custom_name":{text:"Рисунок на парусине",italic:false},"minecraft:item_model":"last_ember:harbor/drawing","minecraft:lore":[{text:"К северу от Гавани, далеко от берега.",color:"gray",italic:false},{text:"Мачта не достаёт до воды на четыре локтя.",color:"gray",italic:false},{text:"Он не тонул. Он лёг.",color:"gray",italic:false}],"minecraft:max_stack_size":1}
+harbor_rod minecraft:fishing_rod {"minecraft:enchantments":{"minecraft:luck_of_the_sea":2,"minecraft:lure":1}}
+harbor_book minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:aqua_affinity":1}}
