@@ -1,7 +1,7 @@
 # T-047: once a second while a living player is in Р2 (tag r2/second), in the overworld
 execute if score #ff le.is matches 1.. run function last_ember:isle/force_tick
 function last_ember:isle/gen/heads
-execute if score #st le.is matches 2 as @a[tag=le.isp] if score @s le.isf = #won le.is at @s run function last_ember:isle/pay
+execute if score #st le.is matches 2 as @a[tag=le.isp,gamemode=!spectator] if score @s le.isf = #won le.is at @s run function last_ember:isle/pay
 execute store success score #near le.is run function last_ember:isle/gen/in
 execute if score #near le.is matches 0 run scoreboard players set #temple le.is 0
 execute if score #near le.is matches 0 if score #st le.is matches 1 run return run function last_ember:isle/boss_away

@@ -132,7 +132,7 @@ def hall(b, meta, col):
         x = cx if cx + 0.5 > CX else cx + 1; z = cz if cz + 0.5 > CZ else cz + 1; L.append((x, 44, z))
     for x, z in ((-1423, 53), (-1423, 66), (-1399, 55), (-1399, 62), (-1405, 47), (-1417, 47), (-1405, 71), (-1417, 71)): L.append((x, 48, z))
     for q in L: b.p(*q, LAMP)
-    meta["lights"] = [list(q) for q in L]; meta["niches"] = [[nx + 1.0, 41, nz + 0.5] for nx, nz, _ in P.NICHES]; meta["throne"] = {"shell": [tx1 + 1.5, 41.0, m + 0.5], "sleep": [tx1 + 4.0, 50.0, m + 0.5], "mid": [tx1 + 2, 41, m]}; meta["columns"] = [list(c) for c in P.COLUMNS]
+    meta["lights"] = [list(q) for q in L]; meta["niches"] = [[nx + 1.0, 41, nz + 0.5] for nx, nz, _ in P.NICHES]; meta["throne"] = {"shell": [tx1 + 1.5, 41.0, m + 0.5], "sleep": [tx1 + 1.6, 50.0, m + 0.5], "mid": [tx1 + 2, 41, m]}; meta["columns"] = [list(c) for c in P.COLUMNS]
     for nx, nz, _ in P.NICHES:
         for z in (nz - 2, nz + 2):
             for y in range(40, 45): b.p(nx, y, z, DK)

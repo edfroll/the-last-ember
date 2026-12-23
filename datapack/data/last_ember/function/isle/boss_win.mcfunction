@@ -10,4 +10,4 @@ function last_ember:isle/gen/doors
 function last_ember:isle/gen/say {t:"Море отпустило."}
 function last_ember:isle/gen/sound {s:"minecraft:block.conduit.activate",p:0.6}
 function last_ember:isle/gen/xp
-execute as @a[tag=le.isp] if score @s le.isf = #won le.is at @s run function last_ember:isle/pay
+execute as @a[tag=le.isp,gamemode=!spectator] if score @s le.isf = #won le.is at @s run function last_ember:isle/pay

@@ -2,7 +2,7 @@
 execute as @e[type=minecraft:guardian,tag=le.is_g7] unless score @s le.isg = #g7 le.is run function last_ember:isle/vanish
 execute store result score #c le.is if entity @e[type=minecraft:guardian,tag=le.is_g7]
 execute if score #c le.is matches 1.. run scoreboard players set #m7 le.is 0
-execute if score #c le.is matches 1.. positioned -1386 41 52 as @e[type=minecraft:guardian,tag=le.is_g7] unless entity @s[distance=..12] run return run tp @s -1386 41 52
+execute if score #c le.is matches 1.. positioned -1386 41 60 as @e[type=minecraft:guardian,tag=le.is_g7] unless entity @s[distance=..12] run return run tp @s -1386 41 60
 execute if score #c le.is matches 1.. run return 0
 execute if score #df le.is matches 0 run return 0
 execute if score #s7 le.is matches 0 if score #d7 le.is matches 0 run return run function last_ember:isle/gen/spawn_7
@@ -11,4 +11,4 @@ execute if score #s7 le.is matches 1 if score #m7 le.is matches 3.. run return r
 execute if score #d7 le.is matches 0 run return 0
 scoreboard players operation #q le.is = #gt le.is
 scoreboard players operation #q le.is -= #k7 le.is
-execute if score #q le.is matches 24000.. positioned -1386 41 52 unless entity @a[gamemode=!spectator,distance=..48] run function last_ember:isle/gen/spawn_7
+execute if score #q le.is matches 24000.. positioned -1386 41 60 unless entity @a[gamemode=!spectator,distance=..48] run function last_ember:isle/gen/spawn_7

@@ -5,7 +5,7 @@ Ways 4 wide and 5 high (y 39..43) run through the middles of the modules; four r
   python3 tools/build/isle_maze.py [N [first]]     the search over N seeds; writes tools/build/isle_maze.json (committed, read by isle_plan.py)
   python3 tools/build/isle_maze.py check   the numbers of the committed plan (task T-047, section 5)
 The numbers are counted over the cells of water (6 neighbours), as a diver swims."""
-import json, os, random, sys
+import json, math, os, random, sys
 from collections import deque
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); FILE = os.path.join(ROOT, "tools/build/isle_maze.json")
 TX, TZ, M, N = -1439, 31, 8, 7                    # the first wall, the pitch, modules
@@ -95,6 +95,28 @@ def short(G, a, b):
     return p[::-1]
 
 
+def swim(P, m=None):
+    """the way of a swimmer between the rooms with air, pulled straight round the corners (0,45 off the walls), in blocks. Measured by the
+    client (T-047, test breath): 3,9 blocks per second at a run, about 2 s for the start and the climb into a room: 32 blocks = 11 s of the 15"""
+    E = [tuple(map(tuple, e)) for e in P["edges"]]; holes = [hole(tuple(n), k) for n, k in P["pockets"]]; G = {(x, z) for x, y, z in cells(E, holes) if y == 41 and not (z == 47 and way(3)[0] <= x <= way(3)[1])}; o = {}
+    free = lambda u, v: all((math.floor(u[0] + 1 + (v[0] - u[0]) * i / 30 + a), math.floor(u[1] + 1 + (v[1] - u[1]) * i / 30 + b)) in G for i in range(31) for a in (-0.45, 0.45) for b in (-0.45, 0.45))
+    for i, a in enumerate(holes):
+        pr = {a: None}; q = deque([a])
+        while q:
+            c = q.popleft()
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                n = (c[0] + dx, c[1] + dz)
+                if n in G and (n[0] + 1, n[1]) in G and (n[0], n[1] + 1) in G and (n[0] + 1, n[1] + 1) in G and n not in pr and ((c[0] + dx, c[1]) in G and (c[0], c[1] + dz) in G): pr[n] = c; q.append(n)
+        for j, b in enumerate(holes):
+            if j <= i or b not in pr: continue
+            p = [b]
+            while pr[p[-1]]: p.append(pr[p[-1]])
+            L = 0; k = 0
+            while k < len(p) - 1: e = max(x for x in range(k + 1, len(p)) if x == k + 1 or free(p[k], p[x])); L += math.dist(p[k], p[e]); k = e
+            o["%d-%d" % (i + 1, j + 1)] = round(L, 1)
+    return o
+
+
 def make(rng):
     """a random tree over the modules, then a few loops"""
     seen = {GATE}; E = []; st = [GATE]
@@ -112,8 +134,12 @@ def good(m):
     if m["forks"] < 4: bad.append("forks %d" % m["forks"])
     if any(L > 16 for _, L in m["dead"]): bad.append("dead ends %s" % m["dead"])
     if m["far"] > 44 or m["lost"]: bad.append("to the air %d, lost %d" % (m["far"], m["lost"]))
-    if max(m["legs"].values()) > 60: bad.append("legs %s" % m["legs"])
+    if max(m["legs"][k] for k in ("1-2", "2-3")) > 48: bad.append("legs %s" % m["legs"])
     return bad
+SWIM = 32                                         # blocks: 15 s of air, 4 of them to spare
+def near(s):
+    """the legs a diver needs: 1-2, 2-3 and from the fourth room to its nearest neighbour"""
+    return max(s.get("1-2", 99), s.get("2-3", 99), min(s.get("1-4", 99), s.get("2-4", 99), s.get("3-4", 99)))
 
 
 def search(n, first=0):
@@ -127,10 +153,12 @@ def search(n, first=0):
         leaf = [q for q in NODES if len(G[q]) == 1 and q not in (GATE, NORTH)]
         if not 3 <= len(leaf) <= 6: continue
         for second in p[4:-3]:
-            for fourth in ((0, 2), (0, 3), (0, 4), (1, 4), (1, 2)):
-                P = dict(seed=seed, edges=E, pockets=[(GATE, 1), (second, 0), (SOUTH, 1), (fourth, 2)]); m = measure(P)
+            for fourth in ((0, 1), (0, 2), (0, 3), (0, 4), (1, 4), (1, 2), (1, 5), (0, 5), (1, 1)):
+                P = dict(seed=seed, edges=E, pockets=[(GATE, 1), (second, 0), (SOUTH, 1), (fourth, 2)]); s0 = swim(P)
+                if near(s0) > SWIM: continue
+                m = measure(P)
                 if good(m): continue
-                s = 3 * m["turns"] + m["forks"] + 0.5 * len(leaf) - 0.1 * max(m["legs"].values()) - 0.2 * m["far"]
+                s = 3 * m["turns"] + m["forks"] + 0.5 * len(leaf) - 0.1 * max(m["legs"].values()) - 0.2 * m["far"] - 0.5 * max(0, near(s0) - 29)
                 if best is None or s > best[0]: best = (s, P, m); print("seed %d score %.1f path %d turns %d forks %d far %d legs %s dead %s" % (seed, s, m["path"], m["turns"], m["forks"], m["far"], m["legs"], m["dead"]))
     return best
 
@@ -144,7 +172,7 @@ if __name__ == "__main__":
         b = search(*map(int, sys.argv[1:] or [20000]))
         if not b: raise SystemExit("STOP (HQ): no plan with the numbers of section 5")
         P = b[1]; json.dump(P, open(os.environ.get("LE_MAZE", FILE), "w"))
-    m = measure(P); print({k: v for k, v in m.items() if k not in ("cells", "tops", "air", "deg")}); bad = good(m); print("isle_maze: " + ("OK" if not bad else "; ".join(bad)))
+    m = measure(P); s = swim(P); print("swimming, blocks:", s); print({k: v for k, v in m.items() if k not in ("cells", "tops", "air", "deg")}); bad = good(m) + ["swimming %s" % s] * (near(s) > SWIM); print("isle_maze: " + ("OK" if not bad else "; ".join(bad)))
     E = {frozenset(map(tuple, e)) for e in P["edges"]}; pk = {tuple(n): str(k + 1) for k, (n, _) in enumerate(P["pockets"])}
     for j in range(N):
         print("  " + "".join((pk.get((i, j)) or ("#" if (i, j) in HALL else "g" if (i, j) == GOLD else "o")) + ("--" if frozenset(((i, j), (i + 1, j))) in E else "  ") for i in range(N)))

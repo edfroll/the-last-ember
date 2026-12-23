@@ -3,5 +3,5 @@ data remove block -1430 40 59 Items
 data merge block -1430 40 59 {LootTable:"last_ember:chests/r2/temple_gold"}
 data remove block -1385 39 85 Items
 data merge block -1385 39 85 {LootTable:"last_ember:chests/r2/common"}
-data remove block -1425 39 53 Items
-data merge block -1425 39 53 {LootTable:"last_ember:chests/r2/common"}
+data remove block -1385 39 45 Items
+data merge block -1385 39 45 {LootTable:"last_ember:chests/r2/common"}
