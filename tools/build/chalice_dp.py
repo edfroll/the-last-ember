@@ -36,13 +36,13 @@ def run(M):
     N = pids()
     # ---------------------------------------------------------------- is it loaded, what stands
     w("loaded", ["execute unless loaded %d %d %d run return 0" % (x, F, z) for x in (-970, -950, -940) for z in (-204, -185)] + ["return 1"], "1 when every chunk of the platform is loaded")
-    g = lambda col: "minecraft:%s_stained_glass" % col; pr = [(XL, -196), (XD, -196), (XL, -198), (XD, -198)]
+    g = lambda col: "minecraft:%s_concrete" % col; pr = [(XL, -196), (XD, -196), (XL, -198), (XD, -198)]
     w("is_full", ["execute unless block %d %d %d %s run return 0" % (cx - 2, F - 1, cz, g("light_blue")), "execute unless block %d %d %d %s run return 0" % (cx + 2, F - 1, cz, g("black"))] +
-      ["execute unless block %d %d %d minecraft:water[level=0] run return 0" % (x, F, z) for x, z in pr + [(cx - 2, cz), (cx + 2, cz), (cx, cz)]] + ["return 1"], "1 when the chalice is full: glass under it, water of sources in it and in the channels")
+      ["execute unless block %d %d %d minecraft:water[level=0] run return 0" % (x, F, z) for x, z in pr + [(cx - 2, cz), (cx + 2, cz), (cx, cz)]] + ["return 1"], "1 when the chalice is full: the two colours under it, water of sources in it and in the channels")
     w("is_dry", ["execute unless block %d %d %d minecraft:polished_deepslate run return 0" % (x, F - 1, cz) for x in (cx - 2, cx + 2)] + ["execute unless block %d %d %d %s run return 0" % (x, F, z, PLUGS[x]) for x, z in pr] +
       ["execute unless block %d %d %d minecraft:air run return 0" % (x, F, z) for x, z in ((cx - 2, cz), (cx + 2, cz), (cx, cz), (XL, -194), (XD, -194))] + ["return 1"], "1 when it is dry and both bars of stone stand")
     o = "%d %d %d" % tuple(M["origin"]); I = M["interior"]; sx, sz = C.STEP
-    w("put_full", ["place template last_ember:chalice/bowl_full " + o], "full: every block of the water is a source, the bottom is glass of two colours")
+    w("put_full", ["place template last_ember:chalice/bowl_full " + o], "full: every block of the water is a source, the bottom is of two colours")
     w("put_dry", ["setblock %d %d %d %s" % (x, F, z, PLUGS[x]) for x in (XL, XD) for z in C.PLUG] + ["fill %d %d %d %d %d %d minecraft:air replace minecraft:water" % (x, F, C.SPOUT[0], x, F, C.SPOUT[1]) for x in (XL, XD)] +
       ["fill %d %d %d %d %d %d minecraft:air replace minecraft:water" % (I[0], F, I[2], I[1], F, I[3]), "place template last_ember:chalice/bowl_dry " + o, "setblock %d %d %d %s" % (sx, F, sz, HALF % "false")],
       "dry: the bars of stone first, then the water goes (a template lays its half slabs into standing water as waterlogged ones)")

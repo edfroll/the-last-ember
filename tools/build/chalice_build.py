@@ -169,8 +169,8 @@ def states(b):
             x, z = CX + dx, CZ + dz
             if not P.inner(x, z): continue
             st = (x, z) == P.STEP; dry[(x, P.BOTTOM, z)] = "minecraft:polished_deepslate"; dry[(x, F, z)] = HALF % "false" if st else AIR
-            # the two halves meet along a line that winds a little through the middle
-            full[(x, P.BOTTOM, z)] = "minecraft:light_blue_stained_glass" if dx < (1 if dz in (-3, -2, 1) else 0) else "minecraft:black_stained_glass"; full[(x, F, z)] = HALF % "true" if st else WATER
+            # the two halves meet along a line that winds a little through the middle; concrete, not the stained glass of the task: under water the client shows of the glass next to nothing, both halves looked the same
+            full[(x, P.BOTTOM, z)] = "minecraft:light_blue_concrete" if dx < (1 if dz in (-3, -2, 1) else 0) else "minecraft:black_concrete"; full[(x, F, z)] = HALF % "true" if st else WATER
     for x in (XL, XD):
         for z in P.PLUG: dry[(x, F, z)] = PLUGS[x]; full[(x, F, z)] = WATER
         for z in P.SPOUT: dry[(x, F, z)] = AIR; full[(x, F, z)] = WATER

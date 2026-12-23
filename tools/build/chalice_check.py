@@ -65,7 +65,7 @@ for k, st in (("dry", dry), ("full", full)):
                     if WC.kind(s) == "air" and nm(s) != "minecraft:water" and "slab" not in s and not (x == P.JET[0] and y > F): leak.append((x, y, z, s))
     rep(not leak, "%s: no water stands beside or over an empty cell %s" % (k, leak[:4]))
     line = [nm(g(CX + i, F, CZ)) for i in range(-3, 4)]; rep(set(line) == ({"minecraft:water"} if k == "full" else {"minecraft:air"}), "%s: the middle of the chalice" % k)
-n = sum(1 for q in full if q[1] == P.BOTTOM); a = sum(1 for q, s in full.items() if q[1] == P.BOTTOM and "light_blue" in s); rep(40 <= a * 100 / n <= 60, "the bottom of glass: %d cells, %d light, %d dark" % (n, a, n - a))
+n = sum(1 for q in full if q[1] == P.BOTTOM); a = sum(1 for q, s in full.items() if q[1] == P.BOTTOM and "light_blue" in s); rep(40 <= a * 100 / n <= 60, "the bottom of two colours: %d cells, %d light, %d dark" % (n, a, n - a))
 rep(all(get(*q) == s or nm(get(*q)) == nm(s) for q, s in dry.items()), "the world stands dry")
 # ---------------------------------------------------------------- the two points of the Advisor in Р2 (tools/build/grove_dp.py)
 import grove_dp as GD
