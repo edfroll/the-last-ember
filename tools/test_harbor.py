@@ -54,7 +54,7 @@ def t_build():
     print("[build]"); stage(); fresh(); tpp("Cam", *M["quay_s"]); tpp("Cam2", -1286, 66, 196.5); R("gamemode spectator Cam2"); time.sleep(10)
     e = {"the Fisher": "@e[type=minecraft:mannequin,tag=le.hbman]", "his trader": "@e[type=minecraft:villager,tag=le.tr_r2_harbor]", "the net": "@e[type=minecraft:interaction,tag=le.hbtalk]", "the relic": "@e[type=minecraft:item_display,tag=le.hbrelic]", "the box of the relic": "@e[type=minecraft:interaction,tag=le.hbrel]"}
     for k, q in e.items(): chk(f"once: {k}", count(q) == 1, count(q))
-    chk("four rings", count("@e[type=minecraft:interaction,tag=le.hbring]") == 4); chk("four asleep at their rings", ready() and all(asleep(i) for i in (1, 2, 3, 4)), four())
+    chk("four rings", count("@e[type=minecraft:interaction,tag=le.hbring]") == 4); chk("four asleep at their rings", here() and all(asleep(i) for i in (1, 2, 3, 4)), four())
     chk("two boats", count("@e[type=minecraft:spruce_boat,tag=le.hbboat]") == 2)
     b = R("data get storage last_ember:bonfires by.b17"); chk("bonfire 17 is built", "built: 1b" in b, b[:200]); h = M["hearth"]; chk("its hearth stands", count(f"@e[type=minecraft:interaction,tag=le.hearth,x={h[0]},y={h[1]},z={h[2]},distance=..4]") >= 1)
     T = ("item_display", "block_display", "text_display", "armor_stand"); worst = (0, ())

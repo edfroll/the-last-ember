@@ -721,6 +721,9 @@ def build(write=False):
     isles(b); lane, fl = streets(b, meta); fisher(b, meta); quay(b, meta); piers(b, meta)
     middle_warehouse(b, meta); small_warehouse(b, P.NORTH, 1, meta); small_warehouse(b, P.SOUTH, 2, meta); office(b, meta)
     for n, r, side, st, state in P.HOUSES: slid(b, n, r, meta) if state == "slid" else house(b, lane, n, r, side, st, state, fl[n], meta, n in ("h2", "h8"))
+    for (x, z), f in lane.items():                                              # no eave over a lane so low that a head meets it on the next half step
+        for y in range(math.ceil(f), math.floor(f + 2.5) + 1):
+            if "stairs[" in b.v.get((x, y, z), ""): b.p(x, y, z, AIR)
     chapel(b, meta); lighthouse(b, meta); ship(b, meta); wreck(b, meta); sword(b, meta); kelp(b, meta)
     connect.connect(b)
     A, Z = colossus(b, meta, write); meta["col_bbox"] = list(P.COLZONE)
