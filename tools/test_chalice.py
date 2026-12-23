@@ -118,7 +118,7 @@ def t_event():
 def t_half():
     print("[half] the server stops in the middle of the event")
     for t in (70, 150):
-        stage(); fresh(); run_event(); until(t); e = ev(); R("save-all flush"); tv.restart(); [tc.act(p, "!sneak_off") for p in BOTH]; e2 = ev(); r = wait(lambda: al("done") == 1, 40); time.sleep(2.5)
+        stage(); fresh(); run_event(); until(t); e = ev(); R("save-all flush"); tv.restart(); e2 = ev(); stage(); at_mid(); r = wait(lambda: al("done") == 1, 40); time.sleep(2.5)
         at_mid(); chk(f"stopped at tick {e} (was {e2} after the start): it ends, once", r and ch() == 2 and ev() == -1, (r, ch(), ev())); chk("the chalice is full", wait(full, 12)); chk("the gate is open", sc("#gate_watch_gates", "le.gate") == 1); back(); chk("undone: dry", wait(dry, 12))
 
 def t_restart():
