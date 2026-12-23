@@ -25,6 +25,7 @@ for k, st in R.ways(M).items():
     except SystemExit as e: rep(False, "way %s: %s" % (k, e))
 full = lambda s: nm(s) == "minecraft:barrier" or WC.kind(s or P.AIR) == "solid" and "_slab" not in s and "_stairs" not in s and "bars" not in s
 hole = [(x, y) for x in range(P.G1 - 3, P.G2 + 4) for y in range(F + 1, 320) if not full(get(x, y, P.AXIS))]; rep(not hole, "the plane z %d is shut from %d to 319 (%d holes %s)" % (P.AXIS, F + 1, len(hole), hole[:4]))
+hole = [(x, y) for x in range(P.G1, P.G2 + 1) for y in range(-64, F + 1) if not full(get(x, y, P.AXIS))]; rep(not hole, "and under the gorge down to -64 (%d holes %s)" % (len(hole), hole[:4]))
 hole = {(x, y) for x in range(P.G1 - 3, P.G2 + 4) for y in range(F + 1, 320) if not full(open_.get((x, y, P.AXIS)) or get(x, y, P.AXIS))}
 rep(hole == {(x, y) for x in range(P.GX[0], P.GX[1] + 1) for y in range(P.GY[0], P.GY[1] + 1)}, "with the gate open its only hole is the passage: %d cells" % len(hole))
 wt = [q for q in ((x, y, P.AXIS) for x in (-890, -889, -872) for y in range(F + 1, P.TOP)) if not full(get(*q)) or nm(get(*q)) == "minecraft:barrier"]; rep(not wt, "the towers in the plane of the border beside the gap: full blocks (%d not)" % len(wt))

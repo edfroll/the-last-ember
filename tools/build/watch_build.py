@@ -76,7 +76,10 @@ def wall(b, meta):
         for y in range(P.WALL_Y + 1, P.BOX[5] + 1):
             s = b.v.get((x, y, P.AXIS), S.get(x, y, P.AXIS))
             if s == AIR or "barrier" in s or "_slab" in s or "_stairs" in s: b.p(x, y, P.AXIS, BARRIER); n += 1
-    meta["barrier"] = n
+    from worldblocks import World; import walkcheck as WC
+    w = World(P.G1, P.AXIS, P.G2, P.AXIS); under = [(x, y) for x in range(P.G1, P.G2 + 1) for y in range(-64, P.F) for s in [w.get(x, y, P.AXIS) or AIR] if "barrier" in s or WC.kind(s) != "solid" or "_slab" in s or "_stairs" in s]
+    for x, y in under: b.v[(x, y, P.AXIS)] = BARRIER      # the caves far under the gorge: borders.sh leaves the whole gap alone, down to the bedrock
+    meta["barrier"] = n; meta["under"] = len(under)
 
 
 def states():
@@ -179,13 +182,13 @@ def build(write=False):
     join(b)
     if write: nbt("closed", closed); nbt("open", open_)
     for q in b.v:
-        if not S.inside(*q): raise SystemExit("out of the box: %s" % (q,))
+        if not S.inside(*q) and not (q[2] == P.AXIS and P.G1 <= q[0] <= P.G2 and q[1] < P.F): raise SystemExit("out of the box: %s" % (q,))
     return b, meta
 
 
 def main():
     b, meta = build(True); P.checks(b.S); b.write_placements(os.path.join(P.OUT, "watch.txt")); json.dump(meta, open(os.path.join(P.OUT, "watch.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    P.picture(b.v, b.S); print("watch: %d blocks, %d of barrier, snow on %d cells" % (len(b.v), meta["barrier"], meta["snow"]))
+    P.picture(b.v, b.S); print("watch: %d blocks, %d of barrier and %d under the gorge, snow on %d cells" % (len(b.v), meta["barrier"], meta["under"], meta["snow"]))
     if "--blocks" in sys.argv: return
     import watch_dp; watch_dp.run(meta)
 
