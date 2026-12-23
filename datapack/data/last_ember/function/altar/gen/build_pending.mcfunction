@@ -1,3 +1,3 @@
-# generated: registered altars whose chunk is loaded get their interactions and labels (every second)
-execute if data storage last_ember:altars a.weepers{built:0b} in minecraft:overworld if loaded -420 111 -180 run function last_ember:altar/gen/build_weepers
-execute if data storage last_ember:altars a.chalice{built:0b} in minecraft:overworld if loaded -958 109 -191 run function last_ember:altar/gen/build_chalice
+# generated: registered altars get their interactions and labels when the chunks of the centre and of all the pedestals are loaded (every second)
+execute if data storage last_ember:altars a.weepers{built:0b} in minecraft:overworld if loaded -420 111 -180 if loaded -414 111 -186 if loaded -414 111 -174 if loaded -420 111 -171 run function last_ember:altar/gen/build_weepers
+execute if data storage last_ember:altars a.chalice{built:0b} in minecraft:overworld if loaded -958 109 -191 if loaded -966 109 -195 if loaded -966 109 -187 if loaded -950 109 -195 run function last_ember:altar/gen/build_chalice
