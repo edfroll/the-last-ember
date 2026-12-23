@@ -19,3 +19,4 @@ bonfire_r2_poison overworld cyl -845 -190 6 70 79
 bonfire_r2_black_lake overworld cyl -930 -195 6 50 59
 bonfire_r2_harbor overworld cyl -1217 194 6 81 90
 bonfire_r2_isle overworld cyl -1366 -40 6 61 70
+bonfire_r2_watch overworld cyl -877 -585 6 82 91

@@ -2,7 +2,7 @@
 execute if score #fade_r2 le.alt matches 1 run return 0
 scoreboard players set #fade_r2 le.alt 1
 function last_ember:biomes/gen/fade_chapter2
-# bonfires go out: 12, 16, 20, 21, 14, 15, 17, 18 (kept: 13)
+# bonfires go out: 12, 16, 20, 21, 14, 15, 17, 18 (kept: 13, 22)
 execute if data storage last_ember:bonfires by.b12{state:1} run data modify storage last_ember:bonfires by.b12 merge value {state:0,faded:1b,lv:1b}
 execute if data storage last_ember:bonfires by.b16{state:1} run data modify storage last_ember:bonfires by.b16 merge value {state:0,faded:1b,lv:1b}
 execute if data storage last_ember:bonfires by.b20{state:1} run data modify storage last_ember:bonfires by.b20 merge value {state:0,faded:1b,lv:1b}
