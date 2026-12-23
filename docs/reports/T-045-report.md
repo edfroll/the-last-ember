@@ -120,7 +120,7 @@
 
 ## 3. Чистая пересборка
 
-`world_cache.py redo harbor` из архива T-043 (`world-cache` 32428eae, sha256 `final` 79eed611…). `check_gen.sh` и `places_gen.sh --check` на этом мире: @@GEN@@
+`world_cache.py redo harbor` из архива T-043 (`world-cache` 32428eae, sha256 `final` 79eed611…). `check_gen.sh` и `places_gen.sh --check` на этом мире проходят, вывод в git не меняется (30 минут).
 
 С нуля мир не собирался.
 
