@@ -74,6 +74,7 @@ def stray():
 def t_build():
     print("[build]"); stage(); fresh(); time.sleep(3); chk("the chalice stands dry, both bars of stone hold", dry()); chk("four inscriptions once", count("@e[type=minecraft:text_display,tag=le.chl_lbl]") == 4)
     for p in M["peds"]: q = f"x={p['x']},y={p['y']},z={p['z']},distance=..1.2"; chk(f"a pedestal: {p['key']}: click box and name", count(f"@e[type=minecraft:interaction,tag=le.ped,{q}]") == 1 and count(f"@e[type=minecraft:text_display,tag=le.ped_lbl,x={p['x']},y={p['y'] + 2},z={p['z']},distance=..1.5]") == 1)
+    chk("every click box knows its pedestal", all(passed(f"execute as @e[type=minecraft:interaction,tag=le.ped{i}] if score @s le.pid matches {i}") for i in (5, 6, 7, 8)))
     chk("the altar is known: chapter 2, four pedestals", "ch: 2" in R("data get storage last_ember:altars a.chalice") and al("n") == 4, R("data get storage last_ember:altars a.chalice"))
     chk("the light water falls from the crack", wait(lambda: block(XL, F + 3, CZ - 10, "water"), 8)); chk("light and dark seen as drawn", block(*M["slit"][:2], M["slit"][2], "tinted_glass"))
     tpp("Cam", XC, 85, -600.5, 180); tpp("Cam2", XC + 1, 85, -600.5, 180); time.sleep(4); chk("the gate stands shut", wait(shut, 6)); b = R("data get storage last_ember:bonfires by.b22"); chk("bonfire 22 is built", wait(lambda: "built: 1b" in R("data get storage last_ember:bonfires by.b22"), 6), b[:200]); h = WT["hearth"]; chk("its hearth stands", count(f"@e[type=minecraft:interaction,tag=le.hearth,x={h[0]},y={h[1]},z={h[2]},distance=..4]") == 1)
@@ -93,7 +94,7 @@ def t_peds():
     put("Cam", KEYS[1]); a, b = KEYS[2:]
     for p, k in (("Cam", a), ("Cam2", b)): R(f"execute as {p} run function last_ember:altar/give_key {{id:\"{k}\"}}"); time.sleep(0.2); R(f"execute as {p} run function last_ember:altar/gen/hand_dispatch {{id:\"{k}\"}}"); face(p, k)
     every(lambda p: tc.act(p, "!use")); r = wait(lambda: fill() == 4, 2)
-    if not r: every(lambda p: tc.act(p, "!use"))
+    if not r: every(lambda p: tc.act(p, "!use"), [p for p in BOTH if have(p, "minecraft:ominous_trial_key")])      # only who still holds his: the empty hand would take the other one back
     chk("two lay at the same time: all four lie", wait(lambda: fill() == 4, 3), fill()); time.sleep(3); chk("without the Bearer nothing starts", ev() == -1 and dry(), ev()); chk("the inscriptions are in reach of the eyes", count("@e[type=minecraft:text_display,tag=le.chl_lbl]") == 4); back()
 
 def t_side():
