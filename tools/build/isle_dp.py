@@ -36,7 +36,7 @@ def run(meta):
     oars = []
     for a, sn in ((0, 1), (1, -1)):                                              # crosswise: a shaft and a blade each; the upper one lies on the lower
         for sx, sy, sz, tz in ((0.13, 0.13, 3.4, -1.7), (0.42, 0.09, 0.8, 1.2)):
-            q = 0.7071; oars.append(("block_display", "le.isoar", [ox, oy + 0.12 * a - 0.08, oz], 'block_state:"minecraft:stripped_spruce_log[axis=z]",transformation:{left_rotation:[0f,%sf,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[%sf,0f,%sf],scale:[%sf,%sf,%sf]}' % (n(0.3827 * sn), n(-sx / 2 * q + tz * q * sn), n(sx / 2 * q * sn + tz * q), n(sx), n(sy), n(sz))))
+            q = 0.7071; oars.append(("block_display", "le.isoar", [ox, oy + 0.12 * a - 0.08, oz], 'block_state:{id:"minecraft:stripped_spruce_log",properties:{axis:"z"}},transformation:{left_rotation:[0f,%sf,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[%sf,0f,%sf],scale:[%sf,%sf,%sf]}' % (n(0.3827 * sn), n(-sx / 2 * q + tz * q * sn), n(sx / 2 * q * sn + tz * q), n(sx), n(sy), n(sz))))
     E = []
     for k, G, cond in (("shell", shell, "execute if score #key le.is matches 1 run return run kill %sle.ise_shell]" % ENTS), ("oars", oars, "")):
         l = ld(*[g[2] for g in G]); E.append("execute %s run function last_ember:isle/gen/ents_%s" % (l, k))

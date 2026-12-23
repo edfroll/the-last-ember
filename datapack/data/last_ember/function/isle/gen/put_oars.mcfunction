@@ -2,9 +2,9 @@
 scoreboard players set #miss_oars le.is 0
 scoreboard players add #g_oars le.is 1
 kill @e[type=#last_ember:isle_ents,tag=le.ise_oars]
-summon minecraft:block_display -1360.5 60.01 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:"minecraft:stripped_spruce_log[axis=z]",transformation:{left_rotation:[0f,0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[-1.248f,0f,-1.156f],scale:[0.13f,0.13f,3.4f]}}
-summon minecraft:block_display -1360.5 60.01 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:"minecraft:stripped_spruce_log[axis=z]",transformation:{left_rotation:[0f,0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[0.7f,0f,0.997f],scale:[0.42f,0.09f,0.8f]}}
-summon minecraft:block_display -1360.5 60.13 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:"minecraft:stripped_spruce_log[axis=z]",transformation:{left_rotation:[0f,-0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[1.156f,0f,-1.248f],scale:[0.13f,0.13f,3.4f]}}
-summon minecraft:block_display -1360.5 60.13 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:"minecraft:stripped_spruce_log[axis=z]",transformation:{left_rotation:[0f,-0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[-0.997f,0f,0.7f],scale:[0.42f,0.09f,0.8f]}}
+summon minecraft:block_display -1360.5 60.01 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:{id:"minecraft:stripped_spruce_log",properties:{axis:"z"}},transformation:{left_rotation:[0f,0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[-1.248f,0f,-1.156f],scale:[0.13f,0.13f,3.4f]}}
+summon minecraft:block_display -1360.5 60.01 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:{id:"minecraft:stripped_spruce_log",properties:{axis:"z"}},transformation:{left_rotation:[0f,0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[0.7f,0f,0.997f],scale:[0.42f,0.09f,0.8f]}}
+summon minecraft:block_display -1360.5 60.13 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:{id:"minecraft:stripped_spruce_log",properties:{axis:"z"}},transformation:{left_rotation:[0f,-0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[1.156f,0f,-1.248f],scale:[0.13f,0.13f,3.4f]}}
+summon minecraft:block_display -1360.5 60.13 -30.5 {Tags:["le.isoar","le.ise_oars","le.isnew"],block_state:{id:"minecraft:stripped_spruce_log",properties:{axis:"z"}},transformation:{left_rotation:[0f,-0.383f,0f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[-0.997f,0f,0.7f],scale:[0.42f,0.09f,0.8f]}}
 scoreboard players operation @e[type=#last_ember:isle_ents,tag=le.isnew] le.isg = #g_oars le.is
 tag @e[type=#last_ember:isle_ents,tag=le.isnew] remove le.isnew
