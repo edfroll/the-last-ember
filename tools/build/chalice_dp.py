@@ -18,20 +18,22 @@ def pids():
     return out
 
 
+def in_place(path, mine, new):
+    """our lines of a shared data file: the new ones where the first old one stood (else at the end), nothing else moves"""
+    L = open(path, encoding="utf-8").read().splitlines(); at = next((i for i, l in enumerate(L) if mine(l)), len(L)); L = [l for l in L[:at] if not mine(l)] + new + [l for l in L[at:] if not mine(l)]
+    open(path, "w", encoding="utf-8").write("\n".join(L) + "\n")
+
+
 def run(M):
     import chalice_plan as C
     from chalice_build import HALF, PLUGS, RIB
     out = {}; w = lambda name, L, t: out.__setitem__(name, [HEAD + t] + [q for l in L if l for q in (l if isinstance(l, list) else [l])])
     cx, cy, cz = M["centre"]; F = M["floor"]; XL, XD = C.XL, C.XD; c = [cx + .5, F, cz + .5]
     # ---------------------------------------------------------------- the altar (before the numbers of the pedestals are read)
-    f = os.path.join(ROOT, "altars/altars.txt"); L = open(f, encoding="utf-8").read().splitlines(); keep = []; mine = False
-    for l in L:
-        if l.startswith("2 chalice "): mine = True; continue
-        if mine and l.startswith("  ped "): continue
-        mine = False; keep.append(l)
     # the lines `ped` stand two spaces in: r1_weepers.py rewrites every line that begins with `ped `
-    keep += ["2 chalice overworld %d %d %d ev=last_ember:chalice/ev nofx       # T-046: Чаша Двух Вод (tools/build/chalice_dp.py)" % (cx, cy, cz)] + ["  ped %d %d %d %s" % (p["x"], p["y"], p["z"], p["key"]) for p in M["peds"]]
-    open(f, "w", encoding="utf-8").write("\n".join(keep) + "\n"); N = pids()
+    f = os.path.join(ROOT, "altars/altars.txt"); keys = tuple(" " + p["key"] for p in M["peds"])
+    in_place(f, lambda l: l.startswith("2 chalice ") or l.startswith("  ped ") and l.endswith(keys), ["2 chalice overworld %d %d %d ev=last_ember:chalice/ev nofx       # T-046: Чаша Двух Вод (tools/build/chalice_dp.py)" % (cx, cy, cz)] + ["  ped %d %d %d %s" % (p["x"], p["y"], p["z"], p["key"]) for p in M["peds"]])
+    N = pids()
     # ---------------------------------------------------------------- is it loaded, what stands
     w("loaded", ["execute unless loaded %d %d %d run return 0" % (x, F, z) for x in (-970, -950, -940) for z in (-204, -185)] + ["return 1"], "1 when every chunk of the platform is loaded")
     g = lambda col: "minecraft:%s_stained_glass" % col; pr = [(XL, -196), (XD, -196), (XL, -198), (XD, -198)]
@@ -60,19 +62,22 @@ def run(M):
     w("stir", ["scoreboard players add #q le.chl 1", "execute if score #q le.chl matches 4.. run scoreboard players set #q le.chl 0", "execute if score #q le.chl matches 1 run return 0", "execute if score #q le.chl matches 3 run return 0"] +
       ["execute if score %s le.chl matches 1.. if score #q le.chl matches 0 run function last_ember:chalice/gen/stir_%s" % (k, s) for k, s in (("#l", "light"), ("#d", "dark"))] + ["execute if score %s le.chl matches 2 if score #q le.chl matches 2 run function last_ember:chalice/gen/stir_%s" % (k, s) for k, s in (("#l", "light"), ("#d", "dark"))],
       "every 5 ticks: one thing on a side: its channel once a second; both: twice")
+    x, y, z = C.JET; w("jet", ["execute if block %d %d %d minecraft:water run return 0" % (x, y, z + 1), "setblock %d %d %d minecraft:air" % (x, y, z), "setblock %d %d %d minecraft:water" % (x, y, z)], "every second: the light water falls out of the crack (a source written offline does not run until it is set anew)")
     sl = M["slit"]; w("drip", ["particle minecraft:dripping_obsidian_tear %s 0.9 0 0.2 0 1" % P3([(sl[0] + sl[3] + 1) / 2, sl[4] + 0.95, sl[5] + 0.5]), "particle minecraft:falling_water %s 0.9 0 0.2 0 1" % P3([(sl[0] + sl[3] + 1) / 2, sl[4] + 0.9, sl[5] + 0.6]), "execute positioned %s run playsound minecraft:block.pointed_dripstone.drip_water ambient @a[distance=..16] ~ ~ ~ 0.5 0.6" % P3([XD + .5, F + 1, -201.5])], "every second: it drips from the dark slit")
     # ---------------------------------------------------------------- the event (T-046, 3); #ev le.alt = the tick
     at = lambda x, z: "%d %d %d" % (x, F, z); mid = lambda x, z: "%s %s %s" % (n(x + .5), n(F + .6), n(z + .5)); near = "@a[distance=..48]"
     w("ev_hum", ["execute if score #ev le.alt matches 1 run playsound minecraft:block.beacon.ambient ambient %s ~ ~-4 ~ 2 0.5" % near, "execute if score #ev le.alt matches 1 run playsound minecraft:ambient.basalt_deltas.mood ambient %s ~ ~-4 ~ 1.4 0.6" % near, "execute if score #ev le.alt matches 30 run playsound minecraft:block.beacon.ambient ambient %s ~ ~-4 ~ 2 0.4" % near,
                  "execute unless score #m4 le.chl matches 0 run return 0"] + ["particle minecraft:splash %s 0.18 0.02 1 0 10 force @a[distance=..48]" % ch(x) for x in (XL, XD)] + ["particle minecraft:block{block_state:\"minecraft:calcite\"} ~ ~0.1 ~ 6 0.1 6 0 8"], "1..59: a hum under the floor, the water in both channels trembles")
     def plug(t, x, z): b = PLUGS[x]; return ["execute if score #ev le.alt matches %d run setblock %s minecraft:air" % (t, at(x, z)), "execute if score #ev le.alt matches %d run particle minecraft:block{block_state:\"%s\"} %s 0.3 0.3 0.3 0 30 force @a[distance=..48]" % (t, b, mid(x, z)), "execute if score #ev le.alt matches %d positioned %s run playsound minecraft:block.deepslate_bricks.break block %s ~ ~ ~ 1.6 0.6" % (t, mid(x, z), near)]
-    s = C.PLUG; w("ev_flow", ["execute if score #m4 le.chl matches 0 run function last_ember:chalice/gen/ev_spray", "execute if score #ev le.alt matches 121..179 run return 0",
+    s = C.PLUG; w("ev_flow", ["execute if score #m4 le.chl matches 0 run function last_ember:chalice/gen/ev_spray", "execute if score #ev le.alt matches 140 run function last_ember:chalice/gen/ev_rise_1", "execute if score #ev le.alt matches 158 run function last_ember:chalice/gen/ev_rise_2", "execute if score #ev le.alt matches 121..179 run return 0",
       "execute if score #ev le.alt matches 60..80 run return run function last_ember:chalice/gen/ev_light_bar", "execute if score #ev le.alt matches 90..110 run return run function last_ember:chalice/gen/ev_dark_bar", "execute if score #ev le.alt matches 119..120 run return run function last_ember:chalice/gen/ev_meet",
       "execute if score #ev le.alt matches 180 run function last_ember:chalice/gen/ev_full"], "60..199: the bars of stone go, the waters come and fill the chalice")
     w("ev_light_bar", plug(60, XL, s[0]) + ["execute if score #ev le.alt matches 60 run playsound minecraft:block.beacon.ambient ambient %s ~ ~-4 ~ 2 0.5" % near] + plug(80, XL, s[1]), "60 and 80: two blocks of the light bar go, the third holds")
     w("ev_dark_bar", plug(90, XD, s[0]) + plug(110, XD, s[1]) + ["execute if score #ev le.alt matches 110 run playsound minecraft:block.beacon.ambient ambient %s ~ ~-4 ~ 2 0.45" % near], "90 and 110: the same in the dark one")
     w("ev_meet", ["execute if score #ev le.alt matches 119 run return run function last_ember:chalice/gen/ev_sources"] + sum([plug(120, x, s[2]) for x in (XL, XD)], []) + ["execute positioned %s run playsound minecraft:item.bucket.empty block %s ~ ~ ~ 2 0.6" % (mid(cx, -194), near)], "120: both last blocks go at once")
     w("ev_sources", ["fill %s %s minecraft:water" % (at(x, s[0]), at(x, s[1])) for x in (XL, XD)], "119: what has come so far stands as sources, so that the two streams reach over the whole bottom")
+    w("ev_rise_1", ["fill %s %s minecraft:water" % (at(x, s[2]), at(x, C.SPOUT[1])) for x in (XL, XD)], "140: the spouts stand full: running water dies out after seven cells, from here it reaches the middle")
+    w("ev_rise_2", ["fill %s %s minecraft:water" % (at(x, C.SPOUT[1] + 1), at(x, cz)) for x in (XL, XD)], "158: both sides stand full, the two waters meet in the middle and at the southern end")
     w("ev_spray", ["particle minecraft:splash %s 0.18 0.02 1 0 10 force @a[distance=..48]" % ch(x) for x in (XL, XD)] + ["execute if score #ev le.alt matches 125..199 run particle minecraft:splash ~ ~0.05 ~ 1.8 0 1.8 0 26 force @a[distance=..48]", "execute if score #ev le.alt matches 125..199 run particle minecraft:bubble_pop ~ ~0.05 ~ 1.8 0 1.8 0 6 force @a[distance=..48]"], "every 4 ticks: spray over the channels and, once the water is there, over the chalice")
     w("ev_full", ["function last_ember:chalice/gen/put_full", "playsound minecraft:block.conduit.activate block %s ~ ~ ~ 2 0.8" % near, "playsound minecraft:block.beacon.ambient ambient %s ~ ~-4 ~ 2 0.6" % near, "particle minecraft:glow %s 1.7 0.1 1.7 0 60 force @a[distance=..48]" % P3([c[0], F + 1.1, c[2]])], "180: the chalice is full, two halves of one water")
     w("ev_hush", ["stopsound %s %s %s" % (near, cat, q) for cat, q in (("ambient", "minecraft:block.beacon.ambient"), ("block", "minecraft:block.beacon.ambient"), ("ambient", "minecraft:ambient.basalt_deltas.mood"), ("block", "minecraft:ambient.cave"), ("block", "minecraft:block.beacon.activate"), ("block", "minecraft:block.conduit.activate"), ("weather", "minecraft:entity.lightning_bolt.thunder"))], "200: the hum breaks off; a second of silence")
@@ -84,9 +89,8 @@ def run(M):
     for q in os.listdir(G): os.remove(os.path.join(G, q))
     for k, v in out.items(): open(os.path.join(G, k + ".mcfunction"), "w", encoding="utf-8").write("\n".join(v) + "\n")
     # ---------------------------------------------------------------- the zones
-    f = os.path.join(ROOT, "zones/zones.txt"); L = [l for l in open(f, encoding="utf-8").read().splitlines() if not re.match(r"chalice\w*\s", l)]
-    L += ["%-17s overworld cyl  %d %d 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II" % ("chalice", cx, cz)] + ["%-17s overworld box  %d %d %d  %d %d %d  %s # T-046: %s" % (k, *b, fl, t) for k, b, fl, t in M["zones"]]
-    open(f, "w", encoding="utf-8").write("\n".join(L) + "\n"); print("chalice datapack: %d functions, pedestals %s" % (len(out), {k: N[k] for k in (p["key"] for p in M["peds"])}))
+    in_place(os.path.join(ROOT, "zones/zones.txt"), lambda l: re.match(r"chalice\w*\s", l), ["%-17s overworld cyl  %d %d 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II" % ("chalice", cx, cz)] + ["%-17s overworld box  %d %d %d  %d %d %d  %s # T-046: %s" % (k, *b, fl, t) for k, b, fl, t in M["zones"]])
+    print("chalice datapack: %d functions, pedestals %s" % (len(out), {k: N[k] for k in (p["key"] for p in M["peds"])}))
 
 
 if __name__ == "__main__":
