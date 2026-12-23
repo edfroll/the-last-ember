@@ -7,7 +7,7 @@
 #   #s1..#s8   the guardians of the ways: 1 = he lives; #d1..#d8 1 = killed, #k<n> the game time of it; #m<n> seconds missing; #g<n> generations (le.isg on them)
 #   #st        the keeper of the hall: 0 asleep, 1 the fight, 2 dead for ever (storage last_ember:isle boss); #gb his generation, #mb seconds missing, #wk passes with somebody in the hall
 #   #fight     the number of the fight (players: tag le.isp, score le.isf); #won the one that killed him; #n players at the start, #max, #hp, #hh health (all + 500: his own death), #half 1 = the half is over
-#   #die       ticks of his dying (-1 none); #empty seconds with nobody in the hall and in the third room, #al ticks with nobody in Р2; #dark 1 = the lanterns of the hall are out; #resets, #halves, #paid, #backs (returns by the mist) for tests
+#   #die       ticks of his dying (-1 none); #empty seconds with nobody in the hall and in the third room, #al ticks with nobody in Р2; #dark 1 = the lanterns of the hall are out; #gl every other pass his eye glows; #resets, #halves, #paid, #backs (returns by the mist) for tests
 #   #key       1 = the shell was taken; #g_<k>, #miss_<k> the entities `shell`, `oars`
 scoreboard objectives add le.is dummy
 scoreboard objectives add le.isg dummy

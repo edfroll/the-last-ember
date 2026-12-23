@@ -159,7 +159,8 @@ def rooms(b, meta):
             for z in range(z1 - 1, z2 + 2):
                 e = x in (x1 - 1, x2 + 1) or z in (z1 - 1, z2 + 1); hole = hx <= x <= hx + 1 and hz <= z <= hz + 1
                 if not hole: b.p(x, 45, z, BR if (x + z) % 2 else DK)
-                for y in (46, 47, 48): b.p(x, y, z, (DK if y == 46 else BR if y == 48 else PR) if e else AIR)
+                for y in (46, 47, 48):
+                    if [x, y, z] not in meta["lights"]: b.p(x, y, z, (DK if y == 46 else BR if y == 48 else PR) if e else AIR)
                 b.p(x, 49, z, DK)
         # the wall farthest from the hole takes the bench; the light over the middle
         west = hx + 1 - x1 > x2 - hx; bxx = x1 if west else x2; f = "west" if west else "east"; b.p((x1 + x2) // 2 + (0 if west else 1), 49, (z1 + z2) // 2 + (1 if hz <= z1 + 2 else 0), LAMP)

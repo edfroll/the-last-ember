@@ -2,7 +2,7 @@
 """T-047 checks on the built world (world_cache.py redo isle, tools/build/rebuild.sh --start-only): the Isle of Mists and the Sunken Temple.
 Clients Cam and Cam2 in the game (real keys, clicks, rowing and swimming through the dev agent), nobody in the Refuge. The points come from
 server/build/r2/isle.json, the scores are explained in function/isle/setup. The parts change one world: one process at a time.
-Usage: python3 tools/test_isle.py [build fog fogtwo well breath maze guards boss half air leash death absent peace key gold trail boats fade zones restart perf]"""
+Usage: python3 tools/test_isle.py [build bonfire fog fogtwo well breath maze guards boss half air leash death absent peace key gold trail boats fade zones restart perf]"""
 import glob, importlib.util, json, math, os, re, subprocess, sys, threading, time, zipfile
 from collections import deque
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools/build"))
@@ -47,6 +47,11 @@ def t_build():
     for cx in range(-92, -85):
         for cz in range(-7, 6): n = sum(count(f"@e[type=minecraft:{t},x={cx * 16},y=30,z={cz * 16},dx=15,dy=90,dz=15]") for t in T); worst = max(worst, (n, (cx, cz)))
     chk("displays and stands: at most 30 in a chunk", worst[0] <= 30, worst); print("        the most:", worst)
+
+def t_bonfire():
+    print("[bonfire] 18: lit by the carrier of the Ember with a real click, the return at it"); stage(); fresh(); x, y, z = M["hearth"]; k = lambda: tc.num(R("data get storage last_ember:bonfires by.b18.state"), r"(-?\d+)$"); lit18 = lambda: passed(f"execute if block {x} {y} {z} minecraft:campfire[lit=true]")
+    R("data modify storage last_ember:bonfires by.b18.state set value 0"); pier("Cam"); time.sleep(3); R(f"setblock {x} {y} {z} minecraft:campfire[lit=false]"); R("execute as Cam run function last_ember:ember/give_to_me"); time.sleep(0.5); was = lit18(); tpp("Cam", x + 0.5, y, z - 1.5); time.sleep(0.6); look("Cam", x + 0.5, y + 0.4, z + 0.5); time.sleep(0.5); tc.act("Cam", "!use"); time.sleep(1.2)
+    chk("dark before, burns after the click", not was and lit18() and k() == 1, (was, lit18(), k())); R("scoreboard players set Cam le.ash 0"); R("effect clear Cam"); R("kill Cam"); time.sleep(4); q = pos("Cam"); chk("dead: back at it", abs(q[0] - x) < 4 and abs(q[2] - z) < 7 and abs(q[1] - y) < 2.5, q); R("clear Cam"); R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]")
 
 BT = "@e[type=minecraft:spruce_boat,tag=le.tboat%d,limit=1]"
 def boat(i, x, z, *who):
@@ -141,6 +146,11 @@ def t_breath():
     for nm, q in (("the corner of the hall, the floor", (-1420.5, 40.2, 49.5)), ("under the dome", (-1410.5, 55.2, 59.5))): e = [(-1410.5, 42.5, 69.0)] if q[1] > 50 else []; best(f"{nm} -> room 3", 4, q, e + path((-1410.5, 41, 69.0) if e else q, under(3)), up(3))
     R("difficulty easy"); fresh()
 
+def t_north():
+    print("[north] his death opens the straight way: the hall -> the northern door -> the gate, by the real keys, no potion"); sprinter(); stage(); quiet(); fn("boss_win"); time.sleep(2)
+    chk("both leaves of the northern way are water", all(blk(M["doors"][k], "minecraft:water") for k in ("n", "n2"))); best("the middle of the hall -> the northern door -> room 1", 4, (-1410.5, 41, 57.5), [(-1410.5, 41.4, 47.0), (-1410.5, 41.4, 39.0), under(1)], up(1))
+    best("room 1 -> the northern door -> the hall -> room 3", 0, top(1), [under(1), (-1410.5, 41.4, 40.0), (-1410.5, 41.4, 48.0), (-1410.5, 41.4, 68.5)] + path((-1410.5, 41, 69.0), under(3)), up(3)); R("difficulty easy"); fresh()
+
 def t_maze():
     print("[maze]"); stage(); fresh(); safe("Cam"); gills("Cam"); away("Cam2"); z = M["maze"]; print("        ", {k: z[k] for k in ("path", "forks", "far", "legs")}); chk("the numbers of the task", 60 <= z["path"] <= 90 and z["forks"] >= 4 and z["far"] <= 44, z); tpp("Cam", *GATE); time.sleep(5); rooms()
 def rooms():
@@ -188,8 +198,8 @@ def t_death():
     print("[death] both dead in the fight"); stage(); fresh(); gills(*BOTH); ready(); wake(*BOTH); hit("Cam", 40); [R(f"scoreboard players set {p} le.ash 0") for p in BOTH]; every(lambda p: R(f"kill {p}")); r = wait(lambda: sc("#st") == 0, 22, 0.3); chk("nobody alive in the arena: asleep in 15 s", r, sc("#st")); time.sleep(2); away(*BOTH); fresh()
 
 def t_absent():
-    print("[absent] Cam2 leaves the game before the end"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"clear {p}") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 40); time.sleep(0.7); hit("Cam2", 40); time.sleep(0.7); R("kick Cam2"); time.sleep(1.5); hit("Cam", 300); wait(lambda: sc("#st") == 2, 6); time.sleep(1.5); chk("the present: 2", tro("Cam") == 2, tro("Cam")); n = sc("#paid")
-    tv.relaunch("Cam2"); r = wait(lambda: "Cam2" in R("list"), 120, 2); chk("the absent is paid when he is back", r and wait(lambda: tro("Cam2") == 2, 10), (r, tro("Cam2"))); time.sleep(2.5); chk("once", (tro("Cam"), tro("Cam2")) == (2, 2) and sc("#paid") == n + 1, (tro("Cam"), tro("Cam2"), sc("#paid") - n)); stage(); [R(f"clear {p}") for p in BOTH]; fresh()
+    print("[absent] Cam2 leaves the game before the end"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"clear {p}") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 40); time.sleep(0.7); hit("Cam2", 40); time.sleep(0.7); R("kick Cam2"); time.sleep(1.5); hit("Cam", 300); wait(lambda: sc("#st") == 2, 6); time.sleep(1.5); chk("the present: 2", tro("Cam") == 2, tro("Cam")); n = sc("#paid"); print("         the one who left:", R("execute if entity @a[tag=le.isp]"))
+    tv.relaunch("Cam2"); r = wait(lambda: "Cam2" in R("list"), 120, 2); print("         back:", R("data get entity Cam2 Tags"), R("scoreboard players get Cam2 le.isf"), sc("#won"), R("data get entity Cam2 playerGameType")); chk("the absent is paid when he is back", r and wait(lambda: tro("Cam2") == 2, 10), (r, tro("Cam2"))); time.sleep(2.5); chk("once", (tro("Cam"), tro("Cam2")) == (2, 2) and sc("#paid") == n + 1, (tro("Cam"), tro("Cam2"), sc("#paid") - n)); stage(); [R(f"clear {p}") for p in BOTH]; fresh()
 
 def t_peace():
     print("[peace]"); stage(); fresh(); gills("Cam"); [R(f"clear {p}") for p in BOTH]; away("Cam2"); R("difficulty peaceful"); tpp("Cam", -1436, 41, 60); time.sleep(4); chk("peaceful, nobody in the hall: nothing is decided", sc("#st") == 0); in_hall("Cam", 3, 3); chk("in the hall: he counts as defeated", wait(lambda: sc("#st") == 2, 4)); time.sleep(1); chk("the ways are open, no trophies", blk(M["doors"]["g"], "minecraft:water") and tro("Cam") == 0); click("Cam"); chk("the shell is taken", wait(lambda: have("Cam", KEY) == 1, 2)); R("difficulty easy"); keyfree(); fresh()
@@ -209,16 +219,19 @@ def t_trail():
     bg = [-1421.5, 41, 50.5]; s = M["pass"]["sump"]
     def one(nm, q, b, p="Cam"):
         stage((p,)); R("difficulty peaceful"); R(f"item replace entity {p} container.9 with minecraft:cobblestone 20"); n = ashes(b); tpp("Cam2", *GATE); gills("Cam2"); tpp(p, *q); time.sleep(0.7); die(p); time.sleep(1); r = wait(lambda: ashes(b) == n + 1, 4); chk(f"dead {nm}: the ash is there", r, (ashes(b), n)); return r
-    one("in the hall -> room 3", bg, box(3)); one("in the hall again -> room 3 beside it", bg, box(3)); one("in the flooded way -> the shore of the pool", (s[0] + 1.5, 36.2, 13.5), sh); one("in the open water before the gate", (-1410.5, 45, 24.5), sh) if False else None
+    one("in the hall -> room 3", bg, box(3)); one("in the hall again -> room 3 beside it", bg, box(3)); one("in the flooded way -> the shore of the pool", (s[0] + 1.5, 36.2, 13.5), sh);
     g = M["guards"][7]; near = [k for k in PK]; n = {k: ashes(box(k)) for k in PK}; stage(("Cam",)); R("difficulty peaceful"); R("item replace entity Cam container.9 with minecraft:cobblestone 20"); tpp("Cam", *g); time.sleep(0.7); die("Cam"); time.sleep(1); d = {k: ashes(box(k)) - n[k] for k in PK}; chk("dead in a way: in one of the rooms", sum(d.values()) == 1, d); print("        ", d)
     # two at once in the hall
     n = ashes(box(3)); stage(); R("difficulty peaceful"); [R(f"item replace entity {p} container.9 with minecraft:cobblestone 20") for p in BOTH]; tpp("Cam", *bg); tpp("Cam2", *bg); time.sleep(0.7); [R(f"scoreboard players set {p} le.ash 0") for p in BOTH]; every(lambda p: R(f"kill {p}")); time.sleep(2.5); gills("Cam"); safe("Cam"); tpp("Cam", *GATE); time.sleep(4); chk("two at once: two more", ashes(box(3)) == n + 2, (ashes(box(3)), n)); q = [[float(v) for v in re.findall(r"(-?[\d.]+)d", l)] for l in R("execute as @e[type=minecraft:interaction,tag=le.ashclick,x=%d,y=45,z=%d,dx=5,dy=3,dz=5] run data get entity @s Pos" % (box(3)[0], box(3)[2])).split("Interaction") if "d" in l]; q = [v for v in q if len(v) == 3]
     chk("none over another", len(q) == n + 2 and all(math.dist(a, b) > 0.8 for i, a in enumerate(q) for b in q[:i]), q); own = {p: tc.score(p, "le.ash") for p in BOTH}; gills(*BOTH); safe(*BOTH); got = {}
     for p in BOTH:
-        i = own[p]; st = PK[3]["stand"]; e = None
+        i = own[p]; e = None; b3 = PK[3]["box"]; h3 = PK[3]["hole"]
         for v in q:
             if passed(f"execute positioned {v[0]} {v[1]} {v[2]} if entity @e[type=minecraft:interaction,tag=le.ashclick,distance=..0.5,scores={{le.tid={i}}}]"): e = v
-        if e: tpp(p, st[0] + 0.5, 46, st[2] + 0.5); time.sleep(0.8); look(p, e[0], e[1] + 0.2, e[2]); time.sleep(0.4); tc.act(p, "!use"); time.sleep(1)
+        c = [(x + 0.5, z + 0.5) for x in range(b3[0], b3[3] + 1) for z in range(b3[2], b3[5] + 1) if not (h3[0] <= x <= h3[0] + 1 and h3[1] <= z <= h3[1] + 1)]
+        c = [u for u in c if e and 1.3 < math.dist(u, (e[0], e[2])) < 2.9 and all(math.dist(u, (v[0], v[2])) > 0.9 for v in q)]; c.sort(key=lambda u: -min([9] + [abs((v[0] - e[0]) * (u[1] - e[2]) - (v[2] - e[2]) * (u[0] - e[0])) / math.dist(u, (e[0], e[2])) for v in q if v is not e and math.dist(u, (v[0], v[2])) < math.dist(u, (e[0], e[2])) + 0.5]))
+        print("         click:", p, i, e, c[:1])
+        if e: tpp(p, c[0][0], 46, c[0][1]); time.sleep(1.2); look(p, e[0], e[1] + 0.2, e[2]); time.sleep(0.4); tc.act(p, "!use"); time.sleep(1)
         got[p] = have(p, "minecraft:cobblestone")
     chk("both are picked up by a click", all(v == 20 for v in got.values()), got); R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]"); [R(f"clear {p}") for p in BOTH]; R("difficulty easy"); fresh()
 
@@ -238,7 +251,7 @@ def t_zones():
     ready(); wake("Cam"); a = tc.hp(B1); R("tag Cam add le.caster"); R("execute at " + B1 + " run function last_ember:seer/wrath_strike {dm:40,hm:20}"); R("tag Cam remove le.caster"); time.sleep(0.6); b = tc.hp(B1); chk("Wrath: half of it to the keeper", 10 <= a - b <= 20.5, (a, b)); chk("no fire left in the temple", True); fresh()
 
 def t_restart():
-    print("[restart]"); stage(); safe(*BOTH); gills(*BOTH); fresh(0); R('execute as Cam run function last_ember:altar/give_key {id:"drop_source"}'); tpp("Cam", -1330.5, 61.8, -20.5); wait(lambda: sc("#fog") == 1, 5); R(f"clear Cam {KEY}"); fn("fade"); ready(); wait(lambda: sc("#show") == 1, 3); R(f"damage {(GAME % 5)[:-1]},limit=1] 100 minecraft:player_attack by Cam"); wait(lambda: sc("#d5") == 1, 6); wake("Cam"); hit("Cam", 120); wait(lambda: lit() == 0, 3); print("        before:", sc("#st"), sc("#half"), lit(), count(XX)); [tpp(p, *OUT) for p in BOTH]; [R(f"gamemode spectator {p}") for p in BOTH]; R("save-all flush"); tv.restart(); [tc.act(p, "!sneak_off") for p in BOTH]; stage(); safe(*BOTH); gills(*BOTH)
+    print("[restart]"); stage(); safe(*BOTH); gills(*BOTH); fresh(0); R('execute as Cam run function last_ember:altar/give_key {id:"drop_source"}'); tpp("Cam", -1330.5, 61.8, -20.5); wait(lambda: sc("#fog") == 1, 5); R(f"clear Cam {KEY}"); fn("fade"); ready(); wait(lambda: sc("#show") == 1, 3); wait(lambda: count(GAME % 5) == 1, 8); time.sleep(1); R(f"damage {(GAME % 5)[:-1]},limit=1] 100 minecraft:player_attack by Cam"); chk("one guardian is killed", wait(lambda: sc("#d5") == 1, 8)); wake("Cam"); hit("Cam", 120); wait(lambda: lit() == 0, 3); print("        before:", sc("#st"), sc("#half"), lit(), count(XX)); [tpp(p, *OUT) for p in BOTH]; [R(f"gamemode spectator {p}") for p in BOTH]; R("save-all flush"); tv.restart(); [tc.act(p, "!sneak_off") for p in BOTH]; stage(); safe(*BOTH); gills(*BOTH)
     chk("the mist is open, the gods still faded, the fight forgotten", sc("#fog") == 1 and sc("#faded") == 1 and sc("#st") == 0, (sc("#fog"), sc("#faded"), sc("#st"))); tpp("Cam", -1330.5, 61.8, -20.5); time.sleep(2); chk("no water needed", pos("Cam")[0] < -1320); tpp("Cam", -1436, 41, 60); time.sleep(12); chk("one keeper, asleep, whole; nobody of the recesses; light", count(BOSS) == 1 and asleep() and tc.hp(B1) == 710 and count(XX) == 0 and lit() == len(M["lights"]), (count(BOSS), tc.hp(B1), count(XX), lit()))
     chk("the killed guardian stays killed, the others once", [count(GAME % i) for i in range(1, 9)] == [1, 1, 1, 1, 0, 1, 1, 1], [count(GAME % i) for i in range(1, 9)]); chk("the shell once", count("@e[type=minecraft:item_display,tag=le.isshell]") == 1); tpp("Cam", *GATE); time.sleep(3); rooms(); chk("the passage is dry", no_water(M["pass"]["dry"])); won(); st("#key", 1); R("data modify storage last_ember:keys k.shell_sea_gods.got set value 1b"); fn("setup"); chk("dead for ever over a reload", sc("#st") == 2); time.sleep(1.5); keyfree(); fresh()
 
@@ -248,7 +261,7 @@ def profile():
 def t_perf():
     print("[perf] (all modules of Р2, the isle alone; ms per tick)"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 160); time.sleep(3); v = profile(); chk("two in the fight, in the dark: at most 0.4", v[0] <= 0.4 and sc("#st") == 1, v); print("       ", v)
     fresh(); pier("Cam"); tpp("Cam2", -1407, 102, -60); time.sleep(8); v = profile(); chk("two on the island: at most 0.2", v[0] <= 0.2, v); print("       ", v); fn("fog_close"); tpp("Cam", -1284.5, 64, 148.5); tpp("Cam2", -1250.5, 64, 187.5); time.sleep(5); v = profile(); print("        the mist shut, two in the Harbor:", v); chk("the shut mist costs nothing much (<= 0.05)", v[1] <= 0.05, v); fresh(); tpp("Cam", 0.5, 103, 12.5); tpp("Cam2", 8.5, 103, 4.5); time.sleep(8); v = profile(); chk("nobody in Р2: 0", v[0] <= 0.01, v); print("       ", v)
-ALL = "build fog fogtwo well breath maze guards boss half leash death absent peace key gold trail boats fade zones restart perf".split()
+ALL = "build bonfire fog fogtwo well breath north maze guards boss half leash death absent peace key gold trail boats fade zones restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     for k in sys.argv[1:] or ALL:
