@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка у моста",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Мост начинается от берега, и мы пошли по мосту.\nОн ведёт туда, куда смотришь, а не туда, куда надо.\nОрм воткнул меч в дно, чтобы держаться. Меч стоит.\nКто пойдёт после — смотри не на столбы. Смотри вверх.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

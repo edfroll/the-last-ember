@@ -10,3 +10,5 @@ execute in minecraft:overworld run function last_ember:castle/kg/cap
 execute in minecraft:overworld run function last_ember:mines/gen/scan
 # T-044: at most 12 silverfish in the mine under the gorge
 execute in minecraft:overworld run function last_ember:eyrie/gen/scan
+# T-043: at most 12 monsters in the Poison Caves (new ones beyond are removed)
+execute if score #r2 le.reg matches 1 in minecraft:overworld run function last_ember:black_water/gen/cap

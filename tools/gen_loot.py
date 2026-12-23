@@ -170,6 +170,10 @@ BRAN_LETTER = {"minecraft:custom_name": {"text": "Письмо Брана", "ita
 dump(os.path.join(LT, "mines", "bran_pick.json"), table([pool([item("iron_pickaxe", mods=[comps(BRAN_PICK), ench({"efficiency": 1}),
      {"type": "minecraft:set_damage", "damage": 0.5}])])], "minecraft:generic"))
 dump(os.path.join(LT, "mines", "bran_letter.json"), table([pool([item("paper", mods=[comps(BRAN_LETTER)])])], "minecraft:generic"))
+# T-043: the two chests of the Poison Caves (Р2): the nest (a book of Respiration II, iron, arrows, webs), the islet of the sump (a book of
+# the Р2 set, iron, a potion of Р2, food)
+dump(os.path.join(LT, "chests", "r2", "nest.json"), table([pool([book("respiration", 2)]), pool([item("iron_ingot", count=(4, 8))]), pool([item("arrow", count=(8, 16))]), pool([item("cobweb", count=(2, 4))])]))
+dump(os.path.join(LT, "chests", "r2", "sump.json"), table([pool([book(e, l) for e, l in BOOKS["r2"]]), pool([item("iron_ingot", count=(4, 8))]), pool([potion(p, 1) for p in POTIONS["r2"]]), pool([item(f, count=(2, 4)) for f in FOOD["r2"]])]))
 # T-039: the chests of the two lairs on the main path of R1 (Pit of the Horned One, Burrow of the Bog Catcher): one table each, a common
 # chest of R1 and the good pool of the R1 treasuries
 for k in ("a", "b"):

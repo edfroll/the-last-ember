@@ -1,0 +1,6 @@
+{
+  "criteria": { "hit": { "trigger": "minecraft:player_hurt_entity",
+    "conditions": { "entity": { "type": "minecraft:entity_properties", "entity": "this",
+      "predicate": { "minecraft:entity_type": "#last_ember:black_water_elites", "minecraft:nbt": "{Tags:[\"le.bwrest\"]}" } } } } },
+  "rewards": { "function": "last_ember:black_water/hit" }
+}

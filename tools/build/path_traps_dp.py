@@ -539,7 +539,7 @@ def run_common(meta):
             w("note_put_%d" % n, "note %d (paper, a stone on it, a click box)" % n, [
                 "kill @e[tag=le.ln%d]" % n,
                 'summon minecraft:item_display %s %s %s {Tags:["le.lnote","le.ln%d"],item:{id:"minecraft:paper",count:1},item_display:"fixed",transformation:{left_rotation:[-0.6631f,-0.0263f,-0.0106f,0.7480f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f]},view_range:0.6f}' % (f2(x), f2(y + 0.03), f2(z), n),
-                'summon minecraft:block_display %s %s %s {Tags:["le.lnote","le.ln%d"],block_state:{Name:"minecraft:tuff"},transformation:{left_rotation:[0.0954f,0.0954f,-0.0092f,0.9908f],right_rotation:[0f,0f,0f,1f],translation:[-0.1f,0f,-0.1f],scale:[0.2f,0.13f,0.2f]},view_range:0.6f}' % (f2(x + 0.15), f2(y), f2(z + 0.05), n),
+                'summon minecraft:block_display %s %s %s {Tags:["le.lnote","le.ln%d"],block_state:"minecraft:tuff",transformation:{left_rotation:[0.0954f,0.0954f,-0.0092f,0.9908f],right_rotation:[0f,0f,0f,1f],translation:[-0.1f,0f,-0.1f],scale:[0.2f,0.13f,0.2f]},view_range:0.6f}' % (f2(x + 0.15), f2(y), f2(z + 0.05), n),
                 'summon minecraft:interaction %s %s %s {Tags:["le.lnote","le.ln%d","le.lni"],width:0.6f,height:0.4f}' % (f2(x), f2(y), f2(z), n)])
             w("note_%d" % n, "every second: note %d in place when loaded (3 entities, one each)" % n, [
                 "execute unless loaded %d %d %d run return 0" % (math.floor(x), math.floor(y), math.floor(z)),
