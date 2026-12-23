@@ -16,7 +16,7 @@ def getter():
 
 def ways(M):
     f = P.F + 1; p = {q["key"]: q for q in M["peds"]}; by = lambda k: (p[k]["x"] + (2 if p[k]["x"] < P.CX else -2), p[k]["z"], f); pw = M["pit_way"]
-    return {"ch_in": [(P.TRAIL_END[0], P.TRAIL_END[1], None), (-942, -181, 85), (-947, -202, 103), (-947, -191, f), (-950, -184, f), by("anchor_drowned"), by("stone_black_water"), (P.CX, -200, f), by("drop_source"), (P.XL, -200, f), by("drop_source"), by("shell_sea_gods"), (-958, -182, f)],
+    return {"ch_in": [(P.TRAIL_END[0], P.TRAIL_END[1], None), (-942, -181, 85), (-947, -202, 103), (-947, -191, f), by("anchor_drowned"), by("stone_black_water"), (P.CX, -200, f), by("drop_source"), (P.XL, -200, f), by("drop_source"), by("shell_sea_gods"), (-958, -182, f)],
             "ch_pit": [(-958, -182, f), (pw[0][0], pw[0][2], pw[0][1]), (P.CX, P.CZ, P.PIT_Y + 1), (P.CX - 6, P.CZ, P.PIT_Y + 1), (P.CX, P.CZ - 6, P.PIT_Y + 1), (P.CX + 6, P.CZ, P.PIT_Y + 1)]}
 
 

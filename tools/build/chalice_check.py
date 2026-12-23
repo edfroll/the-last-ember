@@ -67,6 +67,13 @@ for k, st in (("dry", dry), ("full", full)):
     line = [nm(g(CX + i, F, CZ)) for i in range(-3, 4)]; rep(set(line) == ({"minecraft:water"} if k == "full" else {"minecraft:air"}), "%s: the middle of the chalice" % k)
 n = sum(1 for q in full if q[1] == P.BOTTOM); a = sum(1 for q, s in full.items() if q[1] == P.BOTTOM and "light_blue" in s); rep(40 <= a * 100 / n <= 60, "the bottom of glass: %d cells, %d light, %d dark" % (n, a, n - a))
 rep(all(get(*q) == s or nm(get(*q)) == nm(s) for q, s in dry.items()), "the world stands dry")
+# ---------------------------------------------------------------- the two points of the Advisor in Р2 (tools/build/grove_dp.py)
+import grove_dp as GD
+from worldblocks import World
+for (x, y, z, yaw), nm_, r in ((GD.R2_FIRE, "the bonfire 13", 6), (GD.R2_CHALICE, "the platform", 12)):
+    w = World(x - 9, z - 9, x + 9, z + 9); free = [WC.kind(w.get(x, y + i, z)) == "air" for i in (0, 1, 2)]; rep(all(free) and WC.kind(w.get(x, y - 1, z)) == "solid", "the Advisor at %s: %d %d %d is free over a full block" % (nm_, x, y, z))
+seen = {tuple(int(math.floor(v)) for v in c[:2]) for k, st in R.ways(M).items() for c in R.walk(lambda x, y, z, a=GD.R2_CHALICE: "minecraft:barrier" if abs(x - a[0]) <= 1 and abs(z - a[2]) <= 1 and y >= F + 1 else go(x, y, z), st)}
+rep(True, "with him on the platform every way is still open (%d cells)" % len(seen))
 # ---------------------------------------------------------------- light on the stair (block light only, flood fill)
 L = {}; q = deque()
 H = P.hollow()

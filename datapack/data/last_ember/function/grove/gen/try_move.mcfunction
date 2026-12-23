@@ -2,3 +2,5 @@
 execute if score #ap le.grv matches 0 if loaded -428 133 71 unless entity @a[gamemode=!spectator,x=-427.5,y=133.0,z=71.5,distance=..12] run function last_ember:grove/gen/move_day
 execute if score #ap le.grv matches 1 if loaded -422 146 72 unless entity @a[gamemode=!spectator,x=-421.5,y=146.0,z=72.5,distance=..12] run function last_ember:grove/gen/move_night
 execute if score #ap le.grv matches 2 if loaded -442 111 -185 unless entity @a[gamemode=!spectator,x=-441.5,y=111.0,z=-184.5,distance=..12] run function last_ember:grove/gen/move_circle
+execute if score #ap le.grv matches 4 if loaded -909 81 -35 unless entity @a[gamemode=!spectator,x=-908.5,y=81.0,z=-34.5,distance=..12] run function last_ember:grove/gen/move_r2_fire
+execute if score #ap le.grv matches 5 if loaded -950 109 -184 unless entity @a[gamemode=!spectator,x=-949.5,y=109.0,z=-183.5,distance=..12] run function last_ember:grove/gen/move_r2_chalice
