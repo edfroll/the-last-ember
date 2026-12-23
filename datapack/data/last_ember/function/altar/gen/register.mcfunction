@@ -22,3 +22,8 @@ function last_ember:altar/ped_reg {pid:1,aid:"weepers",key:"thread_labyrinth"}
 function last_ember:altar/ped_reg {pid:2,aid:"weepers",key:"tear_creaker"}
 function last_ember:altar/ped_reg {pid:3,aid:"weepers",key:"signet_king"}
 function last_ember:altar/ped_reg {pid:4,aid:"weepers",key:"crown_witches"}
+function last_ember:altar/place {aid:"chalice",ch:2,dim:"minecraft:overworld",x:-958,y:109,z:-191,n:4}
+function last_ember:altar/ped_reg {pid:5,aid:"chalice",key:"drop_source"}
+function last_ember:altar/ped_reg {pid:6,aid:"chalice",key:"shell_sea_gods"}
+function last_ember:altar/ped_reg {pid:7,aid:"chalice",key:"stone_black_water"}
+function last_ember:altar/ped_reg {pid:8,aid:"chalice",key:"anchor_drowned"}

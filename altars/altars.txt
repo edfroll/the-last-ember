@@ -7,3 +7,8 @@ ped -414 111 -186 thread_labyrinth
 ped -411 111 -180 tear_creaker
 ped -414 111 -174 signet_king
 ped -420 111 -171 crown_witches
+2 chalice overworld -958 109 -191 ev=last_ember:chalice/ev nofx       # T-046: Чаша Двух Вод (tools/build/chalice_dp.py)
+  ped -966 109 -195 drop_source
+  ped -966 109 -187 shell_sea_gods
+  ped -950 109 -195 stone_black_water
+  ped -950 109 -187 anchor_drowned
