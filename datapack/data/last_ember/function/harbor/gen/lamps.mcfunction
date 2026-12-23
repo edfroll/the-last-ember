@@ -3,7 +3,7 @@ scoreboard players set #lamp le.hb 0
 execute if score #t le.hb matches 12800..23200 run scoreboard players set #lamp le.hb 1
 execute if score #faded le.hb matches 1 run scoreboard players set #lamp le.hb 1
 execute unless score #lp1 le.hb = #lamp le.hb if loaded -1243 67 156 run function last_ember:harbor/gen/lamp_1
-execute unless score #lp2 le.hb = #lamp le.hb if loaded -1243 67 171 run function last_ember:harbor/gen/lamp_2
+execute unless score #lp2 le.hb = #lamp le.hb if loaded -1243 67 170 run function last_ember:harbor/gen/lamp_2
 execute unless score #lp3 le.hb = #lamp le.hb if loaded -1262 66 156 run function last_ember:harbor/gen/lamp_3
 execute unless score #lp4 le.hb = #lamp le.hb if loaded -1262 66 160 run function last_ember:harbor/gen/lamp_4
 execute unless score #lp5 le.hb = #lamp le.hb if loaded -1262 66 175 run function last_ember:harbor/gen/lamp_5

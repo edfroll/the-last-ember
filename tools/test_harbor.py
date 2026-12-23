@@ -132,7 +132,7 @@ def t_light():
     R("time set 14000"); time.sleep(1.2); bales(2); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("two bales: no", sc("#lit") == 0 and kelp("Cam") == 2); R("item replace entity Cam weapon.mainhand with minecraft:stick"); clicked("Cam", "le.hbbowl"); chk("a stick: no", sc("#lit") == 0)
     for i in range(3): R(f"summon minecraft:drowned {-1265.5 - 4 * i} 60 160.5")
     time.sleep(1.5); bales(); time.sleep(0.4); every(lambda p: tc.act(p, "!use")); wait(lambda: sc("#lit") == 1, 3); time.sleep(0.8); chk("both click: it burns, three bales taken", sc("#lit") == 1 and kelp("Cam") + kelp("Cam2") == 3, (sc("#lit"), kelp("Cam"), kelp("Cam2")))
-    time.sleep(1.2); b = "%d %d %d" % tuple(L["at"]); chk("the fire in the bowl", passed(f"execute if block {b} minecraft:campfire[lit=true]") and count("@e[type=minecraft:block_display,tag=le.hbfire]") == 2)
+    time.sleep(1.2); b = "%d %d %d" % tuple(L["at"]); chk("the fire in the bowl", passed(f"execute if block {b} minecraft:campfire[lit=true]") and count("@e[type=minecraft:block_display,tag=le.hbfire]") == 4)
     clicked("Cam", "le.hbbowl"); time.sleep(0.4); chk("a click on the burning bowl takes nothing", kelp("Cam") + kelp("Cam2") == 3); R("weather thunder"); quay("Cam"); quay("Cam2", 2); [R(f"clear {p}") for p in BOTH]; safe(*BOTH); time.sleep(3); chk("the old ones are gone into the deep", count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]") == 0)
     a = sc("#risen"); m = 0; R("tick rate 60"); t0 = time.time()
     while time.time() - t0 < 40: m = max(m, count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]")); time.sleep(0.5)

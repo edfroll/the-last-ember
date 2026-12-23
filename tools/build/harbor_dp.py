@@ -101,8 +101,10 @@ def run(meta):
     w("ents", E, "every second: the Fisher, the rings, the relic, the bowl of the lighthouse")
     # ------------------------------------------------------------------ the lighthouse
     c = "%d %d %d" % (lx, ly, lz); fp = [lx + 0.5, ly, lz + 0.5]; off = "minecraft:campfire[facing=north,lit=false,signal_fire=false,waterlogged=false]"; on = off.replace("lit=false", "lit=true")
-    fire = ['summon minecraft:block_display %s {Tags:["le.hbfire"],block_state:"minecraft:fire",brightness:{sky:15,block:15},view_range:6f,transformation:{left_rotation:[0f,%sf,0f,%sf],right_rotation:[0f,0f,0f,1f],translation:[%sf,0.35f,%sf],scale:[%sf,%sf,%sf]}}' % (P(fp), s, co, n(t), n(u), a, h, a)
-            for s, co, t, u, a, h in (("0", "1", -1.3, -1.3, "2.6", "3.2"), ("0.3827", "0.9239", 0, -1.3, "1.84", "2.6"))]
+    fire = ['summon minecraft:block_display %s {Tags:["le.hbfire"],block_state:"minecraft:fire",brightness:{sky:15,block:15},view_range:6f,transformation:{left_rotation:[0f,%sf,0f,%sf],right_rotation:[0f,0f,0f,1f],translation:[%sf,0.75f,%sf],scale:[%sf,%sf,%sf]}}' % (P(fp), s, co, n(t), n(u), a, h, a)
+            for s, co, t, u, a, h in (("0", "1", -1.7, -1.7, "3.4", "3.2"), ("0.3827", "0.9239", 0, -1.7, "2.4", "2.9"))]
+    fire += ['summon minecraft:block_display %s {Tags:["le.hbfire"],block_state:"minecraft:shroomlight",brightness:{sky:15,block:15},view_range:6f,transformation:{left_rotation:[0f,%sf,0f,%sf],right_rotation:[0f,0f,0f,1f],translation:[%sf,%sf,%sf],scale:[%sf,%sf,%sf]}}' % ((P(fp),) + q)      # the heart of the fire: seen from the quay over the parapet
+             for q in (("0", "1", "-0.8", "0.5", "-0.8", "1.6", "1.2", "1.6"), ("0.3827", "0.9239", "0", "1.6", "-0.7", "1.0", "0.9", "1.0"))]
     w("light", ["execute unless loaded %s run return 0" % c, "execute if score #lit le.hb matches 0 unless block %s minecraft:campfire[lit=false] run setblock %s %s" % (c, c, off), "execute if score #lit le.hb matches 1 unless block %s minecraft:campfire[lit=true] run setblock %s %s" % (c, c, on),
                 "execute if score #lit le.hb matches 0 run return run kill @e[type=minecraft:block_display,tag=le.hbfire]", "execute unless entity @e[type=minecraft:block_display,tag=le.hbfire] run function last_ember:harbor/gen/flames",
                 "particle minecraft:flame %s 0.7 0.5 0.7 0.03 14 force @a[distance=..200]" % P([fp[0], ly + 1.4, fp[2]]), "particle minecraft:campfire_signal_smoke %s 0.4 0.3 0.4 0.04 2 force @a[distance=..200]" % P([fp[0], ly + 2.6, fp[2]]), "execute positioned %s run playsound minecraft:block.campfire.crackle block @a[distance=..24] ~ ~ ~ 1.4 0.7" % P(fp)], "every second: the bowl is what #lit says; the flames")
@@ -134,7 +136,9 @@ def run(meta):
     LS = []
     for i, q in enumerate(meta["lamps"], 1):
         p = "%d %d %d" % tuple(q); LS += ["execute unless score #lp%d le.hb = #lamp le.hb if loaded %s run function last_ember:harbor/gen/lamp_%d" % (i, p, i)]
-        w("lamp_%d" % i, ["scoreboard players operation #lp%d le.hb = #lamp le.hb" % i, "execute if score #lamp le.hb matches 1 if block %s #minecraft:air run return run setblock %s minecraft:soul_lantern[hanging=true,waterlogged=false]" % (p, p), "execute if score #lamp le.hb matches 0 if block %s minecraft:soul_lantern run setblock %s minecraft:air" % (p, p)], "window %d: set once when the state changes (a lantern taken by a player is not put again the same night)" % i)
+        g = "%d %d %d" % (q[0], q[1], q[2] - 1)      # the glow beside it: the lantern alone is a dim dot in the glass
+        w("lamp_%d" % i, ["scoreboard players operation #lp%d le.hb = #lamp le.hb" % i, "execute if score #lamp le.hb matches 1 if block %s #minecraft:air run setblock %s minecraft:light[level=12,waterlogged=false]" % (g, g), "execute if score #lamp le.hb matches 0 if block %s minecraft:light run setblock %s minecraft:air" % (g, g),
+                          "execute if score #lamp le.hb matches 1 if block %s #minecraft:air run return run setblock %s minecraft:soul_lantern[hanging=true,waterlogged=false]" % (p, p), "execute if score #lamp le.hb matches 0 if block %s minecraft:soul_lantern run setblock %s minecraft:air" % (p, p)], "window %d: set once when the state changes (a lantern taken by a player is not put again the same night)" % i)
     w("lamps", ["scoreboard players set #lamp le.hb 0", "execute if score #t le.hb matches 12800..23200 run scoreboard players set #lamp le.hb 1", "execute if score #faded le.hb matches 1 run scoreboard players set #lamp le.hb 1"] + LS, "every second: green lights behind the glass by night, after the fade by day too")
     # ------------------------------------------------------------------ the boats
     B = []

@@ -157,8 +157,11 @@ def gable(b, x1, z1, x2, z2, y, along, stair, full, ov=1, hole=0.0, salt=0, pitc
 
 
 def window(b, x, y, z, meta, inner):
-    """a pane of dirty green glass with the place of the light behind it, under a chain"""
-    b.p(x, y, z, "minecraft:green_stained_glass"); ix, iz = x + inner[0], z + inner[1]; b.p(ix, y + 1, iz, CHAIN % ("y", "false")); b.p(ix, y + 2, iz, LOG % "x"); b.p(ix, y, iz, AIR); meta.setdefault("lamps", []).append([ix, y, iz])
+    """a window of dirty green glass 2 x 2 (z - 1 .. z, y .. y + 1) with the place of the light behind it, under a chain; the glow beside it"""
+    ix = x + inner[0]
+    for k in (0, 1):
+        for j in (0, 1): b.p(x, y + j, z - k, "minecraft:green_stained_glass"); b.p(ix, y + j, z - k, AIR)
+    b.p(ix, y + 1, z, CHAIN % ("y", "false")); b.p(ix, y + 2, z, LOG % "x"); meta.setdefault("lamps", []).append([ix, y, z])
 
 
 def shell(b, x1, z1, x2, z2, y1, y2, wall=WALL, post=4):
@@ -258,7 +261,7 @@ def middle_warehouse(b, meta):
         b.box(x1 + 1, top, z, x2 - 1, top, z, LOG % "x")
         for x in (x1 + 5, x2 - 5):
             b.box(x, f, z, x, top - 1, z, PILE)
-    window(b, x1, 67, z1 + 3, meta, (1, 0)); window(b, x1, 67, z2 - 3, meta, (1, 0))
+    window(b, x1, 67, z1 + 3, meta, (1, 0)); window(b, x1, 67, z2 - 4, meta, (1, 0))
     for x, y, z, s in ((x2 - 1, 64, z1 + 1, BARREL % "up"), (x2 - 2, 64, z1 + 1, BARREL % "south"), (x2 - 1, 65, z1 + 1, BARREL % "up"), (x2 - 1, 64, z1 + 2, BARREL % "west"), (x2 - 1, 64, z2 - 1, "minecraft:hay_block[axis=x]"), (x2 - 1, 64, z2 - 2, "minecraft:hay_block[axis=z]"),
                        (x1 + 1, 64, z2 - 1, BARREL % "north"), (x1 + 2, 64, z2 - 1, "minecraft:cobweb"), (x1 + 1, 69, z1 + 1, "minecraft:cobweb"), (x2 - 1, 69, z2 - 1, "minecraft:cobweb")): b.p(x, y, z, s)
     ax, az = P.ANCHOR
