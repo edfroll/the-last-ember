@@ -212,7 +212,8 @@ def t_key():
 
 def t_gold():
     print("[gold]"); stage(); safe("Cam"); gills("Cam"); fresh(); away("Cam2"); won(); c = M["chest"]; n = 0; tpp("Cam", c[0] + 3.4, 40, c[2] + 0.5, 90); time.sleep(0.6); look("Cam", c[0] + 0.5, c[1] + 0.5, c[2] + 0.5); time.sleep(0.4); tc.act("Cam", "!use"); time.sleep(1.2); tc.act("Cam", "!sneak_off"); time.sleep(0.5); tc.act("Cam", "!sneak_off"); s = R("data get block %d %d %d Items" % tuple(c)); chk("the chest of the gold room opens: a good thing, a book, iron, the long potion", "iron_ingot" in s and "enchanted_book" in s and "long_water_breathing" in s and s.count("id:") >= 4, s[-500:])
-    for q in M["barrels"]: chk("a barrel holds the common things of Р2", "chests/r2/common" in R("data get block %d %d %d LootTable" % tuple(q))); chk("the walls are of gold, kept by the zone", passed("execute if entity @a[name=Cam,gamemode=adventure]")); fresh()
+    for q in M["barrels"]: chk("a barrel holds the common things of Р2", "chests/r2/common" in R("data get block %d %d %d LootTable" % tuple(q)))
+    chk("the walls are of gold, kept by the zone", passed("execute if entity @a[name=Cam,gamemode=adventure]")); fresh()
 
 def t_trail():
     print("[trail]"); stage(); R("difficulty peaceful"); fresh(); gills(*BOTH); tpp("Cam", *GATE); tpp("Cam2", *GATE); time.sleep(6); R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]"); sh = [-1412, 41, 0, -1410, 43, 5]; box = lambda k: [PK[k]["box"][0], 45, PK[k]["box"][2], PK[k]["box"][3], 48, PK[k]["box"][5]]
