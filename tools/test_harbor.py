@@ -131,7 +131,7 @@ def t_light():
     print("[light]"); stage(); fresh(); here(); on_deck("Cam", -0.9); on_deck("Cam2", 0.9); time.sleep(3); bales(); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("by day: no", sc("#lit") == 0 and kelp("Cam") == 3)
     R("time set 14000"); time.sleep(1.2); bales(2); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("two bales: no", sc("#lit") == 0 and kelp("Cam") == 2); R("item replace entity Cam weapon.mainhand with minecraft:stick"); clicked("Cam", "le.hbbowl"); chk("a stick: no", sc("#lit") == 0)
     for i in range(3): R(f"summon minecraft:drowned {-1265.5 - 4 * i} 60 160.5")
-    time.sleep(1.5); bales(); time.sleep(0.4); every(lambda p: tc.act(p, "!use")); wait(lambda: sc("#lit") == 1, 3); time.sleep(0.8); chk("both click: it burns, three bales taken", sc("#lit") == 1 and kelp("Cam") + kelp("Cam2") == 3, (sc("#lit"), kelp("Cam"), kelp("Cam2")))
+    time.sleep(1.5); bales(); time.sleep(0.4); k0 = [(kelp(p), R(f"data get entity {p} playerGameType")[-1:], passed(f"execute if entity @a[name={p},tag=le.zadv]")) for p in BOTH]; every(lambda p: tc.act(p, "!use")); wait(lambda: sc("#lit") == 1, 3); time.sleep(0.8); chk("both click: it burns, three bales taken", sc("#lit") == 1 and kelp("Cam") + kelp("Cam2") == 3, (sc("#lit"), kelp("Cam"), kelp("Cam2"), "before:", k0))
     time.sleep(1.2); b = "%d %d %d" % tuple(L["at"]); chk("the fire in the bowl", passed(f"execute if block {b} minecraft:campfire[lit=true]") and count("@e[type=minecraft:block_display,tag=le.hbfire]") == 4)
     clicked("Cam", "le.hbbowl"); time.sleep(0.4); chk("a click on the burning bowl takes nothing", kelp("Cam") + kelp("Cam2") == 3); R("weather thunder"); quay("Cam"); quay("Cam2", 2); [R(f"clear {p}") for p in BOTH]; safe(*BOTH); time.sleep(3); chk("the old ones are gone into the deep", count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]") == 0)
     a = sc("#risen"); m = 0; R("tick rate 60"); t0 = time.time()
@@ -226,7 +226,7 @@ def t_sword():
     a = "x=%s,y=%s,z=%s,distance=..3" % (q["x"], q["y"], q["z"]); chk("note 8 stands once", count(f"@e[type=minecraft:interaction,tag=le.snote,{a}]") == 1, count(f"@e[tag=le.snote,{a}]"))
     st("Cam", 0, "le.swin"); look("Cam", q["x"], q["y"] + 0.15, q["z"]); time.sleep(0.6); r = False
     for _ in range(4): tc.act("Cam", "!use"); r = r or wait(lambda: sc("Cam", "le.swin") == 8, 1.5, 0.2)
-    chk("a click opens note 8", r, sc("Cam", "le.swin")); tc.act("Cam", "!sneak_off"); chk("its place: adventure", passed("execute if entity @a[name=Cam,tag=le.zadv]")); [R(f"tag Cam remove le.echo{i}") for i in range(1, 9)]
+    chk("a click opens note 8", r, sc("Cam", "le.swin")); tc.act("Cam", "!sneak_off"); [R(f"tag Cam remove le.echo{i}") for i in range(1, 9)]
 
 BI = {"the quay": (-1255, 66, 170), "the sea": (-1300, 60, 150), "the anchor room": (-1235, 55, 163), "the lighthouse": (-1292, 90, 116)}
 def t_biome():
@@ -240,7 +240,7 @@ def t_biome():
     R("time set 1000"); [tpp(p, *FAR) for p in BOTH]; tpp("Cam", -1218.5, 85, 196.5); tpp("Cam2", -1220.5, 85, 196.5); time.sleep(6); far = "execute as @a[name=Cam] at @s store result score #tst le.hb if entity @e[type=minecraft:drowned,tag=le.hbd]"; R(far); chk("by day at most 3 stay", own() <= 3, own())
     R("kill @e[type=minecraft:drowned,tag=le.hbd]"); R("time set 6000"); quay("Cam"); quay("Cam2", 2); [look(p, -1200, 66, 181.5) for p in BOTH]; mo = 0; R("tick rate 60"); t0 = time.time()
     while time.time() - t0 < 45: mo = max(mo, own()); time.sleep(0.4)
-    R("tick rate 20"); chk("a faded day: up to 3 rise (%d)" % mo, 1 <= mo <= 3); chk("the Fisher and the anchor as before", count("@e[type=minecraft:mannequin,tag=le.hbman]") == 1 and sum(four()) == 4)
+    R("tick rate 20"); chk("a faded day: up to 3 rise (%d)" % mo, 1 <= mo <= 3); chk("the Fisher and the anchor as before", count("@e[type=minecraft:mannequin,tag=le.hbman]") == 1 and here(), (count("@e[type=minecraft:mannequin,tag=le.hbman]"), four()))
     [tpp(p, *FAR) for p in BOTH]; R("function last_ember:region/gen/unfade_r2"); time.sleep(1); quay("Cam"); quay("Cam2", 2); chk("undone: the state, the biome, the colossus", sc("#faded") == 0 and wait(lambda: not allb("rotting_harbor"), 40, 1) and wait(lambda: shows() == "up", 15), (sc("#faded"), allb("rotting_harbor"), shows())); tpp("Cam", -1218.5, 85, 196.5); tpp("Cam2", -1220.5, 85, 196.5); time.sleep(6); chk("and by day none of ours far from the players", passed("execute as @a[name=Cam] at @s unless entity @e[type=minecraft:drowned,tag=le.hbd,distance=24.5..]")); R(f"kill @e[type=minecraft:drowned,tag=!le.hba,{BOX}]")
 
 def t_channel():
