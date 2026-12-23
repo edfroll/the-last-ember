@@ -1,0 +1,20 @@
+{
+ "criteria": {
+  "hit": {
+   "trigger": "minecraft:player_hurt_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:entity_type": "minecraft:elder_guardian",
+      "minecraft:nbt": "{Tags:[\"le.is_boss\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:isle/boss_hurt"
+ }
+}

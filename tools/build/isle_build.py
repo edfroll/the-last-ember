@@ -277,7 +277,7 @@ def passage(b, meta):
             t = max(y for y in range(35, 60) if b.solid(x, y, z)); b.p(x, t + 1, z, LAMP); lamps.append((x, t + 1, z))
     for z in (25, 28):                                                            # posts with light up to the gate
         for x in (px1 - 1, px2 + 1): t = gh(x, z); b.p(x, t + 1, z, "minecraft:prismarine_wall[waterlogged=true]"); b.p(x, t + 2, z, LAMP); lamps.append((x, t + 2, z))
-    meta["pass"] = {"in": [mx, f + 1, P.DRY[0]], "pool": [mx, f + 1, pz1 - 1], "shore": [mx + 0.5, f + 1, pz1 - 1.0], "dry": [px1, f + 1, P.DRY[0], px2, f + 3, P.DRY[1]], "sump": [px1, 36, s1, px2, 38, s2], "outlet": [mx, 38, o1 + 1], "sign": [mx, f + 2, pz2]}; meta["lamps"] = [list(q) for q in lamps]
+    meta["pass"] = {"in": [mx, f + 1, P.DRY[0]], "pool": [mx, f + 1, pz1 - 1], "shore": [mx + 0.5, f + 1, pz1 - 1.0], "dry": [px1, f + 1, P.DRY[0], px2, f + 3, P.DRY[1]], "sump": [px1, 36, s1, px2, 38, s2], "outlet": [mx, 38, o1 + 1], "sign": [mx, f + 2, pz2], "ash": [[x, f + 1, z] for z in (pz1 - 2, pz1 - 3, pz1 - 4) for x in (px1, px2, mx)]}; meta["lamps"] = [list(q) for q in lamps]
 
 
 def voids(b):

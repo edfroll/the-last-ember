@@ -160,6 +160,8 @@ dump(os.path.join(LT, "chests", "r1", "castle_reliquary.json"), castle_reliquary
 # T-045: the Rotting Harbor: the chest of the port office, the chest in the hold of the ship, the Fisher's gift
 dump(os.path.join(LT, "chests", "r2", "harbor_office.json"), table([pool([potion("water_breathing", 1)]), pool([item("iron_ingot", count=(3, 6))]), pool([item(f, count=(2, 4)) for f in FOOD["r2"]])]))
 dump(os.path.join(LT, "chests", "r2", "harbor_hold.json"), table([pool([book(e, l) for e, l in BOOKS["r2"]]), pool([item("iron_ingot", count=(4, 8))]), pool([item("arrow", count=(8, 16))])]))
+# T-047: the gold room of the Sunken Temple
+dump(os.path.join(LT, "chests", "r2", "temple_gold.json"), table([pool([ref("vault/good_r2")]), pool([book(e, l) for e, l in BOOKS["r2"]]), pool([item("iron_ingot", count=(6, 10))]), pool([potion("long_water_breathing", 1)])]))
 dump(os.path.join(LT, "item", "harbor_gift.json"), table([pool([potion("water_breathing", 1)])], "minecraft:generic"))
 # T-033: the miner's chest and barrels of the Iron Ore Mines (2..4 of: torches, bread, coal, rails, ladders, a worn stone pickaxe, a worn
 # flint and steel ~10 %, a lantern ~10 %; no ore, ingots or nuggets: T-001), Bran's things (his death table: both always)

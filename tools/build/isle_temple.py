@@ -179,6 +179,7 @@ def rooms(b, meta):
             for r, row in enumerate(("HooooH", "DoddoD", "DDddDD")):
                 for i, c in enumerate(row): b.p(x1 + i, 48 - r, w, m[c])
             out[-1]["mural"] = [x1, 46, w]
+        c = [[x, 46, z] for x in range(x1, x2 + 1) for z in range(z1, z2 + 1) if b.v[(x, 46, z)] == AIR and b.v[(x, 45, z)] != WATER]; c.sort(key=lambda q: (-min(3, max(abs(q[0] - hx - 0.5), abs(q[2] - hz - 0.5))), (q[0] + q[2]) % 2, q)); out[-1]["ash"] = c[:12]
     meta["pockets"] = out
 
 

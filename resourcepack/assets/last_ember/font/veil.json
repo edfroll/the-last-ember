@@ -1,0 +1,13 @@
+{
+ "providers": [
+  {
+   "type": "bitmap",
+   "file": "last_ember:font/veil.png",
+   "height": 256,
+   "ascent": 130,
+   "chars": [
+    "\ue000"
+   ]
+  }
+ ]
+}

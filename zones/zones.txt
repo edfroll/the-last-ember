@@ -95,3 +95,7 @@ harbor_colossus   overworld box  -1350 45 144  -1290 132 182   # T-045: the colo
 harbor_anchor     overworld box  -1244 53 153  -1227 76 174   # T-045: the middle warehouse, both floors
 harbor_anchor_low overworld box  -1244 53 153  -1227 62 174  no_spawn # T-045: its flooded floor
 harbor_light      overworld box  -1297 99 113  -1289 108 121   # T-045: the top of the lighthouse
+isle_well         overworld box  -1414 34 -70  -1400 113 -43   # T-047: the chapel with the fresco and the well
+isle_well_low     overworld box  -1415 34 -43  -1407 47 20   # T-047: the passage to the temple, dry and flooded
+isle_gods         overworld box  -1434 44 -5  -1392 73 15   # T-047: both gods of the shore
+isle_temple       overworld box  -1441 34 20  -1380 61 90  no_spawn,no_blink,no_chorus # T-047: the Sunken Temple
