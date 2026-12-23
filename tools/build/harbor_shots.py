@@ -22,7 +22,7 @@ S = [   # name, eye, target, time, stage
     ("ships", (-1270, 69, 176), (-1284, 63, 186), DAY, None), ("hatch", (-1280.5, 66, 174), (-1283, 62, 178.5), DAY, None), ("hold", (-1283, 60, 175), (-1284, 58.5, 186), DAY, "nv"),
     ("chapel", (-1209.5, 85.6, 192.8), (-1202, 85.6, 193), DAY, None), ("chapel_out", (-1223, 87, 188), (-1206, 87, 193), DAY, None), ("office", (-1240.8, 65.7, 177.5), (-1237.5, 64.6, 180.5), DAY, None),
     ("sword", (-1291, 80, 126), (-1303, 85, 118), DAY, None), ("fallen_town", (-1247.5, 65.7, 166), (-1318, 66, 163), DAY, "fade"), ("fallen_bonfire", (-1220.5, 85.7, 191), (-1310, 66, 163), DAY, "fade"), ("fallen_near", (-1296, 78, 146), (-1325, 62, 163), DAY, "fade"),
-    ("sword_note", (-1300.4, 79.62, 124.6), (-1299.5, 78.2, 121.5), DAY, None), ("faded_quay", (-1248.5, 65.7, 148), (-1252, 67, 185), DAY, "fade"), ("faded_night", (-1247.5, 65.7, 172), (-1300, 66, 163), NIGHT, "fade")]
+    ("sword_note", (-1300.4, 79.62, 124.6), (-1299.5, 78.2, 121.5), DAY, None), ("faded_bay", (-1262, 67, 148), (-1310, 66, 160), DAY, "fade"), ("faded_night", (-1270, 68, 168), (-1244, 67, 164), NIGHT, "fade")]
 def shoot(n, c, t):
     dx, dy, dz = (t[i] - c[i] for i in range(3)); y, p = round(math.degrees(math.atan2(-dx, dz)), 1), round(-math.degrees(math.atan2(dy, math.hypot(dx, dz))), 1)
     R("gamemode spectator Cam"); R("tp Cam %s %s %s %s %s" % (c[0], c[1] - 1.62, c[2], y, p)); time.sleep(9)
