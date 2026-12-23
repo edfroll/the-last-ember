@@ -1,0 +1,38 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Рыбак",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Сушёная ламинария, три тюка. Горит до рассвета, и до рассвета они уходят на глубину.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Почему сам не зажгу? Кто зажигает, того видно.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Ещё",
+   "color": "green"
+  },
+  "width": 150,
+  "action": {
+   "type": "minecraft:run_command",
+   "command": "trigger le.hbtrig set 1"
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "criteria": {
+  "hit": {
+   "trigger": "minecraft:player_hurt_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:entity_type": "minecraft:drowned",
+      "minecraft:nbt": "{Tags:[\"le.hba\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:harbor/hurt"
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "values": [
+  "minecraft:interaction",
+  "minecraft:item_display",
+  "minecraft:mannequin",
+  "minecraft:armor_stand"
+ ]
+}

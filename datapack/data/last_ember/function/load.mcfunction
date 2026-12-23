@@ -80,3 +80,5 @@ function last_ember:holy/setup
 function last_ember:valley/setup
 # T-044: the Eagle's Eyrie and the silverfish mine
 function last_ember:eyrie/setup
+# T-045: the Rotting Harbor
+function last_ember:harbor/setup

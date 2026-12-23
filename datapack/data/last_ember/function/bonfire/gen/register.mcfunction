@@ -15,3 +15,4 @@ function last_ember:bonfire/place {i:13,id:"r2_sanctuary",dim:"minecraft:overwor
 function last_ember:bonfire/place {i:16,id:"r2_tunnel",dim:"minecraft:overworld",d:0,x:-900,y:73,z:150,rx:-900,ry:73,rz:155,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:20,id:"r2_mine",dim:"minecraft:overworld",d:0,x:-925,y:73,z:-325,rx:-925,ry:73,rz:-320,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:21,id:"r2_eyrie",dim:"minecraft:overworld",d:0,x:-1010,y:141,z:-432,rx:-1010,ry:141,rz:-427,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
+function last_ember:bonfire/place {i:17,id:"r2_harbor",dim:"minecraft:overworld",d:0,x:-1217,y:84,z:194,rx:-1217,ry:84,rz:199,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}

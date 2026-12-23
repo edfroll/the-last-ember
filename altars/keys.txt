@@ -9,7 +9,7 @@ thread_labyrinth 1 -150,114,-430 Нить Лабиринта
 drop_source 2 -1001,99,-482 Капля Истока
 shell_sea_gods 2 - Раковина Морских Богов
 stone_black_water 2 - Камень Чёрной Воды
-anchor_drowned 2 - Якорь Утопленников
+anchor_drowned 2 -1232,58,163 Якорь Утопленников
 candle_unfading 3 - Неугасимая Свеча
 tear_titan 3 - Слеза Исполина
 shard_ice_crown 3 - Осколок Ледяной Короны

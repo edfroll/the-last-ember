@@ -23,3 +23,4 @@
 16 r2_tunnel     overworld  -900 73 150  normal  r2
 20 r2_mine       overworld  -925 73 -325  normal  r2
 21 r2_eyrie      overworld  -1010 141 -432  normal  r2
+17 r2_harbor     overworld  -1217 84 194  normal  r2

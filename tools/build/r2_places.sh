@@ -10,6 +10,8 @@ cd "$(dirname "$0")/../.."
 tools/build/valley_step.sh
 # T-044: the Eagle's Eyrie (the bridge, the fortress, the spring) and the silverfish mine
 tools/build/eyrie_step.sh
+# T-045: the Rotting Harbor (the town, the quay, the anchor, the lighthouse, the grotto, the colossus)
+tools/build/harbor_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
