@@ -2,3 +2,4 @@
 summon minecraft:drowned ~ ~-1 ~ {Tags:["le.hbd","le.hbs"]}
 particle minecraft:bubble ~ ~ ~ 0.4 0.6 0.4 0.05 20
 scoreboard players add #risen le.hb 1
+return 1

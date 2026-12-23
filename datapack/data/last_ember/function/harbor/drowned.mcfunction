@@ -9,5 +9,5 @@ execute if score #df le.hb matches 0 run return 0
 function last_ember:harbor/gen/count
 execute if score #own le.hb >= #cap le.hb run return 0
 execute if score #all le.hb >= #15 le.hb run return 0
-scoreboard players set #try le.hb 10
+scoreboard players set #try le.hb 20
 execute as @r[gamemode=!creative,gamemode=!spectator] at @s run function last_ember:harbor/try

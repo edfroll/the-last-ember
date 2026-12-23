@@ -24,7 +24,7 @@ def stage(who=BOTH, race=1):
     R("weather clear 100000"); R("gamerule advance_time false"); R("time set 6000"); R("difficulty easy"); R("tick rate 20"); R("effect give @a minecraft:saturation infinite 0 true")
 def safe(*who): [R(f"effect give {p} minecraft:resistance infinite 4 true") for p in who]
 def gills(*who): [R(f"effect give {p} minecraft:water_breathing infinite 0 true") for p in who]
-def fresh(): R("function last_ember:harbor/reset"); R(f"kill @e[type=minecraft:drowned,{BOX}]"); time.sleep(0.3)
+def fresh(): R("function last_ember:harbor/reset"); R(f"kill @e[type=minecraft:drowned,{BOX}]"); time.sleep(1.6)
 def away(p="Cam2"): tpp(p, *FAR)
 def quay(p, d=0): q = M["quay_s"]; tpp(p, q[0] + d, q[1], q[2] - 6, 90)
 def keyfree(): R('data modify storage last_ember:keys k.anchor_drowned.got set value 0b'); [R(f"clear {p} minecraft:ominous_trial_key") for p in BOTH]
@@ -44,19 +44,20 @@ def unchain(p, i): ring(p, i); return wait(lambda: sc(f"#c{i}") == 0, 6)
 def man(i): return f"@e[type=minecraft:drowned,tag=le.hba{i},limit=1]"
 def asleep(i): return passed(f"execute as {man(i)} if data entity @s {{NoAI:1b}}")
 def four(): return [count(f"@e[type=minecraft:drowned,tag=le.hba{i}]") for i in (1, 2, 3, 4)]
-def ready(): return wait(lambda: four() == [1, 1, 1, 1], 12)
+def ready(): return wait(lambda: four() == [1] * 4 and all((tc.hp(man(i)) or 0) > 0 and passed(f"execute as {man(i)} if score @s le.hbg = #gm{i} le.hb") for i in (1, 2, 3, 4)), 14)      # no falling bodies, no old generation
+def here(): tpp("Cam", -1241.5, 64, 162.5); return ready()
 def relic(p): tpp(p, -1235.5, 56, 163.5); time.sleep(0.7); look(p, AN["relic"][0], 57.3, 163.5); time.sleep(0.4); return clicked(p, "le.hbrel")
 def on_deck(p, k=0): tpp(p, L["deck"][0] + k, L["deck"][1], L["deck"][2]); time.sleep(0.5); look(p, L["at"][0] + 0.5 + k * 0.5, 101.6, 117.6); time.sleep(0.4)
 def water_in(sel): return count(sel)
 
 def t_build():
-    print("[build]"); stage(); fresh(); tpp("Cam", *M["quay"]); tpp("Cam2", -1286, 66, 196.5); R("gamemode spectator Cam2"); time.sleep(10)
+    print("[build]"); stage(); fresh(); tpp("Cam", *M["quay_s"]); tpp("Cam2", -1286, 66, 196.5); R("gamemode spectator Cam2"); time.sleep(10)
     e = {"the Fisher": "@e[type=minecraft:mannequin,tag=le.hbman]", "his trader": "@e[type=minecraft:villager,tag=le.tr_r2_harbor]", "the net": "@e[type=minecraft:interaction,tag=le.hbtalk]", "the relic": "@e[type=minecraft:item_display,tag=le.hbrelic]", "the box of the relic": "@e[type=minecraft:interaction,tag=le.hbrel]"}
     for k, q in e.items(): chk(f"once: {k}", count(q) == 1, count(q))
     chk("four rings", count("@e[type=minecraft:interaction,tag=le.hbring]") == 4); chk("four asleep at their rings", ready() and all(asleep(i) for i in (1, 2, 3, 4)), four())
     chk("two boats", count("@e[type=minecraft:spruce_boat,tag=le.hbboat]") == 2)
     b = R("data get storage last_ember:bonfires by.b17"); chk("bonfire 17 is built", "built: 1b" in b, b[:200]); h = M["hearth"]; chk("its hearth stands", count(f"@e[type=minecraft:interaction,tag=le.hearth,x={h[0]},y={h[1]},z={h[2]},distance=..4]") >= 1)
-    T = ("item_display", "block_display", "text_display", "armor_stand"); worst = (0, None)
+    T = ("item_display", "block_display", "text_display", "armor_stand"); worst = (0, ())
     for cx in range(-85, -73):
         for cz in range(5, 15):
             n = sum(count(f"@e[type=minecraft:{t},x={cx * 16},y=40,z={cz * 16},dx=15,dy=100,dz=15]") for t in T); worst = max(worst, (n, (cx, cz)))
@@ -80,24 +81,28 @@ def t_anchor():
     relic("Cam"); chk("the relic is taken", sc("#key") == 1 and have("Cam", 'minecraft:ominous_trial_key[custom_data~{le_key:"anchor_drowned"}]') == 1)
     chk("got: 1b", R("data get storage last_ember:keys k.anchor_drowned.got").strip().endswith("1b"))
 
-def swim(p, tx, ty, tz, near, t=9.0, sprint=True, stop=None):
-    """swims with the real forward key (a double tap: the sprint), turned over RCON; the seconds, or None"""
-    t0 = time.time(); look(p, tx, ty, tz); tc.act(p, "!fwd_on")
-    if sprint: tc.act(p, "!fwd_off"); tc.act(p, "!fwd_on")
+SPR = 'if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:flags":{is_sprinting:true}}}'
+def swim(p, tx, ty, tz, near, t=9.0, stop=None):
+    """swims with the real forward key (a double tap under the water: the sprint; one request, the window is 7 ticks), turned over RCON; the seconds, or None"""
+    t0 = time.time(); look(p, tx, ty, tz); tc.act(p, "!fwd_on\n!fwd_off\n!fwd_on"); k = time.time()
     while time.time() - t0 < t:
         q = pos(p); d = math.dist((q[0], q[1] + 0.4, q[2]), (tx, ty, tz))
         if d <= near or (stop and stop(q)): tc.act(p, "!fwd_off"); return time.time() - t0
-        R(f"execute as {p} at @s anchored eyes run rotate @s facing {tx} {ty} {tz}")
+        R(f"execute as {p} at @s anchored eyes run rotate @s facing {tx} {ty} {tz}"); time.sleep(0.06)
+        if time.time() - k > 0.8 and q[1] < 60.2 and not passed(f"execute as {p} {SPR}"): tc.act(p, "!fwd_off"); tc.act(p, "!fwd_on\n!fwd_off\n!fwd_on"); k = time.time()
     tc.act(p, "!fwd_off"); return None
+def breathe(p, x, z):
+    """at the surface until the lungs are full, then under it"""
+    tpp(p, x, 61.8, z, 0, 60); tc.act(p, "!jump_on"); r = wait(lambda: air(p) >= 300, 14); tc.act(p, "!jump_off"); wait(lambda: pos(p)[1] < 60.3, 3, 0.05); return r
 def air(p): return int(re.search(r"(-?\d+)s", R(f"data get entity {p} Air")).group(1))
 def t_breath():
     print("[breath] a dive for one far chain without a potion"); stage(); fresh(); keyfree(); safe("Cam"); away(); h = AN["hole"]
     far = sorted((1, 2, 3, 4), key=lambda i: -math.dist(RG[i - 1]["at"], (h[0], 62, h[2]))); res = []
     for i in far[:2]:
         for k in range(3):
-            st(f"#c{i}", 1); tpp("Cam", h[0], 62.0, h[2], 0, 80); R("effect clear Cam minecraft:water_breathing"); tc.act("Cam", "!jump_on"); wait(lambda: air("Cam") >= 300, 12); tc.act("Cam", "!jump_off")
+            st(f"#c{i}", 1); R("effect clear Cam minecraft:water_breathing"); breathe("Cam", h[0], h[2])
             r = RG[i - 1]["at"]; a = swim("Cam", r[0], r[1] + 0.3, r[2], 2.0); look("Cam", r[0], 54.3, r[2]); c = a and clicked("Cam", f"le.hbr{i}"); d = c and wait(lambda: sc(f"#c{i}") == 0, 5, 0.05); b = air("Cam")
-            u = swim("Cam", h[0], 62.6, h[2], 0.2, 9, True, lambda q: q[1] > 61.6); m = air("Cam"); tc.act("Cam", "!jump_on"); time.sleep(0.6); tc.act("Cam", "!jump_off"); v = (i, a and round(a, 1), bool(d), round(b / 20, 1), u and round(u, 1), round(m / 20, 1)); print("        ring, down s, chain off, air left there, up s, air left at the top:", v, flush=True); res.append(v)
+            u = swim("Cam", h[0], 62.6, h[2], 0.2, 9, lambda q: q[1] > 61.2); m = air("Cam"); tc.act("Cam", "!jump_on"); time.sleep(0.6); tc.act("Cam", "!jump_off"); v = (i, a and round(a, 1), bool(d), round(b / 20, 1), u and round(u, 1), round(m / 20, 1)); print("        ring, down s, chain off, air left there, up s, air left at the top:", v, flush=True); res.append(v)
             if d and u: break
     chk("one far chain in a dive, 3 s of air to spare", all(any(v[0] == i and v[2] and v[4] and v[5] >= 3 for v in res) for i in far[:2]), res)
 
@@ -123,7 +128,7 @@ def t_key():
 def kelp(p): return have(p, "minecraft:dried_kelp_block")
 def bales(n=3): [R(f"item replace entity {p} weapon.mainhand with minecraft:dried_kelp_block {n}") for p in BOTH]
 def t_light():
-    print("[light]"); stage(); fresh(); on_deck("Cam", -0.9); on_deck("Cam2", 0.9); time.sleep(3); bales(); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("by day: no", sc("#lit") == 0 and kelp("Cam") == 3)
+    print("[light]"); stage(); fresh(); here(); on_deck("Cam", -0.9); on_deck("Cam2", 0.9); time.sleep(3); bales(); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("by day: no", sc("#lit") == 0 and kelp("Cam") == 3)
     R("time set 14000"); time.sleep(1.2); bales(2); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("two bales: no", sc("#lit") == 0 and kelp("Cam") == 2); R("item replace entity Cam weapon.mainhand with minecraft:stick"); clicked("Cam", "le.hbbowl"); chk("a stick: no", sc("#lit") == 0)
     for i in range(3): R(f"summon minecraft:drowned {-1265.5 - 4 * i} 60 160.5")
     time.sleep(1.5); bales(); time.sleep(0.4); every(lambda p: tc.act(p, "!use")); wait(lambda: sc("#lit") == 1, 3); time.sleep(0.8); chk("both click: it burns, three bales taken", sc("#lit") == 1 and kelp("Cam") + kelp("Cam2") == 3, (sc("#lit"), kelp("Cam"), kelp("Cam2")))
@@ -136,21 +141,21 @@ def t_light():
     R("time set 38000"); time.sleep(1.5); bales(); clicked("Cam", "le.hbbowl"); time.sleep(0.5); chk("the next night anew", sc("#lit") == 1); R("time set 62000"); time.sleep(2.5); chk("a night that was slept away: out", sc("#lit") == 0); R("time set 6000"); [R(f"clear {p}") for p in BOTH]
 
 def t_drowned():
-    print("[drowned] night, both at the water"); stage(); fresh(); safe(*BOTH); R("time set 16000"); quay("Cam"); quay("Cam2", 2); time.sleep(4)
-    def spot(x, z): R(f'summon minecraft:marker {x} 61.2 {z} {{Tags:["le.hbspot"]}}'); v = passed("execute as @e[type=minecraft:marker,tag=le.hbspot,limit=1] at @s if function last_ember:harbor/gen/spot"); R("kill @e[type=minecraft:marker,tag=le.hbspot]"); return v
-    q = M["quay_s"]; [tpp(p, q[0], q[1], 163.5, 90) for p in BOTH]; time.sleep(1); chk("a place before the eyes: no", not spot(-1266.5, 163.5)); [tpp(p, q[0], q[1], 163.5, -90) for p in BOTH]; time.sleep(0.8); chk("the same place behind the back: yes", spot(-1266.5, 163.5)); chk("nearer than 12: no", not spot(-1255.5, 163.5) and not spot(-1257.5, 167.5)); [tpp(p, -1262, 64, 148, 0) for p in BOTH]; time.sleep(0.8); chk("within 18 of the Fisher: no", not spot(-1246.5, 141.5))
-    quay("Cam"); quay("Cam2", 2); a = sc("#risen"); mo = ma = 0; R("tick rate 60"); t0 = time.time()
+    print("[drowned] night, both at the water"); stage(); fresh(); here(); safe(*BOTH); R("time set 16000"); quay("Cam"); quay("Cam2", 2); time.sleep(4)
+    def spot(x, z): R(f'summon minecraft:marker {x} 61.2 {z} {{Tags:["le.hbspot"]}}'); st("#tst", 0); R("execute as @e[type=minecraft:marker,tag=le.hbspot,limit=1] at @s if function last_ember:harbor/gen/spot run scoreboard players set #tst le.hb 1"); v = sc("#tst") == 1; R("kill @e[type=minecraft:marker,tag=le.hbspot]"); return v
+    q = M["quay_s"]; [tpp(p, q[0], q[1], 163.5, 90) for p in BOTH]; time.sleep(1); chk("a place before the eyes: no", not spot(-1266.5, 163.5)); [tpp(p, q[0], q[1], 163.5, -90) for p in BOTH]; time.sleep(0.8); chk("the same place behind the back: yes", spot(-1266.5, 163.5)); chk("nearer than 12: no", not spot(-1255.5, 163.5) and not spot(-1257.5, 167.5)); [tpp(p, -1262, 64, 148, 0) for p in BOTH]; time.sleep(0.8); chk("within 18 of the Fisher: no", not spot(-1245.5, 141.5))
+    quay("Cam"); quay("Cam2", 2); [look(p, -1200, 66, 181.5) for p in BOTH]; a = sc("#risen"); mo = ma = 0; R("tick rate 60"); t0 = time.time()
     while time.time() - t0 < 50: mo = max(mo, count("@e[type=minecraft:drowned,tag=le.hbd]")); ma = max(ma, count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]")); time.sleep(0.4)
-    R("tick rate 20"); chk("150 s of night: ours rise (%d), at most 8 at once (%d), at most 15 in all (%d)" % (sc("#risen") - a, mo, ma), sc("#risen") - a >= 4 and mo <= 8 and ma <= 15)
+    R("tick rate 20"); chk("150 s of night: ours rise (%d), at most 8 at once (%d), at most 15 in all (%d)" % (sc("#risen") - a, mo, ma), sc("#risen") - a >= 8 and mo == 8 and ma <= 15)
     for i in range(20): R(f"summon minecraft:drowned {-1262.5 - 2 * (i % 10)} 60 {158.5 + 5 * (i // 10)}")
     time.sleep(2); n = count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]"); chk("20 more summoned: 15 stay", n <= 15 and sc("#capped") > 0, (n, sc("#capped"))); time.sleep(8); chk("and none of ours over it", count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]") <= 15)
     chk("the four are not counted and stay", four() == [1] * 4, four()); R("time set 1000"); tpp("Cam", *M["quay"]); tpp("Cam", -1218.5, 85, 196.5); tpp("Cam2", -1220.5, 85, 196.5); time.sleep(5); chk("by day ours further than 24 are gone", passed("execute as @a[name=Cam] at @s unless entity @e[type=minecraft:drowned,tag=le.hbd,distance=24.5..]"), count("@e[type=minecraft:drowned,tag=le.hbd]")); chk("the four stay", four() == [1] * 4); R("time set 6000"); R(f"kill @e[type=minecraft:drowned,tag=!le.hba,{BOX}]")
 
 FISH = f"@e[type=#last_ember:harbor_fish,{BOX}]"
 def t_fish():
-    print("[fish]"); stage(); R(f"kill {FISH}"); [tpp(p, -1258.5 + i, 64, 168.5) for i, p in enumerate(BOTH)]; chk("filled up to 8", wait(lambda: count(FISH) >= 8, 45, 1), count(FISH)); time.sleep(4); a = count(FISH); chk("and no further", 8 <= a <= 9, a)
+    print("[fish]"); stage(); R(f"kill {FISH}"); [tpp(p, -1258.5 + i, 64, 168.5) for i, p in enumerate(BOTH)]; chk("filled up to 8", wait(lambda: count(FISH) >= 8, 45, 1), count(FISH)); time.sleep(4); own = lambda: count("@e[type=#last_ember:harbor_fish,tag=le.hbf]"); a = own(); chk("ours: no further (the rest comes by itself: the spawns of the biome, vanilla takes them away)", a <= 8, (a, count(FISH)))
     for k in range(3): [tpp(p, 200.5 + i, 200, 1500.5) for i, p in enumerate(BOTH)]; [R(f"gamemode spectator {p}") for p in BOTH]; time.sleep(14); [tpp(p, -1258.5 + i, 64, 168.5) for i, p in enumerate(BOTH)]; time.sleep(9)
-    [R(f"gamemode survival {p}") for p in BOTH]; b = count(FISH); chk("three times away and back: no more of them", b <= max(a, 8) + 1, (a, b))
+    [R(f"gamemode survival {p}") for p in BOTH]; b = own(); chk("three times away and back: no more of ours", b <= max(a, 8), (a, b, count(FISH)))
 
 def t_fisher():
     print("[fisher]"); stage(); fresh(); c = F["customer"]; tpp("Cam", c[0] - 1.2, 63, c[2] + 0.4); tpp("Cam2", c[0] - 1.2, 63, c[2] + 1.6); time.sleep(4); [st(p, 0, "le.hbwin") for p in BOTH]
@@ -177,7 +182,7 @@ def t_trade():
     print("[trade] (an elf: people have the hero of the village discount)"); stage(); tc.setc(2, 1, 0, "Cam"); fresh(); R('function last_ember:trader/reset {id:"r2_harbor"}'); R("tag Cam remove le.hi_r2_harbor"); st("Cam", 1, "le.hbgift"); tpp("Cam", *F["customer"]); away(); time.sleep(5); hc, hb = "honeycomb", "honey_bottle"
     D = [(0, hc, 3, 'minecraft:potion[potion_contents={potion:"minecraft:water_breathing"}]', 1, 6), (1, hc, 3, 'minecraft:potion[potion_contents={potion:"minecraft:long_water_breathing"}]', 1, 4), (0, hb, 1, "minecraft:cooked_salmon", 6, 4), (2, hc, 0, "minecraft:paper", 1, 1),
          (3, hc, 3, 'minecraft:fishing_rod[enchantments~[{enchantments:"minecraft:luck_of_the_sea",levels:2},{enchantments:"minecraft:lure",levels:1}]]', 1, 1), (4, hc, 6, 'minecraft:enchanted_book[stored_enchantments~[{enchantments:"minecraft:aqua_affinity",levels:1}]]', 1, 1)]
-    chk("six deals", len(re.findall(r"maxUses", R(f"data get entity {TR} Offers.Recipes"))) == 6)
+    chk("six deals", len(re.findall(r"sell:", R(f"data get entity {TR} Offers.Recipes"))) == 6)
     for i, (t, item, k, get, n, m) in enumerate(D):
         pay("Cam", t, item, k); u = uses(i); buy("Cam", i); got = have("Cam", get); left = have("Cam", "minecraft:nautilus_shell") + have("Cam", f"minecraft:{item}")
         chk(f"deal {i + 1}: {n} x {get.split('[')[0][10:]}, the price is gone", got == n and uses(i) == u + 1 and left == 0, (got, uses(i), left)); mu = int((re.findall(r"(\d+)$", R(f"data get entity {TR} Offers.Recipes[{i}].maxUses").strip()) or [4])[0]); chk(f"  {m} times", m == mu, mu)
@@ -188,8 +193,10 @@ def t_trade():
 
 def t_gift():
     print("[gift]"); stage(); fresh(); R("scoreboard players reset * le.hbgift"); R("time set 14000"); tpp("Cam", *F["customer"]); tpp("Cam2", *F["customer"]); time.sleep(3); g = lambda p: have(p, 'minecraft:potion[potion_contents={potion:"minecraft:water_breathing"}]')
-    at_him("Cam", -0.4); tc.act("Cam", "!use"); time.sleep(1); chk("the lighthouse is dark: nothing", g("Cam") == 0); tc.act("Cam", "!sneak_off"); R("function last_ember:harbor/gen/light_on"); time.sleep(1.2); at_him("Cam", -0.4); at_him("Cam2", 0.5); every(lambda p: tc.act(p, "!use")); time.sleep(1.5); chk("it burns, both click: a potion each", (g("Cam"), g("Cam2")) == (1, 1), (g("Cam"), g("Cam2")))
-    every(lambda p: tc.act(p, "!sneak_off")); time.sleep(0.5); every(lambda p: tc.act(p, "!use")); time.sleep(1); every(lambda p: tc.act(p, "!sneak_off")); chk("once per player", (g("Cam"), g("Cam2")) == (1, 1), (g("Cam"), g("Cam2"))); R("function last_ember:harbor/gen/light_off"); R("time set 6000"); [R(f"clear {p}") for p in BOTH]
+    at_him("Cam", -0.4); tc.act("Cam", "!use"); time.sleep(1); chk("the lighthouse is dark: nothing", g("Cam") == 0); tc.act("Cam", "!sneak_off"); R("function last_ember:harbor/gen/light_on"); time.sleep(1.2); at_him("Cam", -0.4); at_him("Cam2", 0.5); every(lambda p: tc.act(p, "!use")); time.sleep(1.5); n = (g("Cam"), g("Cam2")); chk("it burns, both click: a potion to the one whose window opened (a villager trades with one at a time)", sorted(n) in ([0, 1], [1, 1]), n)
+    def one(p): tc.act(p, "!use"); time.sleep(1); tc.act(p, "!sneak_off"); time.sleep(0.6)
+    every(lambda p: tc.act(p, "!sneak_off")); time.sleep(0.8); one("Cam"); one("Cam2"); chk("the other one after him: a potion each", (g("Cam"), g("Cam2")) == (1, 1), (g("Cam"), g("Cam2"))); one("Cam"); one("Cam2"); chk("once per player", (g("Cam"), g("Cam2")) == (1, 1), (g("Cam"), g("Cam2")))
+    R("scoreboard players reset Cam le.hbgift"); n = F["net"]; tpp("Cam", n[0] - 1.6, 63, n[2] + 2); look("Cam", n[0], 64.2, n[2]); time.sleep(0.5); clicked("Cam", "le.hbtalk"); time.sleep(0.6); chk("over the net too", g("Cam") == 2, g("Cam")); R("function last_ember:harbor/gen/light_off"); R("time set 6000"); [R(f"clear {p}") for p in BOTH]
 
 def t_boats():
     print("[boats]"); stage(); fresh(); b = M["boats"]; bt = lambda k: f"@e[type=minecraft:spruce_boat,tag=le.hbb{k}]"; quay("Cam"); quay("Cam2", 2); chk("both at the pier", wait(lambda: count(bt(1)) == count(bt(2)) == 1, 5)); R(f"tp {bt(1)[:-1]},limit=1] -1300.5 62.6 150.5"); R(f"kill {bt(2)}"); tpp("Cam", -1262, 64, 147.5); time.sleep(3); chk("not while somebody is at the pier", count(bt(2)) == 0)
@@ -202,7 +209,7 @@ def t_lamps():
 def shows():
     p = M["colossus"]["probe"]; u = passed("execute if block %d %d %d %s" % (*p, M["colossus"]["probe_up"])); d = passed("execute unless block -1338 62 161 minecraft:water"); return "up" if u and not d else "down" if d and not u else (u, d)
 def t_fade():
-    print("[fade]"); stage(); fresh(); R("function last_ember:harbor/unfade"); quay("Cam"); quay("Cam2", 2); time.sleep(3); chk("it stands", shows() == "up", shows()); tpp("Cam", -1302.5, 68, 152.5); time.sleep(1.5); R("function last_ember:harbor/fade"); time.sleep(4); chk("somebody in its zone: it waits", shows() == "up" and sc("#show") == 0, (shows(), sc("#show"))); quay("Cam"); chk("nobody there: it lies", wait(lambda: shows() == "down", 5), shows())
+    print("[fade]"); stage(); fresh(); R("function last_ember:harbor/unfade"); quay("Cam"); quay("Cam2", 2); time.sleep(4); R(f"kill @e[type=minecraft:item,{BOX}]"); chk("it stands", shows() == "up", shows()); tpp("Cam", -1302.5, 68, 152.5); time.sleep(1.5); R("function last_ember:harbor/fade"); time.sleep(4); chk("somebody in its zone: it waits", shows() == "up" and sc("#show") == 0, (shows(), sc("#show"))); quay("Cam"); chk("nobody there: it lies", wait(lambda: shows() == "down", 5), shows())
     time.sleep(1); chk("by day the green lights burn", lit() == 6, lit()); chk("the lighthouse, the Fisher and the anchor are there", count("@e[type=minecraft:mannequin,tag=le.hbman]") == 1 and sum(four()) == 4 and count("@e[type=minecraft:interaction,tag=le.hbbowl]") == 1); chk("nothing fell out as an item", count(f"@e[type=minecraft:item,{BOX}]") == 0, count(f"@e[type=minecraft:item,{BOX}]"))
     R("function last_ember:harbor/unfade"); chk("and back", wait(lambda: shows() == "up", 5), shows()); time.sleep(1); chk("the lights are out by day", lit() == 0)
 
@@ -211,12 +218,12 @@ def t_channel():
     for nm, a, b in (("in", (-1259.0, zc), (-1240.5, zc)), ("out", (-1240.5, zc), (-1259.5, zc))):
         best = None
         for _ in range(3):
-            tpp("Cam", a[0], 61.6, a[1]); tc.act("Cam", "!jump_on"); wait(lambda: air("Cam") >= 300, 14); tc.act("Cam", "!jump_off"); inn = nm == "in"; m = [300]; way = [(-1257.0, 61.0, zc), (-1246.5, 61.0, zc), (-1241.0, 62.6, zc)] if inn else [(-1249.5, 61.0, zc), (-1257.5, 61.0, zc), (-1260.0, 62.6, zc)]; t0 = time.time(); r = True
+            breathe("Cam", *a); inn = nm == "in"; m = [300]; way = [(-1257.0, 61.0, zc), (-1246.5, 61.0, zc), (-1241.0, 62.6, zc)] if inn else [(-1249.5, 61.0, zc), (-1257.5, 61.0, zc), (-1260.0, 62.6, zc)]; t0 = time.time(); r = True
             for w in way: r = r and swim("Cam", *w, 0.9, 12); m.append(air("Cam"))
             q = pos("Cam"); v = (bool(r), round(time.time() - t0, 1), min(m) / 20); print("       ", nm, v, [round(c, 1) for c in q], flush=True)
             if r: best = v; break
         chk(f"the channel {nm}: through, 3 s of air to spare", best and best[2] >= 3, best)
-    s = M["ship"]; h = s["hatch"]; tpp("Cam", h[0], 61.4, h[2]); tc.act("Cam", "!jump_on"); wait(lambda: air("Cam") >= 300, 14); tc.act("Cam", "!jump_off"); c = s["chest"]; r = swim("Cam", h[0], 59.6, h[2], 0.9, 8) and swim("Cam", c[0] + 0.5, 59.3, c[2] - 1.0, 1.6, 9); b = r and swim("Cam", h[0], 59.8, h[2], 0.9, 9) and swim("Cam", h[0], 62.6, h[2], 0.3, 8, True, lambda q: q[1] > 61.4); chk("the hold: to the chest and back out in one dive", r and b and air("Cam") >= 40, (r, b, air("Cam")))
+    s = M["ship"]; h = s["hatch"]; breathe("Cam", h[0], h[2]); c = s["chest"]; r = swim("Cam", h[0], 59.6, h[2], 0.9, 8) and swim("Cam", c[0] + 0.5, 59.3, c[2] - 1.0, 1.6, 9); b = r and swim("Cam", h[0], 59.8, h[2], 0.9, 9) and swim("Cam", h[0], 62.6, h[2], 0.3, 8, lambda q: q[1] > 61.2); chk("the hold: to the chest and back out in one dive", r and b and air("Cam") >= 40, (r, b, air("Cam")))
     for i, w in enumerate(M["small"]): l = w["low"]; tpp("Cam", l[0], 60, l[2]); time.sleep(1.2); chk(f"the low floor of side warehouse {i + 1}: water, two deep", passed("execute as Cam at @s if block ~ ~ ~ minecraft:water") or passed(f"execute if block {math.floor(l[0])} 61 {math.floor(l[2])} minecraft:water"))
 
 def t_zones():

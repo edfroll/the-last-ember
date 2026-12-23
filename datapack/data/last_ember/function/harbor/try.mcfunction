@@ -1,4 +1,4 @@
-# T-045: as/at a player: a random place 13..31 from him at the surface of the bay, up to 10 tries
+# T-045: as/at a player: a random place 13..31 from him at the surface of the bay, up to 20 tries
 scoreboard players remove #try le.hb 1
 execute store result storage last_ember:harbor r.a int 1 run random value 0..359
 execute store result storage last_ember:harbor r.d int 1 run random value 13..31

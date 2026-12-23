@@ -8,13 +8,13 @@
      "entity": "this",
      "predicate": {
       "minecraft:entity_type": "minecraft:drowned",
-      "minecraft:nbt": "{Tags:[\"le.hba\"]}"
+      "minecraft:nbt": "{Tags:[\"le.hba3\"]}"
      }
     }
    }
   }
  },
  "rewards": {
-  "function": "last_ember:harbor/killed"
+  "function": "last_ember:harbor/gen/killed_3"
  }
 }
