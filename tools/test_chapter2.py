@@ -17,7 +17,8 @@ def mine(p, k):
     """the thing k, which p already carries, into the hand: moved, not given"""
     for i in slots(p):
         if k in R(f"data get entity {p} Inventory[{{Slot:{i}b}}].components"):
-            if i: R(f"item replace entity {p} hotbar.0 from entity {p} container.{i}"); R(f"item replace entity {p} container.{i} with minecraft:air")
+            if i:      # swapped with what the hand holds
+                R(f"item replace entity {p} container.30 from entity {p} hotbar.0"); R(f"item replace entity {p} hotbar.0 from entity {p} container.{i}"); R(f"item replace entity {p} container.{i} from entity {p} container.30"); R(f"item replace entity {p} container.30 with minecraft:air")
             return True
     return False
 def lay(p, k):
@@ -27,6 +28,7 @@ def lay(p, k):
         if wait(lambda: C.fill() != n, 1.2, 0.1): return r
     return False
 def kit(p):
+    if have(p, I.KEY) and passed(f"execute if items entity {p} hotbar.0 {I.KEY}"): R(f"item replace entity {p} container.20 from entity {p} hotbar.0")      # the thing he carries goes into the bag
     for s, i in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots")): R(f'item replace entity {p} armor.{s} with minecraft:diamond_{i}[enchantments={{"minecraft:protection":3}}]')
     R(f'item replace entity {p} hotbar.0 with minecraft:trident[enchantments={{"minecraft:loyalty":3,"minecraft:impaling":3}}]')
 def fight(p, stop, low):
@@ -50,7 +52,7 @@ def main():
     print("[the keeper] a real fight: thrown tridents of two clients, diamond armour, water to breathe"); chk("asleep, whole", I.ready()); [kit(p) for p in BOTH]; [R(f"gamemode survival {p}") for p in BOTH]; low = {}; h = []; I.wake(*BOTH); chk("he wakes", I.sc("#st") == 1); half = [0]; t0 = time.time(); over = lambda: I.sc("#st") != 1 or time.time() - t0 > 300
     T = [threading.Thread(target=fight, args=(p, over, low)) for p in BOTH]; [t.start() for t in T]
     while any(t.is_alive() for t in T): v = tc.hp(I.B1); h += [v] if v else []; half[0] |= I.sc("#half"); time.sleep(1)
-    print(f"        {time.time() - t0:.0f} s, his health {[round(v) for v in h[::6]]}, lowest of the players {low}"); chk("beaten by the clients", I.sc("#st") == 2, (I.sc("#st"), h[-3:])); chk("the half was played", half[0] == 1); chk("both get trophies", wait(lambda: all(I.tro(p) == 2 for p in BOTH), 6), [I.tro(p) for p in BOTH]); chk("the ways are open", all(I.blk(I.M["doors"][k], "minecraft:water") for k in ("n", "n2", "g")))
+    print(f"        {time.time() - t0:.0f} s, his true health {[round(v) - 500 for v in h[::6]]}, lowest of the players {low}"); chk("beaten by the clients", I.sc("#st") == 2, (I.sc("#st"), h[-3:])); chk("the half was played", half[0] == 1); chk("both get trophies", wait(lambda: all(I.tro(p) == 2 for p in BOTH), 6), [I.tro(p) for p in BOTH]); chk("the ways are open", all(I.blk(I.M["doors"][k], "minecraft:water") for k in ("n", "n2", "g")))
     print("[the Shell]"); [R(f"item replace entity {p} hotbar.0 with minecraft:air") for p in BOTH]; n = have("Cam2", I.KEY); I.click("Cam2"); chk("taken off the throne by a click", wait(lambda: have("Cam2", I.KEY) == n + 1, 4) and I.sc("#key") == 1); chk("got: 1b", R("data get storage last_ember:keys k.shell_sea_gods.got").strip().endswith("1b"))
     R('execute as Cam run function last_ember:altar/give_key {id:"anchor_drowned"}'); R('execute as Cam2 run function last_ember:altar/give_key {id:"stone_black_water"}'); time.sleep(0.5)
     print("[the Chalice]"); C.at_mid("Cam"); C.at_mid("Cam2", 2); time.sleep(3); [R(f"effect clear {p}") for p in BOTH]; safe = [R(f"effect give {p} minecraft:resistance infinite 4 true") for p in BOTH]
