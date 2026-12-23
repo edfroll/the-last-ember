@@ -18,6 +18,9 @@ PEDS = {"thread_labyrinth": (-414, -186), "tear_creaker": (-411, -180), "signet_
 FADED = (2, 3, 4, 5, 7, 8, 9); KEPT = (6, 10)
 def sto(path): return rc.run(f"data get storage last_ember:{path}")
 def passed(cmd): return "passed" in rc.run(cmd)
+def ev_tick():
+    """the tick of this altar's event (T-046: #ev le.alt holds the last altar of the list between two ticks, and Altar II stands after this one)"""
+    m = re.search(r"ev: (-?\d+)", sto("altars a.weepers")); return max(0, int(m.group(1))) if m else 0
 def filled(): return score("#fill_weepers", "le.alt")
 def hand_key(p, kid): rc.run(f"execute as {p} run function last_ember:altar/gen/hand_dispatch {{id:\"{kid}\"}}")
 def hand(p, kid): return passed(f"execute if items entity {p} weapon.mainhand *[minecraft:custom_data~{{le_key:\"{kid}\"}}]")
@@ -43,9 +46,9 @@ def low_candles():
     """the lit candles while they are out (the event's ticks 200..238); T-040: counted with the time frozen: a hundred questions take longer than these two seconds"""
     t0 = time.time()
     while time.time() - t0 < 20:
-        if (score("#ev", "le.alt") or 0) >= 201:
+        if ev_tick() >= 201:
             rc.run("tick freeze")
-            try: e = score("#ev", "le.alt") or 0; n = rc_candles(True)
+            try: e = ev_tick(); n = rc_candles(True)
             finally: rc.run("tick unfreeze")
             print(f"     tick {e} of the event (frozen): lit candles {n} of {len(CANDLES)}"); return n if e < 239 else 99
         time.sleep(0.05)
@@ -115,7 +118,7 @@ def t_event():
     rc.run(f"tp Cam {CX + 7}.5 {Y} {CZ + 3}.5"); t0 = time.time()
     chk("the carrier within 10: the event starts", wait(lambda: "ev: -1" not in sto("altars a.weepers"), 3), sto("altars a.weepers"))
     k = "signet_king"; click("Cam2", k); chk("keys cannot be taken during the event", filled() == 4)
-    chk("tears are falling (tick 1..200)", wait(lambda: 5 < (score("#ev", "le.alt") or 0) < 200, 5))
+    chk("tears are falling (tick 1..200)", wait(lambda: 5 < ev_tick() < 200, 5))
     low = low_candles(); chk("candles out after tick 200", low == 0, low)
     chk("the event ends: done, chapters 1", wait(lambda: "done: 1b" in sto("altars a.weepers"), 12) and score("#chapters", "le.alt") == 1, (sto("altars a.weepers"), score("#chapters", "le.alt")))
     print("     event length", round(time.time() - t0, 1), "s")
