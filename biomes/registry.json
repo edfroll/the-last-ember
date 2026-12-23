@@ -107,8 +107,8 @@
       {"from": "castle_dream", "to": "castle_dream_faded", "rects": [[370, -58, 431, 7]], "y": [100, 180]}
     ],
     "chapter2": [
-      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-1028, -188, -812, 27]], "y": [64, 143]},
-      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-972, -200, -948, -176]], "y": [104, 143]},
+      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-1028, -188, -812, 27]], "y": [64, 103]},
+      {"from": "healing_vale", "to": "healing_vale_faded", "rects": [[-1028, -188, -973, -177], [-944, -188, -812, -177], [-1028, -176, -812, 27]], "y": [104, 143]},
       {"from": "black_lake", "to": "black_lake_healed", "rects": [[-964, -276, -876, -184]], "y": [32, 79]},
       {"from": "rotting_harbor", "to": "rotting_harbor_faded", "rects": [[-1320, 108, -1200, 212]]}
     ]

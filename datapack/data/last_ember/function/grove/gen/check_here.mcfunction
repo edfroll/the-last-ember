@@ -6,9 +6,15 @@ execute if score #cur le.grv matches 1 if loaded -422 146 72 unless entity @e[ty
 execute if score #cur le.grv matches 1 if loaded -422 146 72 unless entity @e[type=minecraft:interaction,tag=le.advtalk,x=-421.50,y=146.50,z=72.50,distance=..1.5] run scoreboard players set #here le.grv 0
 execute if score #cur le.grv matches 2 if loaded -442 111 -185 unless entity @e[type=minecraft:mannequin,tag=le.advisor,x=-441.50,y=111.50,z=-184.50,distance=..1.5] run scoreboard players set #here le.grv 0
 execute if score #cur le.grv matches 2 if loaded -442 111 -185 unless entity @e[type=minecraft:interaction,tag=le.advtalk,x=-441.50,y=111.50,z=-184.50,distance=..1.5] run scoreboard players set #here le.grv 0
+execute if score #cur le.grv matches 4 if loaded -909 81 -35 unless entity @e[type=minecraft:mannequin,tag=le.advisor,x=-908.50,y=81.50,z=-34.50,distance=..1.5] run scoreboard players set #here le.grv 0
+execute if score #cur le.grv matches 4 if loaded -909 81 -35 unless entity @e[type=minecraft:interaction,tag=le.advtalk,x=-908.50,y=81.50,z=-34.50,distance=..1.5] run scoreboard players set #here le.grv 0
+execute if score #cur le.grv matches 5 if loaded -950 109 -184 unless entity @e[type=minecraft:mannequin,tag=le.advisor,x=-949.50,y=109.50,z=-183.50,distance=..1.5] run scoreboard players set #here le.grv 0
+execute if score #cur le.grv matches 5 if loaded -950 109 -184 unless entity @e[type=minecraft:interaction,tag=le.advtalk,x=-949.50,y=109.50,z=-183.50,distance=..1.5] run scoreboard players set #here le.grv 0
 execute if score #here le.grv matches 1 run scoreboard players set #miss le.grv 0
 execute if score #here le.grv matches 0 run scoreboard players add #miss le.grv 1
 execute if score #miss le.grv matches 2.. if score #cur le.grv matches 0 if loaded -428 133 71 run function last_ember:grove/gen/put_day
 execute if score #miss le.grv matches 2.. if score #cur le.grv matches 1 if loaded -422 146 72 run function last_ember:grove/gen/put_night
 execute if score #miss le.grv matches 2.. if score #cur le.grv matches 2 if loaded -442 111 -185 run function last_ember:grove/gen/put_circle
+execute if score #miss le.grv matches 2.. if score #cur le.grv matches 4 if loaded -909 81 -35 run function last_ember:grove/gen/put_r2_fire
+execute if score #miss le.grv matches 2.. if score #cur le.grv matches 5 if loaded -950 109 -184 run function last_ember:grove/gen/put_r2_chalice
 execute if score #cur le.grv matches -1 run function last_ember:grove/gen/try_move

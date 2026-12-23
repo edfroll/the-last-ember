@@ -4,7 +4,7 @@
   bonfires 12, 13, 16, 20, 21: built by the datapack, the main 13 burns from the start, lit by the Ember's carrier with a real right click, respawn at them
   death    a trail where the player died, the second death -> the first trail to the urn r2; the bed of the rift -> straight to the urn r2; the fjord: a trail
   shortcut the door r2: shut until a player comes from Р2, then the transfer both ways
-  border   from Р2 across every axis: walking, swimming, the ender pearl, over the top of the world; the Watch gorge is plugged
+  border   from Р2 across every axis: walking, swimming, the ender pearl, over the top of the world; the Watch gorge is shut by the gate (T-046)
   chorus   chorus fruit next to the axes (west ridge, Watch ridge, rift, edge of the world)
   closed   the West pass closed: the walk bot from Р1 does not reach Р2 (r2_routes.py first)
 Usage: python3 tools/build/r2_test.py [region bonfires death shortcut border chorus closed]"""
@@ -92,7 +92,7 @@ WR, WA, RF, ED = -665, -620, 650, -1500
 def t_border():
     print("[border: no way out of Р2 but the West pass]"); safe("Cam"); R("gamemode spectator Cam2"); R("tp Cam2 -900 200 0"); R("gamerule fall_damage false")
     for z in (-560.5, -300.5, 100.5, 420.5): cross(f"west ridge at z {z}", WR - 4.5, z, -90, "x", WR + 0.5, -1)
-    cross("the Watch gorge (plugged with masonry)", -880.5, -614.5, 180, "z", WA + 0.5, 1); cross("the Watch ridge, its crest", -1000.5, WA + 4.5, 180, "z", WA + 0.5, 1); cross("the Watch cape in the sea, swimming", -1480.5, WA + 6.5, 180, "z", WA + 0.5, 1, y=61.5, secs=6)
+    R('function last_ember:gate/close {id:"watch_gates"}'); cross("the Watch gorge, the gate is shut", -880.5, -612.5, 180, "z", WA + 0.5, 1); cross("the Watch ridge, its crest", -1000.5, WA + 4.5, 180, "z", WA + 0.5, 1); cross("the Watch cape in the sea, swimming", -1480.5, WA + 6.5, 180, "z", WA + 0.5, 1, y=61.5, secs=6)
     cross("the rift, its dry bed", -780.5, RF - 4.5, 0, "z", RF + 0.5, -1); cross("the fjord, swimming", -1100.5, RF - 5.5, 0, "z", RF + 0.5, -1, y=61.5, secs=6); cross("the fjord, under water", -1100.5, RF - 4.5, 0, "z", RF + 0.5, -1, y=50, secs=4)
     cross("the edge of the world, swimming", ED + 5.5, 0.5, 90, "x", ED + 0.5, 1, y=61.5, secs=6); cross("the edge of the world, on the bed of the sea", ED + 4.5, 0.5, 90, "x", ED + 0.5, 1, secs=4)
     print("  the ender pearl and the top of the world")
@@ -107,7 +107,7 @@ def t_border():
 def t_chorus():
     print("[chorus]"); safe("Cam"); R("gamemode spectator Cam2"); R("tp Cam2 -900 200 0"); R("gamerule fall_damage false")
     def at(name, axis, a0, x, z, sign): go(x, z); tg.chorus_at(name, axis, a0, x, z, n=8, sign=sign)
-    at("the west ridge, Р2 side", "x", WR, WR - 1.5, 100.5, 1); at("the Watch ridge, Р2 side", "z", WA, -1000.5, WA + 2.5, -1); at("the masonry of the Watch gorge", "z", WA, -880.5, WA + 4.5, -1); at("the rift, its bed", "z", RF, -780.5, RF - 1.5, 1)
+    at("the west ridge, Р2 side", "x", WR, WR - 1.5, 100.5, 1); at("the Watch ridge, Р2 side", "z", WA, -1000.5, WA + 2.5, -1); at("the shut gate of the Watch gorge", "z", WA, -880.5, WA + 6.5, -1); at("the rift, its bed", "z", RF, -780.5, RF - 1.5, 1)
     R("clear Cam"); R("gamerule fall_damage true"); safe("Cam")
 
 def t_closed():

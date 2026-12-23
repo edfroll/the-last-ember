@@ -3,12 +3,13 @@
 function/grove/*.mcfunction.
 
 Scores (objective le.grv): #ap the point the Advisor should be at (0 day: the armchair by the hearth, 1 night: the observatory, 2 the
-west arch of the Circle of the Weepers, 3 pinned by grove/advisor_here), #cur the point of the live Advisor (-1 none yet), #agen the
+west arch of the Circle of the Weepers, 3 pinned by grove/advisor_here; T-046: 4 by the bonfire 13 of Р2, 5 the platform of the Chalice), #cur the point of the live Advisor (-1 none yet), #agen the
 generation of his entities (an entity of another generation - a double from a chunk that was not loaded - goes), #miss seconds he was
 missing at his point, #pin (1: grove/advisor_here, no moves), #met the generation of the acquaintances (grove/reset: +1), #t the loop
 counter. Entities: the mannequin (le.advisor), its seat (armor stand marker le.aseat, day), the click box (interaction le.advtalk), the
 pipe on the armrest (item display le.advpipe, night): all le.advent with le.agen = #agen. Players: le.atrig (trigger: 1 menu, 2 the
-castle, 3 the maze, 4 the pale garden, 5 the fens, 6 the Weepers, 7 about him), tag le.amet + le.ametg = #met (met him)."""
+castle, 3 the maze, 4 the pale garden, 5 the fens, 6 the Weepers, 7 about him; T-046, in Р2: 8 the spring, 9 the black water, 10 the harbor,
+11 the island, 12 the chalice), tag le.amet + le.ametg = #met (met him)."""
 import json, os
 
 def tx(t, color="white", italic=False): return {"text": t, "color": color, "italic": italic}
@@ -27,8 +28,22 @@ DLG = {   # HQ T-030, 4: word for word
     "self": "Я? Старик с трубкой. Сижу здесь дольше, чем стоит этот лес. Здесь тепло, и отсюда хорошо видно.",
     "circle": "Все четыре у вас. Кладите на камни, по одной на каждый. Несущий пусть стоит рядом, шагах в десяти, не дальше. Они долго ждали. Не заставляйте ждать ещё.",
     "after": "Плакальщицы замолчали. Дол темнеет, а здесь всё так же тепло. Не спрашивайте почему. Идите дальше. Я догоню.",
+    # HQ T-046, 5: word for word
+    "after2": "Воды сошлись, я слышал отсюда. На севере открыли ворота. Там холодно. Одевайтесь теплее, чем кажется нужным.",
+    "r2": "Я же говорил, догоню. Спрашивайте.",
+    "r2_spring": "На севере есть мост над пустотой. Ветер там дует не всегда, вы его услышите. За мостом капает вода, и её надо дождаться.",
+    "r2_black": "Под горой лежит вода, которая ничего не отражает. Лодке там не рады. А дорога есть, её просто не видно.",
+    "r2_harbor": "В порту подняли то, что лучше было оставить на дне. Дыхания хватит, если не жадничать.",
+    "r2_isle": "Туман у острова не пробить. Он пускает тех, кто несёт с собой воду из купели. Одной склянки хватит на всех.",
+    "r2_chalice": "Над озером, на уступе. Две воды текут к ней и не доходят. Им не хватает вас.",
+    "chalice": "Светлое к светлому, тёмное к тёмному. Камни подскажут. Несущий пусть встанет рядом. И не отводите глаз, такого давно никто не видел.",
 }
 TOPICS = [(2, "castle", "О замке"), (3, "maze", "О лабиринте"), (4, "garden", "О бледном саде"), (5, "fens", "О топях"), (6, "weepers", "О Плакальщицах"), (7, "self", "О тебе")]
+TOPICS2 = [(8, "r2_spring", "О роднике"), (9, "r2_black", "О чёрной воде"), (10, "r2_harbor", "О порте"), (11, "r2_isle", "Об острове"), (12, "r2_chalice", "О чаше")]
+KEYS2 = ["drop_source", "shell_sea_gods", "stone_black_water", "anchor_drowned"]      # the four keys of chapter II
+# T-046: his two points in Р2 (the blocks there are checked by tools/build/chalice_check.py: r1_grove.py runs before Р2 is built)
+R2_FIRE = (-909, 81, -35, 129.8)             # the south-eastern corner of the pad of the bonfire 13, looking at the fire
+R2_CHALICE = (-950, 109, -184, 131.2)        # the platform of Altar II, looking at the middle
 KEYS = ["signet_king", "tear_creaker", "crown_witches", "thread_labyrinth"]       # the four keys of chapter I (altars/keys.txt)
 CIRCLE = (-442, 111, -185, -90.0)            # T-023: storage last_ember:r1 m.weepers_advisor (checked against the weepers markers below)
 BOOK = ["Звёзды над Долом, видные из рощи. В год первых Несущих — шестьдесят. В год Ордена Ясеня — тридцать одна. Нынче — девять.",
@@ -59,7 +74,9 @@ def run(meta):
     # the points: (mannequin x y z yaw, seat?) - the seat: an armor stand marker 0.6 above the stair block, the mannequin rides it
     PTS = {0: ("day", ch[0] + 0.5, ch[1] + 0.0, ch[2] + 0.5, 180.0, True),
            1: ("night", ng[0] + 0.5, ng[1], ng[2] + 0.5, -90.0, False),
-           2: ("circle", cp[0] + 0.5, cp[1], cp[2] + 0.5, cp[3], False)}
+           2: ("circle", cp[0] + 0.5, cp[1], cp[2] + 0.5, cp[3], False),
+           4: ("r2_fire", R2_FIRE[0] + 0.5, R2_FIRE[1], R2_FIRE[2] + 0.5, R2_FIRE[3], False),
+           5: ("r2_chalice", R2_CHALICE[0] + 0.5, R2_CHALICE[1], R2_CHALICE[2] + 0.5, R2_CHALICE[3], False)}
     meta["advisor_points"] = {v[0]: [v[1], v[2], v[3], v[4]] for v in PTS.values()}
     MAN = ('{Tags:["le.npc","le.keep","le.noelite","le.advisor","le.advent","le.advnew"],profile:{texture:"%s"},CustomName:{text:"%s",color:"gold"},'
            'CustomNameVisible:1b,hide_description:1b,immovable:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,Rotation:[%.1ff,0f]%s}')
@@ -110,16 +127,20 @@ def run(meta):
     # the circle rule: all four keys of chapter I taken (got:1b), chapter I not done
     w("circle_rule", [hdr + "#ap = 2 when every key of chapter I was taken and the chapter is not done (HQ T-030, 3)",
                       "execute if score #chapters le.alt matches 0 " + " ".join("if data storage last_ember:keys k.%s{got:1b}" % k for k in KEYS) + " run scoreboard players set #ap le.grv 2"])
+    w("r2_rule", [hdr + "T-046: chapter I done, chapter II not: #ap = 4 while a living player is in Р2, 5 when every key of chapter II was taken",
+                  "execute unless score #chapters le.alt matches 1 run return 0", "execute if score #r2 le.reg matches 1 run scoreboard players set #ap le.grv 4",
+                  "execute " + " ".join("if data storage last_ember:keys k.%s{got:1b}" % k for k in KEYS2) + " run scoreboard players set #ap le.grv 5"])
     # smoke of the pipe (every 2 s, a player within 24) - by the head: sitting lower
     w("smoke", [hdr + "the smoke of the pipe by the Advisor's head (day: sitting, circle: standing; at night the pipe lies on the armrest)",
                 "execute if score #cur le.grv matches 0 as @e[type=minecraft:mannequin,tag=le.advisor,limit=1] at @s if entity @a[distance=..24] run particle minecraft:campfire_cosy_smoke ^-0.25 ^1.25 ^0.45 0.02 0.04 0.02 0.003 1",
-                "execute if score #cur le.grv matches 2..3 as @e[type=minecraft:mannequin,tag=le.advisor,limit=1] at @s if entity @a[distance=..24] run particle minecraft:campfire_cosy_smoke ^-0.25 ^1.5 ^0.45 0.02 0.04 0.02 0.003 1",
+                "execute if score #cur le.grv matches 2..5 as @e[type=minecraft:mannequin,tag=le.advisor,limit=1] at @s if entity @a[distance=..24] run particle minecraft:campfire_cosy_smoke ^-0.25 ^1.5 ^0.45 0.02 0.04 0.02 0.003 1",
                 "execute if score #cur le.grv matches 0 as @e[type=minecraft:mannequin,tag=le.advisor,limit=1] at @s if entity @a[distance=..24] run particle minecraft:smoke ^-0.25 ^1.3 ^0.45 0.01 0.02 0.01 0.0 1",
-                "execute if score #cur le.grv matches 2..3 as @e[type=minecraft:mannequin,tag=le.advisor,limit=1] at @s if entity @a[distance=..24] run particle minecraft:smoke ^-0.25 ^1.55 ^0.45 0.01 0.02 0.01 0.0 1"])
+                "execute if score #cur le.grv matches 2..5 as @e[type=minecraft:mannequin,tag=le.advisor,limit=1] at @s if entity @a[distance=..24] run particle minecraft:smoke ^-0.25 ^1.55 ^0.45 0.01 0.02 0.01 0.0 1"])
     # players near the grove (the loop works only then): the circle r 45 + 32, or the circle point within 48
-    w("near", [hdr + "#near = players near the grove or near the Advisor's point by the Circle",
+    w("near", [hdr + "#near = players near the grove or near the Advisor's points by the Circle and in Р2",
                "execute store result score #near le.grv if entity @a[x=%d,y=%d,z=%d,distance=..%d]" % (cx, 130, cz, r + 48),
-               "execute if score #near le.grv matches 0 store result score #near le.grv if entity @a[x=%d,y=%d,z=%d,distance=..64]" % (cp[0], cp[1], cp[2])])
+               "execute if score #near le.grv matches 0 store result score #near le.grv if entity @a[x=%d,y=%d,z=%d,distance=..64]" % (cp[0], cp[1], cp[2])] +
+              ["execute if score #near le.grv matches 0 store result score #near le.grv if entity @a[x=%d,y=%d,z=%d,distance=..64]" % p[:3] for p in (R2_FIRE, R2_CHALICE)])
     # the decor entities (once): the maps on the table, a map on the wall, the open books, the spyglass of the observatory
     tb = meta["table"]; sp = meta["spyglass"]
     D = [hdr + "the decor entities of the house (once; all le.gdeco): 2 maps on the table, 1 on the wall, 2 open books, the spyglass"]
@@ -173,6 +194,10 @@ def run(meta):
     for (n, key, lbl) in TOPICS: notice(key, DLG[key], "Ещё", 1)
     notice("circle", DLG["circle"], "Пойдём")
     multi("after", DLG["after"], [btn("О тебе", 7)])
+    multi("after2", DLG["after2"], [btn("О тебе", 7)])
+    multi("r2", DLG["r2"], [btn(lbl, n) for (n, key, lbl) in TOPICS2])
+    for (n, key, lbl) in TOPICS2: notice(key, DLG[key], "Ещё", 1)
+    notice("chalice", DLG["chalice"], "Пойдём")
     meta["dialogs"] = sorted(os.listdir(DD))
 
 def eye_cell(f):

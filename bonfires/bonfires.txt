@@ -26,3 +26,4 @@
 14 r2_poison     overworld  -845 73 -190  normal  r2  variant=under   # T-043
 15 r2_black_lake overworld  -930 53 -195  normal  r2  variant=under   # T-043
 17 r2_harbor     overworld  -1217 84 194  normal  r2
+22 r2_watch      overworld  -877 85 -585  normal  r2  nofade   # T-046: before the Watch gate

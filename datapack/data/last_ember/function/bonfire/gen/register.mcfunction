@@ -18,3 +18,4 @@ function last_ember:bonfire/place {i:21,id:"r2_eyrie",dim:"minecraft:overworld",
 function last_ember:bonfire/place {i:14,id:"r2_poison",dim:"minecraft:overworld",d:0,x:-845,y:73,z:-190,rx:-845,ry:73,rz:-185,kind:"normal",region:"r2",eternal:0,lit:0,variant:"under",r:3}
 function last_ember:bonfire/place {i:15,id:"r2_black_lake",dim:"minecraft:overworld",d:0,x:-930,y:53,z:-195,rx:-930,ry:53,rz:-190,kind:"normal",region:"r2",eternal:0,lit:0,variant:"under",r:3}
 function last_ember:bonfire/place {i:17,id:"r2_harbor",dim:"minecraft:overworld",d:0,x:-1217,y:84,z:194,rx:-1217,ry:84,rz:199,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
+function last_ember:bonfire/place {i:22,id:"r2_watch",dim:"minecraft:overworld",d:0,x:-877,y:85,z:-585,rx:-877,ry:85,rz:-580,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}

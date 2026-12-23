@@ -12,3 +12,4 @@ execute if data storage last_ember:keys k.stone_black_water{got:0b} if score #cu
 execute if data storage last_ember:keys k.anchor_drowned{got:0b} if score #cur le.alt matches 2 if dimension minecraft:overworld run function last_ember:altar/gen/call_anchor_drowned
 # nothing to look for: the altar of the chapter
 execute if score #found le.alt matches 0 if score #cur le.alt matches 1 run function last_ember:altar/gen/take_altar_weepers
+execute if score #found le.alt matches 0 if score #cur le.alt matches 2 run function last_ember:altar/gen/take_altar_chalice

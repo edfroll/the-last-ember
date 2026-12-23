@@ -95,3 +95,7 @@ harbor_colossus   overworld box  -1350 45 144  -1290 132 182   # T-045: the colo
 harbor_anchor     overworld box  -1244 53 153  -1227 76 174   # T-045: the middle warehouse, both floors
 harbor_anchor_low overworld box  -1244 53 153  -1227 62 174  no_spawn # T-045: its flooded floor
 harbor_light      overworld box  -1297 99 113  -1289 108 121   # T-045: the top of the lighthouse
+chalice           overworld cyl  -958 -191 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II
+chalice_stair_1   overworld box  -948 84 -204  -941 90 -181  no_spawn # T-046: the Chalice: the stair in the rock
+chalice_stair_2   overworld box  -948 91 -204  -941 113 -184  no_spawn # T-046: the Chalice: the stair in the rock
+watch_gate        overworld box  -891 80 -627  -871 120 -577   # T-046: the Watch gate, its towers and the square

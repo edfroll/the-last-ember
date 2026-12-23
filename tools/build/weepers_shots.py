@@ -5,7 +5,7 @@ Usage: python3 tools/build/weepers_shots.py [before | tears | strike | after]   
   tears   the Weepers weeping (an event, the frame at tick 150)
   strike  the moment of the strike (another event, the frame at tick 239: the client shows it a few ticks later)
   after   after the event: the pedestals with the keys, the Circle at night, a faded bonfire"""
-import importlib.util, json, math, os, subprocess, sys, time
+import importlib.util, json, math, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def load(n):
     sp = importlib.util.spec_from_file_location(n, os.path.join(ROOT, f"tools/{n}.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
@@ -52,7 +52,7 @@ def event(name, tick, c, t):
     for k in g["PEDS"]: g["hand_key"]("Cam2", k); time.sleep(0.2); g["click"]("Cam2", k)
     rc.run("data remove storage last_ember:ember carrier"); rc.run("execute as Cam2 run function last_ember:ember/give_to_me")   # the carrier comes last
     rc.run("tp Cam2 -414.5 111 -181.5 0 0")
-    while (tc.score("#ev", "le.alt") or 0) < tick and "done: 1b" not in rc.run("data get storage last_ember:altars a.weepers"): time.sleep(0.02)
+    while int(re.search(r"ev: (-?\d+)", rc.run("data get storage last_ember:altars a.weepers")).group(1)) < tick and "done: 1b" not in rc.run("data get storage last_ember:altars a.weepers"): time.sleep(0.02)
     tc.act("Cam", name + " 0"); time.sleep(1.5)
     src_png = os.path.join(ROOT, "server/client/screenshots", name + ".png")
     if os.path.exists(src_png): os.replace(src_png, os.path.join(TMP, name + ".png")); jpg(name)

@@ -1,6 +1,8 @@
 # generated: every second: pending templates and visuals (when the chunk is loaded), region doors, opening by approach
 execute if score #gate_west_pass le.gate matches 1 unless score #gatev_west_pass le.gate matches 1 in minecraft:overworld if loaded -648 77 -194 run function last_ember:gate/gen/vis_west_pass_1
 execute if score #gate_west_pass le.gate matches 0 unless score #gatev_west_pass le.gate matches 0 in minecraft:overworld if loaded -648 77 -194 run function last_ember:gate/gen/vis_west_pass_0
+execute if score #gate_watch_gates le.gate matches 1 unless score #gatev_watch_gates le.gate matches 1 in minecraft:overworld if loaded -883 85 -626 run function last_ember:gate/gen/vis_watch_gates_1
+execute if score #gate_watch_gates le.gate matches 0 unless score #gatev_watch_gates le.gate matches 0 in minecraft:overworld if loaded -883 85 -626 run function last_ember:gate/gen/vis_watch_gates_0
 execute if score #gate_south_bridge le.gate matches 1 unless score #gatev_south_bridge le.gate matches 1 in minecraft:overworld if loaded -3 126 633 run function last_ember:gate/gen/vis_south_bridge_1
 execute if score #gate_south_bridge le.gate matches 0 unless score #gatev_south_bridge le.gate matches 0 in minecraft:overworld if loaded -3 126 633 run function last_ember:gate/gen/vis_south_bridge_0
 execute if score #sc_r1 le.gate matches 1 unless score #scvh_r1 le.gate matches 1 in minecraft:overworld if loaded 26 103 -25 run function last_ember:gate/gen/hub_open_r1

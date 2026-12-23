@@ -84,3 +84,5 @@ function last_ember:eyrie/setup
 function last_ember:black_water/setup
 # T-045: the Rotting Harbor
 function last_ember:harbor/setup
+# T-046: the Chalice of Two Waters (Altar II)
+function last_ember:chalice/setup
