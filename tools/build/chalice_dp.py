@@ -18,9 +18,10 @@ def pids():
     return out
 
 
-def in_place(path, mine, new):
-    """our lines of a shared data file: the new ones where the first old one stood (else at the end), nothing else moves"""
-    L = open(path, encoding="utf-8").read().splitlines(); at = next((i for i, l in enumerate(L) if mine(l)), len(L)); L = [l for l in L[:at] if not mine(l)] + new + [l for l in L[at:] if not mine(l)]
+def in_place(path, mine, new, end=False):
+    """our lines of a shared data file: the new ones where the first old one stood (else at the end), nothing else moves; end: always at the
+    end, as every place writes its zones (so that a run of all the generators, tools/build/places_gen.sh, keeps the order of the places)"""
+    L = open(path, encoding="utf-8").read().splitlines(); at = len(L) if end else next((i for i, l in enumerate(L) if mine(l)), len(L)); L = [l for l in L[:at] if not mine(l)] + new + [l for l in L[at:] if not mine(l)]
     open(path, "w", encoding="utf-8").write("\n".join(L) + "\n")
 
 
@@ -90,7 +91,7 @@ def run(M):
     for q in os.listdir(G): os.remove(os.path.join(G, q))
     for k, v in out.items(): open(os.path.join(G, k + ".mcfunction"), "w", encoding="utf-8").write("\n".join(v) + "\n")
     # ---------------------------------------------------------------- the zones
-    in_place(os.path.join(ROOT, "zones/zones.txt"), lambda l: re.match(r"chalice\w*\s", l), ["%-17s overworld cyl  %d %d 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II" % ("chalice", cx, cz)] + ["%-17s overworld box  %d %d %d  %d %d %d  %s # T-046: %s" % (k, *b, fl, t) for k, b, fl, t in M["zones"]])
+    in_place(os.path.join(ROOT, "zones/zones.txt"), lambda l: re.match(r"chalice\w*\s", l), ["%-17s overworld cyl  %d %d 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II" % ("chalice", cx, cz)] + ["%-17s overworld box  %d %d %d  %d %d %d  %s # T-046: %s" % (k, *b, fl, t) for k, b, fl, t in M["zones"]], end=True)
     print("chalice datapack: %d functions, pedestals %s" % (len(out), {k: N[k] for k in (p["key"] for p in M["peds"])}))
 
 

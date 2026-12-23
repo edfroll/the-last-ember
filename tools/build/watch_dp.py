@@ -22,7 +22,7 @@ def run(M):
     for k, v in out.items(): open(os.path.join(G, k + ".mcfunction"), "w", encoding="utf-8").write("\n".join(v) + "\n")
     replace_lines(os.path.join(ROOT, "bonfires/bonfires.txt"), ["22 "], ["22 r2_watch      overworld  %d %d %d  normal  r2  nofade   # T-046: before the Watch gate" % P.HEARTH])
     replace_lines(os.path.join(ROOT, "gates/gates.txt"), ["gate watch_gates"], ['gate watch_gates   r3    chapter=2 at=%d,%d,%d closed=last_ember:gates/watch_gates_closed open=last_ember:gates/watch_gates_open hold=%d,%d,%d,%d text="Далеко на севере открылись ворота."' % (P.AT + P.HOLD)])
-    in_place(os.path.join(ROOT, "zones/zones.txt"), lambda l: re.match(r"watch_gate\s", l), ["%-17s overworld box  %d 80 %d  %d 120 %d   # T-046: the Watch gate, its towers and the square" % ("watch_gate", P.TOWERS[0][0] - 1, P.HOUSE[1] - 1, P.TOWERS[1][1] + 1, P.PAD[3])])
+    in_place(os.path.join(ROOT, "zones/zones.txt"), lambda l: re.match(r"watch_gate\s", l), ["%-17s overworld box  %d 80 %d  %d 120 %d   # T-046: the Watch gate, its towers and the square" % ("watch_gate", P.TOWERS[0][0] - 1, P.HOUSE[1] - 1, P.TOWERS[1][1] + 1, P.PAD[3])], end=True)
     print("watch datapack: %d functions" % len(out))
 
 
