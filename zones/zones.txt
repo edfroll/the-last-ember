@@ -98,3 +98,4 @@ harbor_light      overworld box  -1297 99 113  -1289 108 121   # T-045: the top 
 chalice           overworld cyl  -958 -191 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II
 chalice_stair_1   overworld box  -948 84 -204  -941 90 -181  no_spawn # T-046: the Chalice: the stair in the rock
 chalice_stair_2   overworld box  -948 91 -204  -941 113 -184  no_spawn # T-046: the Chalice: the stair in the rock
+watch_gate        overworld box  -891 80 -627  -871 120 -577   # T-046: the Watch gate, its towers and the square

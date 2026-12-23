@@ -29,7 +29,7 @@ border edge_s       z  1500 -1500 1500
 
 # ---- Ворота глав (шаблонов «закрыто/открыто» пока нет: их добавят задачи регионов)
 gate west_pass     r2    chapter=1 at=-648,77,-194 closed=last_ember:gates/west_pass_closed open=last_ember:gates/west_pass_open hold=-664,-195,-649,-185 text="Где-то на западе обрушился завал."
-gate watch_gates   r3    chapter=2 at=-880,~,-620  text="Далеко на севере открылись ворота."
+gate watch_gates   r3    chapter=2 at=-883,85,-626 closed=last_ember:gates/watch_gates_closed open=last_ember:gates/watch_gates_open hold=-888,-640,-873,-621 text="Далеко на севере открылись ворота."
 gate south_bridge  r4    chapter=3 at=-3,126,633 closed=last_ember:gates/south_bridge_closed open=last_ember:gates/south_bridge_open text="На юге опустился мост."
 gate sealed_well   r5    chapter=4 at=40,101,-44   text="Земля под Приютом дрогнула."
 gate ancestor_frame r6   chapter=5   text="Рамка Предков ожила."

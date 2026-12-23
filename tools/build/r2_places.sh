@@ -17,6 +17,8 @@ tools/build/black_water_step.sh
 tools/build/harbor_step.sh
 # T-046: the Chalice of Two Waters (Altar II: the platform in the mountain, the two channels, the stair in the rock)
 tools/build/chalice_step.sh
+# T-046: the Northern Gate of the Watch (the gate to Р3, the square with the bonfire 22)
+tools/build/watch_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
