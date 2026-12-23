@@ -1,0 +1,64 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Сокольничий",
+  "color": "gold"
+ },
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "columns": 2,
+ "actions": [
+  {
+   "label": {
+    "text": "О птицах",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.eytrig set 2"
+   }
+  },
+  {
+   "label": {
+    "text": "О мосте",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.eytrig set 3"
+   }
+  },
+  {
+   "label": {
+    "text": "Об истоке",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.eytrig set 4"
+   }
+  },
+  {
+   "label": {
+    "text": "О дороге вниз",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.eytrig set 5"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Уйти",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}

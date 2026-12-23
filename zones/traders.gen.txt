@@ -4,3 +4,4 @@ trader_witch_mother overworld cyl -401 339 16 131 147 no_spawn
 trader_witch_maiden overworld cyl -380 331 16 131 147 no_spawn
 trader_witch_crone overworld cyl -380 348 16 131 147 no_spawn
 trader_r1_junk overworld cyl -318 -234 16 80 96 no_spawn
+trader_r2_falconer overworld cyl -1026 -486 16 133 149 no_spawn

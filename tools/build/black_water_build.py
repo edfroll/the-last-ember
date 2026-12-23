@@ -9,25 +9,30 @@ import hashlib, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import black_water_plan as BP, connect
+from castle_build import PatchMix
 from black_water_plan import BOX, Y1, Y2, AIR, WATER, WL, noise, gh, Plan
 from lib import B, Mix, h as hsh, stairs, slab
 from worldblocks import World
 ROOT, OUT = BP.ROOT, BP.OUT
 A_ = "minecraft:air"; W_ = "minecraft:water[level=0]"
 KEY = hashlib.sha1(b"".join(BP.D[k].astype(int).tobytes() for k in ("H", "W", "kind"))).hexdigest()
+class Rock(PatchMix, Mix):
+    """natural rock: patches 2..5 across, accepted by lib.B.set like a Mix; masonry and the blade stay a plain Mix"""
+
+
 PAL = {
-    "E": Mix({"stone": 50, "andesite": 20, "mossy_cobblestone": 12, "cobblestone": 10, "moss_block": 8}, salt=4301),
-    "L1": Mix({"moss_block": 35, "stone": 25, "clay": 10, "rooted_dirt": 10, "tuff": 10, "calcite": 10}, salt=4302),
-    "L2": Mix({"tuff": 30, "cobbled_deepslate": 20, "mud": 15, "moss_block": 10, "sculk": 10, "brown_mushroom_block": 10, "mushroom_stem": 5}, salt=4303),
-    "L3": Mix({"deepslate": 35, "mud": 25, "tuff": 20, "sculk": 10, "bone_block": 10}, salt=4304),
-    "P": Mix({"deepslate": 65, "dripstone_block": 35}, salt=4305),
-    "K": Mix({"deepslate": 45, "cobbled_deepslate": 20, "smooth_basalt": 15, "tuff": 10, "blackstone": 10}, salt=4306),
-    "BED": Mix({"mud": 45, "black_concrete": 30, "deepslate": 25}, salt=4307),
-    "SHORE": Mix({"mud": 40, "deepslate": 35, "cobbled_deepslate": 15, "smooth_basalt": 10}, salt=4308),
-    "ISLE": Mix({"smooth_basalt": 60, "blackstone": 40}, salt=4309),
+    "E": Rock({"stone": 50, "andesite": 20, "mossy_cobblestone": 12, "cobblestone": 10, "moss_block": 8}, salt=4301),
+    "L1": Rock({"moss_block": 35, "stone": 25, "clay": 10, "rooted_dirt": 10, "tuff": 10, "calcite": 10}, salt=4302),
+    "L2": Rock({"tuff": 30, "cobbled_deepslate": 20, "mud": 15, "moss_block": 10, "sculk": 10, "brown_mushroom_block": 10, "mushroom_stem": 5}, salt=4303),
+    "L3": Rock({"deepslate": 35, "mud": 25, "tuff": 20, "sculk": 10, "bone_block": 10}, salt=4304),
+    "P": Rock({"deepslate": 65, "dripstone_block": 35}, salt=4305),
+    "K": Rock({"deepslate": 45, "cobbled_deepslate": 20, "smooth_basalt": 15, "tuff": 10, "blackstone": 10}, salt=4306),
+    "BED": Rock({"mud": 45, "black_concrete": 30, "deepslate": 25}, salt=4307),
+    "SHORE": Rock({"mud": 40, "deepslate": 35, "cobbled_deepslate": 15, "smooth_basalt": 10}, salt=4308),
+    "ISLE": Rock({"smooth_basalt": 60, "blackstone": 40}, salt=4309),
     "S": Mix({"deepslate_bricks": 45, "cracked_deepslate_bricks": 20, "cobbled_deepslate": 25, "deepslate": 10}, salt=4310),
     "BLADE": Mix({"polished_andesite": 65, "andesite": 35}, salt=4311),
-    "ARENA": Mix({"mud": 45, "moss_block": 25, "rooted_dirt": 30}, salt=4312),
+    "ARENA": Rock({"mud": 45, "moss_block": 25, "rooted_dirt": 30}, salt=4312),
 }
 PAL["T"] = PAL["L2"]
 SLAB = {"E": "cobblestone_slab", "L1": "tuff_slab", "T": "tuff_slab", "L2": "tuff_slab", "L3": "cobbled_deepslate_slab", "K": "cobbled_deepslate_slab", "P": "cobbled_deepslate_slab"}

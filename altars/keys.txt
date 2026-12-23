@@ -6,7 +6,7 @@ signet_king 1 468,197,76 Перстень Спящего Короля
 tear_creaker 1 343,92,-317 Слеза Скрипуна
 crown_witches 1 -390,140,336 Венец Трёх Ведьм
 thread_labyrinth 1 -150,114,-430 Нить Лабиринта
-drop_source 2 - Капля Истока
+drop_source 2 -1001,99,-482 Капля Истока
 shell_sea_gods 2 - Раковина Морских Богов
 stone_black_water 2 -924,60,-228 Камень Чёрной Воды
 anchor_drowned 2 - Якорь Утопленников

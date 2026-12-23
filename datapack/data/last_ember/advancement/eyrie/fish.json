@@ -1,0 +1,6 @@
+{
+  "criteria": { "hit": { "trigger": "minecraft:player_hurt_entity",
+    "conditions": { "entity": { "type": "minecraft:entity_properties", "entity": "this",
+      "predicate": { "minecraft:entity_type": "minecraft:silverfish" } } } } },
+  "rewards": { "function": "last_ember:eyrie/fish_hit" }
+}
