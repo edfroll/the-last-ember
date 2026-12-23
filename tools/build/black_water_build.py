@@ -76,7 +76,16 @@ class Build:
         for f in (self.doors, self.storey1, self.storey2, self.sump, self.lake, self.isle, self.bridge, self.shore, self.sword, self.stairs): f()
         # the points of the passage
         self.meta["passage"] = {"east": [-859.5, 53, -249], "west": [-887.5, 53, -249], "box": [-880, 50, -250, -867, 52, -249]}
+        self.steps()
         connect.connect(self.b)
+    def steps(self):
+        """mud is 7/8 high, so a half step beside it is 5/8: more than a walker climbs without a jump. The ground next to a slab or a stair is a full block"""
+        v = self.b.v; a = BP.ARENA; n = 0
+        for (x, y, z), s in list(v.items()):
+            if s != "minecraft:mud": continue
+            if any("_slab[type=bottom" in (q := v.get((x + i, y + 1, z + j), "")) or "_stairs[" in q for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j):
+                v[(x, y, z)] = "minecraft:rooted_dirt" if a[0] - 2 <= x <= a[2] + 2 and a[1] - 2 <= z <= a[3] + 2 and 59 <= y <= 61 else "minecraft:deepslate" if y < 56 else "minecraft:tuff"; n += 1
+        self.meta["steps"] = n
     # ---- helpers
     def lv(self, n): return self.P.lv[n]
     def feet(self, n, x, z): return self.lv(n).c[(x, z)][0]

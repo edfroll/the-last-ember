@@ -12,7 +12,7 @@ for n in r2_13_poison r2_13_poison_b p_halls p_halls_b p_shore p_shore_b p_bridg
   [ -n "${1:-}" ] && [[ ! "$n" =~ $1 ]] && continue
   f="${n%+w}"
   for try in "" " RETRY"; do
-    if [ "$n" != "$f" ]; then R "tag $P add le.bwheavy"; R "data modify storage last_ember:bonfires by.b15.state set value 0"; fi      # heavy all the way: its fire is out meanwhile
+    if [ "$n" != "$f" ]; then R "data modify storage last_ember:bonfires by.b15.state set value 0"; sleep 1; R "tag $P add le.bwheavy"; fi      # heavy all the way: its fire is out meanwhile
     out=$(python3 tools/walkbot.py "server/build/walk/$f.json" --clear --player "$P" --out "server/build/walk/$n" 2>&1 | grep -E "PROBLEM|END")
     if [ "$n" != "$f" ]; then w=$(tools/server.sh rcon "execute if entity @a[name=$P,tag=le.bwheavy]"); R "data modify storage last_ember:bonfires by.b15.state set value 1"; R "tag $P remove le.bwheavy"; out="$out [heavy to the end: $w]"; fi
     echo "$n$try :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"

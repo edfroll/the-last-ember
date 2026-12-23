@@ -50,6 +50,8 @@ G = [("the crack", M["door1"]["mouth"], 0), ("bonfire 14", (-845, 73, -186), 0),
      ("the stone", fl(M["isle_top"]), 0), ("the camp", M["camp"]["note"]["stand"], 0), ("the note of the sword", M["sword"]["note"]["stand"], 0), ("the lever", (-922, 53, -192), 0), ("the landing behind the grate", (-921, 53, -186), 0), ("the door of the dry stairs", M["door2"]["mouth"], 1), ("the trail of the lake", t2, 0)]
 G += [("the bed %d" % (i + 1), q[:3], 1) for i, q in enumerate(M["beds"])] + [("the barrel %d" % (i + 1), q, 1) for i, q in enumerate(M["common"])] + [("the elite %d" % (i + 1), fl(e["p"]), 0) for i, e in enumerate(M["elites"])]
 F = both(t1, G, "from the trail of the caves")
+low = [(x, y, z) for (x, y, z), s in P.items() if s == "minecraft:mud" and (raw(x, y, z) or "") == s and any("_slab[type=bottom" in (q := raw(x + i, y + 1, z + j) or "") or "_stairs[" in q for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)]
+rep(not low, "no mud (7/8 high) beside a half step: %d %s" % (len(low), low[:4]))
 # the hidden bridge: every cell can be stood on breast-deep, the cells beside it are deep
 br = {tuple(c) for c in M["bridge"]}; deep = {tuple(c) for c in M["deep_cells"]}
 rep(all((x, z, 51.5) in F for x, z in br), "all %d cells of the hidden bridge walked at 51.5" % len(br))
