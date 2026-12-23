@@ -5,7 +5,7 @@
 # PLAYER=Cam2 KEEP=1 tools/build/isle_walk.sh <filter>: a second bot at the same time (KEEP: the switches stay as they are)
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-P="${PLAYER:-Cam}"; LOG=server/build/walk/isle_walk_$P.log; : > "$LOG"; R() { tools/server.sh rcon "$1" >/dev/null; }
+mkdir -p server/build/walk; P="${PLAYER:-Cam}"; LOG=server/build/walk/isle_walk_$P.log; : > "$LOG"; R() { tools/server.sh rcon "$1" >/dev/null; }
 if [ -z "${KEEP:-}" ]; then python3 tools/build/isle_routes.py; R "difficulty peaceful"; R "time set noon"; fi
 for n in ${ROUTES:-is_up is_up_b is_down is_down_b}; do
   [ -n "${1:-}" ] && [[ ! "$n" =~ $1 ]] && continue

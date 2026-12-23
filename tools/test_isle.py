@@ -147,7 +147,7 @@ def t_breath():
     R("difficulty easy"); fresh()
 
 def t_north():
-    print("[north] his death opens the straight way: the hall -> the northern door -> the gate, by the real keys, no potion"); sprinter(); stage(); quiet(); fn("boss_win"); time.sleep(2)
+    print("[north] his death opens the straight way: the hall -> the northern door -> the gate, by the real keys, no potion"); sprinter(); stage(); quiet(); gills("Cam"); tpp("Cam", *GATE); time.sleep(4); fn("boss_win"); time.sleep(2)
     chk("both leaves of the northern way are water", all(blk(M["doors"][k], "minecraft:water") for k in ("n", "n2"))); best("the middle of the hall -> the northern door -> room 1", 4, (-1410.5, 41, 57.5), [(-1410.5, 41.4, 47.0), (-1410.5, 41.4, 39.0), under(1)], up(1))
     best("room 1 -> the northern door -> the hall -> room 3", 0, top(1), [under(1), (-1410.5, 41.4, 40.0), (-1410.5, 41.4, 48.0), (-1410.5, 41.4, 68.5)] + path((-1410.5, 41, 69.0), under(3)), up(3)); R("difficulty easy"); fresh()
 
@@ -198,7 +198,7 @@ def t_death():
     print("[death] both dead in the fight"); stage(); fresh(); gills(*BOTH); ready(); wake(*BOTH); hit("Cam", 40); [R(f"scoreboard players set {p} le.ash 0") for p in BOTH]; every(lambda p: R(f"kill {p}")); r = wait(lambda: sc("#st") == 0, 22, 0.3); chk("nobody alive in the arena: asleep in 15 s", r, sc("#st")); time.sleep(2); away(*BOTH); fresh()
 
 def t_absent():
-    print("[absent] Cam2 leaves the game before the end"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"clear {p}") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 40); time.sleep(0.7); hit("Cam2", 40); time.sleep(0.7); R("kick Cam2"); time.sleep(1.5); hit("Cam", 300); wait(lambda: sc("#st") == 2, 6); time.sleep(1.5); chk("the present: 2", tro("Cam") == 2, tro("Cam")); n = sc("#paid"); print("         the one who left:", R("execute if entity @a[tag=le.isp]"))
+    print("[absent] Cam2 leaves the game before the end"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"clear {p}") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 40); time.sleep(0.7); time.sleep(0.5); hit("Cam2", 40); time.sleep(0.7); chk("both take part", all(passed(f"execute if entity @a[name={p},tag=le.isp]") for p in BOTH)); R("kick Cam2"); time.sleep(1.5); hit("Cam", 300); wait(lambda: sc("#st") == 2, 6); time.sleep(1.5); chk("the present: 2", tro("Cam") == 2, tro("Cam")); n = sc("#paid"); print("         the one who left:", R("execute if entity @a[tag=le.isp]"))
     tv.relaunch("Cam2"); r = wait(lambda: "Cam2" in R("list"), 120, 2); print("         back:", R("data get entity Cam2 Tags"), R("scoreboard players get Cam2 le.isf"), sc("#won"), R("data get entity Cam2 playerGameType")); chk("the absent is paid when he is back", r and wait(lambda: tro("Cam2") == 2, 10), (r, tro("Cam2"))); time.sleep(2.5); chk("once", (tro("Cam"), tro("Cam2")) == (2, 2) and sc("#paid") == n + 1, (tro("Cam"), tro("Cam2"), sc("#paid") - n)); stage(); [R(f"clear {p}") for p in BOTH]; fresh()
 
 def t_peace():
@@ -259,7 +259,7 @@ def profile():
     d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 1); time.sleep(2); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
     f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms; return round(f("(?:region/r2_(?:second|quick))") + f("isle/boss_tick"), 4), round(f("isle/(?:second|quick|boss_tick)"), 4)
 def t_perf():
-    print("[perf] (all modules of Р2, the isle alone; ms per tick)"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 160); time.sleep(3); v = profile(); chk("two in the fight, in the dark: at most 0.4", v[0] <= 0.4 and sc("#st") == 1, v); print("       ", v)
+    print("[perf] (all modules of Р2, the isle alone; ms per tick)"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 160); time.sleep(3); vs = [profile() for _ in range(3)]; print("         three times 10 s:", vs); v = sorted(vs)[1]; chk("two in the fight, in the dark: at most 0.4 (the middle of three)", v[0] <= 0.4 and sc("#st") == 1, v); print("       ", v)
     fresh(); pier("Cam"); tpp("Cam2", -1407, 102, -60); time.sleep(8); v = profile(); chk("two on the island: at most 0.2", v[0] <= 0.2, v); print("       ", v); fn("fog_close"); tpp("Cam", -1284.5, 64, 148.5); tpp("Cam2", -1250.5, 64, 187.5); time.sleep(5); v = profile(); print("        the mist shut, two in the Harbor:", v); chk("the shut mist costs nothing much (<= 0.05)", v[1] <= 0.05, v); fresh(); tpp("Cam", 0.5, 103, 12.5); tpp("Cam2", 8.5, 103, 4.5); time.sleep(8); v = profile(); chk("nobody in Р2: 0", v[0] <= 0.01, v); print("       ", v)
 ALL = "build bonfire fog fogtwo well breath north maze guards boss half leash death absent peace key gold trail boats fade zones restart perf".split()
 if __name__ == "__main__":
