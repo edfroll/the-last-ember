@@ -8,6 +8,8 @@ cd "$(dirname "$0")/../.."
 # T-042: the Pass and the Healing Vale (the outpost, the two rockfall stretches, the sword on the saddle; the meadows, the lake floor, the
 # brooks, the sanctuary; the ragged edge of the forest at the border of the Ring Mountain)
 tools/build/valley_step.sh
+# T-044: the Eagle's Eyrie (the bridge, the fortress, the spring) and the silverfish mine
+tools/build/eyrie_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

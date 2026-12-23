@@ -1,0 +1,38 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Сокольничий",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Под горой шахта, выходит на самое дно пропасти.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Там камень живой. Услышишь пустоту — не бей.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Ещё",
+   "color": "green"
+  },
+  "width": 150,
+  "action": {
+   "type": "minecraft:run_command",
+   "command": "trigger le.eytrig set 1"
+  }
+ }
+}

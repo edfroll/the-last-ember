@@ -48,6 +48,17 @@ def t_knight():
         rc.run(f"damage Cam {dealt} minecraft:mob_attack by @e[tag=le.test,limit=1]"); time.sleep(0.9)
         h1 = hp("@e[tag=le.test,limit=1]"); check(f"blocked hit {dealt}: attacker takes {want}", h0 - h1 == want, (h0, h1))
         rc.run("data modify entity @e[tag=le.test,limit=1] Health set value 20.0f"); time.sleep(0.4)
+    # T-044: a real blow is reflected, a real arrow is only blocked (damage.type.direct_entity of advancement knight/block_*)
+    M = "@e[tag=le.test,limit=1]"; blocked = lambda: score("Cam", "le.tblk") or 0
+    rc.run("scoreboard objectives add le.tblk minecraft.custom:minecraft.damage_blocked_by_shield"); rc.run("scoreboard players set Cam le.tblk 0")
+    rc.run("tp @e[tag=le.test] 0.5 103 -13.2 180 0"); h0, c0 = hp(M), hp("Cam"); rc.run(f"data merge entity {M} {{NoAI:0b}}"); t0 = time.time()
+    while time.time() - t0 < 6 and not blocked(): time.sleep(0.1)
+    time.sleep(0.6); check("a real blow of the husk, blocked: reflected", blocked() > 0 and hp(M) < h0 and hp("Cam") == c0, (blocked(), h0, hp(M), c0, hp("Cam")))
+    rc.run(f"data merge entity {M} {{NoAI:1b}}"); rc.run("tp @e[tag=le.test] 2.0 103 -13.5 180 0"); rc.run(f"data modify entity {M} Health set value 20.0f"); time.sleep(1.2)
+    rc.run("scoreboard players set Cam le.tblk 0"); h0, c0 = hp(M), hp("Cam"); u = re.search(r"\[I; ?[-0-9, ]+\]", rc.run(f"data get entity {M} UUID")).group(0)
+    rc.run(f"summon minecraft:arrow 0.5 104.2 -12.8 {{Owner:{u},Motion:[0.0d,0.05d,-1.4d],damage:5.0d}}"); time.sleep(1.5)
+    check("an arrow of the husk, blocked: no harm and no reflection", blocked() > 0 and hp(M) == h0 and hp("Cam") == c0, (blocked(), h0, hp(M), c0, hp("Cam")))
+    rc.run("scoreboard objectives remove le.tblk"); rc.run("kill @e[type=minecraft:arrow]"); rc.run("tp @e[tag=le.test] 0.5 103 -12.5 180 0"); time.sleep(0.4)
     act("Cam", "!use_off"); time.sleep(0.8); h0 = hp("@e[tag=le.test,limit=1]"); rc.run("damage Cam 6 minecraft:mob_attack by @e[tag=le.test,limit=1]"); time.sleep(0.9)
     check("not blocking: no reflection", hp("@e[tag=le.test,limit=1]") == h0)
     # a seer with a shield does not reflect

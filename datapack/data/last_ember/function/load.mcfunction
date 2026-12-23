@@ -78,3 +78,5 @@ function last_ember:junk/setup
 function last_ember:region/r2_setup
 function last_ember:holy/setup
 function last_ember:valley/setup
+# T-044: the Eagle's Eyrie and the silverfish mine
+function last_ember:eyrie/setup

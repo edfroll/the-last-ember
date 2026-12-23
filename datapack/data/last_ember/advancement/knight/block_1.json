@@ -12,8 +12,10 @@
      "source_entity": {
       "minecraft:entity_type": "#last_ember:monsters"
      },
-     "direct_entity": {
-      "minecraft:entity_type": "#last_ember:monsters"
+     "type": {
+      "direct_entity": {
+       "minecraft:entity_type": "#last_ember:monsters"
+      }
      }
     }
    }
