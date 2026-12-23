@@ -144,24 +144,27 @@ def t_reset():
         chk("the gate's flag is shut", sc("#gate_watch_gates", "le.gate") == 0 and sc("#open_r3", "le.gate") == 0)
 
 def walk(p, x, y, z, yaw, t): tpp(p, x, y, z, yaw); time.sleep(0.5); tc.act(p, "!fwd_on"); time.sleep(t); tc.act(p, "!fwd_off"); time.sleep(0.4); return pos(p)
+LANDED = [0]
 def pearl(p, x, y, z, tx, ty, tz):
-    """a pearl thrown by the client; where the player stands 2.5 s later"""
-    R(f"item replace entity {p} weapon.mainhand with minecraft:ender_pearl 4"); tpp(p, x, y, z); time.sleep(0.5); look(p, tx, ty, tz); time.sleep(0.4); tc.act(p, "!use"); time.sleep(2.6); q = pos(p); R(f"clear {p} minecraft:ender_pearl"); R("kill @e[type=minecraft:ender_pearl]"); return q
+    """a pearl thrown by the client; where the player stands when it has landed (LANDED counts those which flew and landed)"""
+    R(f"item replace entity {p} weapon.mainhand with minecraft:ender_pearl 4"); tpp(p, x, y, z); time.sleep(0.5); look(p, tx, ty, tz); time.sleep(0.4); tc.act(p, "!use")
+    left = wait(lambda: not passed(f"execute if items entity {p} weapon.mainhand minecraft:ender_pearl[count=4]"), 2, 0.1); land = wait(lambda: not passed("execute if entity @e[type=minecraft:ender_pearl]"), 9, 0.2); time.sleep(0.3)
+    LANDED[0] += bool(left and land); q = pos(p); R(f"clear {p} minecraft:ender_pearl"); R("kill @e[type=minecraft:ender_pearl]"); return q
 def through(q): return q[2] < -620
 def set_gate(v): R(f"function last_ember:gate/{'open' if v else 'close'} {{id:\"{GATE}\"}}")
 def t_gate():
     print("[gate]"); stage(); back(); S = -613.5; tpp("Cam", XC, 85, S, 180); tpp("Cam2", XC + 3, 85, -596.5, 180); chk("shut", wait(shut, 8)); q = walk("Cam", XC, 85, -611.5, 180, 3); chk("on foot: the grille holds", -615.5 < q[2] < -613.5, q)
-    flew = 0
+    LANDED[0] = 0
     for n, a, t in (("through the grille", (XC, 85, -611.5), (XC, 87.5, -640)), ("high through the grille", (XC, 85, -608.5), (XC, 91.5, -616)), ("over the gatehouse", (XC, 85, -604.5), (XC, 112, -620)), ("over a tower", (-886.5, 85, -604.5), (-887, 120, -620)), ("along the rock", (-874.5, 85, -601.5), (-873.4, 118, -620)), ("into the grille from the side", (-884.5, 85, -613.2), (-879, 88, -620))):
-        q = pearl("Cam", *a, *t); chk(f"a pearl {n}: this side ({q[0]:.1f} {q[1]:.1f} {q[2]:.1f})", not through(q), q); flew += math.dist(q, a) > 1.5
-    chk(f"the pearls did fly ({flew} of 6 moved him)", flew >= 5, flew)
+        q = pearl("Cam", *a, *t); chk(f"a pearl {n}: this side ({q[0]:.1f} {q[1]:.1f} {q[2]:.1f})", not through(q), q)
+    chk(f"the pearls did fly and land ({LANDED[0]} of 6)", LANDED[0] == 6, LANDED[0])
     # from above: on the roof, on the wall, on the towers, beside the rock: walking and jumping north
     for n, a in (("the roof of the gatehouse", (XC, 99, -616.5)), ("the west tower", (-886.5, 112, -619.0)), ("the east tower", (-874.5, 112, -619.0)), ("the merlons of the tower at the rock", (-888.5, 112, -618.3))):
         tpp("Cam", *a, 180); time.sleep(0.4); tc.act("Cam", "!jump_on"); tc.act("Cam", "!fwd_on"); time.sleep(3.5); tc.act("Cam", "!fwd_off"); tc.act("Cam", "!jump_off"); q = pos("Cam"); chk(f"from {n} north: this side", not through(q), q)
     # chorus: whoever lands beyond is sent back
     n = 0; far = []; tpp("Cam", XC, 85, S, 180); R("gamemode survival Cam")
     for i in range(16):
-        tpp("Cam", XC + (i % 5 - 2) * 0.8, 85, S, 180); R("item replace entity Cam weapon.mainhand with minecraft:chorus_fruit"); R("item modify entity Cam weapon.mainhand {type:\"minecraft:set_components\",components:{\"minecraft:consumable\":{consume_seconds:0.1f,on_consume_effects:[{type:\"minecraft:teleport_randomly\",diameter:16.0f}]},\"minecraft:food\":{nutrition:0,saturation:0.0f,can_always_eat:true}}}"); time.sleep(0.15); tc.act("Cam", "!use_on"); time.sleep(0.5); tc.act("Cam", "!use_off"); time.sleep(0.5); q = pos("Cam"); n += abs(q[2] - S) > 0.3 or abs(q[0] - XC) > 2; far += [q] if through(q) or q[2] < -615.6 and 85 <= q[1] < 93 else []
+        tpp("Cam", XC + (i % 5 - 2) * 0.8, 85, S, 180); R("item replace entity Cam weapon.mainhand with minecraft:chorus_fruit"); R("item modify entity Cam weapon.mainhand {type:\"minecraft:set_components\",components:{\"minecraft:consumable\":{consume_seconds:0.1f,on_consume_effects:[{type:\"minecraft:teleport_randomly\",diameter:16.0f}]},\"minecraft:food\":{nutrition:0,saturation:0.0f,can_always_eat:true}}}"); time.sleep(0.15); tc.act("Cam", "!use_on"); time.sleep(0.5); tc.act("Cam", "!use_off"); time.sleep(0.5); q = pos("Cam"); n += abs(q[2] - S) > 0.3 or abs(q[0] - XC) > 2; far += [q] if through(q) or q[2] < -615.6 and 85 <= q[1] < 93 and abs(q[0] - XC) < 2.8 else []      # inside: between the two grilles (beside the gatehouse the ground is open)
     chk(f"chorus, 16 times ({n} jumps): never beyond, never inside", n >= 5 and not far, (n, far)); R("clear Cam")
     # opening while its chunks are loaded and while they are not
     tpp("Cam", XC, 85, -606.5, 180); set_gate(1); chk("opened before the eyes", wait(opened, 4)); q = walk("Cam", XC, 85, -611.5, 180, 6.5); chk("on foot through it", q[2] < -627, q); q = pearl("Cam", XC, 85, -608.5, XC, 91, -640); chk("open: the same pearl flies through", through(q), q); q = walk("Cam", XC, 85, -629.5, 0, 6.5); chk("and back", q[2] > -614, q); q = pearl("Cam", -886.5, 85, -604.5, -887, 120, -620); chk("open: over the tower is still shut", not through(q), q)
