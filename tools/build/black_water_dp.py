@@ -147,6 +147,9 @@ def run(m):
     # ------------------------------------------------------------------ the shared tables
     Z = [("poison_caves_1", (-852, 82, -174, -846, 92, -156)), ("poison_caves_2", (-869, 70, -210, -832, 84, -171)), ("poison_caves_3", (-869, 59, -247, -811, 74, -199)), ("poison_caves_4", (-868, 47, -267, -829, 66, -238)), ("poison_caves_5", (-881, 48, -252, -866, 58, -247))]
     Y = [("black_lake_1", (-961, 38, -271, -879, 77, -187)), ("black_lake_2", (-937, 72, -188, -917, 89, -184)), ("black_lake_3", (-937, 51, -186, -917, 77, -177))]
+    # the lines of the place go to the end: r2_valley.py moves its own there on every run, so a line kept in place would swap the order each time
+    zf = os.path.join(ROOT, "zones/zones.txt"); keep = [l for l in open(zf, encoding="utf-8").read().split("\n") if not l.startswith(("poison_caves_", "black_lake_"))]
+    open(zf, "w", encoding="utf-8").write("\n".join(keep))
     replace_lines(os.path.join(ROOT, "zones/zones.txt"), ["poison_caves_", "black_lake_"], ["%s overworld box  %d %d %d  %d %d %d   dungeon   # T-043: the Poison Caves" % ((k,) + b) for k, b in Z] + ["%s overworld box  %d %d %d  %d %d %d   # T-043: the Black Lake and its dry stairs" % ((k,) + b) for k, b in Y])
     a, b = m["fire14"], m["fire15"]
     replace_lines(os.path.join(ROOT, "bonfires/bonfires.txt"), ["14 ", "15 "], ["14 r2_poison     overworld  %d %d %d  normal  r2  variant=under   # T-043" % tuple(a), "15 r2_black_lake overworld  %d %d %d  normal  r2  variant=under   # T-043" % tuple(b)])
