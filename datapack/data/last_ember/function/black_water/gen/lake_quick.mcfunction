@@ -8,3 +8,4 @@ execute as @e[type=minecraft:drowned,x=-966,y=34,z=-276,dx=91,dy=58,dz=100] at @
 function last_ember:black_water/gen/count_drowned
 execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many
 execute as @e[type=minecraft:drowned,tag=!le.bwdr,x=-966,y=34,z=-276,dx=91,dy=58,dz=100] run function last_ember:black_water/newcomer
+execute as @a[scores={le.bwb=9..}] at @s as @e[type=minecraft:drowned,tag=le.bwup,distance=..14] at @s if block ~ ~2 ~ minecraft:water run data modify entity @s Motion[1] set value 0.35d
