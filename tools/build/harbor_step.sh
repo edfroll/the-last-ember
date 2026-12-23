@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 O=server/build/r2
 tools/terrain.sh scan -1352 94 -1184 228 $O/harbor_pre.bin | grep -v JAVA_TOOL
 python3 tools/build/harbor_build.py
-for g in gen_bonfires gen_altars gen_traders gen_zones gen_seer; do python3 tools/$g.py >/dev/null; done      # the fire zones of the staves read zones.txt
+for g in gen_bonfires gen_regions gen_altars gen_traders gen_zones gen_seer; do python3 tools/$g.py >/dev/null; done      # the fire zones of the staves read zones.txt
 python3 tools/build/validate.py $O/harbor.txt | tail -1
 tools/blockwriter.sh apply $O/harbor.txt | grep -v JAVA_TOOL | tail -1
 tools/terrain.sh scan -1352 94 -1184 228 $O/harbor_post.bin | grep -v JAVA_TOOL
