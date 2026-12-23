@@ -1,8 +1,8 @@
 # generated: tile 36 of 'chapter2' (faded when #fade_chapter2 le.bio = 1, else back)
-execute if score #fade_chapter2 le.bio matches 1 run fillbiome -868 64 -188 -837 95 -157 last_ember:healing_vale_faded replace last_ember:healing_vale
-execute if score #fade_chapter2 le.bio matches 1 run fillbiome -868 96 -188 -837 127 -157 last_ember:healing_vale_faded replace last_ember:healing_vale
-execute if score #fade_chapter2 le.bio matches 1 run fillbiome -868 128 -188 -837 143 -157 last_ember:healing_vale_faded replace last_ember:healing_vale
-execute unless score #fade_chapter2 le.bio matches 1 run fillbiome -868 64 -188 -837 95 -157 last_ember:healing_vale replace last_ember:healing_vale_faded
-execute unless score #fade_chapter2 le.bio matches 1 run fillbiome -868 96 -188 -837 127 -157 last_ember:healing_vale replace last_ember:healing_vale_faded
-execute unless score #fade_chapter2 le.bio matches 1 run fillbiome -868 128 -188 -837 143 -157 last_ember:healing_vale replace last_ember:healing_vale_faded
+execute if score #fade_chapter2 le.bio matches 1 run fillbiome -964 64 -124 -933 95 -93 last_ember:healing_vale_faded replace last_ember:healing_vale
+execute if score #fade_chapter2 le.bio matches 1 run fillbiome -964 96 -124 -933 127 -93 last_ember:healing_vale_faded replace last_ember:healing_vale
+execute if score #fade_chapter2 le.bio matches 1 run fillbiome -964 128 -124 -933 143 -93 last_ember:healing_vale_faded replace last_ember:healing_vale
+execute unless score #fade_chapter2 le.bio matches 1 run fillbiome -964 64 -124 -933 95 -93 last_ember:healing_vale replace last_ember:healing_vale_faded
+execute unless score #fade_chapter2 le.bio matches 1 run fillbiome -964 96 -124 -933 127 -93 last_ember:healing_vale replace last_ember:healing_vale_faded
+execute unless score #fade_chapter2 le.bio matches 1 run fillbiome -964 128 -124 -933 143 -93 last_ember:healing_vale replace last_ember:healing_vale_faded
 scoreboard players operation #bt_chapter2_36 le.bio = #fade_chapter2 le.bio

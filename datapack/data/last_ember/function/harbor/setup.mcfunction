@@ -7,7 +7,7 @@
 #   #m1..#m4   seconds missing; #gm1..4 generations (le.hbg on them); #inr living players in the water of the warehouse, #empty seconds without
 #   le.hbr     (player) the ring he works at 1..4, le.hbw ticks of work (60 = done); le.hbi (ring, drowned) its number
 #   #lit       1 = the lighthouse burns, #litn the day it was lit; #lamp the lights of the windows, #lp1..6 what stands
-#   #all, #own drowned in the box / ours (never the four); #cap at most ours (8); #capped vanilla ones over the 15; #risen, #sunk counted for tests
+#   #all, #own drowned in the box / ours (never the four); #cap at most ours (harbor/drowned: 8 by night, 0 by day; faded 12 and 3), #night, #over, #b, #bub bubbles; #capped vanilla ones over the 15; #risen, #sunk counted for tests
 #   #fish, #fl, #fill, #fk   the fish: counted, seconds the bay is loaded, filling up, the next place
 #   #faded     1 = the Harbor is faded; #show what the colossus shows (0 stands, 1 lies)
 #   #g_<k>, #miss_<k>   the generation of the entities `npc`, `rings`, `relic`, `bowl` (le.hbg on them), seconds missing

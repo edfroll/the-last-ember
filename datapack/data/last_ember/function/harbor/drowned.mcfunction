@@ -1,6 +1,13 @@
-# T-045: every second: ours by night, one in 5 s; by day those further than 24 from everybody are gone
-execute unless predicate last_ember:night as @e[type=minecraft:drowned,tag=le.hbd] at @s unless entity @a[gamemode=!spectator,distance=..24] run function last_ember:harbor/vanish
-execute unless predicate last_ember:night run return 0
+# T-045: every second: ours in the bay, one in 5 s, at most #cap: 8 by night, 0 by day; in the faded Harbor 12 and 3. By day the ones beyond
+# it that are further than 24 from everybody are gone
+scoreboard players set #cap le.hb 8
+execute if score #faded le.hb matches 1 run scoreboard players set #cap le.hb 12
+scoreboard players set #night le.hb 0
+execute if predicate last_ember:night run scoreboard players set #night le.hb 1
+execute if score #night le.hb matches 0 run scoreboard players set #cap le.hb 0
+execute if score #night le.hb matches 0 if score #faded le.hb matches 1 run scoreboard players set #cap le.hb 3
+execute if score #night le.hb matches 0 run function last_ember:harbor/day
+execute if score #cap le.hb matches 0 run return 0
 scoreboard players add #s5 le.hb 1
 execute if score #s5 le.hb matches ..4 run return 0
 scoreboard players set #s5 le.hb 0

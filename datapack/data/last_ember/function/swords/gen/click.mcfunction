@@ -5,3 +5,5 @@ execute if entity @e[type=minecraft:interaction,tag=le.sn3,distance=..8] run ret
 execute if entity @e[type=minecraft:interaction,tag=le.sn4,distance=..8] run return run function last_ember:swords/gen/open_4
 execute if entity @e[type=minecraft:interaction,tag=le.sn5,distance=..8] run return run function last_ember:swords/gen/open_5
 execute if entity @e[type=minecraft:interaction,tag=le.sn6,distance=..8] run return run function last_ember:swords/gen/open_6
+execute if entity @e[type=minecraft:interaction,tag=le.sn7,distance=..8] run return run function last_ember:swords/gen/open_7
+execute if entity @e[type=minecraft:interaction,tag=le.sn8,distance=..8] run return run function last_ember:swords/gen/open_8

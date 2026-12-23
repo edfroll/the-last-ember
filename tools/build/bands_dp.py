@@ -194,7 +194,7 @@ def run(meta):
         w("note_put_%d" % n, "note %d (paper, a stone on it, a click box)" % n, [
             "kill @e[tag=le.bn%d]" % n,
             'summon minecraft:item_display %s %s %s {Tags:["le.bnote","le.bn%d","le.bnd"],item:{id:"minecraft:paper",count:1},item_display:"fixed",transformation:{left_rotation:[-0.6631f,-0.0263f,-0.0106f,0.7480f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.55f,0.55f,0.55f]},view_range:0.6f}' % (f2(nx), f2(ny), f2(nz), n),
-            'summon minecraft:block_display %s %s %s {Tags:["le.bnote","le.bn%d","le.bnd"],block_state:{Name:"minecraft:cobblestone"},transformation:{left_rotation:[0.0954f,0.0954f,-0.0092f,0.9908f],right_rotation:[0f,0f,0f,1f],translation:[-0.1f,0f,-0.1f],scale:[0.2f,0.13f,0.2f]},view_range:0.6f}' % (f2(nx + 0.15), f2(y + 0.0), f2(nz + 0.05), n),
+            'summon minecraft:block_display %s %s %s {Tags:["le.bnote","le.bn%d","le.bnd"],block_state:"minecraft:cobblestone",transformation:{left_rotation:[0.0954f,0.0954f,-0.0092f,0.9908f],right_rotation:[0f,0f,0f,1f],translation:[-0.1f,0f,-0.1f],scale:[0.2f,0.13f,0.2f]},view_range:0.6f}' % (f2(nx + 0.15), f2(y + 0.0), f2(nz + 0.05), n),
             'summon minecraft:interaction %s %d %s {Tags:["le.bnote","le.bn%d","le.bni"],width:0.6f,height:0.4f}' % (f2(nx), y, f2(nz), n)])
         w("note_%d" % n, "every second: note %d in place when a player is within 48 and it is loaded (3 entities, one each)" % n, [
             "execute unless loaded %d %d %d run return 0" % (x, y, z),

@@ -17,4 +17,5 @@ function last_ember:harbor/gen/lamps
 function last_ember:harbor/gen/boats
 function last_ember:harbor/gen/fish
 function last_ember:harbor/drowned
+execute if score #night le.hb matches 1 if score #faded le.hb matches 0 as @a[gamemode=!spectator,x=-1352,y=45,z=94,dx=168,dy=95,dz=134] at @s run function last_ember:harbor/bubbles
 function last_ember:harbor/gen/colossus

@@ -2,7 +2,7 @@
 """T-045 checks on the built world (world_cache.py redo harbor, tools/build/rebuild.sh --start-only): the Rotting Harbor. Clients Cam and
 Cam2 in the game (real keys, clicks and swimming through the dev agent), nobody in the Refuge. The points come from
 server/build/r2/harbor.json, the scores are explained in function/harbor/setup. The parts change one world: one process at a time.
-Usage: python3 tools/test_harbor.py [build anchor breath leash key light drowned fish fisher trade gift boats lamps fade channel zones restart perf profile]"""
+Usage: python3 tools/test_harbor.py [build anchor breath leash key light drowned fish fisher trade gift boats lamps fade sword biome channel zones restart perf profile]"""
 import importlib.util, json, math, os, re, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -213,6 +213,36 @@ def t_fade():
     time.sleep(1); chk("by day the green lights burn", lit() == 6, lit()); chk("the lighthouse, the Fisher and the anchor are there", count("@e[type=minecraft:mannequin,tag=le.hbman]") == 1 and sum(four()) == 4 and count("@e[type=minecraft:interaction,tag=le.hbbowl]") == 1); chk("nothing fell out as an item", count(f"@e[type=minecraft:item,{BOX}]") == 0, count(f"@e[type=minecraft:item,{BOX}]"))
     R("function last_ember:harbor/unfade"); chk("and back", wait(lambda: shows() == "up", 5), shows()); time.sleep(1); chk("the lights are out by day", lit() == 0)
 
+def biome(x, y, z, b): return passed(f"execute if biome {x} {y} {z} last_ember:{b}")
+def t_sword():
+    """T-035 for the eighth sword: note 8, its echo; the earlier swords of an old player stay heard"""
+    print("[sword]"); stage(); fresh(); away(); W = M["sword"]; q, e = W["note"], W["echo"]; s = q["stand"]; w = lambda k: sc(k, "le.sw"); away("Cam"); time.sleep(1)
+    R("tag Cam remove le.echo8"); [R(f"tag Cam add le.echo{i}") for i in range(1, 8)]; st("#cd8", 0, "le.sw"); d0, r0 = w("#ends8"), w("#draw8"); g0 = [w(f"#ends{i}") for i in range(1, 8)]
+    tpp("Cam", s[0] + 0.5, s[1], s[2] + 0.5); chk("the echo starts by itself", wait(lambda: w("#e8") > 0, 6, 0.2)); seq = []; t0 = time.time()
+    while time.time() - t0 < 30 and w("#ends8") == d0:
+        l = w("#line8"); seq += [l] if l and (not seq or seq[-1] != l) else []; time.sleep(0.2)
+    chk("its four lines in order, to the end", seq == [1, 2, 3, 4] and w("#ends8") == d0 + 1, (seq, w("#ends8") - d0)); chk("the silhouettes are drawn", w("#draw8") - r0 >= 30, w("#draw8") - r0); chk("Cam has heard it", passed("execute if entity @a[name=Cam,tag=le.echo8]"))
+    chk("the seven earlier ones: still heard, none played", all(passed(f"execute if entity @a[name=Cam,tag=le.echo{i}]") for i in range(1, 8)) and [w(f"#ends{i}") for i in range(1, 8)] == g0)
+    a = "x=%s,y=%s,z=%s,distance=..3" % (q["x"], q["y"], q["z"]); chk("note 8 stands once", count(f"@e[type=minecraft:interaction,tag=le.snote,{a}]") == 1, count(f"@e[tag=le.snote,{a}]"))
+    st("Cam", 0, "le.swin"); look("Cam", q["x"], q["y"] + 0.15, q["z"]); time.sleep(0.6); r = False
+    for _ in range(4): tc.act("Cam", "!use"); r = r or wait(lambda: sc("Cam", "le.swin") == 8, 1.5, 0.2)
+    chk("a click opens note 8", r, sc("Cam", "le.swin")); tc.act("Cam", "!sneak_off"); chk("its place: adventure", passed("execute if entity @a[name=Cam,tag=le.zadv]")); [R(f"tag Cam remove le.echo{i}") for i in range(1, 9)]
+
+BI = {"the quay": (-1255, 66, 170), "the sea": (-1300, 60, 150), "the anchor room": (-1235, 55, 163), "the lighthouse": (-1292, 90, 116)}
+def t_biome():
+    """the fade of Р2 as chapter II does it (region/gen/fade_r2): the biome, the colossus, the drowned: 12 by night, 3 by day; the bubbles"""
+    print("[biome]"); stage(); fresh(); safe(*BOTH); quay("Cam"); quay("Cam2", 2); time.sleep(4); allb = lambda b: [k for k, c in BI.items() if not biome(*c, b)]; chk("before: the biome of the Harbor", not allb("rotting_harbor"), allb("rotting_harbor"))
+    n = sc("#bub"); time.sleep(8); chk("by day no bubbles", sc("#bub") == n, sc("#bub") - n); R("time set 16000"); time.sleep(2); n = sc("#bub"); q = M["quay_s"]; tpp("Cam", -1262, 64, 170); time.sleep(20); n = sc("#bub") - n; chk("by night they are over the water, rare (20 s: %d of 40 at most)" % n, 1 <= n <= 30, n)
+    R("function last_ember:region/gen/fade_r2"); chk("Р2 faded: the state", sc("#faded") == 1); chk("the faded biome everywhere", wait(lambda: not allb("rotting_harbor_faded"), 40, 1), allb("rotting_harbor_faded")); chk("outside its rectangle nothing", not biome(-1190, 70, 120, "rotting_harbor_faded")); chk("the colossus lies", wait(lambda: shows() == "down", 15), shows()); n = sc("#bub"); time.sleep(6); chk("the datapack's bubbles stop", sc("#bub") == n)
+    quay("Cam"); quay("Cam2", 2); [look(p, -1200, 66, 181.5) for p in BOTH]; own = lambda: count("@e[type=minecraft:drowned,tag=le.hbd]"); mo = ma = 0; R("tick rate 60"); t0 = time.time()
+    while time.time() - t0 < 60: mo = max(mo, own()); ma = max(ma, count(f"@e[type=minecraft:drowned,tag=!le.hba,{BOX}]")); time.sleep(0.4)
+    R("tick rate 20"); chk("180 s of a faded night: %d of ours at once (9..12), %d in all (<= 15)" % (mo, ma), 9 <= mo <= 12 and ma <= 15)
+    R("time set 1000"); [tpp(p, *FAR) for p in BOTH]; tpp("Cam", -1218.5, 85, 196.5); tpp("Cam2", -1220.5, 85, 196.5); time.sleep(6); far = "execute as @a[name=Cam] at @s store result score #tst le.hb if entity @e[type=minecraft:drowned,tag=le.hbd]"; R(far); chk("by day at most 3 stay", own() <= 3, own())
+    R("kill @e[type=minecraft:drowned,tag=le.hbd]"); R("time set 6000"); quay("Cam"); quay("Cam2", 2); [look(p, -1200, 66, 181.5) for p in BOTH]; mo = 0; R("tick rate 60"); t0 = time.time()
+    while time.time() - t0 < 45: mo = max(mo, own()); time.sleep(0.4)
+    R("tick rate 20"); chk("a faded day: up to 3 rise (%d)" % mo, 1 <= mo <= 3); chk("the Fisher and the anchor as before", count("@e[type=minecraft:mannequin,tag=le.hbman]") == 1 and sum(four()) == 4)
+    [tpp(p, *FAR) for p in BOTH]; R("function last_ember:region/gen/unfade_r2"); time.sleep(1); quay("Cam"); quay("Cam2", 2); chk("undone: the state, the biome, the colossus", sc("#faded") == 0 and wait(lambda: not allb("rotting_harbor"), 40, 1) and wait(lambda: shows() == "up", 15), (sc("#faded"), allb("rotting_harbor"), shows())); tpp("Cam", -1218.5, 85, 196.5); tpp("Cam2", -1220.5, 85, 196.5); time.sleep(6); chk("and by day none of ours far from the players", passed("execute as @a[name=Cam] at @s unless entity @e[type=minecraft:drowned,tag=le.hbd,distance=24.5..]")); R(f"kill @e[type=minecraft:drowned,tag=!le.hba,{BOX}]")
+
 def t_channel():
     print("[channel] by the real keys, without a potion"); stage(); fresh(); safe("Cam"); away(); R("tp Cam2 -1100.5 90 160.5"); zc = 142.0
     for nm, a, b in (("in", (-1259.0, zc), (-1240.5, zc)), ("out", (-1240.5, zc), (-1259.5, zc))):
@@ -252,7 +282,7 @@ def profile():
     import glob, zipfile
     d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 1); time.sleep(2); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
     v = re.findall(r"function last_ember:(?:region/r2_(?:second|quick))\(\d+/\d+\) - [\d.]+%/([\d.]+)%", t); return round(sum(map(float, v)) / 100 * ms, 4) if v else None
-ALL = "build anchor breath leash key light drowned fish fisher trade gift boats lamps fade channel zones restart perf".split()
+ALL = "build anchor breath leash key light drowned fish fisher trade gift boats lamps fade sword biome channel zones restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     for k in sys.argv[1:] or ALL:

@@ -281,6 +281,66 @@
         104,
         140
       ]
+    },
+    {
+      "biome": "minecraft:lush_caves",
+      "shape": "rect",
+      "v": [
+        -870,
+        -212,
+        -820,
+        -170
+      ],
+      "trans": 0,
+      "y": [
+        72,
+        84
+      ]
+    },
+    {
+      "biome": "last_ember:poison_caves",
+      "shape": "rect",
+      "v": [
+        -868,
+        -268,
+        -812,
+        -208
+      ],
+      "trans": 4,
+      "y": [
+        48,
+        71
+      ]
+    },
+    {
+      "biome": "last_ember:poison_caves",
+      "shape": "rect",
+      "v": [
+        -848,
+        -212,
+        -832,
+        -200
+      ],
+      "trans": 0,
+      "y": [
+        60,
+        71
+      ]
+    },
+    {
+      "biome": "last_ember:black_lake",
+      "shape": "rect",
+      "v": [
+        -960,
+        -272,
+        -880,
+        -188
+      ],
+      "trans": 4,
+      "y": [
+        36,
+        76
+      ]
     }
   ]
 }

@@ -713,7 +713,9 @@ def sword(b, meta):
     for i in range(9):
         a = i * 0.7; x, z = cx + round(2.1 * math.cos(a)), cz + round(2.6 * math.sin(a))
         if x != cx or abs(z - cz) > 1: b.p(x, gh(x, z), z, P.ROCK)
-    nx, nz = cx + 3, cz + 3; meta["sword"] = {"x": cx, "z": cz, "y": [y0, y0 + 13], "note": {"x": nx + 0.5, "y": gh(nx, nz) + 1, "z": nz + 0.5}}
+    nx, nz = cx + 3, cz + 3; up = lambda x, z: next(y for y in range(90, 60, -1) if (b.v.get((x, y, z)) or b.S.get(x, y, z)) not in (AIR, None)) + 1
+    note = {"x": nx + 0.5, "y": up(nx, nz), "z": nz + 0.5, "yaw": 20, "stand": [nx, up(nx, nz + 1), nz + 1]}; ghosts = [[x + 0.5, up(x, cz - 3), cz - 2.5] for x in (cx + 3, cx + 5)]      # T-035: sword 8, read by landmarks_dp.py
+    meta["sword"] = {"x": cx, "z": cz, "y": [y0, y0 + 13], "note": note, "echo": {"x": cx + 3, "y": up(cx + 3, cz + 2), "z": cz + 2}, "ghosts": ghosts}
 
 
 def build(write=False):
@@ -726,6 +728,8 @@ def build(write=False):
             if "stairs[" in b.v.get((x, y, z), ""): b.p(x, y, z, AIR)
     chapel(b, meta); lighthouse(b, meta); ship(b, meta); wreck(b, meta); sword(b, meta); kelp(b, meta)
     connect.connect(b)
+    for (x, y, z), t in list(b.v.items()):                                      # mud is 7/8 high: dry beside a half step
+        if t == "minecraft:mud" and y >= 62 and any("_slab[type=bottom" in (q := b.v.get((x + i, y + 1, z + j)) or "") or "_stairs[" in q for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j): b.p(x, y, z, "minecraft:packed_mud")
     A, Z = colossus(b, meta, write); meta["col_bbox"] = list(P.COLZONE)
     if write:
         ax, az = P.ANCHOR; hi, lo = anchor_model(55), anchor_model(54); c = set(hi) | set(lo) | {(ax, 62, az), (ax, 61, az)}
@@ -741,7 +745,10 @@ def build(write=False):
 def main():
     P.checks(); b, meta = build(True); b.write_placements(os.path.join(P.OUT, "harbor.txt")); json.dump(meta, open(os.path.join(P.OUT, "harbor.json"), "w", encoding="utf-8"), ensure_ascii=False)
     P.picture(b.v, b.S); print("harbor: %d blocks, kelp %d, houses %d, templates %s" % (len(b.v), meta["kelp"], len(meta["houses"]), [(t["id"], t["n"], t["size"]) for t in meta["colossus"]["templates"]]))
-    if "--blocks" not in sys.argv: import harbor_dp; harbor_dp.run(meta)
+    if "--blocks" in sys.argv: return
+    import harbor_dp, landmarks_dp; harbor_dp.run(meta)
+    json.dump({"swords": {"8": {k: meta["sword"][k] for k in ("note", "echo", "ghosts")}}}, open(os.path.join(P.ROOT, "tools/build/harbor_swords.json"), "w"), indent=1)
+    landmarks_dp.run(json.load(open(os.path.join(P.ROOT, "server/build/r1/landmarks.json"))))
 
 
 if __name__ == "__main__": main()

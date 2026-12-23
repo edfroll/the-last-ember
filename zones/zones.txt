@@ -83,6 +83,14 @@ eyrie_walls     overworld box  -1028 128 -497  -992 170 -468   # T-044: the fort
 eyrie_yard      overworld box  -1025 140 -493  -996 149 -468  no_spawn # T-044: inside the fortress
 eyrie_tower     overworld box  -1028 140 -490  -1020 167 -482  no_spawn # T-044: inside the tower
 eyrie_grotto    overworld box  -1023 98 -488  -996 109 -471  no_spawn # T-044: the grotto of the spring and the foot of its stair
+poison_caves_1 overworld box  -852 82 -174  -846 92 -156   dungeon   # T-043: the Poison Caves
+poison_caves_2 overworld box  -869 70 -210  -832 84 -171   dungeon   # T-043: the Poison Caves
+poison_caves_3 overworld box  -869 59 -247  -811 74 -199   dungeon   # T-043: the Poison Caves
+poison_caves_4 overworld box  -868 47 -267  -829 66 -238   dungeon   # T-043: the Poison Caves
+poison_caves_5 overworld box  -881 48 -252  -866 58 -247   dungeon   # T-043: the Poison Caves
+black_lake_1 overworld box  -961 38 -271  -879 77 -187   # T-043: the Black Lake and its dry stairs
+black_lake_2 overworld box  -937 72 -188  -917 89 -184   # T-043: the Black Lake and its dry stairs
+black_lake_3 overworld box  -937 51 -186  -917 77 -177   # T-043: the Black Lake and its dry stairs
 harbor_colossus   overworld box  -1350 45 144  -1290 132 182   # T-045: the colossus, standing and fallen, and the water round it
 harbor_anchor     overworld box  -1244 53 153  -1227 76 174   # T-045: the middle warehouse, both floors
 harbor_anchor_low overworld box  -1244 53 153  -1227 62 174  no_spawn # T-045: its flooded floor

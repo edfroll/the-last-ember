@@ -8,6 +8,7 @@ Only blocks are written, every decision is made from <box>_before.npz and ground
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import connect, eyrie_mine
+from castle_build import PatchMix
 import eyrie_plan as P
 from eyrie_plan import AIR, BX, F, TOP, gh, gk
 from lib import B, Mix, h as hsh, stairs, slab, lantern, log
@@ -16,7 +17,7 @@ ROCK = Mix({"stone": 35, "andesite": 25, "tuff": 20, "calcite": 10}, salt=4402)
 PAVE = Mix({"stone_bricks": 40, "cobblestone": 25, "andesite": 25, "cracked_stone_bricks": 10}, salt=4403)
 BRIDGE = Mix({"stone_bricks": 75, "cracked_stone_bricks": 15, "mossy_stone_bricks": 10}, salt=4404)
 OLD = Mix({"cobblestone": 40, "mossy_cobblestone": 25, "stone": 20, "andesite": 15}, salt=4405)
-CAVE = Mix({"calcite": 45, "dripstone_block": 30, "stone": 15, "tuff": 10}, salt=4406)
+CAVE = PatchMix({"calcite": 45, "dripstone_block": 30, "stone": 15, "tuff": 10}, salt=4406)
 PLANK = "minecraft:spruce_planks"; LOG = "minecraft:stripped_spruce_log[axis=%s]"
 OPP = {"north": "south", "south": "north", "west": "east", "east": "west"}
 
@@ -209,13 +210,13 @@ def grotto(b, meta):
             if m1 <= z <= m2 and x >= bx - 1: hh = max(hh, y2 - y1 + 1 - (z in (m1, m2)) + (0 if x > x2 - 1 else 1))       # the open side
             elif x > x2: continue
             if hh < 3: continue
-            hh = min(hh, 10); b.set(x, P.GF - 1, z, CAVE); b.set(x, P.GF - 2, z, ROCK)
+            hh = min(hh, 10); b.set(x, P.GF - 1, z, CAVE.at(x, P.GF - 1, z)); b.set(x, P.GF - 2, z, ROCK)
             for y in range(P.GF, P.GF + hh): b.set(x, y, z, AIR); room.add((x, y, z))
     for (x, y, z) in list(room):                                       # the shell: calcite and dripstone, lichen here and there
         for dx, dy, dz, fc in ((1, 0, 0, "east"), (-1, 0, 0, "west"), (0, 0, 1, "south"), (0, 0, -1, "north"), (0, 1, 0, "up")):
             q = (x + dx, y + dy, z + dz)
             if q in room or q[0] > P.PX2 or b.get(*q) == AIR: continue
-            b.set(*q, "minecraft:dripstone_block" if fc == "up" and hsh(*q, 96) < 0.7 else CAVE)
+            b.set(*q, "minecraft:dripstone_block" if fc == "up" and hsh(*q, 96) < 0.7 else CAVE.at(*q))
             if (x, y, z) in room and b.get(x, y, z) == AIR and hsh(*q, 97) < (0.13 if fc != "up" else 0.05) and x < x2:
                 b.set(x, y, z, "minecraft:glow_lichen[%s,waterlogged=false]" % ",".join("%s=%s" % (k, "true" if k == fc else "false") for k in ("down", "east", "north", "south", "up", "west")))
     def hang(x, z, n):

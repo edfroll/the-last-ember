@@ -33,7 +33,7 @@ def main():
     for n, c, t, tm, st in S:
         if a and not any(q in n for q in a): continue
         R("time set %d" % tm); shoot(n, c, t); lv = {"bowl0": "cauldron", "bowl3": "water_cauldron[level=3]"}.get(st)
-        if lv: R("setblock %d %d %d minecraft:%s" % (*BW, lv)); time.sleep(1)
+        if lv: R("scoreboard players set #dr le.ey %d" % (0 if st == "bowl0" else 2)); R("setblock %d %d %d minecraft:%s" % (*BW, lv)); time.sleep(1.5)      # the datapack puts back the level of its own count
         if st == "gust":      # the next gust comes in a second (Cam2 stands on the bridge); the frame during the blow
             R("tp Cam2 -1009.5 141 -456"); time.sleep(1.5)
             for _ in range(400):

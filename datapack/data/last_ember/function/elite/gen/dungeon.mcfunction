@@ -20,3 +20,8 @@ execute if dimension minecraft:overworld if entity @s[x=-246,y=103,z=-306,dx=15,
 execute if dimension minecraft:overworld if entity @s[x=-255,y=103,z=-303,dx=9,dy=5,dz=9] run scoreboard players set #dg le.el 1
 execute if dimension minecraft:overworld if entity @s[x=-255,y=103,z=-305,dx=9,dy=11,dz=2] run scoreboard players set #dg le.el 1
 execute if dimension minecraft:overworld if entity @s[x=-252,y=108,z=-303,dx=2,dy=5,dz=2] run scoreboard players set #dg le.el 1
+execute if dimension minecraft:overworld if entity @s[x=-852,y=82,z=-174,dx=6,dy=10,dz=18] run scoreboard players set #dg le.el 1
+execute if dimension minecraft:overworld if entity @s[x=-869,y=70,z=-210,dx=37,dy=14,dz=39] run scoreboard players set #dg le.el 1
+execute if dimension minecraft:overworld if entity @s[x=-869,y=59,z=-247,dx=58,dy=15,dz=48] run scoreboard players set #dg le.el 1
+execute if dimension minecraft:overworld if entity @s[x=-868,y=47,z=-267,dx=39,dy=19,dz=29] run scoreboard players set #dg le.el 1
+execute if dimension minecraft:overworld if entity @s[x=-881,y=48,z=-252,dx=15,dy=10,dz=5] run scoreboard players set #dg le.el 1
