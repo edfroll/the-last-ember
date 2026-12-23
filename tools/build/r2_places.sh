@@ -15,6 +15,8 @@ tools/build/eyrie_step.sh
 tools/build/black_water_step.sh
 # T-045: the Rotting Harbor (the town, the quay, the anchor, the lighthouse, the grotto, the colossus)
 tools/build/harbor_step.sh
+# T-047: the Isle of Mists and the Sunken Temple (the dock, the trail, the chapel, the well, the passage, the temple under the sea)
+tools/build/isle_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

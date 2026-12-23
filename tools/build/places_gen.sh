@@ -49,6 +49,7 @@ py tools/build/r2_valley.py;     gen gen_zones gen_seer
 py tools/build/eyrie_build.py;   gen gen_altars gen_traders gen_zones gen_seer
 py tools/build/black_water_build.py; gen gen_bonfires gen_death gen_altars gen_loot gen_zones gen_seer gen_elites gen_biomes gen_regions
 py tools/build/harbor_build.py;  gen gen_bonfires gen_altars gen_traders gen_zones gen_seer gen_biomes gen_regions
+py tools/build/isle_build.py;    gen gen_bonfires gen_altars gen_loot gen_zones gen_seer gen_regions
 echo "== check_gen" >> $LOG; tools/check_gen.sh >> $LOG 2>&1 || true    # the rest of the chain (its own verdict is the state below)
 if [ -n "$BK" ]; then rm -rf server/build/r1 && mv "$BK/r1" server/build/r1 && rmdir "$BK"; fi
 after=$(state)
