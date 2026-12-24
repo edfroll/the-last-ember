@@ -20,3 +20,4 @@ function last_ember:bonfire/place {i:15,id:"r2_black_lake",dim:"minecraft:overwo
 function last_ember:bonfire/place {i:17,id:"r2_harbor",dim:"minecraft:overworld",d:0,x:-1217,y:84,z:194,rx:-1217,ry:84,rz:199,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:22,id:"r2_watch",dim:"minecraft:overworld",d:0,x:-877,y:85,z:-585,rx:-877,ry:85,rz:-580,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:18,id:"r2_isle",dim:"minecraft:overworld",d:0,x:-1366,y:64,z:-40,rx:-1366,ry:64,rz:-35,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
+function last_ember:bonfire/place {i:19,id:"r2_thorns",dim:"minecraft:overworld",d:0,x:-1069,y:188,z:-91,rx:-1069,ry:188,rz:-86,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}

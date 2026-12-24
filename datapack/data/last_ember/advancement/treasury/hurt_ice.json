@@ -1,0 +1,23 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:player_hurt_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:nbt": "{Tags:[\"le.tr_imob\"]}",
+      "minecraft:entity_type": [
+       "minecraft:witch",
+       "minecraft:stray"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:treasury/gen/ice/hurt"
+ }
+}

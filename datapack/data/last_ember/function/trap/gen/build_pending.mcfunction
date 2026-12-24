@@ -16,3 +16,5 @@ execute if score #pt_plate_bl le.tr matches 0 in minecraft:overworld if loaded 1
 execute if score #pt_scree_bl le.tr matches 0 in minecraft:overworld if loaded 30 87 -224 run function last_ember:trap/gen/build_pt_scree
 execute if score #pt_spores_bl le.tr matches 0 in minecraft:overworld if loaded 233 101 -69 run function last_ember:trap/gen/build_pt_spores
 execute if score #pt_chest_bl le.tr matches 0 in minecraft:overworld if loaded 83 214 363 run function last_ember:trap/gen/build_pt_chest
+execute if score #climb_ledge_6_bl le.tr matches 0 in minecraft:overworld if loaded -1104 112 -94 run function last_ember:trap/gen/build_climb_ledge_6
+execute if score #climb_ledge_12_bl le.tr matches 0 in minecraft:overworld if loaded -1086 151 -95 run function last_ember:trap/gen/build_climb_ledge_12

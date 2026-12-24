@@ -26,3 +26,5 @@ pt_plate plate overworld 143 110 -376 143 111 -374 link=pt_arrows flag=path_off 
 pt_scree collapse overworld 30 87 -225 31 89 -223 floor=minecraft:coarse_dirt flag=path_off   # T-039: the scree over a washout
 pt_spores gas overworld 233 101 -72 234 103 -66 vents=230,101,-72;229,103,-67;237,103,-69 r=5 flag=path_off   # T-039: the spore stumps
 pt_chest cursed_chest overworld 79 214 359 87 217 368 chest=83,215,363 mob=minecraft:zombie wr=5 flag=path_off   # T-039: the wayfarer's chest
+climb_ledge_6 collapse overworld -1105 112 -95 -1103 114 -92 floor=minecraft:cracked_stone_bricks flag=path_off   # T-048: the middle of ledge 6 of the Dangerous Climb
+climb_ledge_12 collapse overworld -1087 151 -96 -1085 153 -93 floor=minecraft:cracked_stone_bricks flag=path_off   # T-048: the middle of ledge 12 of the Dangerous Climb

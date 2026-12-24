@@ -55,11 +55,11 @@ def box_sel(b, pad=0):
 ALIVE = "type=minecraft:player,gamemode=!spectator,gamemode=!creative"
 
 
-def common(sub, P, idn, name, line, lock, lock_after, unlock_sound, center, lairsel, leashsel, xp, xp_at):
+def common(sub, P, idn, name, line, lock, lock_after, unlock_sound, center, lairsel, leashsel, xp, xp_at, trophy=("r1", "Dol")):
     """the functions every owner has: save, peace, unlock, pay, hurt (the advancement), the second (difficulty, payments, the
     missing owner, the empty lair), the dedup of old generations"""
     kw = dict(P=P, ID=idn, NAME=name, LINE=line, LX=lock[0], LY=lock[1], LZ=lock[2], LB=lock[3], LA=lock_after, US=unlock_sound,
-              CX=f2(center[0]), CY=f2(center[1]), CZ=f2(center[2]), LAIR=lairsel, LEASH=leashsel, XP=xp, XPAT=xp_at, ALIVE=ALIVE)
+              CX=f2(center[0]), CY=f2(center[1]), CZ=f2(center[2]), LAIR=lairsel, LEASH=leashsel, XP=xp, XPAT=xp_at, ALIVE=ALIVE, TR=trophy[0])
     write(sub, "save", "the state into storage last_ember:treasury «ID».state", """
 execute store result storage last_ember:treasury «ID».state int 1 run scoreboard players get #«P».st le.tr
 """, **kw)
@@ -67,10 +67,10 @@ execute store result storage last_ember:treasury «ID».state int 1 run scoreboa
 execute if block «LX» «LY» «LZ» «LB» run setblock «LX» «LY» «LZ» «LA»
 execute positioned «LX» «LY» «LZ» run playsound «US» block @a[distance=..24] ~ ~ ~ 1 0.7
 """, **kw)
-    write(sub, "pay", "as a player of the fight that killed it (now or when back): 1 Trophy of the Dol (no free slot: at the feet)", """
+    write(sub, "pay", "as a player of the fight that killed it (now or when back): 1 Trophy of the %s (no free slot: at the feet)" % trophy[1], """
 function last_ember:give/free
-execute if score #free le.gv matches 1.. run loot give @s loot last_ember:contract/trophy_r1
-execute if score #free le.gv matches 0 at @s run loot spawn ~ ~ ~ loot last_ember:contract/trophy_r1
+execute if score #free le.gv matches 1.. run loot give @s loot last_ember:contract/trophy_«TR»
+execute if score #free le.gv matches 0 at @s run loot spawn ~ ~ ~ loot last_ember:contract/trophy_«TR»
 tag @s remove le.trp_«P»
 scoreboard players set @s le.trf_«P» -1
 scoreboard players add #«P».paid le.tr 1
@@ -1108,3 +1108,354 @@ execute if score #m.st le.tr matches 2 as @a[tag=le.trp_m] if score @s le.trf_m 
     adv("hurt_mill", "minecraft:player_hurt_entity", {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": "minecraft:vindicator", "minecraft:nbt": "{Tags:[\"le.tr_mstuff\"]}"}}},
         "last_ember:treasury/gen/mill/hurt")
     print("treasury dp: mill")
+
+
+def run_ice(o):
+    """T-048: the owner i of the Ice Grotto (Р2; points from server/build/r2/ice.json, written by ice_build.py / ice_dp.py): the Ice Witch
+    (witch, scale 1.3, true health 100 + 35 per player in the hall) sleeps on her feet by the middle cauldron and stirs it. Her own scores:
+      #i.hp, #i.max  health and full health in hundredths (+ 50000). Vanilla (Witch.aiStep) drinks healing while the health is below max_health and
+                     throws nothing meanwhile: after every blow max_health is set to what is left, the shares are counted from these scores
+      #i.p1..p3      1 = the cauldron is whole; #i.pt ticks to the next healing (240), #i.ht ticks of the steam (1..40), the cauldron: tag le.icon
+      #i.ct          ticks to the next cage (400), #i.cg ticks of the cage that stands (0 none); its player: tag le.iced
+      #i.drinks, #i.throws, #i.hits, #i.heals, #i.broken, #i.cages, #i.mates: counted for the tests
+    Every potion she throws is changed in its first tick (blue, without effects); a marker rides on it and is left where it breaks: 4 damage and
+    the Frost (wound/frost) to everybody within 3."""
+    sub = "ice"; clean(sub)
+    h, g = o["hall"], o["gallery"]; lair = (min(h[0], g[0]), h[1], min(h[2], g[2]), max(h[3], g[3]), h[4], max(h[5], g[5])); LAIR = box_sel(lair); LEASH = box_sel(lair, 2)
+    c = o["mid"]; lock = o["lock"]; sx, sy, sz, yaw = o["sleep"]; pot = o["cauldrons"]; W = "@e[type=minecraft:witch,tag=le.tr_ice"
+    kw = dict(LAIR=LAIR, LEASH=LEASH, ALIVE=ALIVE, CX=f2(c[0]), CY=c[1], CZ=f2(c[2]), SX=f2(sx), SY=sy, SZ=f2(sz), YAW=f2(yaw), LX=lock[0], LY=lock[1], LZ=lock[2], W=W + "]", W1=W + ",limit=1]", BOX="@e[type=minecraft:interaction,tag=le.ic_pot",
+              MX=f2(pot[1][0] + 0.5), MY=f2(pot[1][1] + 1.05), MZ=f2(pot[1][2] + 0.5), DROP="@e[type=minecraft:marker,tag=le.icm]")
+    common(sub, "i", "ice", "the Ice Witch", "Котлы остыли.", lock + ["minecraft:blue_ice"], "minecraft:air", "minecraft:block.glass.break", (c[0], c[1], c[2]), LAIR, LEASH, 15,
+           "execute at @e[type=minecraft:marker,tag=le.tr_idead,limit=1] run summon minecraft:experience_orb ~ ~0.5 ~ {Value:15s}\nkill @e[type=minecraft:marker,tag=le.tr_idead]", trophy=("r2", "Second region"))
+    write(sub, "hurt", "advancement reward: a player hit the Witch or a stray of hers: asleep - she wakes; the player takes part in this fight (a stray that outlived her pays nothing)", """
+advancement revoke @s only last_ember:treasury/hurt_ice
+execute if score #i.st le.tr matches 2 run return 0
+execute if score #i.st le.tr matches 0 run function last_ember:treasury/gen/ice/wake
+tag @s add le.trp_i
+scoreboard players operation @s le.trf_i = #i.fight le.tr
+function last_ember:treasury/gen/ice/look
+""", **kw)
+    # ------------------------------------------------------------------ she and her strays
+    mob = 'Tags:[%s"le.tr_istuff","le.tr_imob","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,DeathLootTable:"minecraft:empty"'
+    eff = ",".join('{id:"minecraft:%s",amplifier:0b,duration:-1,show_particles:0b,show_icon:0b}' % e for e in ("fire_resistance", "water_breathing", "speed"))
+    new = ["scoreboard players operation @e[tag=le.trnew] le.trg = #i.g le.tr", "tag @e[tag=le.trnew] remove le.trnew"]
+    write(sub, "clear", "the Witch, her strays, the cage and what flies: gone (no drops)", """
+function last_ember:treasury/gen/ice/cage_end
+execute as @e[tag=le.tr_istuff] run function last_ember:treasury/vanish
+function last_ember:treasury/gen/ice/drops_clear
+kill @e[type=minecraft:marker,tag=le.tr_idead]
+""", **kw)
+    write(sub, "drops_clear", "the potions in the air", """
+execute as «DROP» on vehicle run kill @s
+kill «DROP»
+""", **kw)
+    write(sub, "summon", "the Witch asleep on her feet by the middle cauldron (NoAI, silent, her name hidden, a ladle in her hand); her constant speed is an effect (without it she drinks one when the target is farther than 11), the base is lower by as much", "\n".join(
+        ["function last_ember:treasury/gen/ice/clear",
+         'summon minecraft:witch «SX» «SY» «SZ» {%s,NoAI:1b,Silent:1b,Rotation:[«YAW»f,20f],Health:635f,CustomName:{"text":"Ледяная Ведьма","color":"aqua"},CustomNameVisible:0b,active_effects:[%s],equipment:{mainhand:{id:"minecraft:wooden_shovel",count:1}},drop_chances:{mainhand:0.0f},'
+         'attributes:[{id:"minecraft:scale",base:1.3d},{id:"minecraft:max_health",base:635.0d},{id:"minecraft:movement_speed",base:0.2083d},{id:"minecraft:follow_range",base:24.0d}]}' % (mob % '"le.tr_ice","le.boss",', eff)] + new + ["scoreboard players set #i.miss le.tr 0"]), **kw)
+    st = ['summon minecraft:stray %s %d %s {%s,equipment:{mainhand:{id:"minecraft:bow",count:1}},drop_chances:{mainhand:0.0f},attributes:[{id:"minecraft:follow_range",base:24.0d}]}' % (f2(q[0]), q[1], f2(q[2]), mob % '"le.tr_istray",') for q in o["strays"]]
+    write(sub, "strays", "two strays rise out of the snow, three when three players are in the hall", "\n".join(
+        st[:2] + ["execute if score #i.n le.tr matches 3.. run " + st[2]] + ["execute at @e[type=minecraft:stray,tag=le.trnew] run particle minecraft:block{block_state:\"minecraft:snow_block\"} ~ ~0.4 ~ 0.4 0.4 0.4 0.1 40",
+        "execute at @e[type=minecraft:stray,tag=le.trnew] run playsound minecraft:block.snow.break hostile @a[distance=..24] ~ ~ ~ 1.4 0.6"] + new), **kw)
+    write(sub, "wake", "the Witch wakes (a living player in the hall or a blow): 100 + 35 per living player in the hall (1 at least), her strays with her, all cauldrons whole", """
+execute store result score #i.n le.tr if entity @e[«ALIVE»,«LAIR»]
+execute if score #i.n le.tr matches ..0 run scoreboard players set #i.n le.tr 1
+scoreboard players set #i.real le.tr 35
+scoreboard players operation #i.real le.tr *= #i.n le.tr
+scoreboard players add #i.real le.tr 100
+scoreboard players operation #i.ten le.tr = #i.real le.tr
+scoreboard players operation #i.ten le.tr *= #10 le.tr
+scoreboard players operation #i.max le.tr = #i.real le.tr
+scoreboard players add #i.max le.tr 500
+scoreboard players operation #i.max le.tr *= #100 le.tr
+scoreboard players operation #i.hp le.tr = #i.max le.tr
+function last_ember:treasury/gen/ice/full
+execute as «W» run item replace entity @s weapon.mainhand with minecraft:air
+execute as «W» run data merge entity @s {NoAI:0b,Silent:0b,CustomNameVisible:1b}
+execute at «W1» run playsound minecraft:entity.witch.celebrate hostile @a[distance=..32] ~ ~1 ~ 1.8 0.6
+execute at «W1» run particle minecraft:snowflake ~ ~1.4 ~ 0.6 0.8 0.6 0.05 60
+scoreboard players set #i.st le.tr 1
+scoreboard players add #i.fight le.tr 1
+scoreboard players set #i.t le.tr 0
+scoreboard players set #i.empty le.tr 0
+scoreboard players set #i.miss le.tr 0
+scoreboard players set #i.die le.tr -1
+scoreboard players set #i.pt le.tr 0
+scoreboard players set #i.ht le.tr 0
+scoreboard players set #i.ct le.tr 0
+function last_ember:treasury/gen/ice/pots_whole
+function last_ember:treasury/gen/ice/strays
+function last_ember:treasury/gen/ice/save
+schedule function last_ember:treasury/gen/ice/tick 1t replace
+""", **kw)
+    write(sub, "full", "her health and her max_health are what #i.hp says (the start, a healing)", """
+execute store result storage last_ember:treasury hp.max double 0.01 run scoreboard players get #i.hp le.tr
+execute store result storage last_ember:treasury hp.hp double 0.01 run scoreboard players get #i.hp le.tr
+execute as «W1» run function last_ember:treasury/set_hp with storage last_ember:treasury hp
+""", **kw)
+    write(sub, "look", "her health: read in the moment a player hurts her (hurt) and every 5 ticks (all other damage); reading it every tick cost 0.26 ms", """
+execute unless score #i.die le.tr matches -1 run return 0
+execute unless entity «W1» run return 0
+execute store result score #i.now le.tr run data get entity «W1» Health 100
+scoreboard players operation #q le.tr = #i.hp le.tr
+scoreboard players operation #q le.tr -= #i.now le.tr
+execute if score #q le.tr matches 2.. run function last_ember:treasury/gen/ice/hit
+execute as «W1» if items entity @s weapon.mainhand minecraft:potion run function last_ember:treasury/gen/ice/drink
+""", **kw)
+    write(sub, "hit", "she was hurt: max_health comes down to what is left (rounded down: the health is cut to it), so she has nothing to drink for", """
+scoreboard players operation #i.hp le.tr = #i.now le.tr
+execute store result storage last_ember:treasury hp.max double 0.01 run scoreboard players get #i.hp le.tr
+execute as «W1» run function last_ember:treasury/set_max with storage last_ember:treasury hp
+""", **kw)
+    # ------------------------------------------------------------------ the fight
+    write(sub, "tick", "every tick of the fight and the dying (Witch.aiStep looks at her health every tick; hers: look)", """
+execute unless score #i.st le.tr matches 1 run return 0
+schedule function last_ember:treasury/gen/ice/tick 1t replace
+scoreboard players add #i.t le.tr 1
+tag @a[tag=le.trin_i] remove le.trin_i
+tag @e[«ALIVE»,«LAIR»] add le.trin_i
+execute if score #i.cg le.tr matches 1.. run function last_ember:treasury/gen/ice/cage_tick
+execute if score #i.die le.tr matches 0.. run return run function last_ember:treasury/gen/ice/dying
+scoreboard players operation #q le.tr = #i.t le.tr
+scoreboard players operation #q le.tr %= #5 le.tr
+execute if score #q le.tr matches 0 run function last_ember:treasury/gen/ice/look
+execute if score #i.hp le.tr matches ..50000 if entity «W1» run return run function last_ember:treasury/gen/ice/die_start
+execute as @e[type=minecraft:splash_potion,tag=!le.icp,«LEASH»] run function last_ember:treasury/gen/ice/thrown
+execute as «DROP» at @s run function last_ember:treasury/gen/ice/fly
+execute if score #i.ht le.tr matches 1.. run function last_ember:treasury/gen/ice/steam
+execute if score #i.ht le.tr matches 0 run scoreboard players add #i.pt le.tr 1
+execute if score #i.pt le.tr matches 200.. if score #i.ht le.tr matches 0 run function last_ember:treasury/gen/ice/steam_start
+scoreboard players add #i.ct le.tr 1
+execute if score #i.ct le.tr matches 400.. if score #i.cg le.tr matches 0 if entity @a[tag=le.trin_i] run function last_ember:treasury/gen/ice/cage_start
+scoreboard players operation #q le.tr = #i.t le.tr
+scoreboard players operation #q le.tr %= #10 le.tr
+execute if score #q le.tr matches 0 run function last_ember:treasury/gen/ice/tick10
+""", **kw)
+    write(sub, "tick10", "every 10 ticks of the fight: the leash (hall and gallery + 2) of all of them, the bubbles over the whole cauldrons", """
+execute as @e[tag=le.tr_imob] unless entity @s[«LEASH»] run tp @s «CX» «CY» «CZ»
+execute at «BOX»,tag=le.icw] run particle minecraft:dust{color:[0.35,0.95,0.45],scale:1.1} ~ ~1.1 ~ 0.22 0.06 0.22 0 3
+""", **kw)
+    write(sub, "drink", "vanilla gave her something to drink after all: taken away (T-026), counted", """
+item replace entity @s weapon.mainhand with minecraft:air
+scoreboard players add #i.drinks le.tr 1
+""", **kw)
+    # ------------------------------------------------------------------ the potions of cold
+    write(sub, "thrown", "as a splash potion new in the hall: hers -> cold: blue, without effects, a marker rides on it; at somebody right before her it goes down (she throws from high up, over his head)", """
+tag @s add le.icp
+scoreboard players set #q le.tr 0
+execute on origin if entity @s[tag=le.tr_ice] run scoreboard players set #q le.tr 1
+execute if score #q le.tr matches 0 run return 0
+data modify entity @s Item set value {id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{custom_color:8180223}}}
+scoreboard players add #i.throws le.tr 1
+execute at @s run summon minecraft:marker ~ ~ ~ {Tags:["le.icm","le.icnew"]}
+ride @e[type=minecraft:marker,tag=le.icnew,limit=1] mount @s
+tag @e[type=minecraft:marker,tag=le.icnew] remove le.icnew
+execute at @s positioned ~ ~-1.6 ~ if entity @e[«ALIVE»,distance=..2.4] run data modify entity @s Motion[1] set value -0.35d
+""", **kw)
+    write(sub, "fly", "as/at the marker of a potion: it still flies, or it broke here", """
+execute on vehicle at @s run particle minecraft:snowflake ~ ~ ~ 0.05 0.05 0.05 0.01 1
+execute on vehicle run return 0
+particle minecraft:snowflake ~ ~0.3 ~ 1.1 0.5 1.1 0.06 50
+playsound minecraft:block.powder_snow.break hostile @a[distance=..24] ~ ~ ~ 1.4 0.7
+execute positioned ~ ~-1 ~ as @e[«ALIVE»,distance=..3] run function last_ember:treasury/gen/ice/cold
+kill @s
+""", **kw)
+    write(sub, "cold", "as a living player where a potion broke: 4 damage and the Frost", """
+scoreboard players add #i.hits le.tr 1
+damage @s 4 minecraft:magic
+execute at @s run function last_ember:wound/frost
+""", **kw)
+    # ------------------------------------------------------------------ the cauldrons
+    write(sub, "steam_start", "every 12 s (200 ticks + 40 of the steam): hurt, and a cauldron is whole: the steam of the nearest one begins to flow to her", """
+execute unless score #i.hp le.tr < #i.max le.tr run return run scoreboard players set #i.pt le.tr 0
+execute unless entity «BOX»,tag=le.icw,limit=1] run return run scoreboard players set #i.pt le.tr 0
+tag «BOX»,tag=le.icon] remove le.icon
+execute at «W1» run tag «BOX»,tag=le.icw,sort=nearest,limit=1] add le.icon
+scoreboard players set #i.ht le.tr 1
+scoreboard players set #i.pt le.tr 0
+""", **kw)
+    write(sub, "steam", "40 ticks: green steam from the cauldron to her, then a tenth of her full health", """
+execute unless entity «BOX»,tag=le.icon,limit=1] run return run scoreboard players set #i.ht le.tr 0
+scoreboard players add #i.ht le.tr 1
+scoreboard players operation #q le.tr = #i.ht le.tr
+scoreboard players operation #q le.tr %= #4 le.tr
+execute if score #q le.tr matches 0 at «BOX»,tag=le.icon,limit=1] run particle minecraft:campfire_cosy_smoke ~ ~1.1 ~ 0.15 0.1 0.15 0.01 1
+execute if score #q le.tr matches 0 at «BOX»,tag=le.icon,limit=1] positioned ~ ~1.1 ~ facing entity «W1» eyes run function last_ember:treasury/gen/ice/steam_ray
+execute if score #q le.tr matches 0 run scoreboard players set #i.ray le.tr 0
+execute if score #q le.tr matches 1 at «BOX»,tag=le.icon,limit=1] run playsound minecraft:block.bubble_column.upwards_ambient hostile @a[distance=..24] ~ ~1 ~ 1.6 0.7
+execute if score #i.ht le.tr matches ..40 run return 0
+scoreboard players set #i.ht le.tr 0
+tag «BOX»,tag=le.icon] remove le.icon
+scoreboard players operation #i.hp le.tr += #i.ten le.tr
+execute if score #i.hp le.tr > #i.max le.tr run scoreboard players operation #i.hp le.tr = #i.max le.tr
+function last_ember:treasury/gen/ice/full
+scoreboard players add #i.heals le.tr 1
+execute at «W1» run particle minecraft:happy_villager ~ ~1.4 ~ 0.5 0.8 0.5 0 20
+execute at «W1» run playsound minecraft:entity.witch.drink hostile @a[distance=..24] ~ ~1 ~ 1.4 0.7
+""", **kw)
+    write(sub, "steam_ray", "a step of 0.6 of the steam on its way to her", """
+particle minecraft:dust{color:[0.35,0.95,0.45],scale:1.3} ~ ~ ~ 0.07 0.07 0.07 0 1
+execute if entity @e[type=minecraft:witch,tag=le.tr_ice,distance=..1.9] run return 0
+execute positioned ^ ^ ^0.6 if entity @s[distance=..24] run function last_ember:treasury/gen/ice/steam_ray
+""".replace("execute positioned ^ ^ ^0.6 if entity @s[distance=..24] run", "scoreboard players add #i.ray le.tr 1\nexecute if score #i.ray le.tr matches ..40 positioned ^ ^ ^0.6 run"), **kw)
+    write(sub, "pot_click", "advancement reward: a player clicked a cauldron: in the fight it goes over", """
+advancement revoke @s only last_ember:treasury/ice_pot
+execute at @s as «BOX»,distance=..8] if data entity @s interaction at @s run function last_ember:treasury/gen/ice/pot_over
+""", **kw)
+    write(sub, "pot_over", "as/at the click box of a cauldron: overturned until the end of the fight; the steam that flows from it breaks off", """
+data remove entity @s interaction
+execute unless score #i.st le.tr matches 1 run return 0
+execute unless score #i.die le.tr matches -1 run return 0
+execute unless entity @s[tag=le.icw] run return 0
+tag @s remove le.icw
+""" + "\n".join("execute if entity @s[tag=le.icp%d] run scoreboard players set #i.p%d le.tr 0" % (k, k) for k in (1, 2, 3)) + """
+setblock ~ ~ ~ minecraft:cauldron
+particle minecraft:splash ~ ~0.6 ~ 0.6 0.2 0.6 0.2 60
+particle minecraft:dust{color:[0.35,0.95,0.45],scale:1.6} ~ ~0.4 ~ 0.6 0.2 0.6 0 24
+playsound minecraft:item.bucket.empty hostile @a[distance=..24] ~ ~ ~ 1.4 0.6
+playsound minecraft:block.anvil.land hostile @a[distance=..24] ~ ~ ~ 0.5 0.6
+execute if entity @s[tag=le.icon] run scoreboard players set #i.ht le.tr 0
+execute if entity @s[tag=le.icon] run scoreboard players add #i.broken le.tr 1
+tag @s remove le.icon
+""", **kw)
+    write(sub, "pots_whole", "all three are whole again", "\n".join(["scoreboard players set #i.p%d le.tr 1" % k for k in (1, 2, 3)] + ["tag «BOX»] add le.icw", "tag «BOX»] remove le.icon", "function last_ember:treasury/gen/ice/pots_sync"]), **kw)
+    P3 = ["%d %d %d" % tuple(q) for q in pot]
+    write(sub, "pots_sync", "the blocks: asleep all three are full, in the fight by #i.p<k>, dead: empty", "\n".join(
+        ["execute if score #i.st le.tr matches 0 run scoreboard players set #i.p%d le.tr 1" % k for k in (1, 2, 3)] + ["execute if score #i.st le.tr matches 2 run scoreboard players set #i.p%d le.tr 0" % k for k in (1, 2, 3)] +
+        ["execute if score #i.p%d le.tr matches 1 unless block %s minecraft:water_cauldron run setblock %s minecraft:water_cauldron[level=3]" % (k, q, q) for k, q in enumerate(P3, 1)] +
+        ["execute if score #i.p%d le.tr matches 0 unless block %s minecraft:cauldron run setblock %s minecraft:cauldron" % (k, q, q) for k, q in enumerate(P3, 1)]), **kw)
+    lamp = ["%d %d %d" % tuple(q) for q in o["lamp"]]
+    write(sub, "lamp_sync", "the green light over the slit: out once she is dead", "\n".join(
+        ["execute if score #i.st le.tr matches 2 if block %s minecraft:verdant_froglight run setblock %s minecraft:smooth_basalt" % (q, q) for q in lamp] + ["execute unless score #i.st le.tr matches 2 unless block %s minecraft:verdant_froglight run setblock %s minecraft:verdant_froglight" % (q, q) for q in lamp]), **kw)
+    write(sub, "boxes", "the click boxes of the cauldrons, there once each (missing or doubled: anew)", "\n".join(
+        ["execute store result score #q le.tr if entity «BOX»]", "execute if score #q le.tr matches 3 run return run scoreboard players set #i.bm le.tr 0", "scoreboard players add #i.bm le.tr 1", "execute if score #i.bm le.tr matches ..1 run return 0", "scoreboard players set #i.bm le.tr 0", "kill «BOX»]"] +
+        ['summon minecraft:interaction %s %d %s {Tags:["le.ic_pot","le.icp%d"],width:1.06f,height:1.04f,response:1b}' % (f2(q[0] + 0.5), q[1], f2(q[2] + 0.5), k) for k, q in enumerate(pot, 1)] + ["execute if score #i.p%d le.tr matches 1 run tag «BOX»,tag=le.icp%d] add le.icw" % (k, k) for k in (1, 2, 3)]), **kw)
+    # ------------------------------------------------------------------ the cage of ice
+    ice = ['summon minecraft:block_display ~ ~ ~ {Tags:["le.tr_istuff","le.tr_icage","le.trnew"],block_state:"minecraft:%s",brightness:{sky:6,block:10},transformation:{left_rotation:[0f,%sf,0f,%sf],right_rotation:[0f,0f,0f,1f],translation:[%sf,%sf,%sf],scale:[%sf,%sf,%sf]}}' % ((b,) + tuple(f2(float(v)) for v in (math.sin(a / 2), math.cos(a / 2), *t, *s)))
+           for b, a, t, s in (("ice", 0.0, (-0.7, 0.01, -0.7), (1.4, 2.3, 1.4)), ("packed_ice", 0.4, (0.35, 0.0, 0.35), (0.4, 0.9, 0.4)), ("packed_ice", 1.1, (-0.95, 0.0, 0.3), (0.45, 0.6, 0.45)), ("blue_ice", 0.7, (-0.7, 0.0, -0.95), (0.35, 1.2, 0.35)), ("packed_ice", 0.2, (0.45, 0.0, -0.75), (0.4, 0.7, 0.4)))]
+    write(sub, "cage_start", "every 20 s: a player of the hall by chance stands in ice", """
+scoreboard players set #i.ct le.tr 0
+scoreboard players set #i.cg le.tr 1
+scoreboard players add #i.cages le.tr 1
+execute as @a[tag=le.trin_i,sort=random,limit=1] at @s run function last_ember:treasury/gen/ice/cage_on
+""", **kw)
+    write(sub, "cage_on", "as/at the player: speed and jump gone (modifiers), the ice round him is displays only", "\n".join(
+        ["tag @s add le.iced"] + ["attribute @s minecraft:%s modifier remove last_ember:ice_cage" % a for a in ("movement_speed", "jump_strength", "knockback_resistance")] + ["attribute @s minecraft:movement_speed modifier add last_ember:ice_cage -1 add_multiplied_total", "attribute @s minecraft:jump_strength modifier add last_ember:ice_cage -1 add_multiplied_total", "attribute @s minecraft:knockback_resistance modifier add last_ember:ice_cage 1 add_value"] +
+        ice + new + ["playsound minecraft:block.glass.place hostile @a[distance=..24] ~ ~ ~ 1.6 0.6", "playsound minecraft:entity.player.hurt_freeze hostile @a[distance=..24] ~ ~ ~ 1 0.8", "particle minecraft:snowflake ~ ~1 ~ 0.6 0.9 0.6 0.04 40"]), **kw)
+    write(sub, "cage_tick", "every tick of the cage: its player left, died or went out of the hall -> over; after 1 s a mate within 2.5 frees him; 5 s, 3 s when he is alone in the hall", """
+scoreboard players add #i.cg le.tr 1
+execute unless entity @a[tag=le.iced,tag=le.trin_i] run return run function last_ember:treasury/gen/ice/cage_end
+execute if score #i.cg le.tr matches 101.. run return run function last_ember:treasury/gen/ice/cage_end
+execute if score #i.cg le.tr matches ..20 run return 0
+execute store result score #q le.tr if entity @a[tag=le.trin_i]
+execute if score #q le.tr matches 1 if score #i.cg le.tr matches 61.. run return run function last_ember:treasury/gen/ice/cage_end
+execute as @a[tag=le.iced,tag=le.trin_i,limit=1] at @s if entity @a[tag=le.trin_i,tag=!le.iced,distance=..2.5] run return run function last_ember:treasury/gen/ice/cage_mate
+""", **kw)
+    write(sub, "cage_mate", "a mate stands beside him: free", """
+scoreboard players add #i.mates le.tr 1
+function last_ember:treasury/gen/ice/cage_end
+""", **kw)
+    write(sub, "cage_end", "the ice breaks", """
+execute at @e[type=minecraft:block_display,tag=le.tr_icage,limit=1] run playsound minecraft:block.glass.break hostile @a[distance=..24] ~ ~1 ~ 1.4 0.8
+execute at @e[type=minecraft:block_display,tag=le.tr_icage,limit=1] run particle minecraft:block{block_state:"minecraft:ice"} ~ ~1.1 ~ 0.5 0.8 0.5 0.1 60
+kill @e[type=minecraft:block_display,tag=le.tr_icage]
+execute as @a[tag=le.iced] run function last_ember:treasury/gen/ice/release
+scoreboard players set #i.cg le.tr 0
+""", **kw)
+    write(sub, "release", "as a player out of the cage (also one who left the game in it and is back, treasury/second): speed and jump as before", "\n".join(
+        ["attribute @s minecraft:%s modifier remove last_ember:ice_cage" % a for a in ("movement_speed", "jump_strength", "knockback_resistance")] + ["tag @s remove le.iced"]), **kw)
+    # ------------------------------------------------------------------ the end, the sleep
+    write(sub, "die_start", "the true health is 0: she stands still for 20 ticks, then the vanilla fall without drops", """
+scoreboard players set #i.die le.tr 0
+scoreboard players set #i.ht le.tr 0
+function last_ember:treasury/gen/ice/cage_end
+function last_ember:treasury/gen/ice/drops_clear
+execute as «W1» run data merge entity @s {NoAI:1b,Invulnerable:1b}
+execute as «W1» run item replace entity @s weapon.mainhand with minecraft:air
+execute at «W1» run playsound minecraft:entity.witch.death hostile @a[distance=..32] ~ ~ ~ 1.6 0.6
+execute at «W1» run particle minecraft:snowflake ~ ~1.4 ~ 0.6 0.8 0.6 0.05 60
+""", **kw)
+    write(sub, "dying", "20 ticks still, then the fall, at 40 the end", """
+scoreboard players add #i.die le.tr 1
+execute if score #i.die le.tr matches 20 at «W1» run summon minecraft:marker ~ ~ ~ {Tags:["le.tr_idead"]}
+execute if score #i.die le.tr matches 20 as «W1» run function last_ember:treasury/gen/ice/fall
+execute if score #i.die le.tr matches 40.. run function last_ember:treasury/gen/ice/won
+""", **kw)
+    write(sub, "fall", "as the Witch at the end: no memory of the players (no vanilla XP), killed", """
+data remove entity @s last_hurt_by_player
+data remove entity @s last_hurt_by_mob
+data modify entity @s last_hurt_by_player_memory_time set value 0
+data merge entity @s {Invulnerable:0b,CustomNameVisible:0b}
+kill @s
+""", **kw)
+    write(sub, "sleep", "nobody alive in the hall for 10 s (or she went missing): asleep on her place with full health, the cauldrons whole", """
+scoreboard players set #i.st le.tr 0
+scoreboard players set #i.die le.tr -1
+scoreboard players set #i.empty le.tr 0
+scoreboard players set #i.ht le.tr 0
+scoreboard players add #i.resets le.tr 1
+function last_ember:treasury/gen/ice/summon
+function last_ember:treasury/gen/ice/pots_whole
+function last_ember:treasury/gen/ice/save
+""", **kw)
+    write(sub, "second", "every second with the hall loaded: the difficulty, the lock, the cauldrons and the light, the owner present (asleep) / the empty hall (the fight)", """
+execute if score #df le.tr matches 0 if score #i.st le.tr matches ..1 run function last_ember:treasury/gen/ice/peace
+execute if score #i.st le.tr matches 2 if block «LX» «LY» «LZ» minecraft:blue_ice run setblock «LX» «LY» «LZ» minecraft:air
+execute if score #i.st le.tr matches 2 unless entity @e[«ALIVE»,«LEASH»] as @e[tag=le.tr_istuff] run function last_ember:treasury/vanish
+execute as @e[tag=le.tr_istuff] unless score @s le.trg = #i.g le.tr run function last_ember:treasury/vanish
+function last_ember:treasury/gen/ice/boxes
+function last_ember:treasury/gen/ice/pots_sync
+function last_ember:treasury/gen/ice/lamp_sync
+execute if score #i.st le.tr matches 0 run return run function last_ember:treasury/gen/ice/asleep
+execute if score #i.st le.tr matches 2 run return 0
+execute if score #i.die le.tr matches -1 unless entity «W» run scoreboard players add #i.miss le.tr 1
+execute if score #i.die le.tr matches -1 if score #i.miss le.tr matches 2.. run return run function last_ember:treasury/gen/ice/sleep
+execute if entity @e[«ALIVE»,«LAIR»] run return run scoreboard players set #i.empty le.tr 0
+scoreboard players add #i.empty le.tr 1
+execute if score #i.die le.tr matches -1 if score #i.empty le.tr matches 10.. run function last_ember:treasury/gen/ice/sleep
+""", **kw)
+    write(sub, "asleep", "every second asleep: she is there once; a player within 32: she stirs, the cauldron bubbles", """
+execute if entity «W» run scoreboard players set #i.miss le.tr 0
+execute unless entity «W» run scoreboard players add #i.miss le.tr 1
+execute if score #i.miss le.tr matches 2.. run function last_ember:treasury/gen/ice/summon
+execute positioned «SX» «SY» «SZ» unless entity @a[distance=..32] run return 0
+scoreboard players add #i.stir le.tr 1
+execute if score #i.stir le.tr matches 4.. run scoreboard players set #i.stir le.tr 0
+execute if score #i.stir le.tr matches 0 as «W» at @s run rotate @s %s 24
+execute if score #i.stir le.tr matches 1 as «W» at @s run rotate @s %s 32
+execute if score #i.stir le.tr matches 2 as «W» at @s run rotate @s %s 24
+execute if score #i.stir le.tr matches 3 as «W» at @s run rotate @s %s 18
+particle minecraft:dust{color:[0.35,0.95,0.45],scale:1.0} «MX» «MY» «MZ» 0.2 0.08 0.2 0 4
+execute if score #i.stir le.tr matches 0 positioned «MX» «MY» «MZ» run playsound minecraft:block.brewing_stand.brew hostile @a[distance=..20] ~ ~ ~ 0.8 0.6
+""" % tuple(f2(float(yaw + d)) for d in (-16, 0, 16, 0)), **kw)
+    write(sub, "near", "every 5 ticks with a player within 64: asleep and a living player in the hall or the gallery -> she wakes", """
+execute if score #i.st le.tr matches 0 if entity @e[«ALIVE»,«HALL»] if entity «W1» run function last_ember:treasury/gen/ice/wake
+""", HALL=box_sel(h), **kw)
+    write(sub, "status", "admin: the state", 'tellraw @s ["",' + ",".join('{"text":" %s "},{"score":{"name":"#i.%s","objective":"le.tr"}}' % (k, k) for k in ("st", "fight", "g", "n", "hp", "max", "p1", "p2", "p3", "heals", "broken", "cages", "mates", "throws", "hits", "drinks")) + "]", **kw)
+    write(sub, "reset", "admin: the Witch alive and asleep again, the lock back on the chest (tests; the chest itself: vault/refill {id:\"r2_ice\"})", """
+scoreboard players set #i.st le.tr 0
+scoreboard players set #i.die le.tr -1
+scoreboard players set #i.empty le.tr 0
+scoreboard players set #i.ht le.tr 0
+scoreboard players add #i.g le.tr 1
+setblock «LX» «LY» «LZ» minecraft:blue_ice
+function last_ember:treasury/gen/ice/summon
+function last_ember:treasury/gen/ice/pots_whole
+function last_ember:treasury/gen/ice/lamp_sync
+function last_ember:treasury/gen/ice/save
+""", **kw)
+    write(sub, "tp_hall", "admin: into the hall", "tp @s «CX» «CY» «CZ»", **kw)
+    write(sub, "tp_slit", "admin: before the slit", "tp @s %s %d %s 90 0" % (f2(o["slit"][0] + 1.5), o["slit"][1], f2(o["slit"][2] + 0.5)), **kw)
+    write(sub, "loop5", "every 5 ticks (treasury/loop): the hall loaded and a player within 64 -> near", """
+execute in minecraft:overworld positioned «CX» «CY» «CZ» if loaded ~ ~ ~ if entity @a[distance=..64] run function last_ember:treasury/gen/ice/near
+""", **kw)
+    write(sub, "sec", "every second (treasury/second): the hall loaded -> second; the trophies of the fight that killed her; a player who left the game in the cage", """
+execute in minecraft:overworld positioned «CX» «CY» «CZ» if loaded ~ ~ ~ run function last_ember:treasury/gen/ice/second
+execute if score #i.st le.tr matches 1 in minecraft:overworld positioned «CX» «CY» «CZ» unless loaded ~ ~ ~ run function last_ember:treasury/gen/ice/away
+execute if score #i.st le.tr matches 2 as @a[tag=le.trp_i] if score @s le.trf_i = #i.won le.tr run function last_ember:treasury/gen/ice/pay
+execute if score #i.cg le.tr matches 0 as @a[tag=le.iced] run function last_ember:treasury/gen/ice/release
+""", **kw)
+    P_ = lambda tag, t=None: {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": dict({"minecraft:nbt": "{Tags:[\"%s\"]}" % tag}, **({"minecraft:entity_type": t} if t else {}))}}
+    adv("hurt_ice", "minecraft:player_hurt_entity", P_("le.tr_imob", ["minecraft:witch", "minecraft:stray"]), "last_ember:treasury/gen/ice/hurt")
+    adv("ice_pot", "minecraft:player_interacted_with_entity", P_("le.ic_pot"), "last_ember:treasury/gen/ice/pot_click")
+    print("treasury dp: ice")

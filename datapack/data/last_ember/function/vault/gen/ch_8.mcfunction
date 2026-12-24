@@ -1,18 +1,21 @@
-# the golden apple of r1: one at random of those that fit; return 0 when none
+# a staff for r4: one at random of those that fit; return 0 when none
 scoreboard players set #n le.vt 0
-execute unless score #o.r1_ogre le.vt matches 1 run scoreboard players add #n le.vt 1
-execute unless score #o.r1_grotto le.vt matches 1 run scoreboard players add #n le.vt 1
-execute unless score #o.r1_tower le.vt matches 1 run scoreboard players add #n le.vt 1
-execute unless score #o.r1_mill le.vt matches 1 run scoreboard players add #n le.vt 1
+execute if score #p.1 le.vt matches 0 run scoreboard players add #n le.vt 1
+execute if score #p.2 le.vt matches 0 run scoreboard players add #n le.vt 1
+execute if score #p.3 le.vt matches 0 run scoreboard players add #n le.vt 1
+execute if score #p.4 le.vt matches 0 run scoreboard players add #n le.vt 1
+execute if score #p.5 le.vt matches 0 run scoreboard players add #n le.vt 1
 execute if score #n le.vt matches 0 run return 0
 execute store result score #r le.vt run random value 0..9999
 scoreboard players operation #r le.vt %= #n le.vt
-execute unless score #o.r1_ogre le.vt matches 1 run scoreboard players remove #r le.vt 1
-execute if score #r le.vt matches -1 unless score #o.r1_ogre le.vt matches 1 run return run scoreboard players set #a.r1_ogre le.vt 1
-execute unless score #o.r1_grotto le.vt matches 1 run scoreboard players remove #r le.vt 1
-execute if score #r le.vt matches -1 unless score #o.r1_grotto le.vt matches 1 run return run scoreboard players set #a.r1_grotto le.vt 1
-execute unless score #o.r1_tower le.vt matches 1 run scoreboard players remove #r le.vt 1
-execute if score #r le.vt matches -1 unless score #o.r1_tower le.vt matches 1 run return run scoreboard players set #a.r1_tower le.vt 1
-execute unless score #o.r1_mill le.vt matches 1 run scoreboard players remove #r le.vt 1
-execute if score #r le.vt matches -1 unless score #o.r1_mill le.vt matches 1 run return run scoreboard players set #a.r1_mill le.vt 1
+execute if score #p.1 le.vt matches 0 run scoreboard players remove #r le.vt 1
+execute if score #r le.vt matches -1 if score #p.1 le.vt matches 0 run return run function last_ember:vault/gen/stf_1_r4
+execute if score #p.2 le.vt matches 0 run scoreboard players remove #r le.vt 1
+execute if score #r le.vt matches -1 if score #p.2 le.vt matches 0 run return run function last_ember:vault/gen/stf_2_r4
+execute if score #p.3 le.vt matches 0 run scoreboard players remove #r le.vt 1
+execute if score #r le.vt matches -1 if score #p.3 le.vt matches 0 run return run function last_ember:vault/gen/stf_3_r4
+execute if score #p.4 le.vt matches 0 run scoreboard players remove #r le.vt 1
+execute if score #r le.vt matches -1 if score #p.4 le.vt matches 0 run return run function last_ember:vault/gen/stf_4_r4
+execute if score #p.5 le.vt matches 0 run scoreboard players remove #r le.vt 1
+execute if score #r le.vt matches -1 if score #p.5 le.vt matches 0 run return run function last_ember:vault/gen/stf_5_r4
 return 0
