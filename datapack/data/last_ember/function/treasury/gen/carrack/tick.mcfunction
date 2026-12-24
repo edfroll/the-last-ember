@@ -4,6 +4,7 @@ execute if score #c.die le.tr matches 0.. run return run function last_ember:tre
 schedule function last_ember:treasury/gen/carrack/tick 5t replace
 execute in minecraft:overworld as @e[type=minecraft:drowned,tag=le.tr_cstuff] unless function last_ember:treasury/gen/carrack/in3 run tp @s -1334 45 -260
 execute unless entity @e[type=minecraft:drowned,tag=le.tr_cap,limit=1] run return 0
+execute as @e[type=minecraft:drowned,tag=le.tr_cap,limit=1] at @s run function last_ember:treasury/gen/carrack/swim
 execute store result score #c.hp le.tr run data get entity @e[type=minecraft:drowned,tag=le.tr_cap,limit=1] Health
 execute if score #c.hp le.tr matches ..500 run return run function last_ember:treasury/gen/carrack/die_start
 execute if score #c.called le.tr matches 0 if score #c.hp le.tr <= #c.half le.tr run function last_ember:treasury/gen/carrack/call

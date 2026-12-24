@@ -50,12 +50,24 @@ def t_build():
         if "note" in s: chk(f"{n}: the note and its box, once", wait(lambda: count("@e[type=minecraft:interaction,tag=le.ebn%d]" % s["k"]) == 1, 4))
     chk("displays and stands: at most 30 in a chunk", worst[0] <= 30, worst); print("        the most:", worst); fl(1, False)
 
+def camp_state(k):
+    """how many blocks of the camp k differ from its template «live» and from «gone» (server/build/r2/ebb_camp<k>_<state>.txt); how a fence
+    joins its neighbours is left to the game"""
+    o = {}
+    for s in ("live", "gone"): o[s] = sum(not blk(tuple(map(int, l.split()[:3])), re.sub(r"(_fence)\[.*", r"\1", l.split(None, 3)[3].strip())) for l in open(os.path.join(ROOT, "server/build/r2/ebb_camp%d_%s.txt" % (k, s))) if l[0] in "-0123456789")
+    return o
 def t_camps():
     print("[camps]"); bstage(); chk("the band in camp 1: 5, all resting", band(1)); chk("3 «Багорщик», 2 «Гарпунщик», names hidden", count(BX + "type=minecraft:vindicator]") == 3 and count(BX + "type=minecraft:pillager]") == 2 and "1b" not in R("execute as %s run data get entity @s CustomNameVisible" % BAND))
     w = [R("data get entity @e[tag=le.eb_%d,limit=1] CustomName" % i) for i in range(1, 6)]; chk("their names", sum("Багорщик" in v for v in w) == 3 and sum("Гарпунщик" in v for v in w) == 2, w); ns = sum(p["kind"] == "sleep" for p in pts(1)); chk(f"the sleepers on their seats ({ns})", seated() == ns, seated())
     for i, p in enumerate(pts(1), 1): chk("member %d on its point (%s)" % (i, p["kind"]), passed("execute if entity @e[tag=le.eb_%d,x=%s,y=%s,z=%s,distance=..0.7]" % (i, p["x"], p["y"], p["z"])), R("data get entity @e[tag=le.eb_%d,limit=1] Pos" % i))
     h = [tc.hp("@e[tag=le.eb_%d,limit=1]" % i) for i in range(1, 6)]; chk("health x 1.25 (30 of 24)", h == [30.0] * 5, h); a = num(R("attribute @e[tag=le.eb_2,limit=1] minecraft:attack_damage get")); chk("the hook men strike x 1.1 (14.3 of 13 with the axe)", abs((a or 0) - 14.3) < 0.02, a); time.sleep(8); h = [tc.hp("@e[tag=le.eb_%d,limit=1]" % i) for i in range(1, 6)]; chk("nobody chokes on its point", h == [30.0] * 5, h)
     for k in (1, 2, 3): fl(k); time.sleep(2.5); f = S["camp_%d" % k]["fire"]; chk("camp %d: the fire %s" % (k, "burns" if k == 1 else "out"), blk(f, "minecraft:campfire[lit=%s]" % ("true" if k == 1 else "false")) and sc("#cs%d" % k) == (k == 1)); fl(k, False)
+    band(1); x = killed(); near_at("Cam", 1); time.sleep(4); w = camp_state(1); chk("routed, a player still near: the camp waits", x and w["live"] <= 1 and w["gone"] > 9, w); away(*BOTH); fl(1); time.sleep(3.5); w = camp_state(1); chk("   everybody 48 away: every block as in «gone»", w["gone"] == 0 and w["live"] > 9, w); fl(1, False); bstage()
+    away(*BOTH); time.sleep(0.6)
+    for f, n in (((1, 0), "the band in camp 1"), ((2, 0), "the band in camp 2"), ((3, 0), "the band in camp 3"), ((3, 1), "the band gone for good")):      # T-049, the acceptance: every block of the three camps, by the templates
+        R("function last_ember:ebb/reset"); R("scoreboard players set #camp le.eb %d" % f[0]); R("scoreboard players set #done le.eb %d" % f[1]); [fl(k) for k in (1, 2, 3)]; time.sleep(3.5); w = {k: camp_state(k) for k in (1, 2, 3)}; [fl(k, False) for k in (1, 2, 3)]; g = {k: "live" if f == (k, 0) else "gone" for k in w}
+        chk(f"{n}: the blocks of the camps are {g[1]}, {g[2]}, {g[3]}", all(w[k][g[k]] == 0 and w[k]["live" if g[k] == "gone" else "gone"] > 9 for k in w), w)
+    bstage()
     for k in (2, 3): chk("camp %d: all five breathe on their points" % k, band(k)); time.sleep(6); h = [tc.hp("@e[tag=le.eb_%d,limit=1]" % i) for i in range(1, 6)]; chk("   unhurt", h == [30.0] * 5, h); fl(k, False)
 
 def t_wake():
@@ -302,7 +314,7 @@ def t_captain():
     m = R(f"attribute {CP} minecraft:attack_damage get"); chk("his blow: 7", abs(num(m) - 7) < 0.02, m); [R(f"kill {CREW[:-1]},limit=1]") for _ in range(4)]
     for nm, tm in (("day", 6000), ("night", 18000)):
         cfresh(); R(f"time set {tm}"); cwake("Cam"); R(f"execute as {CREW} run function last_ember:treasury/vanish"); tpp("Cam2", *OUT); R("gamemode spectator Cam2"); ys = []; pool = (-1339, 43, -260); bowl = tuple(math.floor(v) for v in K["sink"]["bow"]); R("kill @e[type=minecraft:trident]")
-        q = (-1334.5, 43.5, -259.5); r = wait(lambda: (R("tp Cam %s %s %s" % q), count("@e[type=minecraft:trident]") > 0)[-1], 25, 0.2); chk(f"{nm}: a player in the water in his sight: he throws the trident", r, pos(CP)); R(f"item replace entity {CP} weapon.mainhand with minecraft:air")      # with bare hands he has to come all the way
+        q = (-1334.5, 43.5, -259.5); r = wait(lambda: (R("tp Cam %s %s %s" % q), count("@e[type=minecraft:trident]") > 0)[-1], 45, 0.2); chk(f"{nm}: a player in the water in his sight: he throws the trident", r, pos(CP)); R(f"item replace entity {CP} weapon.mainhand with minecraft:air")      # with bare hands he has to come all the way
         for w, a, b in (("the breach", pool, (-1324, 44, -258)), ("the bow, under its room", (-1324, 44, -258), bowl), ("the door again", bowl, pool)):
             mk = lambda a: (lambda W_: ([[u[k] + (v[k] - u[k]) * t / 4 for k in range(3)] for u, v in zip(W_[0], W_[0][1:]) for t in range(4)] + [list(W_[0][-1])], W_[1]))(route(a, b)); line, ln = mk(a); t0 = time.time(); best_i = lost = 0; r = False      # the player leads him along the way of a swimmer, as far before him as he can be seen, 4 blocks at most; lost from sight he comes back to him
             while time.time() - t0 < 110:
@@ -323,6 +335,14 @@ def t_captain():
         chk(f"{nm}: whole (no wall in him), never out of the ship", tc.hp(CP) >= C("max") - 1 and max(ys) < 53 and C("st") == 1, (tc.hp(CP), C("max"), max(ys)))
         tpp("Cam", PK["breach"][0] + 1.5, 47, PK["breach"][2] + 1.5); y0 = []; [(time.sleep(1), y0.append(pos(CP)[1])) for _ in range(8)]; chk(f"{nm}: the player in the room with air: the fight goes on, he stays in the hull", C("st") == 1 and max(y0) < 53, (C("st"), max(y0)))
     R("time set 6000"); R(f"tp {CP} -1300 58 -240"); chk("out of the hull: back within a second", wait(lambda: pos(CP)[0] < -1311, 1.5, 0.1), pos(CP)); cstage()
+
+def t_swim():
+    print("[swim] the captain's speed: more in the water only"); import carrack_dp as CD
+    cstage(); v = lambda e: num(R(f"attribute {e} minecraft:movement_speed get")) or -1; fast = 0.23 * (1 + CD.SWIM); near = lambda e, q: abs(v(e) - q) < 0.002; one = CREW[:-1] + ",limit=1]"
+    chk("asleep: as every drowned", near(CP, 0.23), v(CP)); cwake("Cam"); R(f"tp {CP} %s %s %s" % HOLD); chk(f"awake in the water: {fast:.3f}", wait(lambda: near(CP, fast), 2, 0.1), v(CP)); chk("the crew as they were", near(one, 0.23), v(one))
+    c = K["cabin"]; R(f"tp {CP} {c[0] + 3.5} {c[1]} {DR[2] + 0.5}"); chk("in the cabin, on the dry floor: 0.23 within half a second", wait(lambda: near(CP, 0.23), 0.6, 0.05), v(CP)); w = [(time.sleep(0.2), v(CP))[1] for _ in range(10)]; chk("   and it stays so", max(w) < 0.232 or not blk([math.floor(q) for q in pos(CP)], "minecraft:air"), w)
+    R(f"tp {CP} %s %s %s" % HOLD); chk(f"in the water again: {fast:.3f}", wait(lambda: near(CP, fast), 1, 0.05), v(CP)); R(f"tp {CP} {c[0] + 3.5} {c[1]} {DR[2] + 0.5}"); time.sleep(0.6); R(f"tp {CP} %s %s %s" % HOLD); time.sleep(0.6); chk("   in and out once more: once, not twice", near(CP, fast), v(CP))
+    tpp("Cam", *OFF); chk("the fight is over: he sleeps, as every drowned", wait(lambda: C("st") == 0, 22) and wait(lambda: near(CP, 0.23), 4), (C("st"), v(CP))); cstage()
 
 def t_half():
     print("[half]"); cstage(); cwake(*BOTH); n = count(CREW); chit(100); chk("above the half: nobody more", C("called") == 0 and count(CREW) == n); chit(25); chk("the half: the bell, two more", wait(lambda: C("called") == 1 and count(CREW) == n + 2, 3), (C("called"), count(CREW))); c0 = C("calls"); chit(30); time.sleep(1); chk("once a fight", C("calls") == c0 and count(CREW) == n + 2); cstage()
@@ -398,7 +418,7 @@ def t_perf():
     # the owners run in treasury/*: all of it and Р2's cycles together
     own = "treasury/(?:second|loop|gen/(?:tide|carrack)/tick)"; tstage(); regen(); wwake(*BOTH); whit(130); time.sleep(3); m("the Widow, two players, the tide", own, 0.4, lambda: W("st") == 1); wfresh(); cstage(); regen(); cwake(*BOTH); chit(130); time.sleep(2); m("the captain, two players, the second half", own, 0.4, lambda: C("st") == 1); cfresh(); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:tide|carrack|ebb)/.*"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v)
 
-BANDS = "build camps wake sneak leash return rout move cycle end map notes both peace bzones brestart bperf".split(); CAVE = "cave boat widow tide tideback guards wdeath".split(); SHIP = "ship air captain half door letter trail glint leash2 absent peace2 vaults zones restart perf".split()
+BANDS = "build camps wake sneak leash return rout move cycle end map notes both peace bzones brestart bperf".split(); CAVE = "cave boat widow tide tideback guards wdeath".split(); SHIP = "ship air captain swim half door letter trail glint leash2 absent peace2 vaults zones restart perf".split()
 ALL = BANDS + CAVE + SHIP
 if __name__ == "__main__":
     t0 = time.time()

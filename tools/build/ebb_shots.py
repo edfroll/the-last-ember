@@ -34,16 +34,25 @@ def stage(s):
     R("function last_ember:ebb/reset")
     if s == "gone": R("scoreboard players set #done le.eb 1")
     elif s != 1: R("scoreboard players set #camp le.eb %d" % s); R("function last_ember:ebb/gen/c%d/put_all" % s)
-    R("function last_ember:ebb/save"); time.sleep(3)
+    R("function last_ember:ebb/save"); changed(s)
+def changed(s):
+    """a camp changes its blocks only with nobody within 48 of it (ebb/gen/c<k>/sync; the spectator counts): Cam stands over each camp that
+    differs, 60 off, until it is what it should"""
+    for k, r in ((k, M["sites"]["camp_%d" % k]["rect"]) for k in (1, 2, 3)):
+        want = 1 if s == k else 0; R("gamemode spectator Cam"); R("tp Cam %.1f 134 %.1f" % ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)); t0 = time.time()
+        while not R("scoreboard players get #cs%d le.eb" % k).startswith("#cs%d has %d " % (k, want)):
+            if time.time() - t0 > 25: raise SystemExit("camp %d does not change to %s" % (k, "live" if want else "gone"))
+            time.sleep(0.5)
 
 
-def series(S, a, out, stage):
-    """the frames of the list S that match the filters a, one per GAP seconds (the line «Saved screenshot» of the last one is gone by then)"""
+def series(S, a, out, stage, first=False):
+    """the frames of the list S that match the filters a, one per GAP seconds (the line «Saved screenshot» of the last one is gone by then);
+    first: the stage is set before Cam comes to the place"""
     for c in ("gamerule locator_bar false", "gamerule advance_time false", "weather clear", "difficulty easy", "scoreboard players set #r2_hold le.reg 1"): R(c)
     last = 0
     for nm, c, t, tm, st in S:
         if a and not any(q in nm for q in a): continue
-        R("time set %d" % tm); shoot(c, t, 5); st is not None and stage(st); st is not None and time.sleep(2); time.sleep(max(0, GAP - (time.time() - last))); nm.startswith("glint") and (stage(st), time.sleep(0.05)); snap(nm, out); last = time.time()
+        R("time set %d" % tm); first and stage(st); shoot(c, t, 5); first or st is None or (stage(st), time.sleep(2)); time.sleep(max(0, GAP - (time.time() - last))); nm.startswith("glint") and (stage(st), time.sleep(0.05)); snap(nm, out); last = time.time()
     for c in ("gamerule locator_bar true", "scoreboard players set #r2_hold le.reg 0", "time set noon"): R(c)
 
 
@@ -52,4 +61,4 @@ if __name__ == "__main__":
     if "--out" in a: i = a.index("--out"); OUT = a[i + 1]; del a[i:i + 2]
     p = M["trail"]; k = len(p) // 2; q, r = p[k], p[k + 14]
     S = [((n, (q[0], q[2] + 4, q[1]), (r[0], r[2], r[1]), tm, st) if n == "path_mid" else (n, c, t, tm, st)) for n, c, t, tm, st in S]
-    series(S, a, OUT, stage); R("function last_ember:ebb/reset")
+    series(S, a, OUT, stage, True); R("function last_ember:ebb/reset")
