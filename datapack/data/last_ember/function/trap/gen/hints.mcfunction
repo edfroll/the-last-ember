@@ -16,3 +16,5 @@ execute in minecraft:overworld positioned 143 110 -375 if entity @a[distance=..2
 execute in minecraft:overworld positioned 30 87 -224 if entity @a[distance=..24] run function last_ember:trap/gen/hint_pt_scree
 execute in minecraft:overworld positioned 233 101 -69 if entity @a[distance=..24] run function last_ember:trap/gen/hint_pt_spores
 execute in minecraft:overworld positioned 83 214 363 if entity @a[distance=..24] run function last_ember:trap/gen/hint_pt_chest
+execute in minecraft:overworld positioned -1104 112 -94 if entity @a[distance=..24] run function last_ember:trap/gen/hint_climb_ledge_6
+execute in minecraft:overworld positioned -1086 151 -95 if entity @a[distance=..24] run function last_ember:trap/gen/hint_climb_ledge_12

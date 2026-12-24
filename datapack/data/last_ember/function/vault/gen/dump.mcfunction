@@ -20,6 +20,11 @@ execute store result storage last_ember:vt d.r1_mill.m2 int 1 run scoreboard pla
 execute store result storage last_ember:vt d.r1_mill.a int 1 run scoreboard players get #a.r1_mill le.vt
 execute store result storage last_ember:vt d.r1_mill.e int 1 run scoreboard players get #e.r1_mill le.vt
 execute store result storage last_ember:vt d.r1_mill.o int 1 run scoreboard players get #o.r1_mill le.vt
+execute store result storage last_ember:vt d.r2_ice.m int 1 run scoreboard players get #m.r2_ice le.vt
+execute store result storage last_ember:vt d.r2_ice.m2 int 1 run scoreboard players get #m2.r2_ice le.vt
+execute store result storage last_ember:vt d.r2_ice.a int 1 run scoreboard players get #a.r2_ice le.vt
+execute store result storage last_ember:vt d.r2_ice.e int 1 run scoreboard players get #e.r2_ice le.vt
+execute store result storage last_ember:vt d.r2_ice.o int 1 run scoreboard players get #o.r2_ice le.vt
 execute store result storage last_ember:vt d.st1 int 1 run scoreboard players get #st.1 le.vt
 execute store result storage last_ember:vt d.st2 int 1 run scoreboard players get #st.2 le.vt
 execute store result storage last_ember:vt d.st3 int 1 run scoreboard players get #st.3 le.vt

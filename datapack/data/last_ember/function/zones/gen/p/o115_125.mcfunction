@@ -3,4 +3,6 @@ execute if entity @s[x=-874,y=65,z=-215,dx=47,dy=24,dz=49] run scoreboard player
 execute if entity @s[x=-874,y=65,z=-215,dx=47,dy=24,dz=49] run tag @s add le.zf.dungeon
 execute if entity @s[x=-874,y=54,z=-252,dx=68,dy=25,dz=58] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-874,y=54,z=-252,dx=68,dy=25,dz=58] run tag @s add le.zf.dungeon
+execute if entity @s[x=-828,y=184,z=-195,dx=35,dy=26,dz=25] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-828,y=184,z=-195,dx=35,dy=26,dz=25] run tag @s add le.zf.no_spawn
 execute if entity @s[y=65,dy=19] positioned -844.5 ~ -189.5 if entity @s[distance=..11] run scoreboard players set #hit le.z 1

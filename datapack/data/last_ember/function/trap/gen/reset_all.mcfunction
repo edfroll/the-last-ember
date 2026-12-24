@@ -16,3 +16,5 @@ function last_ember:trap/gen/reset_pt_plate
 function last_ember:trap/gen/reset_pt_scree
 function last_ember:trap/gen/reset_pt_spores
 function last_ember:trap/gen/reset_pt_chest
+function last_ember:trap/gen/reset_climb_ledge_6
+function last_ember:trap/gen/reset_climb_ledge_12

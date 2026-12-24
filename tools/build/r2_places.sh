@@ -21,6 +21,12 @@ tools/build/chalice_step.sh
 tools/build/watch_step.sh
 # T-047: the Isle of Mists and the Sunken Temple (the dock, the trail, the chapel, the well, the passage, the temple under the sea)
 tools/build/isle_step.sh
+# T-048: the Secret Tunnel (the way under the mountain from the bonfire 16 to the shortcut door, the river, the dry bed)
+tools/build/tunnel_step.sh
+# T-048: the Dangerous Climb (the ledges and ladders on the west, the bonfire 19, the way down into the vale)
+tools/build/climb_step.sh
+# T-048: the Ice Grotto of the Witch (the trail of the ridge, the hall in the peak, the treasury r2_ice)
+tools/build/ice_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

@@ -16,3 +16,5 @@ execute if score #pt_plate_st le.tr matches 1 run function last_ember:trap/gen/t
 execute if score #pt_scree_st le.tr matches 1..3 run function last_ember:trap/gen/tk_pt_scree
 execute if score #pt_spores_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_spores
 execute if score #pt_chest_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_chest
+execute if score #climb_ledge_6_st le.tr matches 1..3 run function last_ember:trap/gen/tk_climb_ledge_6
+execute if score #climb_ledge_12_st le.tr matches 1..3 run function last_ember:trap/gen/tk_climb_ledge_12
