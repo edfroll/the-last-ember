@@ -51,6 +51,11 @@ def grotto(b, meta):
             for x in (L - 1, L - 2):
                 if y < Y + 2 - (L - 1 - x) and not solid(b, x, y, z): b.p(x, y, z, FACE)
     b.p(L + 1, Y + 2, N[0], FACE); b.p(L + 1, Y + 2, N[1], "minecraft:stone_slab[type=bottom,waterlogged=false]")
+    brow = {(L + 1, Y + 2, z) for z in N}; x1, y1, z1, x2, y2, z2 = P.SPOT        # T-049: the light is a spot; the brow and the air stay
+    spot = [(x, y, z) for x in range(x1, x2 + 1) for y in range(y1, y2 + 1) for z in range(z1, z2 + 1) if (x, y, z) not in brow and solid(b, x, y, z)]
+    meta["lamp"] = [list(q) for q in P.LAMP + [q for q in spot if q not in P.LAMP]]; meta["lamp_out"] = ["minecraft:smooth_basalt" if tuple(q) in P.LAMP else b.now(*q) for q in meta["lamp"]]
+    print("ice: the light over the slit:", len(meta["lamp"]), "blocks", sorted(set(meta["lamp_out"])))
+    for q in spot: b.p(*q, "minecraft:verdant_froglight[axis=y]")
     # the altar at the western end: a table of blue ice, the chest under it, its middle block is the lock; crystals behind
     x, y, z = P.CHEST; b.p(x, y, z, 'minecraft:chest[facing=east,type=single,waterlogged=false]{LootTable:"last_ember:vault/r2_ice"}'); b.p(x, y + 1, z, BLUE)
     for o in (-1, 1): b.p(x, y, z + o, PACKED); b.p(x, y + 1, z + o, BLUE)
@@ -91,7 +96,7 @@ def grotto(b, meta):
             elif r < 0.40 and x < P.HALL[2] - 1: b.p(x, FL + 1, z, "minecraft:snow[layers=%d]" % (1 + int(r * 10) % 3))
     F = [(x, z) for x in range(P.HALL[0], P.HALL[2] + 1) for z in range(P.HALL[1], P.HALL[3] + 1) if cell(x, z)]; ice = sum(nm(b.now(x, FL, z)) in SLIP for x, z in F); meta["floor"] = [len(F), ice]
     if ice * 3 > len(F): raise SystemExit("STOP: %d of %d cells of the floor are slippery" % (ice, len(F)))
-    meta.update(cauldrons=[[x, FL + 1, z] for x, z in P.CAULDRONS], sleep=[P.SLEEP[0] + 0.5, FL + 1, P.SLEEP[1] + 0.5, 90], chest=list(P.CHEST), lock=[P.CHEST[0], P.CHEST[1] + 1, P.CHEST[2]], cages=[[x, z] for x, z in P.CAGES], strays=[[x + 0.5, FL + 1, z + 0.5] for x, z in P.STRAYS], lamp=[list(q) for q in P.LAMP], mid=list(P.MID), slit=[X, FL + 1, Z[0]],
+    meta.update(cauldrons=[[x, FL + 1, z] for x, z in P.CAULDRONS], sleep=[P.SLEEP[0] + 0.5, FL + 1, P.SLEEP[1] + 0.5, 90], chest=list(P.CHEST), lock=[P.CHEST[0], P.CHEST[1] + 1, P.CHEST[2]], cages=[[x, z] for x, z in P.CAGES], strays=[[x + 0.5, FL + 1, z + 0.5] for x, z in P.STRAYS], mid=list(P.MID), slit=[X, FL + 1, Z[0]],
                 hall=[P.HALL[0], FL + 1, P.HALL[1], P.HALL[2], P.TOP, P.HALL[3]], gallery=[P.GALLERY[0], FL + 1, Z[0], X, FL + 3, Z[1]], bones=[[x, FL + 2, z] for x, z in P.CAGES])
 
 

@@ -1110,6 +1110,8 @@ execute if score #m.st le.tr matches 2 as @a[tag=le.trp_m] if score @s le.trf_m 
     print("treasury dp: mill")
 
 
+GLOW = 2        # passes of r2/quick (5 ticks each) between two puffs of the green glow over the slit. Green pixels of 16 frames from the bonfire 12:
+                # every 0.25 s 72..93, 0.5 s 39..63, 1 s 21..43, 2 s 4..26: from a second on it blinks
 def run_ice(o):
     """T-048: the owner i of the Ice Grotto (Р2; points from server/build/r2/ice.json, written by ice_build.py / ice_dp.py): the Ice Witch
     (witch, scale 1.3, true health 100 + 35 per player in the hall) sleeps on her feet by the middle cauldron and stirs it. Her own scores:
@@ -1324,9 +1326,17 @@ tag @s remove le.icon
         ["execute if score #i.st le.tr matches 0 run scoreboard players set #i.p%d le.tr 1" % k for k in (1, 2, 3)] + ["execute if score #i.st le.tr matches 2 run scoreboard players set #i.p%d le.tr 0" % k for k in (1, 2, 3)] +
         ["execute if score #i.p%d le.tr matches 1 unless block %s minecraft:water_cauldron run setblock %s minecraft:water_cauldron[level=3]" % (k, q, q) for k, q in enumerate(P3, 1)] +
         ["execute if score #i.p%d le.tr matches 0 unless block %s minecraft:cauldron run setblock %s minecraft:cauldron" % (k, q, q) for k, q in enumerate(P3, 1)]), **kw)
-    lamp = ["%d %d %d" % tuple(q) for q in o["lamp"]]
-    write(sub, "lamp_sync", "the green light over the slit: out once she is dead", "\n".join(
-        ["execute if score #i.st le.tr matches 2 if block %s minecraft:verdant_froglight run setblock %s minecraft:smooth_basalt" % (q, q) for q in lamp] + ["execute unless score #i.st le.tr matches 2 unless block %s minecraft:verdant_froglight run setblock %s minecraft:verdant_froglight" % (q, q) for q in lamp]), **kw)
+    lamp = [("%d %d %d" % tuple(q), r) for q, r in zip(o["lamp"], o["lamp_out"])]
+    write(sub, "lamp_sync", "the green light over the slit: out once she is dead (the rock is back)", "\n".join(
+        ["execute if score #i.st le.tr matches 2 if block %s minecraft:verdant_froglight run setblock %s %s" % (q, q, r) for q, r in lamp] + ["execute unless score #i.st le.tr matches 2 unless block %s minecraft:verdant_froglight run setblock %s minecraft:verdant_froglight" % (q, q) for q, r in lamp]), **kw)
+    write(sub, "glow", "T-049: every 5 ticks while a living player is in Р2 (tag r2/quick): at night, while she lives, the green glow over the slit; the hall need not be loaded", """
+execute if score #i.st le.tr matches 2 run return 0
+execute unless predicate last_ember:night run return 0
+scoreboard players add #i.gl le.tr 1
+execute if score #i.gl le.tr matches ..%d run return 0
+scoreboard players set #i.gl le.tr 0
+return run execute positioned -798.0 204.0 -184.0 run particle minecraft:dust{color:[0.25,1.0,0.35],scale:4.0} ~ ~ ~ 0.8 1.2 1.2 0 12 force @a[x=-1600,y=-64,z=-640,dx=959,dy=1000,dz=1343]
+""" % (GLOW - 1), **kw)
     write(sub, "boxes", "the click boxes of the cauldrons, there once each (missing or doubled: anew)", "\n".join(
         ["execute store result score #q le.tr if entity «BOX»]", "execute if score #q le.tr matches 3 run return run scoreboard players set #i.bm le.tr 0", "scoreboard players add #i.bm le.tr 1", "execute if score #i.bm le.tr matches ..1 run return 0", "scoreboard players set #i.bm le.tr 0", "kill «BOX»]"] +
         ['summon minecraft:interaction %s %d %s {Tags:["le.ic_pot","le.icp%d"],width:1.06f,height:1.04f,response:1b}' % (f2(q[0] + 0.5), q[1], f2(q[2] + 0.5), k) for k, q in enumerate(pot, 1)] + ["execute if score #i.p%d le.tr matches 1 run tag «BOX»,tag=le.icp%d] add le.icw" % (k, k) for k in (1, 2, 3)]), **kw)

@@ -4,7 +4,7 @@
 # PLAYER=Cam2 KEEP=1 tools/build/passes_walk.sh <filter>: a second bot at the same time (KEEP: the switches stay as they are)
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-P="${PLAYER:-Cam}"; LOG=server/build/walk/passes_walk_$P.log; : > "$LOG"; R() { tools/server.sh rcon "$1" >/dev/null; }
+P="${PLAYER:-Cam}"; LOG=server/build/walk/passes_walk_$P.log; mkdir -p server/build/walk; : > "$LOG"; R() { tools/server.sh rcon "$1" >/dev/null; }
 if [ -z "${KEEP:-}" ]; then
   R "save-all flush"; sleep 2; python3 tools/build/passes_routes.py
   R "difficulty peaceful"; R "time set noon"; R "scoreboard players set #path_off le.tr 1"      # the crumbling ledges hold (test_passes.py collapse)
