@@ -3,6 +3,7 @@ scoreboard objectives add le.th dummy
 scoreboard objectives add le.thgen dummy
 scoreboard objectives add le.thsel dummy
 scoreboard objectives add le.thun dummy
+scoreboard objectives add le.thsn dummy
 scoreboard objectives add le.thwin dummy
 scoreboard objectives add le.thtrig trigger
 scoreboard players set #2 le.th 2
