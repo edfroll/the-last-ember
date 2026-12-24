@@ -31,6 +31,7 @@ execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-9
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-948,y=84,z=-204,dx=7,dy=6,dz=23] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-948,y=91,z=-204,dx=7,dy=22,dz=20] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1441,y=34,z=20,dx=61,dy=27,dz=70] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-823,y=189,z=-190,dx=25,dy=16,dz=15] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1240,y=58,z=-160,dx=32,dy=12,dz=19] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1352,y=35,z=-270,dx=43,dy=19,dz=19] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1330,y=55,z=-272,dx=4,dy=5,dz=14] run function last_ember:zones/remove_mob

@@ -89,6 +89,18 @@ scoreboard players set #40 le.tr 40
 scoreboard players set #90 le.tr 90
 scoreboard players set #100 le.tr 100
 scoreboard players set #24000 le.tr 24000
+# T-048: the Ice Witch of the Ice Grotto (owner i, Р2); a restart in a fight: asleep, a player in her cage is let go by treasury/second
+scoreboard objectives add le.trf_i dummy
+execute unless data storage last_ember:treasury ice.state run data modify storage last_ember:treasury ice.state set value 0
+execute store result score #i.st le.tr run data get storage last_ember:treasury ice.state
+scoreboard players add #i.g le.tr 0
+execute if score #i.st le.tr matches 1 run scoreboard players add #i.g le.tr 1
+execute if score #i.st le.tr matches 1 run scoreboard players set #i.st le.tr 0
+execute store result storage last_ember:treasury ice.state int 1 run scoreboard players get #i.st le.tr
+scoreboard players set #i.die le.tr -1
+scoreboard players set #i.cg le.tr 0
+scoreboard players set #i.ht le.tr 0
+scoreboard players add #i.won le.tr 0
 # T-049: the owner of the Sea Cave of the Ebb (w) and the one of the wreck (c)
 scoreboard objectives add le.trf_w dummy
 scoreboard objectives add le.trf_c dummy

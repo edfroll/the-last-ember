@@ -28,3 +28,4 @@
 17 r2_harbor     overworld  -1217 84 194  normal  r2
 22 r2_watch      overworld  -877 85 -585  normal  r2  nofade   # T-046: before the Watch gate
 18 r2_isle       overworld  -1366 64 -40  normal  r2
+19 r2_thorns     overworld  -1069 188 -91  normal  r2

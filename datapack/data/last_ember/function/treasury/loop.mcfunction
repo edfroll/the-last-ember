@@ -7,6 +7,7 @@ function last_ember:treasury/gen/tower/loop5
 function last_ember:treasury/gen/mill/loop5
 execute unless score #lair_hold le.tr matches 1 run function last_ember:treasury/gen/lair_a/loop5
 execute unless score #lair_hold le.tr matches 1 run function last_ember:treasury/gen/lair_b/loop5
+function last_ember:treasury/gen/ice/loop5
 # T-049
 function last_ember:treasury/gen/tide/loop5
 function last_ember:treasury/gen/carrack/loop5

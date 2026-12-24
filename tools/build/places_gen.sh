@@ -52,6 +52,9 @@ py tools/build/harbor_build.py;  gen gen_bonfires gen_altars gen_traders gen_zon
 py tools/build/chalice_build.py; gen gen_altars gen_zones gen_seer gen_biomes gen_regions
 py tools/build/watch_build.py;   gen gen_bonfires gen_gates gen_zones gen_seer gen_regions
 py tools/build/isle_build.py;    gen gen_bonfires gen_altars gen_loot gen_zones gen_seer gen_regions
+py tools/build/tunnel_build.py;  gen gen_zones gen_seer
+py tools/build/climb_build.py;   gen gen_bonfires gen_traps gen_zones gen_seer gen_regions
+py tools/build/ice_build.py;     gen gen_loot gen_zones gen_seer
 py tools/build/ebb_build.py
 py tools/build/tide_build.py;    gen gen_loot gen_zones gen_seer
 py tools/build/carrack_build.py; gen gen_loot gen_zones gen_seer

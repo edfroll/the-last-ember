@@ -103,6 +103,25 @@ isle_well         overworld box  -1414 34 -70  -1400 113 -43   # T-047: the chap
 isle_well_low     overworld box  -1415 34 -43  -1407 47 20   # T-047: the passage to the temple, dry and flooded
 isle_gods         overworld box  -1434 44 -5  -1392 73 15   # T-047: both gods of the shore
 isle_temple       overworld box  -1441 34 20  -1380 61 90  no_spawn,no_blink,no_chorus # T-047: the Sunken Temple
+tunnel_1          overworld box  -911 70 70  -899 85 140  # T-048: the Secret Tunnel: the way
+tunnel_2          overworld box  -912 76 23  -900 90 69  # T-048: the Secret Tunnel: the way, the northern exit
+tunnel_river      overworld box  -925 70 78  -905 82 93  # T-048: the Secret Tunnel: the river, the niche
+climb_w1          overworld box  -1126 81 -95  -1115 97 -84  # T-048: the Dangerous Climb
+climb_w2          overworld box  -1118 93 -96  -1107 109 -85  # T-048: the Dangerous Climb
+climb_w3          overworld box  -1110 105 -99  -1100 121 -87  # T-048: the Dangerous Climb
+climb_w4          overworld box  -1103 117 -99  -1093 133 -87  # T-048: the Dangerous Climb
+climb_w5          overworld box  -1097 129 -98  -1087 148 -87  # T-048: the Dangerous Climb
+climb_w6          overworld box  -1091 144 -100  -1082 162 -88  # T-048: the Dangerous Climb
+climb_w7          overworld box  -1086 158 -101  -1077 177 -89  # T-048: the Dangerous Climb
+climb_w8          overworld box  -1081 173 -98  -1072 190 -87  # T-048: the Dangerous Climb
+climb_top         overworld box  -1075 186 -97  -1058 192 -82  # T-048: the Dangerous Climb
+climb_e1          overworld box  -1063 168 -90  -1049 189 -78  # T-048: the Dangerous Climb
+climb_e2          overworld box  -1054 150 -90  -1039 171 -78  # T-048: the Dangerous Climb
+climb_e3          overworld box  -1044 132 -90  -1033 153 -78  # T-048: the Dangerous Climb
+climb_e4          overworld box  -1038 115 -89  -1026 135 -77  # T-048: the Dangerous Climb
+climb_e5          overworld box  -1031 107 -87  -1021 118 -76  # T-048: the Dangerous Climb
+climb_scaffold    overworld box  -1027 84 -86  -1019 111 -78  # T-048: the Dangerous Climb
+ice_grotto        overworld box  -823 189 -190  -798 205 -175  no_spawn # T-048: the Ice Grotto of the Witch
 tide_cave         overworld box  -1240 58 -160  -1208 70 -141  no_spawn # T-049: the Sea Cave of the Ebb (the hall, the channel)
 carrack           overworld box  -1352 35 -270  -1309 54 -251  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, her hull
 carrack_mast      overworld box  -1330 55 -272  -1326 60 -258  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, the stub of her mast

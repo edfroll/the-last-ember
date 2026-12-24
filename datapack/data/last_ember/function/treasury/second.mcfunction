@@ -8,6 +8,7 @@ function last_ember:treasury/gen/tower/sec
 function last_ember:treasury/gen/mill/sec
 function last_ember:treasury/gen/lair_a/sec
 function last_ember:treasury/gen/lair_b/sec
+function last_ember:treasury/gen/ice/sec
 # T-049
 function last_ember:treasury/gen/tide/sec
 function last_ember:treasury/gen/carrack/sec
