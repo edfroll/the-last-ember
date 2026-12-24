@@ -1,0 +1,19 @@
+# T-049: the scores from storage (the storage is the truth: it survives a lost scoreboard)
+execute store result score #camp le.eb run data get storage last_ember:ebb band.camp
+execute store result score #alive le.eb run data get storage last_ember:ebb band.alive
+execute store result score #t le.eb run data get storage last_ember:ebb band.t
+execute store result score #g le.eb run data get storage last_ember:ebb band.gen
+execute store result score #done le.eb run data get storage last_ember:ebb band.done
+execute store result score #routed le.eb run data get storage last_ember:ebb band.routed
+execute store result score #st le.eb run data get storage last_ember:ebb band.st
+execute store result score #a1 le.eb run data get storage last_ember:ebb band.a1
+execute store result score #a2 le.eb run data get storage last_ember:ebb band.a2
+execute store result score #a3 le.eb run data get storage last_ember:ebb band.a3
+execute store result score #a4 le.eb run data get storage last_ember:ebb band.a4
+execute store result score #a5 le.eb run data get storage last_ember:ebb band.a5
+execute store result score #cs1 le.eb run data get storage last_ember:ebb band.cs1
+execute store result score #cs2 le.eb run data get storage last_ember:ebb band.cs2
+execute store result score #cs3 le.eb run data get storage last_ember:ebb band.cs3
+execute store result score #lt1 le.eb run data get storage last_ember:ebb band.lt1
+execute store result score #lt2 le.eb run data get storage last_ember:ebb band.lt2
+execute store result score #lt3 le.eb run data get storage last_ember:ebb band.lt3

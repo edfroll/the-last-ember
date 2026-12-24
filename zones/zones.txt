@@ -103,3 +103,6 @@ isle_well         overworld box  -1414 34 -70  -1400 113 -43   # T-047: the chap
 isle_well_low     overworld box  -1415 34 -43  -1407 47 20   # T-047: the passage to the temple, dry and flooded
 isle_gods         overworld box  -1434 44 -5  -1392 73 15   # T-047: both gods of the shore
 isle_temple       overworld box  -1441 34 20  -1380 61 90  no_spawn,no_blink,no_chorus # T-047: the Sunken Temple
+tide_cave         overworld box  -1240 58 -160  -1208 70 -141  no_spawn # T-049: the Sea Cave of the Ebb (the hall, the channel)
+carrack           overworld box  -1352 35 -270  -1309 54 -251  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, her hull
+carrack_mast      overworld box  -1330 55 -272  -1326 60 -258  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, the stub of her mast

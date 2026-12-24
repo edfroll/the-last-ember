@@ -21,6 +21,12 @@ tools/build/chalice_step.sh
 tools/build/watch_step.sh
 # T-047: the Isle of Mists and the Sunken Temple (the dock, the trail, the chapel, the well, the passage, the temple under the sea)
 tools/build/isle_step.sh
+# T-049: the band of the Ebb (three camps in two states, five traces, the footpath, the steps to camp 2)
+tools/build/ebb_step.sh
+# T-049: the Sea Cave of the Ebb (the channel, the hall with the low floor, the gallery, the stone hook on the cliff)
+tools/build/tide_step.sh
+# T-049: the Black Carrack on the bottom of the sea
+tools/build/carrack_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

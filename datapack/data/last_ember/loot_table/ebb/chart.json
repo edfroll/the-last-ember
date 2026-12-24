@@ -1,0 +1,46 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:paper",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:item_model": "last_ember:ebb/chart",
+        "minecraft:custom_name": {
+         "text": "Обрывок морской карты",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:lore": [
+         {
+          "text": "От старого подъёма на север, под знаком.",
+          "color": "gray",
+          "italic": true
+         },
+         {
+          "text": "С берега хода нет.",
+          "color": "gray",
+          "italic": true
+         },
+         {
+          "text": "Ложись в лодку и пригнись.",
+          "color": "gray",
+          "italic": true
+         }
+        ],
+        "minecraft:custom_data": "{le_keep:1b,le_citem:\"ebb_chart\"}",
+        "minecraft:max_stack_size": 1
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
