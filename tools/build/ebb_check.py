@@ -27,6 +27,14 @@ def g(x, y, z):
 nm = lambda s: s.split("[")[0].split("{")[0]
 ALT = {tuple(q): {"minecraft:" + a, "minecraft:" + c} for q, a, c in M["alt"]}      # a camp stands in one of its two states
 wrong = [(q, s, g(*q)) for q, s in Q.items() if nm(g(*q)) != nm(s) and nm(g(*q)) not in ALT.get(q, ())]; rep(not wrong, "the world holds the %d listed blocks (%d differ %s)" % (len(Q), len(wrong), wrong[:3]))
+BACK = {"north": (0, 1), "south": (0, -1), "west": (1, 0), "east": (-1, 0)}; lone = []      # a wall banner holds to a block in both states of a camp
+for fn in ["ebb.txt"] + ["ebb_camp%d_%s.txt" % (k, s) for k in (1, 2, 3) for s in ("live", "gone")]:
+    for l in open(os.path.join(P.OUT, fn), encoding="utf-8"):
+        a = l.split(None, 3)
+        if len(a) == 4 and "wall_banner" in a[3]:
+            x, y, z = map(int, a[:3]); d = BACK[a[3].split("facing=")[1].split("]")[0].split(",")[0]]; b = nm(g(x + d[0], y, z + d[1]))
+            if any(w in b for w in ("air", "water", "slab", "banner")): lone.append((fn, x, y, z, b))
+rep(not lone, "every wall banner has a wall behind it, in both states %s" % lone[:4])
 for n, s in M["sites"].items():
     c = s["palm"]; rep(len(c) == 9 and all(nm(g(*q)) == "minecraft:polished_blackstone" for q in c), "%s: the sign, %d blocks" % (n, len(c)))
     r = s["rect"]; wet = [q for q in Q if r[0] <= q[0] <= r[2] and r[1] <= q[2] <= r[3] and nm(g(*q)) in ("minecraft:water", "minecraft:lava")]; rep(not wet, "%s: dry" % n)

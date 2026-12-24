@@ -234,7 +234,7 @@ def L3(F, live):
     F.put(fu, fv, 0, "stone"); F.put(fu, fv, 1, campfire(live, F.d("front")))
     for a, c in ((-1, 0), (1, 0), (0, -1)): F.put(fu + a, fv + c, 1, slab(("cobblestone", "andesite")[abs(a)]) if live else "gray_carpet")
     for u in (3, 5, 7):
-        if live or u == 5: F.put(u, 1, 3, st("cyan_wall_banner", facing=F.d("front")))
+        if live or u == 5: F.put(u, 1, 4, st("cyan_wall_banner", facing=F.d("front")))
     for u, v in (((2, 4), (2, 6), (U - 5, 5)) if live else ((2, 4),)): roll(F, u, v, "u", v // 2 % 2)
     F.put(U - 2, 3, 1, WEB); F.put(U - 2, 4, 2, WEB) if live else None
     if live: crate(F, U - 2, 4, 2); crate(F, U - 2, 6, 0); F.put(U - 2, 6, 2, KELP); crate(F, U - 3, V - 2, 1)

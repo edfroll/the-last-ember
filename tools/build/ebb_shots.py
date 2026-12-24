@@ -10,8 +10,8 @@ from PIL import Image
 CL = os.path.join(ROOT, "server/client"); R = rc.run; DAY, NIGHT = 5000, 16500; OUT = os.path.join(ROOT, "docs/reports/T-049"); GAP = 12.5
 M = json.load(open(os.path.join(ROOT, "server/build/r2/ebb.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "server/build/r2/ebb.json")) else {}
 S = [   # name, eye, target, time, stage
-    ("camp1_live", (-1191.5, 82, -285), (-1191.5, 73, -301), DAY, 1), ("camp1_in", (-1199, 75.4, -294.5), (-1187, 73.5, -304), DAY, 1), ("camp1_table", (-1196.5, 75.2, -299), (-1199.5, 73.4, -301.5), DAY, 1), ("camp1_gone", (-1191.5, 82, -285), (-1191.5, 73, -301), DAY, "gone"),
-    ("camp2_live", (-1212, 71, 64), (-1212.5, 66.5, 48), DAY, 2), ("camp2_gone", (-1212, 71, 64), (-1212.5, 66.5, 48), DAY, "gone"), ("camp3_live", (-1059, 80, 163), (-1059, 73, 178), DAY, 3), ("camp3_gone", (-1059, 80, 163), (-1059, 73, 178), DAY, "gone"),
+    ("camp1_live", (-1191.5, 82, -285), (-1191.5, 73, -301), DAY, 1), ("camp1_in", (-1184, 76.5, -291), (-1194, 73.4, -302), DAY, 1), ("camp1_table", (-1196.5, 75.2, -299), (-1199.5, 73.4, -301.5), DAY, 1), ("camp1_gone", (-1191.5, 82, -285), (-1191.5, 73, -301), DAY, "gone"),
+    ("camp2_live", (-1212, 71, 64), (-1212.5, 66.5, 48), DAY, 2), ("camp2_gone", (-1212, 71, 64), (-1212.5, 66.5, 48), DAY, "gone"), ("camp3_live", (-1048.5, 79, 169), (-1059, 73, 178.5), DAY, 3), ("camp3_gone", (-1048.5, 79, 169), (-1059, 73, 178.5), DAY, "gone"),
     ("trace1", (-1211, 74, 58), (-1227, 68, 69), DAY, None), ("trace2", (-1197, 76, -364), (-1208, 70, -377), DAY, None), ("trace3", (-702, 77, -158), (-713, 73.5, -165), DAY, None), ("trace4", (-833, 76, -299), (-838, 74, -309.5), DAY, None), ("trace5", (-988, 78, 149.5), (-988.5, 74.5, 160), DAY, None),
     ("path_start", (-1168.5, 77, 8), (-1176, 66, -14), DAY, None), ("path_mid", None, None, DAY, None), ("path_end", (-1190, 78, -278), (-1194, 73, -292), DAY, None), ("sign_near", (-1194, 74.6, -285), (-1194, 76, -293), DAY, None), ("camp1_night", (-1191.5, 82, -285), (-1191.5, 73, -301), NIGHT, 1)]
 
