@@ -86,7 +86,7 @@ for t in traps:
         if "owner" in P:
             ox, oy, oz = C(P["ownerpos"]); name = P.get("ownername", "Хозяин_логова").replace("_", " "); eq = P.get("equip", "")
             w("owner_" + i, ["# the master of the lair: once, on the first firing", "scoreboard players set %s 1" % ow,
-                             "%ssummon %s %d.5 %d %d.5 {PersistenceRequired:1b,CustomName:'{\"text\":\"%s\",\"color\":\"dark_red\"}',CustomNameVisible:1b,Tags:[\"le.trap_owner\",\"le.noelite\",\"le.tnew\"]}" % (IN, P["owner"], ox, oy, oz, name),
+                             "%ssummon %s %.1f %d %.1f {PersistenceRequired:1b,CustomName:'{\"text\":\"%s\",\"color\":\"dark_red\"}',CustomNameVisible:1b,Tags:[\"le.trap_owner\",\"le.noelite\",\"le.tnew\"]}" % (IN, P["owner"], ox + 0.5, oy, oz + 0.5, name),
                              "%sscoreboard players set @e[tag=le.tnew,limit=1] le.tid %d" % (IN, n)] + (["%sexecute as @e[tag=le.tnew,limit=1] at @s run function %s" % (IN, eq)] if eq else []) + ["%sexecute as @e[tag=le.tnew] run tag @s remove le.tnew" % IN])
         else: w("owner_" + i, ["scoreboard players set %s 2" % ow])
         if "chest" in P:
@@ -109,7 +109,7 @@ for t in traps:
         inn += ["return 0"] if P.get("passive") == "1" else start; fire += start
         tk += ["scoreboard players add %s 1" % tt]
         for v in (10, 20, 30):
-            for (px, py, pz) in P_: tk.append("execute if score %s matches %d %spositioned %d.5 %d.5 %d.5 if entity %s facing entity %s eyes run function last_ember:trap/arrow_fire" % (tt, v, IN, px, py, pz, tgt, tgt))
+            for (px, py, pz) in P_: tk.append("execute if score %s matches %d %spositioned %.1f %.1f %.1f if entity %s facing entity %s eyes run function last_ember:trap/arrow_fire" % (tt, v, IN, px + 0.5, py + 0.5, pz + 0.5, tgt, tgt))
         tk += ["execute if score %s matches 38.. run scoreboard players set %s 0" % (tt, st)]
         reset += ["kill @e[tag=le.trap_arrow]"]
         hint += ["execute positioned %s if entity @a[%s] unless entity @a[%s] run playsound minecraft:block.piston.contract block @a[distance=..10] ~ ~ ~ 0.15 2.0" % (cxyz, boxsel(t["x1"] - 3, t["y1"], t["z1"] - 3, t["x2"] + 3, t["y2"] + 2, t["z2"] + 3), t["sel"]) if False else "# the holes in the wall are the hint (built by the map)"]
@@ -133,7 +133,7 @@ for t in traps:
         d = ["# the floor of %s falls" % i, "%splaysound minecraft:block.gravel.break block @a[x=%d,y=%d,z=%d,distance=..20] ~ ~ ~ 1.5 0.5" % (IN, t["cx"], t["cy"], t["cz"]) if False else "%spositioned %s run playsound minecraft:entity.generic.explode block @a[distance=..20] ~ ~ ~ 0.8 0.6" % (IN, cxyz)]
         for x in range(t["x1"], t["x2"] + 1):
             # 26.3: BlockState is a state string (a compound {Name} gave falling sand); CancelDrop: it does not land as a block (T-027)
-            for z in range(t["z1"], t["z2"] + 1): d.append("%ssummon minecraft:falling_block %d.5 %d.5 %d.5 {BlockState:\"%s\",Time:1,DropItem:0b,CancelDrop:1b,HurtEntities:0b,Tags:[\"le.trap_fb\"]}" % (IN, x, t["y1"], z, fl))
+            for z in range(t["z1"], t["z2"] + 1): d.append("%ssummon minecraft:falling_block %.1f %.1f %.1f {BlockState:\"%s\",Time:1,DropItem:0b,CancelDrop:1b,HurtEntities:0b,Tags:[\"le.trap_fb\"]}" % (IN, x + 0.5, t["y1"] + 0.5, z + 0.5, fl))
         d.append("%sfill %d %d %d %d %d %d minecraft:air replace %s" % ((IN,) + A + (fl,)))
         w("drop_" + i, d)
         w("restore_" + i, ["%sfill %d %d %d %d %d %d %s replace minecraft:air" % ((IN,) + A + (fl,)), "scoreboard players set %s 0" % st, "scoreboard players set %s 0" % tt, "%spositioned %s run playsound minecraft:block.stone.place block @a[distance=..16] ~ ~ ~ 1 0.8" % (IN, cxyz)])
@@ -145,9 +145,9 @@ for t in traps:
         inn += start + ["function last_ember:trap/shield"]; fire += start
         tk += ["scoreboard players add %s 1" % tt, "execute if score %s matches 1 %spositioned %s run playsound minecraft:block.fire.extinguish block @a[distance=..20] ~ ~ ~ 1.2 0.5" % (tt, IN, cxyz)]
         for (vx, vy, vz) in V:
-            tk.append("execute if score %s matches 5 %ssummon minecraft:area_effect_cloud %d.5 %d.2 %d.5 {Radius:%sf,RadiusPerTick:0.0f,RadiusOnUse:0.0f,Duration:160,WaitTime:0,ReapplicationDelay:20,custom_particle:{type:\"minecraft:happy_villager\"},potion_contents:{custom_color:3398744,custom_effects:[{id:\"minecraft:poison\",amplifier:0,duration:120,show_particles:0b}]}}" % (tt, IN, vx, vy, vz, P.get("r", "2.2")))
+            tk.append("execute if score %s matches 5 %ssummon minecraft:area_effect_cloud %.1f %.1f %.1f {Radius:%sf,RadiusPerTick:0.0f,RadiusOnUse:0.0f,Duration:160,WaitTime:0,ReapplicationDelay:20,custom_particle:{type:\"minecraft:happy_villager\"},potion_contents:{custom_color:3398744,custom_effects:[{id:\"minecraft:poison\",amplifier:0,duration:120,show_particles:0b}]}}" % (tt, IN, vx + 0.5, vy + 0.2, vz + 0.5, P.get("r", "2.2")))
         tk += ["execute if score %s matches 170.. run scoreboard players set %s 0" % (tt, st)]
-        for (vx, vy, vz) in V: hint.append("%sparticle minecraft:spore_blossom_air %d.5 %d.3 %d.5 0.2 0.1 0.2 0.0 2 normal" % (IN, vx, vy, vz))
+        for (vx, vy, vz) in V: hint.append("%sparticle minecraft:spore_blossom_air %.1f %.1f %.1f 0.2 0.1 0.2 0.0 2 normal" % (IN, vx + 0.5, vy + 0.3, vz + 0.5))
         reset += ["%skill @e[type=minecraft:area_effect_cloud,%s]" % (IN, t["sel"].replace("dx", "dx"))]
     elif T == "lava":
         B = C(P["back"]); CH = [C(c) for c in P["chan"].split(";")]
@@ -168,7 +168,7 @@ for t in traps:
         hint += ["%sparticle minecraft:smoke %d %d %d 1 0.2 1 0.01 1 normal" % (IN, c[0], c[1] + 1, c[2]) for c in CH]
     elif T == "cursed_chest":
         kx, ky, kz = C(P["chest"]); mob = P.get("mob", "minecraft:zombie"); mob2 = P.get("mob2", mob)   # T-026: mob2 = every second mob
-        build += ["%sexecute unless entity @e[type=minecraft:marker,tag=le.cc,scores={le.tid=%d}] run summon minecraft:marker %d.5 %d.5 %d.5 {Tags:[\"le.cc\"]}" % (IN, n, kx, ky, kz),
+        build += ["%sexecute unless entity @e[type=minecraft:marker,tag=le.cc,scores={le.tid=%d}] run summon minecraft:marker %.1f %.1f %.1f {Tags:[\"le.cc\"]}" % (IN, n, kx + 0.5, ky + 0.5, kz + 0.5),
                   "%sscoreboard players set @e[type=minecraft:marker,tag=le.cc,distance=..0.1,x=%d,y=%d,z=%d,limit=1] le.tid %d" % (IN, kx, ky, kz, n) if False else
                   "%sexecute positioned %d %d %d as @e[type=minecraft:marker,tag=le.cc,distance=..2,limit=1] unless score @s le.tid matches 1.. run scoreboard players set @s le.tid %d" % (IN, kx, ky, kz, n)]
         w("open_" + i, ["# the first opening of the cursed chest: mobs 2 + 1 per player within 16"] + (["execute if score #%s le.tr matches 1 run return 0" % P["flag"]] if "flag" in P else []) + ["execute unless score %s matches 0 run return 0" % st, "scoreboard players set %s 2" % st,
@@ -182,10 +182,10 @@ for t in traps:
         t["chest"] = (kx, ky, kz)
     elif T == "false_treasure":
         px, py, pz = C(P["pos"]); link = P.get("link", "")
-        build += ["%sexecute unless entity @e[type=minecraft:interaction,tag=le.ft,scores={le.tid=%d}] run summon minecraft:interaction %d.5 %d %d.5 {width:0.8f,height:0.8f,response:1b,Tags:[\"le.ft\",\"le.ftnew\"]}" % (IN, n, px, py, pz),
+        build += ["%sexecute unless entity @e[type=minecraft:interaction,tag=le.ft,scores={le.tid=%d}] run summon minecraft:interaction %.1f %d %.1f {width:0.8f,height:0.8f,response:1b,Tags:[\"le.ft\",\"le.ftnew\"]}" % (IN, n, px + 0.5, py, pz + 0.5),
                   "%sscoreboard players set @e[type=minecraft:interaction,tag=le.ftnew,limit=1] le.tid %d" % (IN, n), "%sexecute as @e[tag=le.ftnew] run tag @s remove le.ftnew" % IN,
-                  "%sexecute unless entity @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}] run summon minecraft:item_display %d.5 %d.5 %d.5 {Tags:[\"le.ftd\",\"le.ftnew\"],billboard:\"vertical\",brightness:{sky:15,block:15},item:{id:\"minecraft:gold_block\",count:1},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}" % (IN, n, px, py, pz) if False else
-                  "%sexecute unless entity @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}] run summon minecraft:item_display %d.5 %d.5 %d.5 {Tags:[\"le.ftd\",\"le.ftnew\"],billboard:\"vertical\",brightness:{sky:15,block:15},item:{id:\"minecraft:gold_block\",count:1},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}" % (IN, n, px, py + 0.2, pz),
+                  "%sexecute unless entity @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}] run summon minecraft:item_display %.1f %.1f %.1f {Tags:[\"le.ftd\",\"le.ftnew\"],billboard:\"vertical\",brightness:{sky:15,block:15},item:{id:\"minecraft:gold_block\",count:1},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}" % (IN, n, px + 0.5, py + 0.5, pz + 0.5) if False else
+                  "%sexecute unless entity @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}] run summon minecraft:item_display %.1f %.1f %.1f {Tags:[\"le.ftd\",\"le.ftnew\"],billboard:\"vertical\",brightness:{sky:15,block:15},item:{id:\"minecraft:gold_block\",count:1},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.6f,0.6f,0.6f]}}" % (IN, n, px + 0.5, py + 0.5, pz + 0.5),
                   "%sscoreboard players set @e[type=minecraft:item_display,tag=le.ftnew,limit=1] le.tid %d" % (IN, n), "%sexecute as @e[tag=le.ftnew] run tag @s remove le.ftnew" % IN]
         w("ftc_" + i, ["# as the treasure's interaction at itself, the player is @a[tag=le.clicker]", "execute unless score %s matches 0 run return 0" % st,
                        "execute if entity @a[tag=le.clicker,tag=le.race.halfling] run return run playsound minecraft:block.amethyst_block.chime block @a[distance=..8] ~ ~ ~ 0.6 1.8",
@@ -194,7 +194,7 @@ for t in traps:
                        "%skill @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}]" % (IN, n), "kill @s"] + (["function last_ember:trap/gen/fire_%s" % link] if link else []))
         fire += ["function last_ember:trap/gen/fire_%s" % link if link else "# nothing"]
         reset += ["scoreboard players set %s 0" % st, "%skill @e[type=minecraft:interaction,tag=le.ft,scores={le.tid=%d}]" % (IN, n), "%skill @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}]" % (IN, n), "scoreboard players set %s 0" % bl]
-        hint += ["%sparticle minecraft:wax_off %d.5 %d.6 %d.5 0.12 0.1 0.12 0.0 1 normal" % (IN, px, py, pz)]
+        hint += ["%sparticle minecraft:wax_off %.1f %.1f %.1f 0.12 0.1 0.12 0.0 1 normal" % (IN, px + 0.5, py + 0.6, pz + 0.5)]
         t["ft"] = True
     w("in_" + i, inn); w("tk_" + i, tk); w("hint_" + i, hint); w("fire_" + i, fire if len(fire) > 1 else fire + ["# nothing"]); w("build_" + i, build); w("reset_" + i, reset)
     build_p.append("execute if score %s matches 0 %sif loaded %s run function last_ember:trap/gen/build_%s" % (bl, IN, cxyz, i))
