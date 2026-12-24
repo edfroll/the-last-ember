@@ -297,15 +297,17 @@ def outside(b, p):
         """its root touches the wall; the point bends upwards"""
         x, z = dx + out[0], dz + out[1]
         if now(dx, y, dz) == AIR or now(x, y, z) != AIR: return
-        p(x, y, z, "minecraft:blackstone" if n > 1 else THORN[1])
+        p(x, y, z, ROOTS if n else THORN[1])
         if n > 1:
             X, Z = x + out[0], z + out[1]
-            if now(X, y, Z) == AIR: p(X, y, Z, THORN[1]); p(X, y + 1, Z, THORN[0])
-            if n > 2 and now(X, y + 2, Z) == AIR: p(X, y + 2, Z, THORN[0])
-        else: p(x, y + 1, z, THORN[0]) if now(x, y + 1, z) == AIR else None
+            if now(X, y, Z) != AIR: return
+            p(X, y, Z, "minecraft:basalt[axis=%s]" % ("x" if out[0] else "z"))
+            if n > 2 and now(X + out[0], y, Z + out[1]) == AIR and now(X + out[0], y + 1, Z + out[1]) == AIR: X, Z = X + out[0], Z + out[1]; p(X, y, Z, THORN[1])
+            for i in range(1, n):
+                if now(X, y + i, Z) == AIR: p(X, y + i, Z, THORN[i % 2])
     import math as M
-    for strand in range(3):                                                    # three strands, a turn in 26 blocks
-        last = None
+    for strand in range(3):                                                    # three strands, a turn in 26 blocks: a root that winds up the wall, every third step a thorn out of it
+        last = None; n = 0
         for i in range(0, 400):
             y = 251 + i * 0.12; a = 2 * M.pi * ((y - 248) / 26 + strand / 3); Y = int(y)
             if Y > 291: break
@@ -314,11 +316,11 @@ def outside(b, p):
             else: out = (0, 1 if s > 0 else -1); q = (round(h_ * c / abs(s)), out[1] * h_)
             if Y <= 256:                                                       # the lowest tier is cut at its corners
                 while not body(*q, Y) and max(abs(q[0]), abs(q[1])) > 0: q = (q[0] - out[0], q[1] - out[1])
-            if last and abs(last[0] - q[0]) + abs(last[1] - q[1]) + abs(last[2] - Y) < 3: continue
+            if last and abs(last[0] - q[0]) + abs(last[1] - q[1]) + abs(last[2] - Y) < 1: continue
             if q[0] <= -7 + (Y > 256) * 2 and -3 <= q[1] <= 2 and Y < 254: continue      # the door
             if out == (-1, 0) and 272 <= Y <= 278 and -2 <= q[1] <= 2: continue          # the broken window
             if Y >= 283 and (out[0] == 1 and q[1] >= -2 or out[1] == 1 and q[0] >= -1) and Y <= 288: continue      # the windows of the rooms
-            last = (*q, Y); spike(*q, Y, out, 1 + int(3 * hsh(q[0], Y, q[1], 5141)))
+            last = (*q, Y); n += 1; spike(*q, Y, out, 1 if n % 3 or Y > 256 and Y < 259 else 2 + int(2.5 * hsh(q[0], Y, q[1], 5141)))
     for dx in range(-7, 8):                                                    # the shoulder over the lowest tier
         for dz in range(-7, 8):
             if body(dx, dz, 256) and max(abs(dx), abs(dz)) > 5 and now(dx, 257, dz) == AIR:
