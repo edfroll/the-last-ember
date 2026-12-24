@@ -51,7 +51,7 @@ class Nav:
                     if abs(t - a) < 1.01 and t != s: L.append(((x, z, t), "ladder"))
                 f = next((v for k, v in BACK.items() if "facing=" + k in self.raw(x, a, z)), None)
                 if f:
-                    for X, Z in ((x + f[0], z + f[1]),):
+                    for X, Z in [(x + i, z + j) for i, j in N4]:                     # off its head to any side (the step of 0.6 helps)
                         for t in self.at(X, Z):
                             if abs(t - (e + 1)) < 0.51 and self.free(x, z, e + 1, e + 2.8): L.append(((X, Z, t), "ladder"))
                 break

@@ -167,6 +167,8 @@ def north(b, meta):
         if b.now(x, 88, 24) == AIR: b.p(x, 88, 24, stairs("mossy_stone_brick_stairs" if hsh(x, 1, 24, 4823) < 0.5 else "stone_brick_stairs", "south", "top"))
         if b.now(x, 89, 24) == AIR: b.p(x, 89, 24, slab("mossy_cobblestone_slab"))
     for x in (e1 - 1, e2 + 1): b.p(x, 87, 24, "minecraft:vine[east=false,north=false,south=true,up=false,west=false]"); b.p(x, 86, 24, "minecraft:vine[east=false,north=false,south=true,up=false,west=false]")
+    for x in (e1 - 1, e1, e2):                                                 # half a step off the low mound before the exit, on the way to the shortcut door
+        if gh(x, 17) == 84 and gh(x, 16) == 83: b.p(x, 84, 16, slab("mossy_cobblestone_slab"))
     meta["exit"] = {"inside": [e1, 84, 28], "out": [e1, 85, 23]}
 
 

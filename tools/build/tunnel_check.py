@@ -13,10 +13,10 @@ if MODEL:
     import tunnel_build as B; b, M = B.build(); get = b.now
 else:
     from worldblocks import World
-    M = json.load(open(os.path.join(P.OUT, "tunnel.json"), encoding="utf-8")); W = World(-954, 12, -890, 192); get = W.get; written(rep, "tunnel", ["tunnel", "tunnel_bed"], get, P.OUT)
+    M = json.load(open(os.path.join(P.OUT, "tunnel.json"), encoding="utf-8")); W = World(-954, -4, -890, 192); get = W.get; written(rep, "tunnel", ["tunnel", "tunnel_bed"], get, P.OUT)
 nm = lambda s: (s or AIR).split("[")[0].split("{")[0][10:]
-N = Nav(get, (-950, 16, -892, 188) if not MODEL else (-925, 16, -895, 186), 64, 112); pt = M["portal"]
-pad = next(N.near(x, 74, z) for z in range(P.PAD[1], P.PAD[3]) for x in (P.PAD[0],) if N.at(x, z)); out = N.near(*M["exit"]["out"]); hole = {(x, z) for x in range(P.RX[0], P.RX[1] + 1) for z in range(P.HOLE[1], P.HOLE[0] + 1)}
+N = Nav(get, (-950, -2, -892, 188) if not MODEL else (-925, 16, -895, 186), 64, 112); pt = M["portal"]
+pad = next(N.near(x, 74, z) for z in range(P.PAD[1], P.PAD[3]) for x in (P.PAD[0],) if N.at(x, z)); out = N.near(*M["exit"]["out"]) if MODEL else N.near(P.DOOR[0], P.DOOR[1], P.DOOR[2] - 3); hole = {(x, z) for x in range(P.RX[0], P.RX[1] + 1) for z in range(P.HOLE[1], P.HOLE[0] + 1)}
 try:
     r = N.route(pad, out, hole); c = [n for n in r if P.HOLE[1] <= n[1] <= P.HOLE[0]]
     rep(all(n[0] == channel(n[1]) for n in c) and len(c) >= 10, "from the pad of the bonfire 16 along the channel to the shortcut door: %d places, there and back without jumps" % len(r))
