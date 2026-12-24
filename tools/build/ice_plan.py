@@ -23,6 +23,7 @@ CAGES = [(-819, -187), (-808, -178)]                          # the decoration: 
 STRAYS = [(-815, -185), (-815, -178), (-808, -182)]
 MID = (-813.0, 191, -182.0)                                   # the middle of the hall
 LAMP = [(-801, 202, -185), (-801, 202, -184), (-801, 203, -185)]      # the green light over the slit, high enough to be seen over the rail of the trail
+SPOT = (-801, 201, -187, -800, 204, -182)                       # T-049: all the rock of this box glows with it (a point 177 blocks away reads as a star)
 D4 = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 def side(k): return {0: (0, 1), 1: (0, -1), 2: (-1, 0), 3: (1, 0), -1: (1, 0)}[k]
 

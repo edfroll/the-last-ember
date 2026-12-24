@@ -1,0 +1,19 @@
+# T-049: the scores into storage
+execute store result storage last_ember:ebb band.camp int 1 run scoreboard players get #camp le.eb
+execute store result storage last_ember:ebb band.alive int 1 run scoreboard players get #alive le.eb
+execute store result storage last_ember:ebb band.t int 1 run scoreboard players get #t le.eb
+execute store result storage last_ember:ebb band.gen int 1 run scoreboard players get #g le.eb
+execute store result storage last_ember:ebb band.done int 1 run scoreboard players get #done le.eb
+execute store result storage last_ember:ebb band.routed int 1 run scoreboard players get #routed le.eb
+execute store result storage last_ember:ebb band.st int 1 run scoreboard players get #st le.eb
+execute store result storage last_ember:ebb band.a1 int 1 run scoreboard players get #a1 le.eb
+execute store result storage last_ember:ebb band.a2 int 1 run scoreboard players get #a2 le.eb
+execute store result storage last_ember:ebb band.a3 int 1 run scoreboard players get #a3 le.eb
+execute store result storage last_ember:ebb band.a4 int 1 run scoreboard players get #a4 le.eb
+execute store result storage last_ember:ebb band.a5 int 1 run scoreboard players get #a5 le.eb
+execute store result storage last_ember:ebb band.cs1 int 1 run scoreboard players get #cs1 le.eb
+execute store result storage last_ember:ebb band.cs2 int 1 run scoreboard players get #cs2 le.eb
+execute store result storage last_ember:ebb band.cs3 int 1 run scoreboard players get #cs3 le.eb
+execute store result storage last_ember:ebb band.lt1 int 1 run scoreboard players get #lt1 le.eb
+execute store result storage last_ember:ebb band.lt2 int 1 run scoreboard players get #lt2 le.eb
+execute store result storage last_ember:ebb band.lt3 int 1 run scoreboard players get #lt3 le.eb

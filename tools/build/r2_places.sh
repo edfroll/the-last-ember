@@ -27,6 +27,12 @@ tools/build/tunnel_step.sh
 tools/build/climb_step.sh
 # T-048: the Ice Grotto of the Witch (the trail of the ridge, the hall in the peak, the treasury r2_ice)
 tools/build/ice_step.sh
+# T-049: the band of the Ebb (three camps in two states, five traces, the footpath, the steps to camp 2)
+tools/build/ebb_step.sh
+# T-049: the Sea Cave of the Ebb (the channel, the hall with the low floor, the gallery, the stone hook on the cliff)
+tools/build/tide_step.sh
+# T-049: the Black Carrack on the bottom of the sea
+tools/build/carrack_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

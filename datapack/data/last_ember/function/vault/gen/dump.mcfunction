@@ -25,6 +25,16 @@ execute store result storage last_ember:vt d.r2_ice.m2 int 1 run scoreboard play
 execute store result storage last_ember:vt d.r2_ice.a int 1 run scoreboard players get #a.r2_ice le.vt
 execute store result storage last_ember:vt d.r2_ice.e int 1 run scoreboard players get #e.r2_ice le.vt
 execute store result storage last_ember:vt d.r2_ice.o int 1 run scoreboard players get #o.r2_ice le.vt
+execute store result storage last_ember:vt d.r2_tide.m int 1 run scoreboard players get #m.r2_tide le.vt
+execute store result storage last_ember:vt d.r2_tide.m2 int 1 run scoreboard players get #m2.r2_tide le.vt
+execute store result storage last_ember:vt d.r2_tide.a int 1 run scoreboard players get #a.r2_tide le.vt
+execute store result storage last_ember:vt d.r2_tide.e int 1 run scoreboard players get #e.r2_tide le.vt
+execute store result storage last_ember:vt d.r2_tide.o int 1 run scoreboard players get #o.r2_tide le.vt
+execute store result storage last_ember:vt d.r2_carrack.m int 1 run scoreboard players get #m.r2_carrack le.vt
+execute store result storage last_ember:vt d.r2_carrack.m2 int 1 run scoreboard players get #m2.r2_carrack le.vt
+execute store result storage last_ember:vt d.r2_carrack.a int 1 run scoreboard players get #a.r2_carrack le.vt
+execute store result storage last_ember:vt d.r2_carrack.e int 1 run scoreboard players get #e.r2_carrack le.vt
+execute store result storage last_ember:vt d.r2_carrack.o int 1 run scoreboard players get #o.r2_carrack le.vt
 execute store result storage last_ember:vt d.st1 int 1 run scoreboard players get #st.1 le.vt
 execute store result storage last_ember:vt d.st2 int 1 run scoreboard players get #st.2 le.vt
 execute store result storage last_ember:vt d.st3 int 1 run scoreboard players get #st.3 le.vt

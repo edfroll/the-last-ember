@@ -122,3 +122,6 @@ climb_e4          overworld box  -1038 115 -89  -1026 135 -77  # T-048: the Dang
 climb_e5          overworld box  -1031 107 -87  -1021 118 -76  # T-048: the Dangerous Climb
 climb_scaffold    overworld box  -1027 84 -86  -1019 111 -78  # T-048: the Dangerous Climb
 ice_grotto        overworld box  -823 189 -190  -798 205 -175  no_spawn # T-048: the Ice Grotto of the Witch
+tide_cave         overworld box  -1240 58 -160  -1208 70 -141  no_spawn # T-049: the Sea Cave of the Ebb (the hall, the channel)
+carrack           overworld box  -1352 35 -270  -1309 54 -251  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, her hull
+carrack_mast      overworld box  -1330 55 -272  -1326 60 -258  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, the stub of her mast

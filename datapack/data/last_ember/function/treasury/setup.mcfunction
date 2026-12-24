@@ -101,5 +101,27 @@ scoreboard players set #i.die le.tr -1
 scoreboard players set #i.cg le.tr 0
 scoreboard players set #i.ht le.tr 0
 scoreboard players add #i.won le.tr 0
+# T-049: the owner of the Sea Cave of the Ebb (w) and the one of the wreck (c)
+scoreboard objectives add le.trf_w dummy
+scoreboard objectives add le.trf_c dummy
+execute unless data storage last_ember:treasury tide.state run data modify storage last_ember:treasury tide.state set value 0
+execute unless data storage last_ember:treasury carrack.state run data modify storage last_ember:treasury carrack.state set value 0
+execute store result score #w.st le.tr run data get storage last_ember:treasury tide.state
+execute store result score #c.st le.tr run data get storage last_ember:treasury carrack.state
+execute if score #w.st le.tr matches 1 run scoreboard players add #w.g le.tr 1
+execute if score #w.st le.tr matches 1 run scoreboard players set #w.st le.tr 0
+execute if score #c.st le.tr matches 1 run scoreboard players add #c.g le.tr 1
+execute if score #c.st le.tr matches 1 run scoreboard players set #c.st le.tr 0
+scoreboard players add #w.g le.tr 0
+scoreboard players add #c.g le.tr 0
+scoreboard players set #w.die le.tr -1
+scoreboard players set #c.die le.tr -1
+scoreboard players add #w.won le.tr 0
+scoreboard players add #c.won le.tr 0
+scoreboard players add #w.wt le.tr 0
+scoreboard players set #w.called le.tr 0
+scoreboard players set #c.called le.tr 0
+execute store result storage last_ember:treasury tide.state int 1 run scoreboard players get #w.st le.tr
+execute store result storage last_ember:treasury carrack.state int 1 run scoreboard players get #c.st le.tr
 schedule function last_ember:treasury/loop 5t replace
 schedule function last_ember:treasury/second 20t replace
