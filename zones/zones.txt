@@ -99,3 +99,7 @@ chalice           overworld cyl  -958 -191 14  100 150  no_spawn # T-046: the Ch
 chalice_stair_1   overworld box  -948 84 -204  -941 90 -181  no_spawn # T-046: the Chalice: the stair in the rock
 chalice_stair_2   overworld box  -948 91 -204  -941 113 -184  no_spawn # T-046: the Chalice: the stair in the rock
 watch_gate        overworld box  -891 80 -627  -871 120 -577   # T-046: the Watch gate, its towers and the square
+isle_well         overworld box  -1414 34 -70  -1400 113 -43   # T-047: the chapel with the fresco and the well
+isle_well_low     overworld box  -1415 34 -43  -1407 47 20   # T-047: the passage to the temple, dry and flooded
+isle_gods         overworld box  -1434 44 -5  -1392 73 15   # T-047: both gods of the shore
+isle_temple       overworld box  -1441 34 20  -1380 61 90  no_spawn,no_blink,no_chorus # T-047: the Sunken Temple

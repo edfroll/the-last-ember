@@ -47,8 +47,18 @@ for a in altars:
     reg.append('function last_ember:altar/place {aid:"%s",ch:%d,dim:"minecraft:%s",x:%d,y:%d,z:%d,n:%d}' % (a["id"], a["ch"], a["dim"], a["x"], a["y"], a["z"], len(a["peds"])))
     for p in a["peds"]: reg.append('function last_ember:altar/ped_reg {pid:%d,aid:"%s",key:"%s"}' % (p["pid"], a["id"], p["key"]))
 w("register", reg)
-w("build_pending", ["# generated: registered altars whose chunk is loaded get their interactions and labels (every second)"] +
-  ['execute if data storage last_ember:altars a.%s{built:0b} in minecraft:%s if loaded %d %d %d run function last_ember:altar/gen/build_%s' % (a["id"], a["dim"], a["x"], a["y"], a["z"], a["id"]) for a in altars])
+def loads(a):      # the centre and every pedestal, one `if loaded` a chunk (T-047: a pedestal may stand in a neighbour chunk)
+    s = {}
+    for q in [a] + a["peds"]: s.setdefault((q["x"] >> 4, q["z"] >> 4), q)
+    return " ".join("if loaded %d %d %d" % (q["x"], q["y"], q["z"]) for q in s.values())
+w("build_pending", ["# generated: registered altars get their interactions and labels when the chunks of the centre and of all the pedestals are loaded (every second)"] +
+  ['execute if data storage last_ember:altars a.%s{built:0b} in minecraft:%s %s run function last_ember:altar/gen/build_%s' % (a["id"], a["dim"], loads(a), a["id"]) for a in altars])
+# T-047 (review of T-046): build_<altar> numbers a click box by a selector, which may miss a box just summoned: its clicks would be lost for good
+w("ped_ids", ["# generated: every second: the click boxes of the built altars know their pedestal (only an altar whose centre is loaded)"] +
+  ['execute if data storage last_ember:altars a.%s{built:1b} in minecraft:%s if loaded %d %d %d run function last_ember:altar/gen/ped_ids_%s' % (a["id"], a["dim"], a["x"], a["y"], a["z"], a["id"]) for a in altars])
+for a in altars:
+    w("ped_ids_" + a["id"], ["# generated: a box of %s without its number (or with another one) gets it" % a["id"]] +
+      ["execute as @e[type=minecraft:interaction,tag=le.ped%d] unless score @s le.pid matches %d run scoreboard players set @s le.pid %d" % (p["pid"], p["pid"], p["pid"]) for p in a["peds"]])
 for a in altars:
     b = ["# generated: the interactions and labels of the pedestals of %s (as a function run in the dimension)" % a["id"]]
     for p in a["peds"]:

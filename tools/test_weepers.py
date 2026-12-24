@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-023 checks on the R1 world (tools/build/rebuild.sh): Altar I in the Circle of the Weepers, the event, the fade of the region,
 altar/reset {chapter:1}, a restart. Clients Cam (carrier) and Cam2 in the game.
-Usage: python3 tools/test_weepers.py [peds event fade reset restart zones perf]"""
+Usage: python3 tools/test_weepers.py [peds pid event fade reset restart zones perf]"""
 import importlib.util, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -72,6 +72,13 @@ def rc_candles(lit):
                 if 10.5 <= ((x - CX) ** 2 + (z - CZ) ** 2) ** 0.5 <= 17.5 and passed(f"execute if block {x} {Y + 1} {z} minecraft:candle"): CANDLES.append((x, z))
     return sum(passed(f"execute if block {x} {Y + 1} {z} minecraft:candle[lit={'true' if lit else 'false'}]") for x, z in CANDLES)
 def lit(n): return "state: 1" in sto(f"bonfires by.b{n}")
+
+def t_pid():
+    """T-047: the numbers of the click boxes are wiped: altar/gen/ped_ids gives them back, a click works again"""
+    print("[pid]"); stage(); box = lambda i: f"@e[type=minecraft:interaction,tag=le.ped{i}]"; rc.run(f"tp Cam {CX + 0.5} {Y} {CZ + 0.5}"); time.sleep(1)
+    for i in (1, 2, 3, 4): rc.run(f"scoreboard players reset {box(i)} le.pid")
+    time.sleep(2); chk("two seconds later every box knows its pedestal again", all(passed(f"execute as {box(i)} if score @s le.pid matches {i}") for i in (1, 2, 3, 4)))
+    hand_key("Cam", "signet_king"); click("Cam", "signet_king"); chk("a click lays the thing down", filled() == 1 and hand_empty("Cam"), filled()); rc.run("clear Cam")
 
 def t_peds():
     print("[pedestals]"); stage(); give = lambda p, k: rc.run(f"execute as {p} run function last_ember:altar/give_key {{id:\"{k}\"}}")
@@ -230,7 +237,7 @@ def t_perf():
     chk("tick stays under 25 ms during the event", max(x for x in ev if x is not None) < 25, ev)
     chk("60 s after the event the tick is back (within 1 ms of before)", max(after60) <= max(idle) + 1.0, (idle, after60))
 
-T = {"peds": t_peds, "event": t_event, "fade": t_fade, "reset": t_reset, "restart": t_restart, "zones": t_zones, "perf": t_perf}
+T = {"peds": t_peds, "pid": t_pid, "event": t_event, "fade": t_fade, "reset": t_reset, "restart": t_restart, "zones": t_zones, "perf": t_perf}
 if __name__ == "__main__":                       # T-040: an import must not run the tests
     for n in (sys.argv[1:] or ["peds", "event", "fade", "reset", "zones"]): T[n]()
     print(f"\n{ok} ok, {bad} failed")

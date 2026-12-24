@@ -55,3 +55,6 @@ execute if data storage last_ember:bonfires by.b17{built:1b,state:1,lv:0b} in mi
 execute if data storage last_ember:bonfires by.b22{built:0b} in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/build_now {i:22}
 execute if data storage last_ember:bonfires by.b22{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b22
 execute if data storage last_ember:bonfires by.b22{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b22
+execute if data storage last_ember:bonfires by.b18{built:0b} in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/build_now {i:18}
+execute if data storage last_ember:bonfires by.b18{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b18
+execute if data storage last_ember:bonfires by.b18{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b18

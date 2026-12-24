@@ -1,0 +1,100 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:loot_table",
+     "value": "last_ember:vault/good_r2"
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "modifier": {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+       "minecraft:protection": 3
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "modifier": {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+       "minecraft:sharpness": 2
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "modifier": {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+       "minecraft:power": 2
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "modifier": {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+       "minecraft:projectile_protection": 3
+      }
+     }
+    },
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:book",
+     "modifier": {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+       "minecraft:respiration": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_ingot",
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": {
+       "type": "minecraft:uniform",
+       "min": 6,
+       "max": 10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:potion",
+     "weight": 1,
+     "modifier": {
+      "type": "minecraft:set_potion",
+      "id": "minecraft:long_water_breathing"
+     }
+    }
+   ]
+  }
+ ]
+}

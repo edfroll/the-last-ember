@@ -3,7 +3,7 @@
 Waters), the Northern Gate of the Watch, the Advisor in Р2. Clients Cam (the Bearer) and Cam2 in the game (real clicks, keys and throws
 through the dev agent), nobody in the Refuge. The points come from server/build/r2/chalice.json and watch.json. The parts change one world:
 one process at a time; every part leaves chapter II undone and the gate shut.
-Usage: python3 tools/test_chalice.py [build water peds side event half restart fade reset gate north advisor zones perf]"""
+Usage: python3 tools/test_chalice.py [build water peds pid side event half restart fade reset gate north advisor zones perf]"""
 import importlib.util, json, math, os, re, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -96,6 +96,13 @@ def t_peds():
     every(lambda p: tc.act(p, "!use")); r = wait(lambda: fill() == 4, 2)
     if not r: every(lambda p: tc.act(p, "!use"), [p for p in BOTH if have(p, "minecraft:ominous_trial_key")])      # only who still holds his: the empty hand would take the other one back
     chk("two lay at the same time: all four lie", wait(lambda: fill() == 4, 3), fill()); time.sleep(3); chk("without the Bearer nothing starts", ev() == -1 and dry(), ev()); chk("the inscriptions are in reach of the eyes", count("@e[type=minecraft:text_display,tag=le.chl_lbl]") == 4); back()
+
+def t_pid():
+    """T-047: the numbers of the click boxes are wiped: altar/gen/ped_ids gives them back, a click works again"""
+    print("[pid]"); stage(); fresh(); carrier(None); box = lambda i: f"@e[type=minecraft:interaction,tag=le.ped{i}]"; at_mid("Cam"); at_mid("Cam2"); time.sleep(1)
+    for i in (5, 6, 7, 8): R(f"scoreboard players reset {box(i)} le.pid")
+    time.sleep(2); chk("two seconds later every box knows its pedestal again", all(passed(f"execute as {box(i)} if score @s le.pid matches {i}") for i in (5, 6, 7, 8)))
+    chk("a click lays the thing down", put("Cam", KEYS[0]) and fill() == 1, fill()); back(); R("clear Cam")
 
 def t_side():
     print("[side]"); stage(); fresh(); carrier(None); time.sleep(1); chk("nothing lies: both channels asleep", (sc("#l"), sc("#d")) == (0, 0))
