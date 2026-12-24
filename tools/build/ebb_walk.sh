@@ -12,7 +12,7 @@ for n in ${ROUTES:-eb_trail eb_trail_b eb_camp2 eb_camp2_b eb_camp3 eb_camp3_b e
   [ -n "${1:-}" ] && [[ ! "$n" =~ $1 ]] && continue
   [ -f "server/build/walk/$n.json" ] || { echo "$n :: PROBLEM no such route" | tee -a "$LOG"; continue; }
   J=""; [[ "$n" == eb_trace* ]] && J="--jump"
-  if [[ "$n" == tc_* ]]; then R "schedule clear last_ember:treasury/second"; R "schedule clear last_ember:treasury/loop"; R "difficulty easy"; R "function last_ember:treasury/gen/tide/clear"; R "function last_ember:treasury/gen/tide/dry"; fi      # nobody in the cave, its low floor dry
+  if [[ "$n" == tc_* ]]; then R "schedule clear last_ember:treasury/second"; R "schedule clear last_ember:treasury/loop"; R "difficulty easy"; R "forceload add -1230 -156 -1210 -145"; sleep 2; R "function last_ember:treasury/gen/tide/clear"; R "function last_ember:treasury/gen/tide/dry"; R "forceload remove -1230 -156 -1210 -145"; fi      # nobody in the cave, its low floor dry (the bot may still be far: load it first)
   for try in "" " RETRY"; do
     out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear $J --player "$P" --out "server/build/walk/$n" 2>&1 | grep -E "PROBLEM|END")
     echo "$n$try :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
