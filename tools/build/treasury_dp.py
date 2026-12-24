@@ -1133,6 +1133,7 @@ execute if score #i.st le.tr matches 2 run return 0
 execute if score #i.st le.tr matches 0 run function last_ember:treasury/gen/ice/wake
 tag @s add le.trp_i
 scoreboard players operation @s le.trf_i = #i.fight le.tr
+function last_ember:treasury/gen/ice/look
 """, **kw)
     # ------------------------------------------------------------------ she and her strays
     mob = 'Tags:[%s"le.tr_istuff","le.tr_imob","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,DeathLootTable:"minecraft:empty"'
@@ -1192,13 +1193,22 @@ execute store result storage last_ember:treasury hp.max double 0.01 run scoreboa
 execute store result storage last_ember:treasury hp.hp double 0.01 run scoreboard players get #i.hp le.tr
 execute as «W1» run function last_ember:treasury/set_hp with storage last_ember:treasury hp
 """, **kw)
+    write(sub, "look", "her health: read in the moment a player hurts her (hurt) and every 5 ticks (all other damage); reading it every tick cost 0.26 ms", """
+execute unless score #i.die le.tr matches -1 run return 0
+execute unless entity «W1» run return 0
+execute store result score #i.now le.tr run data get entity «W1» Health 100
+scoreboard players operation #q le.tr = #i.hp le.tr
+scoreboard players operation #q le.tr -= #i.now le.tr
+execute if score #q le.tr matches 2.. run function last_ember:treasury/gen/ice/hit
+execute as «W1» if items entity @s weapon.mainhand minecraft:potion run function last_ember:treasury/gen/ice/drink
+""", **kw)
     write(sub, "hit", "she was hurt: max_health comes down to what is left (rounded down: the health is cut to it), so she has nothing to drink for", """
 scoreboard players operation #i.hp le.tr = #i.now le.tr
 execute store result storage last_ember:treasury hp.max double 0.01 run scoreboard players get #i.hp le.tr
 execute as «W1» run function last_ember:treasury/set_max with storage last_ember:treasury hp
 """, **kw)
     # ------------------------------------------------------------------ the fight
-    write(sub, "tick", "every tick of the fight and the dying (Witch.aiStep looks at her health every tick)", """
+    write(sub, "tick", "every tick of the fight and the dying (Witch.aiStep looks at her health every tick; hers: look)", """
 execute unless score #i.st le.tr matches 1 run return 0
 schedule function last_ember:treasury/gen/ice/tick 1t replace
 scoreboard players add #i.t le.tr 1
@@ -1206,13 +1216,10 @@ tag @a[tag=le.trin_i] remove le.trin_i
 tag @e[«ALIVE»,«LAIR»] add le.trin_i
 execute if score #i.cg le.tr matches 1.. run function last_ember:treasury/gen/ice/cage_tick
 execute if score #i.die le.tr matches 0.. run return run function last_ember:treasury/gen/ice/dying
-execute unless entity «W1» run return 0
-execute store result score #i.now le.tr run data get entity «W1» Health 100
-execute if score #i.now le.tr matches ..50000 run return run function last_ember:treasury/gen/ice/die_start
-scoreboard players operation #q le.tr = #i.hp le.tr
-scoreboard players operation #q le.tr -= #i.now le.tr
-execute if score #q le.tr matches 2.. run function last_ember:treasury/gen/ice/hit
-execute as «W» if items entity @s weapon.mainhand minecraft:potion run function last_ember:treasury/gen/ice/drink
+scoreboard players operation #q le.tr = #i.t le.tr
+scoreboard players operation #q le.tr %= #5 le.tr
+execute if score #q le.tr matches 0 run function last_ember:treasury/gen/ice/look
+execute if score #i.hp le.tr matches ..50000 if entity «W1» run return run function last_ember:treasury/gen/ice/die_start
 execute as @e[type=minecraft:splash_potion,tag=!le.icp,«LEASH»] run function last_ember:treasury/gen/ice/thrown
 execute as «DROP» at @s run function last_ember:treasury/gen/ice/fly
 execute if score #i.ht le.tr matches 1.. run function last_ember:treasury/gen/ice/steam

@@ -4,3 +4,4 @@ execute if score #i.st le.tr matches 2 run return 0
 execute if score #i.st le.tr matches 0 run function last_ember:treasury/gen/ice/wake
 tag @s add le.trp_i
 scoreboard players operation @s le.trf_i = #i.fight le.tr
+function last_ember:treasury/gen/ice/look
