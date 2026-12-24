@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 public class ShotAgent {
     static volatile boolean ATTACK = false;
     static volatile long RAPID_END = 0; static volatile int RAPID_MS = 100;   // !use_rapid <ms> [every_ms]: right clicks in a row (T-025 review: the door)
+    static volatile long DRAGON_END = 0;   // !dragonlog <ms> (T-051)
     public static void premain(String args, Instrumentation inst) {
         Thread t = new Thread(() -> {
             Path dir = Paths.get(args), req = dir.resolve("shot-request.txt"), done = dir.resolve("shot-done.txt");
@@ -67,6 +68,10 @@ public class ShotAgent {
                                     case "use_rapid" -> { RAPID_MS = Math.max(20, Integer.parseInt(p.length > 2 ? p[2] : "100")); RAPID_END = System.currentTimeMillis() + Integer.parseInt(p.length > 1 ? p[1] : "3000"); }
                                     case "menu_qmove" -> { if (mc.player != null && mc.player.containerMenu != null && mc.player.containerMenu.containerId != 0) mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, Integer.parseInt(p.length > 1 ? p[1] : "0"), 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player); }   // T-025: shift-click slot N of the open menu (anvil)
                                     case "attack_off" -> { KeyMapping.set(mc.options.keyAttack.getDefaultKey(), false); ATTACK = false; if (mc.gameMode != null) mc.gameMode.stopDestroyBlock(); }
+                                    case "hit" -> KeyMapping.click(mc.options.keyAttack.getDefaultKey());   // one left click at what the crosshair is on: an entity takes a real blow (T-051)
+                                    case "hitboxes_on", "hitboxes_off" -> mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,   // T-051
+                                        act.equals("hitboxes_on") ? net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON : net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
+                                    case "dragonlog" -> DRAGON_END = System.currentTimeMillis() + Integer.parseInt(p.length > 1 ? p[1] : "5000");   // dragon-log.txt: the dragon as this client has it (T-051)
                                     default -> {}
                                 }
                             });
@@ -147,5 +152,31 @@ public class ShotAgent {
         }, "shot-agent-use");
         u.setDaemon(true);
         u.start();
+        Thread g = new Thread(() -> {     // T-051: every client tick of the nearest dragon: ms, its tick, x y z yaw, the box of the head (min x y z), the flap, the player's eyes
+            Path out = Paths.get(args).resolve("dragon-log.txt");
+            StringBuilder sb = null; int last = -1;
+            while (true) {
+                try {
+                    Thread.sleep(3);
+                    if (System.currentTimeMillis() >= DRAGON_END) {
+                        if (sb != null) { Files.writeString(out, sb.toString()); sb = null; }
+                        Thread.sleep(40); continue;
+                    }
+                    if (sb == null) { sb = new StringBuilder(); Files.deleteIfExists(out); }
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc == null || mc.level == null || mc.player == null) continue;
+                    net.minecraft.world.entity.boss.enderdragon.EnderDragon d = null;
+                    for (var e : mc.level.entitiesForRendering())
+                        if (e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon x && (d == null || x.distanceToSqr(mc.player) < d.distanceToSqr(mc.player))) d = x;
+                    if (d == null || d.tickCount == last) continue;
+                    Thread.sleep(1); last = d.tickCount;
+                    var h = d.getSubEntities()[0].getBoundingBox(); var eye = mc.player.getEyePosition();
+                    sb.append(String.format(java.util.Locale.ROOT, "%d %d %.3f %.3f %.3f %.2f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %d%n", System.currentTimeMillis(), last, d.getX(), d.getY(), d.getZ(), d.getYRot(),
+                        h.minX, h.minY, h.minZ, d.flapTime, eye.x, eye.y, eye.z, d.getPhaseManager().getCurrentPhase().getPhase().getId()));
+                } catch (Throwable e) { }
+            }
+        }, "shot-agent-dragon");
+        g.setDaemon(true);
+        g.start();
     }
 }
