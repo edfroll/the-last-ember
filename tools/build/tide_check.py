@@ -59,7 +59,7 @@ def free(x, z):
     for i in (-1, 0, 1):
         for j in (-1, 0, 1):
             q = (x + i, z + j)
-            if q not in ok: ok[q] = (s_.get(q[0], 62, q[1]) or "").startswith("minecraft:water") and (s_.get(q[0], 63, q[1]) or P.AIR) .split("[")[0] in (P.AIR, "minecraft:cave_air", "minecraft:hanging_roots")
+            if q not in ok: ok[q] = (s_.get(q[0], 62, q[1]) or "").startswith("minecraft:water") and (s_.get(q[0], 63, q[1]) or P.AIR) .split("[")[0] in (P.AIR, "minecraft:cave_air", "minecraft:pale_hanging_moss")
             if not ok[q]: return False
     return True
 a, e = (-1284, 146), (P.BASIN[0] + 2, -150); pr = {a: None}; q = deque([a])

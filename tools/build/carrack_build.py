@@ -49,12 +49,12 @@ def build():
             for a in (-0.5, 0.5):
                 c = T.cell(s, a, h)
                 if c[1] > P.MAST[2]: break
-                if what(c) == "dry" or c in M and M[c][2] < P.D1 - 0.4 and (s != P.MAST[0] or a > 0): continue      # in the lower tier one block thick: the captain passes
+                if what(c) == "dry" or what(c) in ("water", "open") and 1.6 < M[c][2] < P.D2 - 1.6 + 0.8 * (hsh(*c, 4971) < 0.4): continue      # in the hold only its foot and a splintered end under the deck: the captain turned to and fro at a whole one
                 if h > 16 and s == P.MAST[1] and hsh(*c, 4965) < 0.5: continue                    # thinner to its end
                 p(*c, WOOD % "y" if h > 11 else "stripped_dark_oak_wood[axis=y]")
                 if c not in M: top_ = c if top_ is None or c[1] >= top_[1] else top_
     meta["mast"] = top_; mt = [q for q, v in b.v.items() if q not in M and nm(v) == "dark_oak_wood" and P.MAST[0] - 1 <= q[0] - X0 <= P.MAST[1] + 1 and q[1] > 47]; meta["mast_box"] = [min(q[i] for q in mt) for i in range(3)] + [max(q[i] for q in mt) for i in range(3)]
-    for i in range(0, int(P.FORE[1] * 10)): p(*T.cell(P.FORE[0], 0, 1 + i * 0.1), WOOD % "y") if what(T.cell(P.FORE[0], 0, 1 + i * 0.1)) != "dry" and 1 + i * 0.1 < P.FORE[1] else None
+    for i in range(0, int(P.FORE[1] * 10)): p(*T.cell(P.FORE[0], 0, 1 + i * 0.1), WOOD % "y") if what(T.cell(P.FORE[0], 0, 1 + i * 0.1)) != "dry" and not (what(T.cell(P.FORE[0], 0, 1 + i * 0.1)) == "water" and 1.6 < 1 + i * 0.1 < P.D2 - 1.2) and 1 + i * 0.1 < P.FORE[1] else None
     for i in range(0, 70): c = T.cell(37 + i * 0.1, 0, 9.0 + i * 0.055); p(*c, WOOD % "x") if c not in M or M[c][3] in ("hull", "deck") else None
     def lie(x, z, dx, dz, n, w):
         for i in range(n * 4):
@@ -164,6 +164,8 @@ def build():
     meta.update(hull=hull, inside=cover(inside, 8), cabin=bx(cab), lobby=bx(lobby), pockets=pock, captain=list(P.CAPTAIN), crew=crew, more=more, door=list(P.DOOR), chest=list(ch), note=[tb[0][0] + 1.0, F + 1, tb[0][2] + 0.5], lamp=list(lamp), mid=[X0 + 17.5, 0, 0],
                 zone=zb, zone_mast=[mb[0] - 1, zb[4] + 1, mb[2] - 1, mb[3] + 1, mb[4] + 2, mb[5] + 1], ash=dict(breach=[list(c) for c in stand(P.pocket("breach"))], bow=[list(c) for c in stand(P.pocket("bow"))], ledge=[list(c) for c in ledge]), kelp=nk, grass=ng, cages=CG, open=[list(c) for c in ways])
     m = min((c for c in inn if 15 <= M[c][0] <= 18 and M[c][2] > P.D1 and all((c[0] + i, c[1] + j, c[2] + k) in M and wa((c[0] + i, c[1] + j, c[2] + k)) for i in (0, 1) for j in (0, 1, 2) for k in (0, 1))), key=lambda c: abs(M[c][1])); meta["mid"] = [m[0] + 1.0, m[1], m[2] + 1.0]
+    f4 = [c for c in inn if all((q := (c[0] + i, c[1] + j, c[2] + k)) in M and wa(q) for i in (0, 1) for j in range(4) for k in (0, 1))]; meta["sink"] = {}      # beside each room with air: where the captain is wholly under the water (treasury/gen/carrack/sink)
+    for n, q in P.POCKETS.items(): o = (P.X0 + (q[0] + q[1]) / 2 + 0.5, 44, P.Z0 - 2); c = min(f4, key=lambda c: (math.dist((c[0] + 1, c[1], c[2] + 1), o), c)); meta["sink"][n] = [c[0] + 1.0, c[1], c[2] + 1.0]
     return b, meta
 
 

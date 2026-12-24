@@ -59,6 +59,13 @@ tag @e[«IN»,%s] add le.trbr_c
 execute as @e[tag=le.tr_cstuff] run function last_ember:treasury/vanish
 kill @e[type=minecraft:marker,tag=le.tr_cdead]
 """)
+    w("sink", "as and at the captain, every second of the fight: with his eyes in a room with air the vanilla drowned walks instead of swimming and stands there for ever: after 3 s he goes under again, beside that room", """
+execute unless block ~ ~ ~ minecraft:water run return run scoreboard players set #c.up le.tr 0
+execute unless block ~ ~2.2 ~ #minecraft:air run return run scoreboard players set #c.up le.tr 0
+scoreboard players add #c.up le.tr 1
+execute unless score #c.up le.tr matches 3.. run return 0
+scoreboard players set #c.up le.tr 0
+""" + "\n".join("execute if entity @s[%s] run return run tp @s %s" % (sel([b[0] - 1, b[1] - 3, b[2] - 1, b[3] + 1, b[4], b[5] + 1]), P(m["sink"][k])) for k, b in m["pockets"].items()))
     cap = drowned(m["captain"][:3], m["captain"][3], ["le.tr_cap", "le.boss"], 'Health:700f,CustomName:{"text":"%s","color":"dark_red"},CustomNameVisible:0b,DeathLootTable:"minecraft:empty",attributes:[{id:"minecraft:scale",base:1.3d},{id:"minecraft:max_health",base:700.0d},{id:"minecraft:attack_damage",base:7.0d},{id:"minecraft:follow_range",base:32.0d}],equipment:{mainhand:{id:"minecraft:trident",count:1,components:{"minecraft:attribute_modifiers":[]}}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}' % NAME)
     yaw = (-120, 60, 0, 170, 100); man = lambda i: drowned(m["crew"][i], yaw[i], ["le.tr_cman"], CREW); gen = ["scoreboard players operation @e[tag=le.trnew] le.trg = #c.g le.tr", "tag @e[tag=le.trnew] remove le.trnew"]
     w("summon", "the captain asleep at the door of the cabin, his hand on it; four of the crew in the hold; NoAI, his name hidden", "\n".join([G + "clear", cap] + [man(i) for i in range(4)] + gen + ["scoreboard players set #c.miss le.tr 0"]))
@@ -145,6 +152,7 @@ execute if score #c.st le.tr matches 0..1 if score #c.die le.tr matches -1 if en
 execute if score #c.st le.tr matches 0..1 if score #c.die le.tr matches -1 unless entity «C1» run scoreboard players add #c.miss le.tr 1
 execute if score #c.st le.tr matches 0 if score #c.miss le.tr matches 2.. run «G»summon
 execute if score #c.st le.tr matches 1 if score #c.die le.tr matches -1 if score #c.miss le.tr matches 2.. run «G»sleep
+execute if score #c.st le.tr matches 1 if score #c.die le.tr matches -1 as «C1» at @s run «G»sink
 execute if score #c.st le.tr matches 1 if entity @e[«IN»] run scoreboard players set #c.empty le.tr 0
 execute if score #c.st le.tr matches 1 unless entity @e[«IN»] run scoreboard players add #c.empty le.tr 1
 execute if score #c.st le.tr matches 1 if score #c.die le.tr matches -1 if score #c.empty le.tr matches 14.. run «G»sleep
@@ -188,7 +196,7 @@ def things(m):
         w("thing_" + k, ["execute store result score #c le.eb if entity @e[tag=le.ck_%s,distance=..3]" % k, "execute if score #c le.eb matches %d run return 0" % len(ents), "kill @e[tag=le.ck_%s]" % k] + ["summon minecraft:" + e % ('"le.ck","le.ck_%s"' % k) for e in ents], "`%s` in its place" % k)
     g = m["mast"]; at = "positioned %s" % P([g[0] + 0.5, 63.3, g[2] + 0.5])
     w("things", S, "every second"); w("second", ["execute store result score #tm le.eb run time query time", "scoreboard players operation #tm le.eb %= #24000 le.eb", "scoreboard players add #gl le.eb 1", "execute if score #gl le.eb matches 2.. run %sglint" % G, "execute %s unless entity @a[distance=..96] run return 0" % at, G + "things"], "every second while a living player is in Р2 (tag r2/second)")
-    w("glint", ["scoreboard players set #gl le.eb 0", "execute unless score #tm le.eb matches 12500..23000 run return 0", "execute %s run particle minecraft:soul_fire_flame ~ ~0.2 ~ 0.35 0.25 0.35 0.012 5 force @a[distance=48..180]" % at, "execute %s run particle minecraft:electric_spark ~ ~0.4 ~ 0.5 0.4 0.5 0.02 6 force @a[distance=48..180]" % at], "every 2 s, at night: blue sparks on the water over the stub of the mast for who is 48..180 away")
+    w("glint", ["scoreboard players set #gl le.eb 0", "execute unless score #tm le.eb matches 12500..23000 run return 0", "execute %s run particle minecraft:glow_squid_ink ~ ~0.4 ~ 0.5 0.3 0.5 0.02 5 force @a[distance=48..180]" % at, "execute %s run particle minecraft:flash{color:[0.4,0.75,1.0,1.0]} ~ ~0.2 ~ 0 0 0 0 1 force @a[distance=48..180]" % at], "every 2 s, at night: blue sparks (the ink of a glow squid: a flame is less than a pixel at 130 blocks) on the water over the stub of the mast for who is 48..180 away")
     # ---------------------------------------------------------------- the ash
     A = m["ash"]; x0 = m["hull"][0]
     w("ash", ["$execute positioned $(x) $(y) $(z) if block ~ ~ ~ #last_ember:ash_free run return 0", "execute if score #x le.e matches ..%d run return run %sash_ledge" % (x0 + 14, G), "execute if score #x le.e matches ..%d run return run %sash_breach" % (x0 + 28, G), G + "ash_bow"], "(ash/place; macro x y z) dead inside the ship: dry (the cabin, a room with air): the ash stays; in the water: in the nearest room with air")

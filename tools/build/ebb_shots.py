@@ -43,7 +43,7 @@ def series(S, a, out, stage):
     last = 0
     for nm, c, t, tm, st in S:
         if a and not any(q in nm for q in a): continue
-        R("time set %d" % tm); shoot(c, t, 5); stage(st); st is not None and time.sleep(2); time.sleep(max(0, GAP - (time.time() - last))); snap(nm, out); last = time.time()
+        R("time set %d" % tm); shoot(c, t, 5); st is not None and stage(st); st is not None and time.sleep(2); time.sleep(max(0, GAP - (time.time() - last))); nm.startswith("glint") and (stage(st), time.sleep(0.05)); snap(nm, out); last = time.time()
     for c in ("gamerule locator_bar true", "scoreboard players set #r2_hold le.reg 0", "time set noon"): R(c)
 
 

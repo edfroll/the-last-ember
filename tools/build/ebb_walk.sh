@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-049: the walk bot to the places of the band of the Ebb and in its cave, there and back. No jumps: eb_trail (the trail of T-041 -> the
 # footpath -> camp 1), eb_camp2, eb_camp3, tc_hall (the pier - the low floor - the walkways - the gallery). With jumps, where the ground of
-# nature steps: eb_trace1..5. The band is sent away (#done) for the run, the Widow stays asleep on peaceful.
+# nature steps: eb_trace1..5. The band is sent away (#done) for the run, for the hall the Widow is put away.
 # Usage: tools/build/ebb_walk.sh [filter]     (server + client Cam) -> server/build/walk/ebb_walk_<player>.log
 # PLAYER=Cam2 KEEP=1 tools/build/ebb_walk.sh <filter>: a second bot at the same time (KEEP: the switches stay as they are)
 set -uo pipefail
@@ -12,11 +12,12 @@ for n in ${ROUTES:-eb_trail eb_trail_b eb_camp2 eb_camp2_b eb_camp3 eb_camp3_b e
   [ -n "${1:-}" ] && [[ ! "$n" =~ $1 ]] && continue
   [ -f "server/build/walk/$n.json" ] || { echo "$n :: PROBLEM no such route" | tee -a "$LOG"; continue; }
   J=""; [[ "$n" == eb_trace* ]] && J="--jump"
+  if [[ "$n" == tc_* ]]; then R "schedule clear last_ember:treasury/second"; R "schedule clear last_ember:treasury/loop"; R "difficulty easy"; R "function last_ember:treasury/gen/tide/clear"; R "function last_ember:treasury/gen/tide/dry"; fi      # nobody in the cave, its low floor dry
   for try in "" " RETRY"; do
     out=$(python3 tools/walkbot.py "server/build/walk/$n.json" --clear $J --player "$P" --out "server/build/walk/$n" 2>&1 | grep -E "PROBLEM|END")
     echo "$n$try :: $(echo "$out" | tr '\n' ' ')" | tee -a "$LOG"
     echo "$out" | grep -q PROBLEM || break
   done
 done
-[ -z "${KEEP:-}" ] && R "difficulty easy"
+[ -z "${KEEP:-}" ] && { R "difficulty easy"; R "function last_ember:treasury/setup"; R "function last_ember:treasury/gen/tide/reset"; }
 echo "$(grep -c '::' "$LOG") runs, problems left: $(awk -F' ::' '{split($1,a," "); r[a[1]]=$0} END{n=0; for(k in r) if (r[k] ~ /PROBLEM/) n++; print n}' "$LOG")"

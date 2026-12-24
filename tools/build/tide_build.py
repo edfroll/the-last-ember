@@ -105,7 +105,7 @@ def build():
     # mooring posts at the basin, both sides
     for x in (-1233, -1228):
         for z in (P.NORTH[1], P.SOUTH[0]): p(x, 63, z, "stripped_spruce_log[axis=y]")
-    # ---------------------------------------------------------------- the channel and its mouth: a lip of rock over it, roots before it
+    # ---------------------------------------------------------------- the channel and its mouth: a lip of rock over it, pale moss before it
     c = P.CHAN
     for x in range(c[0] - 1, c[2] + 1):
         for z in range(c[1], c[3] + 1):
@@ -113,15 +113,18 @@ def build():
                 p(x, P.BED, z, BED)
                 for y in range(P.BED + 1, P.SEA + 1): p(x, y, z, WATER)
                 p(x, 63, z, AIR); p(x, P.VAULT, z, WALL)
-    for x in (c[0] - 1, c[0] - 2):
-        k = c[0] - x
-        for z in range(-157 + k, -142 - k):
-            top = 64 + int((4.5 - 1.6 * k) * (0.6 + vnoise3(x, 1, z, 4.0, 4957)) - abs(z + 150) * 0.18)
-            for y in range(P.VAULT, max(P.VAULT, top) + 1): p(x, y, z, CRAG)
-            if not c[1] <= z <= c[3] and k == 1 and hsh(x, 2, z, 4958) < 0.6 and abs(z + 150) > 2: p(x, 63, z, CRAG)
-    for z in range(-155, -144):
+    # three ledges of the cliff's own rock right over the sea, pale moss under each: the middle one hides the mouth, the others are nothing
+    for zc, w, hi in ((-150, 6, 3.2), (-163, 4, 2.6), (-138, 3, 3.0)):
         for x in (c[0] - 1, c[0] - 2):
-            if (x, 64, z) in b.v and (x, 63, z) not in b.v and (hsh(x, 5, z, 4959) < 0.55 or x == c[0] - 1 and z != -150): p(x, 63, z, "hanging_roots[waterlogged=false]")
+            k = c[0] - x
+            for z in range(zc - w + k, zc + w + 2 - k):
+                if (z, x) == (zc - w + k, c[0] - 2): continue
+                top = 64 + max(0, int((hi - 1.4 * k) * (0.5 + 1.1 * vnoise3(x, 1, z, 3.0, 4957)) - abs(z - zc) * 0.22)); low = gh(x, z)
+                for y in range(P.VAULT, top + 1):
+                    if y > low: p(x, y, z, WALL)
+                if low >= 63: continue
+                if k == 1 and not c[1] <= z <= c[3] and hsh(x, 2, z, 4958) < 0.45: p(x, 63, z, WALL)
+                elif c[1] - 1 <= z <= c[3] + 1 or hsh(x, 5, z, 4959) < 0.7: p(x, 63, z, "pale_hanging_moss[tip=true]")
     # ---------------------------------------------------------------- the stone hook on the edge, its relief to the sea; the hook goes through the slab
     hx, hz = P.HOOK; g = P.rays()[0]; hook = []
     for k in range(5):

@@ -4,7 +4,7 @@ summon minecraft:drowned -1341.3 45 -258.5 {Tags:["le.tr_cap","le.boss","le.tr_c
 summon minecraft:drowned -1334.5 41 -261.5 {Tags:["le.tr_cman","le.tr_cstuff","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b,CanBreakDoors:0b,NoAI:1b,Rotation:[-120f,0f],equipment:{},drop_chances:{mainhand:0.0f,offhand:0.0f}}
 summon minecraft:drowned -1331.5 41 -261.5 {Tags:["le.tr_cman","le.tr_cstuff","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b,CanBreakDoors:0b,NoAI:1b,Rotation:[60f,0f],equipment:{},drop_chances:{mainhand:0.0f,offhand:0.0f}}
 summon minecraft:drowned -1337.5 39 -258.5 {Tags:["le.tr_cman","le.tr_cstuff","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b,CanBreakDoors:0b,NoAI:1b,Rotation:[0f,0f],equipment:{},drop_chances:{mainhand:0.0f,offhand:0.0f}}
-summon minecraft:drowned -1328.5 39 -255.5 {Tags:["le.tr_cman","le.tr_cstuff","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b,CanBreakDoors:0b,NoAI:1b,Rotation:[170f,0f],equipment:{},drop_chances:{mainhand:0.0f,offhand:0.0f}}
+summon minecraft:drowned -1328.5 39 -258.5 {Tags:["le.tr_cman","le.tr_cstuff","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,IsBaby:0b,CanBreakDoors:0b,NoAI:1b,Rotation:[170f,0f],equipment:{},drop_chances:{mainhand:0.0f,offhand:0.0f}}
 scoreboard players operation @e[tag=le.trnew] le.trg = #c.g le.tr
 tag @e[tag=le.trnew] remove le.trnew
 scoreboard players set #c.miss le.tr 0

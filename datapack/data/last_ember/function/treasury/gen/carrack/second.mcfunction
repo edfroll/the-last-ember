@@ -8,6 +8,7 @@ execute if score #c.st le.tr matches 0..1 if score #c.die le.tr matches -1 if en
 execute if score #c.st le.tr matches 0..1 if score #c.die le.tr matches -1 unless entity @e[type=minecraft:drowned,tag=le.tr_cap,limit=1] run scoreboard players add #c.miss le.tr 1
 execute if score #c.st le.tr matches 0 if score #c.miss le.tr matches 2.. run function last_ember:treasury/gen/carrack/summon
 execute if score #c.st le.tr matches 1 if score #c.die le.tr matches -1 if score #c.miss le.tr matches 2.. run function last_ember:treasury/gen/carrack/sleep
+execute if score #c.st le.tr matches 1 if score #c.die le.tr matches -1 as @e[type=minecraft:drowned,tag=le.tr_cap,limit=1] at @s run function last_ember:treasury/gen/carrack/sink
 execute if score #c.st le.tr matches 1 if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,tag=le.trin_c] run scoreboard players set #c.empty le.tr 0
 execute if score #c.st le.tr matches 1 unless entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,tag=le.trin_c] run scoreboard players add #c.empty le.tr 1
 execute if score #c.st le.tr matches 1 if score #c.die le.tr matches -1 if score #c.empty le.tr matches 14.. run function last_ember:treasury/gen/carrack/sleep
