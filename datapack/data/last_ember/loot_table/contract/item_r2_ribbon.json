@@ -1,0 +1,39 @@
+{
+ "type": "minecraft:chest",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:custom_data": {
+         "le_keep": 1,
+         "le_citem": "r2_ribbon"
+        },
+        "minecraft:item_name": {
+         "text": "Лента Лив",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:max_stack_size": 1,
+        "minecraft:item_model": "last_ember:lab/ribbon",
+        "minecraft:lore": [
+         {
+          "text": "Она вышила её к свадьбе. В полночь у воды, где причалила его лодка.",
+          "color": "gray",
+          "italic": false
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

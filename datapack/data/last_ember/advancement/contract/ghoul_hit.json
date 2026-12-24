@@ -1,0 +1,17 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:entity_hurt_player",
+   "conditions": {
+    "damage": {
+     "source_entity": {
+      "minecraft:nbt": "{Tags:[\"le.hghoul\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:contract/k/harbor_ghoul/hit"
+ }
+}

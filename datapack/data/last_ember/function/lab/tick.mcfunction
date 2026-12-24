@@ -6,6 +6,8 @@ execute as @e[type=minecraft:wolf,tag=le.lab_body] at @s run function last_ember
 execute as @e[type=minecraft:slime,tag=le.lab_body] at @s run function last_ember:lab/body
 execute as @e[type=minecraft:husk,tag=le.lab_body] at @s run function last_ember:lab/body
 execute as @e[type=minecraft:silverfish,tag=le.lab_body] at @s run function last_ember:lab/body
+# T-050: the ghoul of the Harbor and the maiden of the Black Lake
+execute as @e[type=minecraft:drowned,tag=le.lab_body] at @s run function last_ember:lab/body
 # the carrier hit through a segment stays marked for one tick: the oils (potion/oil_hit, an advancement reward) find it
 execute if score #chitv le.l matches 1 run tag @e[tag=le.chitv] remove le.chitv
 scoreboard players set #chitv le.l 0

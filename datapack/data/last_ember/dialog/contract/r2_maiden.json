@@ -1,0 +1,66 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Песня из тумана",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Сигне, мать Лив",
+    "color": "dark_gray"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Жених моей дочери уплыл через чёрное озеро и не вернулся. В ночь, на которую назначили свадьбу, Лив взяла свечу и пошла его встречать. Обещала ждать у воды в полночь. Свеча до сих пор горит на камне посреди озера. А на берегу по ночам поют, и кто идёт на голос, того больше не видят. Не рубите сразу. Посветите ей.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Присядь — увидишь следы. Следопыт видит их и стоя.",
+    "color": "gray",
+    "italic": true
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Этот заказ — на двоих.",
+    "color": "gold"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "actions": [
+  {
+   "label": {
+    "text": "Взять заказ",
+    "color": "green"
+   },
+   "width": 150,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ctake set 6"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray"
+  },
+  "width": 150
+ },
+ "columns": 1
+}

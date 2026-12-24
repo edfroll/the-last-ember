@@ -1,0 +1,66 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Не топай",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Фритьоф, грибник",
+    "color": "dark_gray"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Мы собирали грибы в нижнем зале, втроём, в мягких сапогах. Гуннар сел переобуться и притопнул, чтобы нога вошла. Пол под ним открылся. Мы стояли в трёх шагах и не дышали. Оно прошло между нами, я мог его потрогать. Глаз у него нет. Оно ждёт, когда кто-нибудь ещё притопнет.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Присядь — увидишь следы. Следопыт видит их и стоя.",
+    "color": "gray",
+    "italic": true
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Этот заказ — на двоих.",
+    "color": "gold"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "actions": [
+  {
+   "label": {
+    "text": "Взять заказ",
+    "color": "green"
+   },
+   "width": 150,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.ctake set 5"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray"
+  },
+  "width": 150
+ },
+ "columns": 1
+}

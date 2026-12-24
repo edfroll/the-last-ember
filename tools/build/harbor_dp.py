@@ -116,7 +116,7 @@ def run(meta):
     w("scan", ["execute if score #near le.hb matches 1 as @e[type=minecraft:drowned,tag=!le.hbs,%s] at @s run function last_ember:harbor/gen/new" % bay], "mob_eq/scan, every 10 ticks: new drowned of the Harbor")
     w("new", ["execute if score #lit le.hb matches 1 run return run function last_ember:harbor/vanish", "function last_ember:harbor/gen/count", "execute if score #all le.hb >= #15 le.hb run return run function last_ember:harbor/gen/over", "tag @s add le.hbs"], "as a new vanilla drowned: at most 15 in the box, none while the lighthouse burns")
     w("over", ["scoreboard players add #capped le.hb 1", "function last_ember:harbor/vanish"], "one too many")
-    w("count", ["execute store result score #all le.hb if entity @e[type=minecraft:drowned,tag=le.hbs,tag=!le.hba,%s]" % bay, "execute store result score #own le.hb if entity @e[type=minecraft:drowned,tag=le.hbd]"], "#all the drowned of the box, #own ours; the four of the anchor do not count")
+    w("count", ["execute store result score #all le.hb if entity @e[type=minecraft:drowned,tag=le.hbs,tag=!le.hba,tag=!le.hunt,%s]" % bay, "execute store result score #own le.hb if entity @e[type=minecraft:drowned,tag=le.hbd]"], "#all the drowned of the box, #own ours; the four of the anchor do not count")
     fb = fs
     w("spot", ["execute unless block ~ ~ ~ minecraft:water run return 0", "execute unless block ~ ~-1 ~ minecraft:water run return 0", "execute if entity @a[gamemode=!spectator,distance=..12] run return 0", "execute unless entity @a[gamemode=!spectator,distance=..32] run return 0",
                "execute unless entity @s[%s] run return 0" % bay, "execute if entity @s[%s] run return 0" % house, "execute positioned %s if entity @s[distance=..18] run return 0" % P([fb["x"], 60, fb["z"]]),
@@ -124,7 +124,7 @@ def run(meta):
                "execute if score #seen le.hb matches 1 run return 0", "return 1"], "as/at the marker of a place 12..32 from a player: water 2 deep, in the bay, 18 from the Fisher, more than 60 degrees off everybody's gaze: 1")
     w("rise", ['summon minecraft:drowned ~ ~-1 ~ {Tags:["le.hbd","le.hbs"]}', "particle minecraft:bubble ~ ~ ~ 0.4 0.6 0.4 0.05 20", "scoreboard players add #risen le.hb 1", "return 1"], "one more")
     w("sink", ["execute if entity @a[gamemode=!spectator,distance=..8] run return 0", "execute unless block ~ ~ ~ minecraft:water run return 0", "particle minecraft:bubble_column_up ~ ~0.5 ~ 0.4 0.8 0.4 0.1 24", "playsound minecraft:entity.drowned.swim hostile @a[distance=..16] ~ ~ ~ 0.8 0.6", "function last_ember:harbor/vanish"], "as/at a drowned while the lighthouse burns: in the water and more than 8 from everybody: down to the bottom")
-    w("lit_sec", ["execute as @e[type=minecraft:drowned,tag=!le.hba,%s] at @s run function last_ember:harbor/gen/sink" % bay], "every second while it burns: the old ones go")
+    w("lit_sec", ["execute as @e[type=minecraft:drowned,tag=!le.hba,tag=!le.hunt,%s] at @s run function last_ember:harbor/gen/sink" % bay], "every second while it burns: the old ones go")
     # ------------------------------------------------------------------ the fish
     fp_ = FISH(H); ll = ld(*[q for q in ([-1325, 60, 135], [-1325, 60, 195], [-1255, 60, 150], [-1255, 60, 190], [-1290, 60, 100], [-1290, 60, 220])]); FSH = ["minecraft:cod", "minecraft:salmon"]
     fc = lambda t: "@e[type=#last_ember:harbor_fish,%s%s]" % (t, bay)
