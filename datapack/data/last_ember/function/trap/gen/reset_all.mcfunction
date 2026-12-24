@@ -18,3 +18,6 @@ function last_ember:trap/gen/reset_pt_spores
 function last_ember:trap/gen/reset_pt_chest
 function last_ember:trap/gen/reset_climb_ledge_6
 function last_ember:trap/gen/reset_climb_ledge_12
+function last_ember:trap/gen/reset_thorns_slits
+function last_ember:trap/gen/reset_thorns_plate
+function last_ember:trap/gen/reset_thorns_rot

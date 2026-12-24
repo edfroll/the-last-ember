@@ -22,6 +22,8 @@ summon marker ~ ~ ~ {Tags:["le.ray"]}
 execute anchored eyes positioned ^ ^ ^ run tp @e[type=marker,tag=le.ray,limit=1,sort=nearest,distance=..3] ~ ~ ~ ~ ~
 scoreboard players set #n le.e 96
 execute as @e[type=marker,tag=le.ray,limit=1] at @s run function last_ember:seer/blink_step
+# T-051: the dragon of the Tower of Thorns: the ray passed within 4 of it
+execute as @e[type=marker,tag=le.ray,limit=1] at @s run function last_ember:treasury/gen/thorns/wrath with storage last_ember:seer c
 execute as @e[type=marker,tag=le.ray,limit=1] at @s run function last_ember:seer/wrath_strike with storage last_ember:seer c
 kill @e[type=marker,tag=le.ray]
 tag @s remove le.caster

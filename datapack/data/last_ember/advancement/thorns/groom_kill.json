@@ -1,0 +1,23 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:player_killed_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:nbt": "{Tags:[\"le.thgr\"]}",
+      "minecraft:entity_type": [
+       "minecraft:zombie",
+       "minecraft:skeleton"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:thorns/gen/groom_kill"
+ }
+}

@@ -18,3 +18,6 @@ execute if score #pt_spores_bl le.tr matches 0 in minecraft:overworld if loaded 
 execute if score #pt_chest_bl le.tr matches 0 in minecraft:overworld if loaded 83 214 363 run function last_ember:trap/gen/build_pt_chest
 execute if score #climb_ledge_6_bl le.tr matches 0 in minecraft:overworld if loaded -1104 112 -94 run function last_ember:trap/gen/build_climb_ledge_6
 execute if score #climb_ledge_12_bl le.tr matches 0 in minecraft:overworld if loaded -1086 151 -95 run function last_ember:trap/gen/build_climb_ledge_12
+execute if score #thorns_slits_bl le.tr matches 0 in minecraft:overworld if loaded -1026 256 -186 run function last_ember:trap/gen/build_thorns_slits
+execute if score #thorns_plate_bl le.tr matches 0 in minecraft:overworld if loaded -1026 256 -185 run function last_ember:trap/gen/build_thorns_plate
+execute if score #thorns_rot_bl le.tr matches 0 in minecraft:overworld if loaded -1026 264 -185 run function last_ember:trap/gen/build_thorns_rot

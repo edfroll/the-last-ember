@@ -1,0 +1,35 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Сольвейг",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Посмотрите на засов.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Он с моей стороны.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Уйти",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}

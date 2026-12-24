@@ -1,0 +1,58 @@
+{
+ "type": "minecraft:generic",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:stick",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:custom_data": "{le_keep:1b,le_thorns:\"bracers\"}",
+        "minecraft:custom_name": {
+         "text": "Шипастые наручи",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:lore": [
+         {
+          "text": "Обнимать нельзя. Можно держать.",
+          "color": "gray",
+          "italic": false
+         }
+        ],
+        "minecraft:item_model": "last_ember:thorns/bracers",
+        "minecraft:max_stack_size": 1,
+        "minecraft:attribute_modifiers": [
+         {
+          "type": "minecraft:attack_damage",
+          "id": "last_ember:thorns_bracers_damage",
+          "amount": 1,
+          "operation": "add_value",
+          "slot": "offhand"
+         },
+         {
+          "type": "minecraft:armor",
+          "id": "last_ember:thorns_bracers_armor",
+          "amount": 2,
+          "operation": "add_value",
+          "slot": "offhand"
+         }
+        ]
+       }
+      },
+      {
+       "type": "minecraft:set_enchantments",
+       "enchantments": {
+        "minecraft:thorns": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

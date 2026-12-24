@@ -123,5 +123,7 @@ scoreboard players set #w.called le.tr 0
 scoreboard players set #c.called le.tr 0
 execute store result storage last_ember:treasury tide.state int 1 run scoreboard players get #w.st le.tr
 execute store result storage last_ember:treasury carrack.state int 1 run scoreboard players get #c.st le.tr
+# T-051: the dragon of the Tower of Thorns (owner d, Р2)
+function last_ember:treasury/gen/thorns/setup
 schedule function last_ember:treasury/loop 5t replace
 schedule function last_ember:treasury/second 20t replace

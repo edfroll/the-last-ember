@@ -1,0 +1,53 @@
+{
+ "type": "minecraft:generic",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:leather_boots",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:custom_data": "{le_keep:1b,le_thorns:\"boots\"}",
+        "minecraft:custom_name": {
+         "text": "Поступь Терна",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:lore": [
+         {
+          "text": "След зарастает за спиной.",
+          "color": "gray",
+          "italic": false
+         }
+        ],
+        "minecraft:dyed_color": 1447446,
+        "minecraft:max_damage": 195,
+        "minecraft:damage": 0,
+        "minecraft:attribute_modifiers": [
+         {
+          "type": "minecraft:armor",
+          "id": "last_ember:thorns_boots_armor",
+          "amount": 2,
+          "operation": "add_value",
+          "slot": "feet"
+         }
+        ]
+       }
+      },
+      {
+       "type": "minecraft:set_enchantments",
+       "enchantments": {
+        "minecraft:protection": 2,
+        "minecraft:feather_falling": 3
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

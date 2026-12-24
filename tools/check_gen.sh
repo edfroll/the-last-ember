@@ -41,6 +41,7 @@ run python3 tools/make_falconer_skin.py
 run python3 tools/make_fisher_skin.py
 run python3 tools/make_isle_textures.py
 run python3 tools/make_ebb_textures.py
+run python3 tools/make_solveig_skin.py
 after=$(state)
 if [ "$before" != "$after" ]; then
   echo; echo "CHANGED by the generators (commit the regenerated output, or fix the generator):"
