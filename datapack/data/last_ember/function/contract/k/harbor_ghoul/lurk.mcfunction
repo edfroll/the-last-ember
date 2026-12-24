@@ -1,6 +1,6 @@
 # generated (tools/build/hunt_dp.py): le.hus 1: every tick in the water
-execute if score #g_m le.hun matches 0 run function last_ember:contract/k/harbor_ghoul/choose
-execute if score #g_m le.hun matches 5 positioned ~ 63 ~ run particle minecraft:bubble_pop ~ ~0.05 ~ 0.6 0.05 0.6 0.02 3 force @a[distance=..40]
+execute if score #t10 le.ct matches 0 run function last_ember:contract/k/harbor_ghoul/choose
+execute if score #t10 le.ct matches 4 positioned ~ 63 ~ run particle minecraft:bubble_pop ~ ~0.05 ~ 0.6 0.05 0.6 0.02 3 force @a[distance=..40]
 function last_ember:contract/k/harbor_ghoul/swim
 execute if entity @a[tag=le.htg] facing entity @p[tag=le.htg] feet run rotate @s ~ 0
 execute if score @s le.lcd matches ..0 if entity @a[gamemode=!spectator,gamemode=!creative,distance=..2.7] run function last_ember:contract/k/harbor_ghoul/bite

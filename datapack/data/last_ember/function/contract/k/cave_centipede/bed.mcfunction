@@ -5,11 +5,7 @@ data merge entity @s {NoAI:1b,Invulnerable:1b}
 effect give @s minecraft:invisibility infinite 0 true
 execute in minecraft:overworld run tp @s -853.5 60.5 -235.5
 function last_ember:lab/gen/cent_rear_back
-scoreboard players operation #id le.l = @s le.lnk
-execute at @s as @e[tag=le.cseg] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ 0 0
-execute at @s as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
-execute at @s as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
-execute as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run data modify entity @s data.h set value []
+function last_ember:contract/k/cave_centipede/coil
 function last_ember:lab/cent/step
 kill @e[type=minecraft:marker,tag=le.hcp]
 execute at @s run summon minecraft:marker ~ ~ ~ {Tags:["le.hcp"]}

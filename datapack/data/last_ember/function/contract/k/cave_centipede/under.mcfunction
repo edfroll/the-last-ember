@@ -6,8 +6,7 @@ execute if score #c_has le.hun matches 0 run function last_ember:contract/k/cave
 execute if score #c_has le.hun matches 1 run scoreboard players set @s le.hus 2
 execute if entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.5] run function last_ember:contract/k/cave_centipede/arrived
 execute if score @s le.hus matches 3 run return 0
-execute unless entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.3] if score #c_has le.hun matches 1 if score #r2_centipede_hf le.ct matches 0 facing entity @e[type=minecraft:marker,tag=le.hcp,limit=1] feet run tp @s ^ ^ ^0.25 ~ 0
-execute unless entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.3] if score #c_has le.hun matches 1 if score #r2_centipede_hf le.ct matches 1 facing entity @e[type=minecraft:marker,tag=le.hcp,limit=1] feet run tp @s ^ ^ ^0.29 ~ 0
-execute unless entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.3] if score #c_has le.hun matches 0 facing entity @e[type=minecraft:marker,tag=le.hcp,limit=1] feet run tp @s ^ ^ ^0.16 ~ 0
+execute unless entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.3] if score #c_has le.hun matches 1 if score #r2_centipede_hf le.ct matches 0 facing entity @e[type=minecraft:marker,tag=le.hcp,limit=1] feet run tp @s ^ ^ ^0.5 ~ 0
+execute unless entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.3] if score #c_has le.hun matches 1 if score #r2_centipede_hf le.ct matches 1 facing entity @e[type=minecraft:marker,tag=le.hcp,limit=1] feet run tp @s ^ ^ ^0.58 ~ 0
+execute unless entity @e[type=minecraft:marker,tag=le.hcp,distance=..0.3] if score #c_has le.hun matches 0 facing entity @e[type=minecraft:marker,tag=le.hcp,limit=1] feet run tp @s ^ ^ ^0.32 ~ 0
 execute at @s run function last_ember:contract/k/cave_centipede/strip
-execute at @s run function last_ember:lab/cent/tick

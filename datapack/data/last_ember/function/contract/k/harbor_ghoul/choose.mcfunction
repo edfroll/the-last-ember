@@ -3,6 +3,8 @@ tag @a remove le.htg
 tag @p[gamemode=!spectator,gamemode=!creative,distance=..40] add le.htg
 scoreboard players set #g_st le.hun 0
 function last_ember:contract/k/harbor_ghoul/pos
+execute if score #g_hid le.hun matches 1.. run scoreboard players remove #g_hid le.hun 10
+execute if score #g_hid le.hun matches 1.. run return run function last_ember:contract/k/harbor_ghoul/hide
 execute if score #g_z le.hun matches ..15900 as @a[tag=le.htg] at @s run function last_ember:contract/k/harbor_ghoul/stations_n
 execute if score #g_st le.hun matches 0 as @a[tag=le.htg] at @s run function last_ember:contract/k/harbor_ghoul/stations_s
 execute if score #g_st le.hun matches 0 as @a[tag=le.htg] at @s run function last_ember:contract/k/harbor_ghoul/stations_n

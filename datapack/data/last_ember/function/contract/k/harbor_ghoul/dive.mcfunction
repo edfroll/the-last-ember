@@ -9,5 +9,6 @@ scoreboard players operation #g_ez le.hun = #g_dz le.hun
 scoreboard players set #g_ey le.hun 6030
 scoreboard players set #g_hh le.hun 160
 scoreboard players set @s le.hus 5
+tag @s add le.hodd
 function last_ember:contract/k/harbor_ghoul/arc
 playsound last_ember:creature.alghoul.short_taunt hostile @a[distance=..64] ~ ~ ~ 2 0.9

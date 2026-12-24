@@ -6,4 +6,4 @@ execute if score #x le.hun matches 0 if score #r le.hun matches 0 rotated as @s 
 execute if score #x le.hun matches 0 if score #r le.hun matches 1 rotated as @s run rotate @s ~-35 0
 execute if score #x le.hun matches 0 if score #r le.hun matches 2 rotated as @s run rotate @s ~18 0
 execute if score #x le.hun matches 0 if score #r le.hun matches 3 rotated as @s run rotate @s ~-18 0
-execute if score #x le.hun matches 15 run playsound last_ember:creature.scolopendromorph.combat_folded hostile @a[distance=..64] ~ ~ ~ 1.4 1.2
+execute if score #x le.hun matches 14 run playsound last_ember:creature.scolopendromorph.combat_folded hostile @a[distance=..64] ~ ~ ~ 1.4 1.2

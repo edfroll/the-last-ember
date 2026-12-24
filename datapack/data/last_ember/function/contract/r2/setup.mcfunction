@@ -8,6 +8,7 @@ scoreboard objectives add le.hub minecraft.custom:minecraft.sprint_one_cm
 scoreboard objectives add le.huc minecraft.custom:minecraft.jump
 scoreboard objectives add le.hud minecraft.custom:minecraft.fall_one_cm
 scoreboard objectives add le.huw dummy
+scoreboard objectives add le.hug dummy
 scoreboard objectives add le.liv dummy
 scoreboard objectives add le.livwin dummy
 scoreboard players set #100 le.hun 100

@@ -4,12 +4,12 @@ scoreboard players set @s le.hut 0
 scoreboard players set #c_has le.hun 0
 scoreboard players set #c_sil le.hun 0
 scoreboard players set #c_amb le.hun 84
+function last_ember:contract/k/cave_centipede/coil
 tag @a remove le.hhs
 tag @a[tag=le.hhd] add le.hhs
 execute store result score #c_up le.hun run random value 200..280
 execute if score #r2_centipede_hf le.ct matches 1 store result score #c_up le.hun run random value 160..200
 scoreboard players set #c_slam le.hun 100
-data merge entity @s {Invulnerable:0b}
 execute positioned ~ 62 ~ run function last_ember:lab/s/fish_emerge
 execute positioned ~ 62 ~ run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~0.3 ~ 1.2 0.5 1.2 0.3 90 force @a[distance=..32]
 execute positioned ~ 62 ~ run particle minecraft:block{block_state:"minecraft:gravel"} ~ ~0.6 ~ 0.5 0.9 0.5 0.4 40 force @a[distance=..32]

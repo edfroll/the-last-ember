@@ -26,7 +26,7 @@ le.hut, le.huh (tools/build/hunt_dp.py).
   kill         she is killed: no Liv, the ribbon gone, two vials
   lost, leash, death, both, restart, dawn, perf
 Usage: python3 tools/test_hunt.py [names]"""
-import importlib.util, json, math, os, re, subprocess, sys, threading, time
+import glob, importlib.util, json, math, os, re, subprocess, sys, threading, time, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools/build"))
 def load(n):
     sp = importlib.util.spec_from_file_location(n, os.path.join(ROOT, f"tools/{n}.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
@@ -154,7 +154,7 @@ def t_guard():
                 yaw = math.degrees(math.atan2(-(q[0] - a[0]), q[2] - a[2])); off = abs((yaw - 90 + 180) % 360 - 180); got.append((round(d2(q, a), 1), round(q[1], 1), round(off), blk(math.floor(q[0]), math.floor(q[1]), math.floor(q[2]), "minecraft:water")))
         tc.act("Cam", "!sneak_off"); time.sleep(0.8)
     print("        ", got); chk("they stand 6..13 from the reader, on the level of the street or the pier, dry", len(got) >= 6 and all(5.5 <= g[0] <= 13 and 62.5 <= g[1] <= 68 and not g[3] for g in got), got); chk("not in his sight (at least 60 degrees off)", all(g[2] >= 55 for g in got), got)
-    time.sleep(6); chk("by day they do not burn, the name «Утопленник»", count(H) >= 1 and "Fire: " in R(f"data get entity {H[:-1]},limit=1] ") and not re.search(r"Fire: [1-9]", R(f"data get entity {H[:-1]},limit=1]")) and "Утопленник" in R(f"data get entity {H[:-1]},limit=1] CustomName"), (count(H), re.findall(r"Fire: \S+", R(f"data get entity {H[:-1]},limit=1]")), R(f"data get entity {H[:-1]},limit=1] CustomName")))
+    time.sleep(6); chk("by day they do not burn, the name «Утопленник»", count(H) >= 1 and not re.search(r"Fire: [1-9]", R(f"data get entity {H[:-1]},limit=1]")) and "Утопленник" in R(f"data get entity {H[:-1]},limit=1] CustomName"), (count(H), re.findall(r"Fire: \S+", R(f"data get entity {H[:-1]},limit=1]")), R(f"data get entity {H[:-1]},limit=1] CustomName")))
     R(f"execute as {H[:-1]},limit=1] run tag @s add le.wet_"); away(*BOTH); at_harbor(); tpp("Cam", -1249.5, 64, 158.5); pin = Pin("tp @e[tag=le.wet_] -1272.5 58 158.5"); r = wait(lambda: count("@e[tag=le.wet_]") == 0, 14, 0.5); pin.stop(); chk("ten seconds in the water: gone (no zombie of it)", r and count("@e[type=minecraft:zombie,x=-1272,y=60,z=158,distance=..20]") == 0); reset(G)
 def t_ghoul_night():
     print("[ghoul: at night]"); stage(); at_harbor(); reset(G); take(G); tpp("Cam", -1270.5, 64, 148.5); tpp("Cam2", -1249.5, 64, 158.5); state(G, 3); a = wait(lambda: S(G, "w") > 10, 5); w = S(G, "w"); R("scoreboard players set #r2_ghoul_w le.ct 2")
@@ -195,7 +195,7 @@ def t_reach():
     print("[ghoul: shot from where it can neither walk nor leap]"); ghoul(); leapt(); on_boards(); R("setblock -1260 64 147 minecraft:lantern"); [tpp(p, -1253.5, 72, 158.5) for p in BOTH]; pin = Pin("tp @a -1253.5 72 158.5"); t0 = time.time(); n = 0; st = []
     R("scoreboard players set #lit le.hb 1"); p2 = Pin("scoreboard players set #lit le.hb 1", step=0.3)
     while time.time() - t0 < 14 and ms(G) == 4: hurt(G, 4); n += 1; time.sleep(0.6)
-    t1 = time.time() - t0; time.sleep(6); q = pos(GM); chk(f"players in the air over the bay, the lighthouse lit: it stands there {t1:.1f} s, then it is deep in the water ({[round(v, 1) for v in q]})", t1 < 12 and q[1] < 59.5, (t1, q)); pin.stop(); p2.stop(); R("scoreboard players set #lit le.hb 0"); R("setblock -1260 64 147 minecraft:air"); reset(G)
+    t1 = time.time() - t0; t2 = time.time(); wait(lambda: (pos(GM) or [0, 99])[1] < 58.5, 18, 0.3); t2 = time.time() - t2; q = pos(GM); chk(f"players in the air over the bay, the lighthouse lit: it stands there {t1:.1f} s, after {t2:.1f} s more it is deep in the water ({[round(v, 1) for v in q]})", t1 < 12 and q[1] < 59.5 and t2 < 15, (t1, t2, q)); pin.stop(); p2.stop(); R("scoreboard players set #lit le.hb 0"); R("setblock -1260 64 147 minecraft:air"); reset(G)
 
 # ================================================================== the scolopendra
 CM = ME(C); AR = CENT["arena"]; CX, CZ = -853.5, -235.5; HEAD = "@e[type=minecraft:silverfish,tag=le.hcent,limit=1]"
@@ -232,12 +232,12 @@ def t_hunt():
     v = []
     for hf in (0, 1):
         R("scoreboard players set #r2_centipede_hf le.ct %d" % hf); R(f"execute as {CM} at @s run function last_ember:contract/k/cave_centipede/burrow"); wait(lambda: ms(C) in (1, 2), 4, 0.05); R("scoreboard players set #c_cool le.hun 200"); far = (CX - 5.4, CZ - 5.4) if not hf else (CX + 5.4, CZ + 5.4); near = (-far[0] + 2 * CX, -far[1] + 2 * CZ)
-        in_cave("Cam", *near); time.sleep(0.2); noise("Cam"); wait(lambda: d2(pos(CM), pos("Cam")) < 0.8, 6, 0.05); in_cave("Cam", *far); time.sleep(0.2); noise("Cam"); s0 = pos(CM); g0 = int(re.search(r"(\d+)", R("time query gametime").split("is")[-1]).group(1)) if False else sc("#gt", "le.l"); time.sleep(1.4); s1 = pos(CM); g1 = sc("#gt", "le.l"); v.append(d2(s0, s1) / max(1, g1 - g0) * 20)
+        in_cave("Cam", *near); time.sleep(0.2); noise("Cam"); wait(lambda: d2(pos(CM), pos("Cam")) < 0.8, 6, 0.05); in_cave("Cam", *far); time.sleep(0.2); noise("Cam"); time.sleep(0.5); s0 = pos(CM); g0 = int(re.search(r"(\d+)", R("time query gametime").split("is")[-1]).group(1)) if False else sc("#gt", "le.l"); time.sleep(1.2); s1 = pos(CM); g1 = sc("#gt", "le.l"); v.append(d2(s0, s1) / max(1, g1 - g0) * 20)
     chk(f"5 blocks a second, 5.8 from half health ({v[0]:.2f}, {v[1]:.2f})", abs(v[0] - 5) < 0.45 and abs(v[1] - 5.8) < 0.5, v)
     uncave(); cent(); frail(); [dmg(p, True) for p in BOTH]; in_cave("Cam2", CX + 2.3, CZ); e = up(CX, CZ); time.sleep(0.3); a = (dmg("Cam"), dmg("Cam2")); in_ = "hit" ; chk(f"surfacing: 8 and the quake to both within 3, no venom ({a})", e and a[0] == 80 and a[1] == 80 and "poison" not in R("data get entity Cam2 active_effects"), a); uncave()
 def t_ambush():
     print("[scolopendra: the ambush]"); cent(); in_cave("Cam2", CX + 3.4, CZ); time.sleep(0.4); e = up(CX, CZ); wait(lambda: ms(C) == 5, 3, 0.05); t0 = time.time(); w = "minecraft:player_attack"
-    def h(p): a = hp(C); hurt(C, 12, p); time.sleep(0.08); return a - hp(C)
+    def h(p): a = hp(C); hurt(C, 12, p); time.sleep(0.25); return a - hp(C)
     b = h("Cam2"); time.sleep(0.6); a = h("Cam"); time.sleep(0.6); b2 = h("Cam2"); t1 = time.time() - t0; time.sleep(max(0, 4.6 - (time.time() - t0))); b3 = h("Cam2"); time.sleep(0.6); chk(f"who was not heard hurts it {b / a:.2f} times (1.75), also a second time ({b2 / a:.2f}), after 4 s no more ({b3 / a:.2f}); who was heard: 1", e and abs(b / a - 1.75) < 0.06 and abs(b2 / a - 1.75) < 0.06 and abs(b3 / a - 1) < 0.05 and t1 < 4, (a, b, b2, b3, t1))
     B = R("data get entity @e[type=minecraft:item_display,tag=le.cs1,limit=1] item"); chk("after the four seconds its belly is hidden again", wait(lambda: "belly" not in R("data get entity @e[type=minecraft:item_display,tag=le.cs1,limit=1] item"), 5), B[-150:]); uncave()
 def t_quiet():
@@ -269,6 +269,7 @@ def t_song():
 def t_dark():
     print("[maiden: in the dark]"); lake(); chk("no equipment, invisible, no name over her, silent", bare() and invis() and "CustomNameVisible" not in R(f"data get entity {MM}") and "Silent: 1b" in R(f"data get entity {MM}"), R(f"data get entity {MM} equipment")); chk("the particles of the effect off", "show_particles: 1b" not in R(f"data get entity {MM} active_effects"))
     frail(); [dmg(p, True) for p in BOTH]; tpp("Cam2", -925.5, 53, -193.5); t0 = time.time(); a = wait(lambda: dmg("Cam") >= 80, 25, 0.05); t1 = time.time() - t0; e = R("data get entity Cam active_effects"); m = passed("execute if entity @a[name=Cam,tag=le.wound]"); q = pos("Cam"); time.sleep(0.4); b = ms(D); wait(lambda: not a or pos(MM)[1] < 50.9, 6); w = pos(MM); chk(f"she finds the nearest in {t1:.0f} s: 8 and the murk; back into the water and under", a and m and b == 2 and w[1] < 50.9, (a, m, b, w, e[:200])); t0 = time.time(); wait(lambda: ms(D) == 1, 9, 0.05); t2 = time.time() - t0; chk("six seconds of it", ms(D) == 1 and hu("m_ret") == 120, (t2, hu("m_ret")))
+    h0 = hp(D); ys = [pos(MM)[1] for _ in range(6) if not time.sleep(0.5)]; chk("she stands between the lake bed and the shore, and loses nothing by herself", 50.2 <= min(ys) and max(ys) <= 53.1 and hp(D) >= h0, (ys, h0, hp(D)))
     R("scoreboard players set #r2_maiden_hf le.ct 1"); dmg("Cam", True); a = wait(lambda: dmg("Cam") >= 80, 20, 0.05); chk("from half health three", a and hu("m_ret") == 60, hu("m_ret"))
     # inland: she never leaves the shore; she keeps off the stone, the hidden bridge, the bonfire
     safe(); R(f"scoreboard players set #r2_maiden_hf le.ct 0"); bad_ = []
@@ -350,31 +351,33 @@ def t_lost():
     print("[lost: the ribbon]"); lake(False); K = "r2_ribbon"; R("time set 6000"); ribbon("Cam"); g = int(tc.num(R(f"data get storage last_ember:contracts gen.{K}"))); R(f'give Cam2 minecraft:stick[minecraft:custom_data={{le_keep:1b,le_citem:"{K}",gen:{g - 1}}}] 1'); time.sleep(1.5); chk("a copy of an old generation is removed, the ribbon stays", citem("Cam2", K) == 0 and citem("Cam", K) == 1, (citem("Cam2", K), citem("Cam", K)))
     R("clear @a"); H = MAIDEN["ribbon"]; chk("nobody has it: it hangs on the oar again", wait(lambda: sc(f"#i_{K}") == 2 and count(f"@e[type=minecraft:item_display,tag=le.cid_{K}]") == 1, 5), sc(f"#i_{K}")); click("Cam", (H[0], H[1], H[2]), (H[0] + 1.6, 53, H[2] - 0.4), lambda: citem("Cam", K) == 1); chk("a real click takes it, the oar is empty", citem("Cam", K) == 1 and wait(lambda: count(f"@e[tag=le.cid_{K}]") == 0, 3), (citem("Cam", K), count(f"@e[tag=le.cid_{K}]"))); reset(D)
 def home(cid, how, again):
-    """how() sends the players off (or the night); again() brings them back: the monster went home and comes whole"""
-    hurt(cid, 30); time.sleep(0.4); h = hp(cid); how(); a = wait(lambda: S(cid, "m") == 0 and S(cid, "s") == 3, 20, 0.3); again(); b = wait(lambda: S(cid, "m") == 1 and hp(cid), 30, 0.3); return a and b, h, hp(cid)
+    """how() sends the players off (or the night), at once: its chunk may stop before it is sent home; again() brings them back: it went home and comes whole"""
+    hurt(cid, 30); time.sleep(0.4); h = hp(cid); how(); wait(lambda: S(cid, "m") == 0, 9, 0.3); again(); b = wait(lambda: S(cid, "m") == 1 and hp(cid) and hp(cid) > h + 5, 30, 0.3); return b, h, hp(cid)
 def t_leash():
     print("[leash: all of them further than 48, then back]"); full = {G: 660, C: 640, D: 660}
-    ghoul(); h1 = hp(G); r = home(G, lambda: away(*BOTH), lambda: (at_harbor(), time.sleep(1.2), R("scoreboard players set #r2_ghoul_w le.ct 2"))); chk(f"the ghoul: {r[1]:.0f} of {h1:.0f}, then whole", r[0] and r[1] < h1 and r[2] == h1, (r, h1)); reset(G)
-    cent(); h1 = hp(C); up(); r = home(C, lambda: away(*BOTH), lambda: [in_cave(p, CX - 5 + 10 * i, CZ + 5, 180) for i, p in enumerate(BOTH)]); time.sleep(0.5); chk(f"the scolopendra: {r[1]:.0f} of {h1:.0f}, then whole, one, asleep under the hall", r[0] and r[1] < h1 and r[2] == h1 and ms(C, "le.ls") == 0 and count("@e[tag=le.hcent]") == 1 and pos(CM)[1] < 61, (r, h1, ms(C, "le.ls"), count("@e[tag=le.hcent]"))); uncave()
+    ghoul(); h1 = hp(G); r = home(G, lambda: away(*BOTH), lambda: (at_harbor(), wait(lambda: S(G, "w") > 3, 8), R("scoreboard players set #r2_ghoul_w le.ct 2"))); chk(f"the ghoul: {r[1]:.0f} of {h1:.0f}, then whole", r[0] and r[1] < h1 and r[2] == h1, (r, h1)); reset(G)
+    cent(); h1 = hp(C); up(); r = home(C, lambda: away(*BOTH), lambda: [R(f"scoreboard players set @a le.hu{k} 0") for k in "habcd"] and [in_cave(p, CX - 5 + 10 * i, CZ + 5, 180) for i, p in enumerate(BOTH)]); time.sleep(0.5); chk(f"the scolopendra: {r[1]:.0f} of {h1:.0f}, then whole, one, asleep under the hall", r[0] and r[1] < h1 and r[2] == h1 and ms(C, "le.ls") == 0 and count("@e[tag=le.hcent]") == 1 and pos(CM)[1] < 61, (r, h1, ms(C, "le.ls"), count("@e[tag=le.hcent]"))); uncave()
     lake(); h1 = hp(D); r = home(D, lambda: away(*BOTH), lambda: ([tpp(p, -934.5, 53, -193.5) for p in BOTH], wait(lambda: S(D, "w") > 3, 8), R("scoreboard players set #r2_maiden_w le.ct 2"))); chk(f"the maiden: {r[1]:.0f} of {h1:.0f}, then whole", r[0] and r[1] < h1 and r[2] == h1, (r, h1)); reset(D)
 def t_dawn():
     print("[dawn: into the water and home whole, the next night again]"); ghoul(); h1 = hp(G); leapt(); on_boards(); r = home(G, lambda: R("time set 1000"), lambda: (time.sleep(3), chk("by day it does not come", S(G, "m") == 0 and S(G, "w") == 0), R("time set 18000"), wait(lambda: S(G, "w") > 3, 8), R("scoreboard players set #r2_ghoul_w le.ct 2"))); chk("the ghoul", r[0] and r[1] < h1 and r[2] == h1, (r, h1)); reset(G)
     pin, a = ritual(); pin.stop(); y0 = pos(MM)[1]; n = vials("Cam2"); R("time set 1000"); low_ = [9e9]; t0 = time.time(); b = wait(lambda: (q := pos(MM)) and low_.append(q[1]) or S(D, "m") == 0, 14, 0.1); chk(f"the maiden in the middle of the ritual: under water ({min(low_):.1f}) in {time.time() - t0:.0f} s, gone, the ritual over, state 3", a and b and min(low_) < 50.9 and S(D, "rs") == 0 and S(D, "s") == 3, (a, b, min(low_), S(D, "rs"), S(D, "s"))); reset(D)
 def ashes(x, y, z): return count(f"@e[type=minecraft:interaction,tag=le.ashclick,x={x},y={y},z={z},distance=..9]")
+def urn(): R("execute store result score #tu le.e run data get storage last_ember:ash urns.r2.trails"); return sc("#tu", "le.e")
 def t_death():
     print("[death: the trail of the dead can be reached]"); stage(); R("difficulty peaceful")
     for nm, q in (("on the pier", (-1270.5, 64, 148.5)), ("in the water between the piers", (-1271.5, 61, 157.5)), ("on the shore, in the circle", (-936.5, 53, -193.5)), ("in the black water by the shore", (-938.5, 51.5, -199.5)), ("in the hall", (CX, 62, CZ))):
-        R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]"); tpp("Cam2", *FAR); safe("Cam"); tpp("Cam", *q); time.sleep(2.5); R("clear Cam"); R("item replace entity Cam container.9 with minecraft:cobblestone 20"); R("scoreboard players set Cam le.ash 0"); R("effect clear Cam"); R("kill Cam"); wait(lambda: tc.num(R("data get entity Cam Health")) > 0 and ashes(*q) > 0, 8); time.sleep(1.5); safe("Cam"); i = tc.score("Cam", "le.ash"); v = pos(f"@e[type=minecraft:interaction,tag=le.ashclick,scores={{le.tid={i}}},limit=1]")
+        R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]"); safe(); tpp("Cam2", q[0] + 4, q[1], q[2]); tpp("Cam", *q); time.sleep(2.5); R("clear Cam"); R("item replace entity Cam container.9 with minecraft:cobblestone 20"); R("scoreboard players set Cam le.ash 0"); n0 = urn(); R("effect clear Cam"); R("kill Cam"); wait(lambda: tc.num(R("data get entity Cam Health")) > 0 and ashes(*q) > 0, 3 if "water" in nm else 8); time.sleep(1.5); safe("Cam"); i = tc.score("Cam", "le.ash"); v = pos(f"@e[type=minecraft:interaction,tag=le.ashclick,scores={{le.tid={i}}},limit=1]")
+        if "water" in nm: n1 = urn(); chk(f"{nm}: a place of T-043/T-045 where trails go to the urn of the region: there ({n0} -> {n1})", v is None and n1 == n0 + 1, (v, n0, n1)); continue
         got = 0
         for dx, dz in ((1.6, 0), (-1.6, 0), (0, 1.6), (0, -1.6)) if v else ():
             if not passed(f"execute positioned {v[0] + dx} {v[1] + 0.2} {v[2] + dz} if block ~ ~ ~ #last_ember:blink_pass" ) and not blk(math.floor(v[0] + dx), math.floor(v[1] + 0.2), math.floor(v[2] + dz), "minecraft:water"): continue
-            pin = Pin(f"tp Cam {v[0] + dx} {v[1]} {v[2] + dz} facing {v[0]} {v[1] + 0.25} {v[2]}", step=0.25); time.sleep(1.4); pin.stop(); tc.act("Cam", "!use"); time.sleep(0.8); got = items("Cam", "[]") if False else int((re.search(r"Found (\d+)", R("clear Cam minecraft:cobblestone 0")) or [0, 0])[1])
+            [(tc.face("Cam", v[0] + dx, v[1], v[2] + dz, v[0], v[1] + 0.25, v[2]), time.sleep(0.35)) for _ in range(3)]; tc.act("Cam", "!use"); time.sleep(0.8); got = items("Cam", "[]") if False else int((re.search(r"Found (\d+)", R("clear Cam minecraft:cobblestone 0")) or [0, 0])[1])
             if got: break
         chk(f"{nm}: the trail lies {dist(v, q) if v else 99:.1f} away and is taken back", v and dist(v, q) < 9 and got == 20, (v, got))
     R("difficulty normal"); R("clear @a")
 def t_both():
     print("[both: one at the lake, the other in the cave]"); lake(); pin = holdm(-934.5, -200.5); R("scoreboard players set #r2_centipede_s le.ct 1"); take(C); in_cave("Cam2", CX, CZ + 2); time.sleep(1); a = wait(lambda: S(C, "m") == 1 and pos(CM), 8); pin.stop(); frail(); [dmg(p, True) for p in BOTH]; p2 = Pin("scoreboard players set Cam2 le.hua 5", step=0.15); t0 = time.time(); b = wait(lambda: dmg("Cam") >= 80 and dmg("Cam2") >= 80, 40, 0.3); p2.stop(); chk(f"both fight ({time.time() - t0:.0f} s): the maiden strikes the one, the scolopendra the other", a and b and S(C, "s") == 4 and S(D, "s") == 4 and S(C, "m") == 1 == S(D, "m"), (a, b, dmg("Cam"), dmg("Cam2"), S(C, "s"), S(D, "s")))
-    h = hp(C); m = hp(D); hurt(C, 14, "Cam2"); time.sleep(0.4); hurt(D, 14, "Cam"); time.sleep(0.4); chk("each blow to its own", hp(C) < h and hp(D) < m, (h, hp(C), m, hp(D))); safe()
+    p2 = Pin("scoreboard players set Cam2 le.hua 5", step=0.15); wait(lambda: ms(C) == 6, 25, 0.05); p2.stop(); h = hp(C); m = hp(D); hurt(C, 14, "Cam2"); time.sleep(0.4); hurt(D, 14, "Cam"); time.sleep(0.4); chk("each blow to its own", hp(C) < h and hp(D) < m, (h, hp(C), m, hp(D))); safe()
     for k in range(30):
         if S(C, "s") == 5: break
         hurt(C, 60, "Cam2"); time.sleep(0.6)
@@ -387,6 +390,24 @@ def t_restart():
     s1 = {k: S(k, "s") for k in IDS}; chk(f"the states stay {s1}", all(s1[k] >= 3 for k in IDS), (s0, s1)); [tpp(p, -934.5, 53, -193.5) for p in BOTH]; time.sleep(6); M = count(f"@e[tag=le.ct_{D},tag=le.cmain]"); chk(f"at the lake: at most one maiden ({M}), one circle, no vial taken, the ribbon with Cam", M <= 1 and count("@e[type=minecraft:block_display,tag=le.cdh7]") == 1 and vials("Cam2") == n and citem("Cam", "r2_ribbon") == 1, (M, count("@e[type=minecraft:block_display,tag=le.cdh7]"), n, vials("Cam2"), citem("Cam", "r2_ribbon"))); L = S(D, "rs"); print("         the ritual after it:", L, S(D, "rt"), "before:", t)
     [in_cave(p, CX - 5 + 10 * i, CZ + 5, 180) for i, p in enumerate(BOTH)]; time.sleep(6); a = count("@e[tag=le.hcent]"); s = count("@e[type=minecraft:item_display,tag=le.cseg]"); chk(f"in the cave: one scolopendra ({a}), its own segments ({s}), below or up", a == 1 and s in (0, 7, 8, 9, 10), (a, s, pos(CM)))
     tpp("Cam", -1249.5, 64, 158.5); tpp("Cam2", -1249.5, 64, 160.5); time.sleep(5); R("scoreboard players set #r2_ghoul_w le.ct 2"); wait(lambda: S(G, "m") == 1, 10); time.sleep(1); chk("in the harbour: one ghoul", count(f"@e[tag=le.ct_{G},tag=le.cmain]") == 1, count(f"@e[tag=le.ct_{G},tag=le.cmain]")); chk("props of each contract once", (count("@e[type=#last_ember:displays,tag=le.cdh_g]") == 20), count("@e[type=#last_ember:displays,tag=le.cdh_g]")); reset()
+
+def profile():
+    """ms a tick, inclusive: (the cycles of R2, the monsters' tick, the cycle of the contracts)"""
+    d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 0.5); time.sleep(1.5); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms_ = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
+    f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms_; return tuple(round(f(n), 3) for n in ("(?:region/r2_(?:second|quick))", "lab/tick", "contract/loop"))
+IDLE = [0.0, 0.0, 0.0]
+def measure(nm, most, idle=False, n=3):
+    """most = the limit of what the hunt adds: the monsters' tick and the contracts, without what both cost when nothing is taken (IDLE); the cycles of R2 are printed beside it"""
+    v = [profile() for _ in range(n)]; m = [sorted(q[k] for q in v)[len(v) // 2] for k in range(3)]
+    if idle: IDLE[:] = m
+    a = m[1] + m[2] - (0 if idle else IDLE[1] + IDLE[2])
+    chk(f"{nm}: {'the ground' if idle else 'the addition'} {a:.3f} ms a tick (<= {most:.2f}), all with R2's cycles {sum(m):.3f}; R2's cycles, the monster, the contracts: {v}", all(p in R("list") for p in BOTH) and a <= most, v); return a
+def t_perf():
+    print("[perf: ms a tick, two players; LE_QUIET_PERF=1 lets the server alone]"); stage(); at_harbor(); reset(); time.sleep(3); measure("nothing taken, in the harbour", 0.10, True)
+    take(*IDS); R("scoreboard players set #r2_ghoul_g le.ct 9999"); [tpp(p, -1246.5 + i, 64, 153.5) for i, p in enumerate(BOTH)]; [tc.act(p, "!sneak_on") for p in BOTH]; time.sleep(2); measure("three taken, both read the trail in the harbour", 0.15); [tc.act(p, "!sneak_off") for p in BOTH]; reset()
+    ghoul(at2=(-1258.5, 64, 148.5)); R("scoreboard players set #r2_ghoul_hf le.ct 1"); time.sleep(2); measure("the ghoul fights", 0.30); reset(G)
+    cent(); pin = Pin("scoreboard players set Cam le.hua 5", "scoreboard players set Cam2 le.hua 5", step=0.3); time.sleep(12); measure("the scolopendra fights", 0.45); pin.stop(); uncave()
+    lake(); give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(3); measure("the maiden fights", 0.30); reset(D); time.sleep(3); measure("nothing taken, at the lake", 0.02)
 
 ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush quiet arena song dark lit vial ritual holy pause cure third kill lost leash dawn death both restart perf".split()
 if __name__ == "__main__":

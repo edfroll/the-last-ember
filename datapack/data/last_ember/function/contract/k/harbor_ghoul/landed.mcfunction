@@ -1,4 +1,5 @@
 # generated (tools/build/hunt_dp.py): the end of the arc: on the boards, or under water
+tag @s remove le.hodd
 execute if score #g_now le.hun matches 5 positioned ~ 63 ~ run function last_ember:contract/k/harbor_ghoul/splash
 execute if score #g_now le.hun matches 5 run return run function last_ember:contract/k/harbor_ghoul/travel
 scoreboard players set @s le.hus 4

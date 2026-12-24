@@ -4,7 +4,7 @@ edit the output by hand):
   the r2_ lines of contracts/contracts.txt (then tools/gen_contracts.py writes the engine of the contracts);
   function/contract/k/{harbor_ghoul,cave_centipede,lake_maiden}/*   the monsters;
   function/contract/r2/*   setup (load), sec (every second: props of the trails, the brood, Liv, the third vial), click;
-  dialog/contracts/liv*.json, advancement/contract/{r2_click,ghoul_hit}.json, tags/item/hand_light.json, predicate/contract/lit8.json.
+  dialog/contracts/liv*.json, advancement/contract/{r2_click,r2_struck,ghoul_hit}.json, advancement/lab/box_hit.json, tags/item/hand_light.json, predicate/contract/lit8.json.
   python3 tools/build/hunt_dp.py
 
 Scores. le.hun, fake players: the state of the one monster of each contract (x100 = hundredths of a block, times in ticks).
@@ -98,6 +98,8 @@ scoreboard players set @s le.hus 0
 scoreboard players set @s le.hut 0
 scoreboard players set #g_loss@ 0
 scoreboard players set #g_lit@ 0
+scoreboard players set #g_miss@ 0
+scoreboard players set #g_hid@ 0
 scoreboard players set #g_far@ 0
 scoreboard players set #g_farh@ 0
 scoreboard players set #g_dawn@ 0
@@ -113,40 +115,78 @@ execute if score #warn le.ct matches 1..14 run playsound minecraft:entity.generi
 execute if score #warn le.ct matches 1.. run particle minecraft:bubble_pop ~ 63.05 ~ 2.5 0.05 2.5 0.02 24 force @a[distance=..64]
 execute if score #warn le.ct matches 1..7 run particle minecraft:splash ~ 63.1 ~ 1.5 0.1 1.5 0.1 30 force @a[distance=..64]
 ''' % (snd("alghoul.calm_growl", 3.2, 0.7), snd("alghoul.breath", 3.2, 0.7), snd("alghoul.agressive_snarl", 3.2, 0.7), snd("alghoul.appear", 3.4, 0.8)), "the warning, every second at its lair (#warn le.ct = the seconds left): splashes and growls under the boards")
-fn("k/harbor_ghoul/pre", '''
-execute if score @s le.ls matches 1 run return run function %G%/appear
-execute if score #h le.ct matches ..5000 run return 0
-execute if score #hurt le.ct matches 1 run function %G%/hurt
-scoreboard players operation #g_m@ = #gt le.l
-scoreboard players operation #g_m@ %= #10@
+fn("r2/tick", '''
+execute if score @s le.ls matches 3 run return run function last_ember:lab/dying
+scoreboard players operation #t10 le.ct = #gt le.l
+scoreboard players operation #t10 le.ct %= #10 le.ct
+execute if entity @s[tag=le.hghoul] run return run function last_ember:contract/gen/mt_r2_ghoul
+execute if entity @s[tag=le.hmaid] run return run function last_ember:contract/gen/mt_r2_maiden
+function last_ember:contract/gen/mt_r2_centipede
+''', "as the monster of a contract of R2, every second tick (#t2 le.ct = 0; lab/tick, contract/m/tick): all steps and clocks count two (the NBT and the commands of a monster are the load of the server; the clients draw the way between)")
+fn("r2/odd", '''
+execute if score @s le.ls matches 3 run return run function last_ember:lab/dying
+execute if entity @s[tag=le.hghoul] run return run function %G%/odd
+execute if score @s le.ls matches 2 run function %C%/odd
+''', "the ticks between (#t2 1), only for the scolopendra and a drowned with the tag le.hodd: the leaps, the death, the scolopendra above the ground")
+fn("k/harbor_ghoul/odd", '''
+execute unless score @s le.hus matches 3 unless score @s le.hus matches 5 run return 0
 scoreboard players add @s le.hut 1
-execute if score #g_leap@ matches 1.. run scoreboard players remove #g_leap@ 1
 scoreboard players operation #g_now@ = @s le.hus
-execute if score #g_now@ matches 1 run function %G%/lurk
-execute if score #g_now@ matches 2 run function %G%/telegraph
-execute if score #g_now@ matches 3 run function %G%/fly
-execute if score #g_now@ matches 4 run function %G%/board
-execute if score #g_now@ matches 5 run function %G%/fly
-execute if score #g_now@ matches 6 run function %G%/under
+function %G%/fly
+''', "the ticks between: in the air")
+fn("r2/struck", "advancement revoke @s only last_ember:contract/r2_struck\nscoreboard players set #hunt_hit@ 3", "as a player who hurt a drowned or a silverfish: the monsters look at their health")
+fn("r2/rest", '''
+scoreboard players remove @s le.lcd 2
+execute if score #hunt_hit@ matches 1.. run scoreboard players remove #hunt_hit@ 1
+execute if score @s le.lfl matches 1.. run function last_ember:contract/r2/flash
+''', "the clocks of a sample of the laboratory (lab/body), for the monsters of R2")
+fn("r2/flash", '''
+execute if score @s le.lfl matches 2.. run scoreboard players remove @s le.lfl 1
+function last_ember:lab/flash_tick
+''', "the red flash of a blow, two ticks of it")
+fn("r2/rest10", '''
+execute if score @s le.lpc matches 1.. run scoreboard players remove @s le.lpc 10
+scoreboard players remove @s le.lid 10
+execute if score @s le.lid matches ..0 run function last_ember:lab/idle
+''', "the slow clocks, every ten ticks")
+fn("r2/gap", '''
+execute unless score @s le.hug matches 0.. run scoreboard players operation @s le.hug = #gt le.l
+scoreboard players operation #gap@ = #gt le.l
+scoreboard players operation #gap@ -= @s le.hug
+scoreboard players operation @s le.hug = #gt le.l
+execute if score #gap@ matches 100.. run return 1
 return 0
-''', "every tick, as it at itself (before the health is looked at): its own movement")
+''', "as a monster of R2: 1 = it did not live for 5 s (all of them were gone at once, dead or by a door, and its chunk with them): it goes home whole, as when they walk away")
+fn("k/harbor_ghoul/still", "function %G%/appear", "le.ls 1")
+fn("k/harbor_ghoul/pre", '''
+scoreboard players add @s le.hut 2
+execute if score #g_leap@ matches 1.. run scoreboard players remove #g_leap@ 2
+execute if score @s le.hus matches 1 run return run function %G%/lurk
+execute if score @s le.hus matches 4 run return run function %G%/board
+execute if score @s le.hus matches 6 run return run function %G%/under
+execute if score @s le.hus matches 2 run return run function %G%/telegraph
+# 3 and 5: in the air, tick by tick (contract/r2/odd has the others)
+scoreboard players remove @s le.hut 1
+scoreboard players operation #g_now@ = @s le.hus
+function %G%/fly
+''', "every second tick (contract/r2/tick), as it at itself: its own movement")
 fn("k/harbor_ghoul/hurt", '''
 scoreboard players operation #g_loss@ += #d le.ct
 scoreboard players set #g_farh@ 1
 execute if score #g_lit@ matches 1 run function last_ember:contract/m/more {p:25}
 ''', "it was hurt: 30 health since the last dive make it dive; in light it is hurt more")
 fn("k/harbor_ghoul/appear", '''
-scoreboard players add @s le.hut 1
-execute if score @s le.hut matches 1 run function %%G%%/deep
+scoreboard players add @s le.hut 2
+execute if score @s le.hut matches 2 run function %%G%%/deep
 execute positioned ~ 63 ~ run particle minecraft:bubble_pop ~ ~0.05 ~ 0.7 0.05 0.7 0.02 4 force @a[distance=..48]
 execute if score @s le.hut matches 10 positioned ~ 63 ~ run %s
-execute if score @s le.hut matches 21..40 run scoreboard players add #g_y@ %d
-execute if score @s le.hut matches 21..40 run function %%G%%/put
+execute if score @s le.hut matches 22..40 run scoreboard players add #g_y@ %d
+execute if score @s le.hut matches 22..40 run function %%G%%/put
 execute if score @s le.hut matches 40 positioned ~ 63 ~ run function %%G%%/splash
-execute if score @s le.hut matches 41 run %s
-execute if score @s le.hut matches 41 run function %%G%%/awake
+execute if score @s le.hut matches 42.. run %s
+execute if score @s le.hut matches 42.. run function %%G%%/awake
 return 1
-''' % (snd("alghoul.breath", 2, 0.8), (LU - DE) // 20, snd("alghoul.appear", 2.2, 0.8)), "le.ls 1: it comes up from the deep")
+''' % (snd("alghoul.breath", 2, 0.8), (LU - DE) // 10, snd("alghoul.appear", 2.2, 0.8)), "le.ls 1: it comes up from the deep")
 fn("k/harbor_ghoul/awake", '''
 scoreboard players set @s le.ls 2
 scoreboard players set @s le.lt 0
@@ -180,8 +220,8 @@ scoreboard players set #g_dy@ ''' + str(LU) + '''
 execute if score #g_leap@ matches ..20 run scoreboard players set #g_leap@ 20
 ''', "it is in the water: the head over it, looking for somebody to leap at")
 fn("k/harbor_ghoul/lurk", '''
-execute if score #g_m@ matches 0 run function %%G%%/choose
-execute if score #g_m@ matches 5 positioned ~ 63 ~ run particle minecraft:bubble_pop ~ ~0.05 ~ 0.6 0.05 0.6 0.02 3 force @a[distance=..40]
+execute if score #t10 le.ct matches 0 run function %%G%%/choose
+execute if score #t10 le.ct matches 4 positioned ~ 63 ~ run particle minecraft:bubble_pop ~ ~0.05 ~ 0.6 0.05 0.6 0.02 3 force @a[distance=..40]
 function %%G%%/swim
 execute if entity @a[tag=le.htg] facing entity @p[tag=le.htg] feet run rotate @s ~ 0
 execute if score @s le.lcd matches ..0 if entity @a[%%PL%%,distance=..2.7] run function %%G%%/bite
@@ -201,6 +241,8 @@ tag @a remove le.htg
 tag @p[%%PL%%,distance=..40] add le.htg
 scoreboard players set #g_st@ 0
 function %%G%%/pos
+execute if score #g_hid@ matches 1.. run scoreboard players remove #g_hid@ 10
+execute if score #g_hid@ matches 1.. run return run function %%G%%/hide
 execute if score #g_z@ matches ..%d as @a[tag=le.htg] at @s run function %%G%%/stations_n
 execute if score #g_st@ matches 0 as @a[tag=le.htg] at @s run function %%G%%/stations_s
 execute if score #g_st@ matches 0 as @a[tag=le.htg] at @s run function %%G%%/stations_n
@@ -250,22 +292,28 @@ execute if score #x@ matches -60..60 if score #z@ matches -60..60 if score #y@ m
 execute if score #x@ matches 0 if score #z@ matches 0 if score #y@ matches 0 run return 0
 # along z first (free water west of the house), then along x
 execute unless score #z@ matches -40..40 run scoreboard players set #x@ 0
-execute if score #x@ matches 28.. run scoreboard players set #x@ 28
-execute if score #x@ matches ..-28 run scoreboard players set #x@ -28
-execute if score #z@ matches 28.. run scoreboard players set #z@ 28
-execute if score #z@ matches ..-28 run scoreboard players set #z@ -28
-execute if score #y@ matches 14.. run scoreboard players set #y@ 14
-execute if score #y@ matches ..-14 run scoreboard players set #y@ -14
+execute if score #x@ matches 56.. run scoreboard players set #x@ 56
+execute if score #x@ matches ..-56 run scoreboard players set #x@ -56
+execute if score #z@ matches 56.. run scoreboard players set #z@ 56
+execute if score #z@ matches ..-56 run scoreboard players set #z@ -56
+execute if score #y@ matches 28.. run scoreboard players set #y@ 28
+execute if score #y@ matches ..-28 run scoreboard players set #y@ -28
 scoreboard players operation #g_x@ += #x@
 scoreboard players operation #g_y@ += #y@
 scoreboard players operation #g_z@ += #z@
 function %G%/put
 ''', "one step toward #g_dx #g_dy #g_dz (0.28 a tick); #g_near 1 = there")
 # ---- the leap
+fn("k/harbor_ghoul/miss", '''
+scoreboard players set #g_leap@ 20
+scoreboard players add #g_miss@ 1
+execute if score #g_miss@ matches 3.. run scoreboard players set #g_hid@ 200
+execute if score #g_miss@ matches 3.. run scoreboard players set #g_miss@ 0
+''', "there is no board to land on near him (a roof, a pile): after the third look it does not wait there as a target, 10 s in the deep")
 fn("k/harbor_ghoul/leap_ready", '''
 scoreboard players set #g_land@ 0
 execute as @a[tag=le.htg] at @s run function %G%/land
-execute if score #g_land@ matches 0 run return run scoreboard players set #g_leap@ 20
+execute if score #g_land@ matches 0 run return run function %G%/miss
 scoreboard players set @s le.hus 2
 scoreboard players set @s le.hut 0
 ''' + "execute positioned ~ 63 ~ run " + snd("alghoul.agressive_snarl", 2.4, 0.8) + "\nexecute positioned ~ 63 ~ run function %G%/splash", "it can: a second of warning first")
@@ -281,9 +329,11 @@ function %G%/pos
 execute as @a[tag=le.htg] at @s run function %G%/land
 execute if score #g_land@ matches 0 run return run function %G%/no_leap
 scoreboard players set #g_leap@ 120
+scoreboard players set #g_miss@ 0
 scoreboard players set #g_t@ 14
 scoreboard players set #g_hh@ 240
 scoreboard players set @s le.hus 3
+tag @s add le.hodd
 function %G%/arc
 ''' + snd("alghoul.attack", 2.4, 0.8) + "\n" + snd("alghoul.attack_swoosh", 1.6, 0.8) + "\nexecute positioned ~ 63 ~ run function %G%/splash", "off it goes")
 fn("k/harbor_ghoul/no_leap", '''
@@ -320,6 +370,7 @@ fn("k/harbor_ghoul/leap_hit", '''
 scoreboard players set #g_hit@ 1
 ''' + STRIKE % "execute positioned ~ ~1 ~ as @a[%PL%,distance=..1.9] at @s run function last_ember:contract/m/strike", "it hits whom it flies into, once a leap")
 fn("k/harbor_ghoul/landed", '''
+tag @s remove le.hodd
 execute if score #g_now@ matches 5 positioned ~ 63 ~ run function %G%/splash
 execute if score #g_now@ matches 5 run return run function %G%/travel
 scoreboard players set @s le.hus 4
@@ -356,10 +407,11 @@ return 1
 ''', "the end of the leap is here")
 # ---- on the boards
 fn("k/harbor_ghoul/board", '''
+function last_ember:lab/move
 execute if score @s le.lst matches 90.. run function %G%/step
 execute if score @s le.lcd matches ..0 if entity @a[%PL%,distance=..2.8] run function %G%/swing
 execute if block ~ ~0.4 ~ minecraft:water run return run function %G%/fell
-execute if score #g_m@ matches 0 run function %G%/board10
+execute if score #t10 le.ct matches 0 run function %G%/board10
 ''', "le.hus 4: on the boards the vanilla AI of a drowned leads it")
 fn("k/harbor_ghoul/step", "scoreboard players remove @s le.lst 90\n" + snd("alghoul.footsteps", 0.9), "a step")
 fn("k/harbor_ghoul/swing", "scoreboard players set @s le.lcd 24\n" + snd("alghoul.attack") + "\n" + snd("alghoul.attack_swoosh", 1), "it strikes")
@@ -411,6 +463,7 @@ scoreboard players operation #g_ez@ = #g_dz@
 scoreboard players set #g_ey@ %d
 scoreboard players set #g_hh@ 160
 scoreboard players set @s le.hus 5
+tag @s add le.hodd
 function %%G%%/arc
 execute positioned %s ~ %s run rotate @s facing ~ ~ ~
 ''' % (LU - 60, "~", "~") + snd("alghoul.short_taunt", 2, 0.9), "off the boards into the nearest water of its own")
@@ -441,14 +494,14 @@ scoreboard players set @s le.hut 0
 function %G%/pos
 ''' + "execute positioned ~ 63 ~ run " + "playsound minecraft:entity.generic.splash hostile @a[distance=..32] ~ ~ ~ 1 0.5", "under water")
 fn("k/harbor_ghoul/under", '''
-execute if score @s le.hut matches 1..12 run scoreboard players remove #g_y@ 28
+execute if score @s le.hut matches 1..12 run scoreboard players remove #g_y@ 56
 execute if score @s le.hut matches 1..12 if score #g_x@ matches %d.. if score #g_y@ matches ..%d run scoreboard players set #g_y@ %d
 execute if score @s le.hut matches 1..12 if score #g_y@ matches ..%d run scoreboard players set #g_y@ %d
 execute if score @s le.hut matches 1..12 run function %%G%%/put
 execute if score @s le.hut matches 30 run function %%G%%/elsewhere
 execute if score @s le.hut matches 32..59 positioned ~ 63 ~ run particle minecraft:bubble_pop ~ ~0.05 ~ 0.6 0.05 0.6 0.02 3 force @a[distance=..40]
 execute if score #g_dawn@ matches 1.. run return 0
-execute if score @s le.hut matches 46..60 run scoreboard players add #g_y@ 25
+execute if score @s le.hut matches 46..60 run scoreboard players add #g_y@ 50
 execute if score #g_y@ matches %d.. run scoreboard players set #g_y@ %d
 execute if score @s le.hut matches 46..60 run function %%G%%/put
 execute if score @s le.hut matches 60 positioned ~ 63 ~ run function %%G%%/splash
@@ -527,28 +580,26 @@ fn("k/cave_centipede/spawn", SPAWN % "%C%" + '''
 execute as @e[type=minecraft:silverfish,tag=le.hcent,tag=!le.cbuilt] at @s run function last_ember:lab/cent/build
 execute as @e[type=minecraft:silverfish,tag=le.hcent] run scoreboard players set @s le.hus 9''', "the scolopendra under its hall (macro, gen/spawn_<id>)")
 fn("k/cave_centipede/summon", body, "the body: the sample of T-018 (its head, claws, feelers), under the floor")
+fn("k/cave_centipede/still", "execute if score @s le.ls matches 1 run scoreboard players set @s le.ls 0\nfunction %C%/asleep", "le.ls 0 = under the ground until the fight: 1, nothing else happens")
 fn("k/cave_centipede/pre", '''
-execute if score @s le.ls matches 0 run return run function %C%/asleep
-execute if score @s le.ls matches 1 run scoreboard players set @s le.ls 0
-execute if score #h le.ct matches ..5000 run return 0
-execute if score #hurt le.ct matches 1 if score #c_deaf@ matches 1 if score #c_amb@ matches 1.. run function %C%/ambushed
-scoreboard players set #c_deaf@ 0
 function %C%/hear
-scoreboard players add @s le.hut 1
-execute if score #c_first@ matches 1.. run scoreboard players remove #c_first@ 1
-execute if score #c_cool@ matches 1.. run scoreboard players remove #c_cool@ 1
-execute if score #c_amb@ matches 1.. run scoreboard players remove #c_amb@ 1
-execute if score #c_up@ matches 1.. run scoreboard players remove #c_up@ 1
-scoreboard players operation #c_now@ = @s le.hus
-execute if score #c_now@ matches 1..2 run function %C%/under
-execute if score #c_now@ matches 3 run function %C%/rumble
-execute if score #c_now@ matches 4 run function %C%/surfacing
-execute if score #c_now@ matches 5 run function %C%/reared
-execute if score #c_now@ matches 6 run function %C%/above
-execute if score #c_now@ matches 7 run function %C%/slam
-execute if score #c_now@ matches 8 run function %C%/burrowing
-return 0
-''', "every tick, as it at itself: all it does (le.ls 0 = under the ground until the fight: 1, nothing else happens)")
+scoreboard players add @s le.hut 2
+execute if score #c_first@ matches 1.. run scoreboard players remove #c_first@ 2
+execute if score #c_cool@ matches 1.. run scoreboard players remove #c_cool@ 2
+execute if score #c_amb@ matches 1.. run scoreboard players remove #c_amb@ 2
+execute if score #c_up@ matches 1.. run scoreboard players remove #c_up@ 2
+execute if score @s le.hus matches 6 run return run function %C%/above
+execute if score @s le.hus matches 1..2 run return run function %C%/under
+execute if score @s le.hus matches 5 run return run function %C%/reared
+execute if score @s le.hus matches 3 run return run function %C%/rumble
+execute if score @s le.hus matches 4 run return run function %C%/surfacing
+execute if score @s le.hus matches 7 run return run function %C%/slam
+execute if score @s le.hus matches 8 run return run function %C%/burrowing
+''', "every second tick (contract/r2/tick), as it at itself: all it does")
+fn("k/cave_centipede/hurt", '''
+execute if score #c_deaf@ matches 1 if score #c_amb@ matches 1.. run function %C%/ambushed
+scoreboard players set #c_deaf@ 0
+''', "it lost health")
 fn("k/cave_centipede/hitby", '''
 execute unless entity @s[tag=le.hhs] run scoreboard players set #c_deaf@ 1
 execute if entity @s[%s] run scoreboard players set @s le.huh 60
@@ -563,15 +614,18 @@ fn("k/cave_centipede/hear", '''
 tag @a[tag=le.hhd] remove le.hhd
 execute as @a[%%PL%%,distance=..32] run function %%C%%/ear
 execute store result score #c_n@ if entity @a[tag=le.hhd]
-execute if score #c_n@ matches 0 run return run scoreboard players add #c_sil@ 1
+execute if score #c_n@ matches 0 run return run scoreboard players add #c_sil@ 2
 scoreboard players set #c_sil@ 0
+execute unless score #t10 le.ct matches 1..5 unless score #t10 le.ct matches 8 run function %%C%%/mark
+''' % (), "who is heard now (tag le.hhd)")
+fn("k/cave_centipede/mark", '''
 scoreboard players set #c_has@ 1
-execute if score #gt le.l matches -2147483648.. as @a[tag=le.hhd,sort=nearest,limit=1] at @s run tp %s ~ ~ ~
-function %%C%%/clamp
-''' % HERE.replace("@e", "@e"), "who is heard now (tag le.hhd); the point it goes to = the nearest of them")
-out["k/cave_centipede/hear"] = out["k/cave_centipede/hear"].replace("execute if score #gt le.l matches -2147483648.. as", "execute as")
+execute if score #gt le.l matches -2147483648.. as @a[tag=le.hhd,sort=nearest,limit=1] at @s run tp %s ~ %s ~
+execute as %s at @s unless entity @s[x=%s,z=%s,y=0,dy=250,dx=%s,dz=%s] run function %%C%%/clamp
+''' % (HERE, n(UN), HERE, n(LIM[0] / 100), n(LIM[2] / 100), n((LIM[1] - LIM[0]) / 100 - 1), n((LIM[3] - LIM[2]) / 100 - 1)), "the point it goes to = the nearest it hears (twice in ten ticks)")
+out["k/cave_centipede/mark"] = out["k/cave_centipede/mark"].replace("execute if score #gt le.l matches -2147483648.. as", "execute as")
 fn("k/cave_centipede/ear", '''
-execute if score @s le.huh matches 1.. run scoreboard players remove @s le.huh 1
+execute if score @s le.huh matches 1.. run scoreboard players remove @s le.huh 2
 scoreboard players set #x@ 0
 execute if score @s le.hua matches 1.. run scoreboard players set #x@ 1
 execute if score @s le.hub matches 1.. run scoreboard players set #x@ 1
@@ -587,16 +641,14 @@ scoreboard players set @s le.huc 0
 scoreboard players set @s le.hud 0
 execute unless score @s le.huh matches 10.. run scoreboard players set @s le.huh 10
 ''', "he made a noise")
-fn("k/cave_centipede/clamp", "\n".join('''execute store result score #x@ run data get entity %s Pos[%d] 100
-execute if score #x@ matches ..%d run scoreboard players set #x@ %d
-execute if score #x@ matches %d.. run scoreboard players set #x@ %d
-execute store result entity %s Pos[%d] double 0.01 run scoreboard players get #x@''' % (HERE, i, a, a, b, b, HERE, i) for i, a, b in ((0, LIM[0], LIM[1]), (2, LIM[2], LIM[3]))) + "\ndata modify entity %s Pos[1] set value %sd" % (HERE, n(UN)), "the point stays inside the hall, two from its walls")
-# ---- asleep, the start
+fn("k/cave_centipede/clamp", '''
+execute if entity @s[x=%s,y=0,z=%s,dx=30,dy=250,dz=100] run tp @s %s ~ ~
+execute if entity @s[x=%s,y=0,z=%s,dx=30,dy=250,dz=100] run tp @s %s ~ ~
+execute at @s if entity @s[x=%s,y=0,z=%s,dx=100,dy=250,dz=30] run tp @s ~ ~ %s
+execute at @s if entity @s[x=%s,y=0,z=%s,dx=100,dy=250,dz=30] run tp @s ~ ~ %s
+''' % tuple(n(v) for v in (LIM[0]/100-31, LIM[2]/100-50, LIM[0]/100, LIM[1]/100, LIM[2]/100-50, LIM[1]/100, LIM[0]/100-50, LIM[2]/100-31, LIM[2]/100, LIM[0]/100-50, LIM[3]/100, LIM[3]/100)), "as the point: it stays inside the hall, two from its walls")
 fn("k/cave_centipede/asleep", '''
 execute unless score @s le.hus matches 0 run function %%C%%/bed
-scoreboard players operation #x@ = #gt le.l
-scoreboard players operation #x@ %%= #2 le.l
-execute if score #x@ matches 1 run return 1
 execute unless entity @a[%%PL%%,distance=..24] run return 1
 scoreboard players remove #c_rum@ 2
 execute if score #c_rum@ matches ..0 if entity @a[%%PL%%,distance=..16] run function %%C%%/sleep_rumble
@@ -605,6 +657,13 @@ execute if entity @a[tag=le.hhd] run function %%C%%/start
 tag @a[tag=le.hhd] remove le.hhd
 return 1
 ''' % (), "le.ls 0: under the ground until somebody is heard in its hall")
+fn("k/cave_centipede/coil", '''
+scoreboard players operation #id le.l = @s le.lnk
+execute at @s as @e[type=minecraft:item_display,tag=le.cseg] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ 0 0
+execute at @s as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
+execute at @s as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
+execute as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run data modify entity @s data.h set value []
+''', "under the ground its body lies in one point under its head: it comes out of the hole after it")
 fn("k/cave_centipede/bed", '''
 scoreboard players set @s le.hus 0
 scoreboard players set @s le.hut 0
@@ -612,11 +671,7 @@ data merge entity @s {NoAI:1b,Invulnerable:1b}
 effect give @s minecraft:invisibility infinite 0 true
 execute in minecraft:overworld run tp @s %s
 function last_ember:lab/gen/cent_rear_back
-scoreboard players operation #id le.l = @s le.lnk
-execute at @s as @e[tag=le.cseg] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ 0 0
-execute at @s as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
-execute at @s as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
-execute as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run data modify entity @s data.h set value []
+function %%C%%/coil
 function last_ember:lab/cent/step
 kill @e[type=minecraft:marker,tag=le.hcp]
 execute at @s run summon minecraft:marker ~ ~ ~ {Tags:["le.hcp"]}
@@ -655,11 +710,10 @@ execute if score #c_has@ matches 0 run function %%C%%/circle
 execute if score #c_has@ matches 1 run scoreboard players set @s le.hus 2
 execute if entity %s run function %%C%%/arrived
 execute if score @s le.hus matches 3 run return 0
-execute unless entity %s if score #c_has@ matches 1 if score #r2_centipede_hf le.ct matches 0 facing entity %s feet run tp @s ^ ^ ^0.25 ~ 0
-execute unless entity %s if score #c_has@ matches 1 if score #r2_centipede_hf le.ct matches 1 facing entity %s feet run tp @s ^ ^ ^0.29 ~ 0
-execute unless entity %s if score #c_has@ matches 0 facing entity %s feet run tp @s ^ ^ ^0.16 ~ 0
+execute unless entity %s if score #c_has@ matches 1 if score #r2_centipede_hf le.ct matches 0 facing entity %s feet run tp @s ^ ^ ^0.5 ~ 0
+execute unless entity %s if score #c_has@ matches 1 if score #r2_centipede_hf le.ct matches 1 facing entity %s feet run tp @s ^ ^ ^0.58 ~ 0
+execute unless entity %s if score #c_has@ matches 0 facing entity %s feet run tp @s ^ ^ ^0.32 ~ 0
 execute at @s run function %%C%%/strip
-execute at @s run function last_ember:lab/cent/tick
 ''' % (FL, HERE.replace("limit=1", "distance=..0.5"), HERE.replace("limit=1", "distance=..0.3"), HERE, HERE.replace("limit=1", "distance=..0.3"), HERE, HERE.replace("limit=1", "distance=..0.3"), HERE), "le.hus 1 and 2: under the floor to where it heard something last (5 blocks a second, 5.8 from half health), or in circles")
 fn("k/cave_centipede/under_sound", "execute if score #c_first@ matches 121.. run %s\nexecute if score #c_first@ matches 61..120 run %s\nexecute if score #c_first@ matches 1..60 run %s\nexecute if score #c_first@ matches 0 run %s\nexecute if score #c_first@ matches 1.. run function %%C%%/quiver" %
    (snd("scolopendromorph.combat_underground_mouvement", 1.0, 0.7), snd("scolopendromorph.combat_underground_mouvement", 1.5, 0.85), snd("scolopendromorph.combat_underground_mouvement", 2.2, 1.0), snd("scolopendromorph.combat_underground_mouvement", 1.5, 1)), "the rumble under the floor, growing before the first surfacing")
@@ -692,12 +746,12 @@ scoreboard players set @s le.hut 0
 scoreboard players set #c_has@ 0
 scoreboard players set #c_sil@ 0
 scoreboard players set #c_amb@ 84
+function %%C%%/coil
 tag @a remove le.hhs
 tag @a[tag=le.hhd] add le.hhs
 execute store result score #c_up@ run random value 200..280
 execute if score #r2_centipede_hf le.ct matches 1 store result score #c_up@ run random value 160..200
 scoreboard players set #c_slam@ 100
-data merge entity @s {Invulnerable:0b}
 execute positioned ~ %d ~ run function last_ember:lab/s/fish_emerge
 execute positioned ~ %d ~ run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~0.3 ~ 1.2 0.5 1.2 0.3 90 force @a[distance=..32]
 execute positioned ~ %d ~ run particle minecraft:block{block_state:"minecraft:gravel"} ~ ~0.6 ~ 0.5 0.9 0.5 0.4 40 force @a[distance=..32]
@@ -722,6 +776,7 @@ fn("k/cave_centipede/rear_up", '''
 scoreboard players set @s le.hus 5
 scoreboard players set @s le.hut 0
 execute store result entity @s Pos[1] double 1 run scoreboard players get #floor@
+data merge entity @s {Invulnerable:0b}
 execute if entity @a[tag=le.hhd] run rotate @s facing entity @p[tag=le.hhd] feet
 rotate @s ~ 0
 function last_ember:lab/turn
@@ -780,6 +835,7 @@ execute store result score #c_slam@ run random value 110..170
 fn("k/cave_centipede/above", '''
 execute if score #c_up@ matches ..0 run return run function %%C%%/burrow
 execute if score #c_sil@ matches 160.. run return run function %%C%%/burrow
+scoreboard players set @s le.lsp 0
 execute if score #c_n@ matches 0 run function %%C%%/listen
 execute if score #c_n@ matches 1.. run function %%C%%/chase
 function last_ember:lab/turn
@@ -794,17 +850,32 @@ execute if score #x@ matches 0 if score #r@ matches 0 run rotate @s ~35 0
 execute if score #x@ matches 0 if score #r@ matches 1 run rotate @s ~-35 0
 execute if score #x@ matches 0 if score #r@ matches 2 run rotate @s ~18 0
 execute if score #x@ matches 0 if score #r@ matches 3 run rotate @s ~-18 0
-execute if score #x@ matches 15 run ''' + snd("scolopendromorph.combat_folded", 1.4, 1.2), "nobody is heard: the head turns, the claws click")
+execute if score #x@ matches 14 run ''' + snd("scolopendromorph.combat_folded", 1.4, 1.2), "nobody is heard: the head turns, the claws click")
 out["k/cave_centipede/listen"] = re.sub(r"run rotate @s ~(-?\d+) 0", r"rotated as @s run rotate @s ~\1 0", out["k/cave_centipede/listen"])
+fn("k/cave_centipede/stride", '''
+execute unless entity @a[tag=le.hhd,distance=..1.9] unless entity %s facing entity %s feet positioned ^ ^ ^0.17 run function %%C%%/go
+''' % (HERE.replace("limit=1", "distance=..1.8"), HERE), "a step of the chase (every tick: its body follows its path point by point)")
+fn("k/cave_centipede/go", "tp @s ~ %d ~\nscoreboard players set @s le.lsp 17\nscoreboard players add @s le.lst 17" % FL, "there it goes: 0.17 a tick (le.lsp, le.lst as lab/move counts them)")
+fn("k/cave_centipede/odd", '''
+execute if score @s le.hus matches 4 run return run function %C%/surfacing
+execute if score @s le.hus matches 8 run return run function %C%/burrowing
+execute unless score @s le.hus matches 6 run return 0
+execute unless score #c_n@ matches 1.. run return 0
+function %C%/stride
+scoreboard players operation #t3 le.l = #gt le.l
+scoreboard players operation #t3 le.l %= #3 le.l
+execute unless score @s le.lan matches 1.. unless score #t3 le.l matches 0 run return 0
+execute at @s run function last_ember:lab/cent/tick
+''', "the ticks between: what it does at the full pace")
 fn("k/cave_centipede/chase", '''
-scoreboard players remove #c_slam@ 1
+scoreboard players remove #c_slam@ 2
 rotate @s facing entity @p[tag=le.hhd] feet
 execute rotated as @s run rotate @s ~ 0
 execute if score #c_slam@ matches ..0 if entity @a[tag=le.hhd,distance=2.5..5] run return run function %%C%%/slam_start
-execute if score @s le.lcd matches 20 if entity @a[tag=le.hhd,distance=..3.2] run function %%C%%/bite
+execute if score @s le.lcd matches 19..20 if entity @a[tag=le.hhd,distance=..3.2] run function %%C%%/bite
 execute if score @s le.lcd matches ..0 if entity @a[tag=le.hhd,distance=..2.8] run function last_ember:lab/fish/swing
-execute unless entity @a[tag=le.hhd,distance=..1.9] unless entity %s facing entity %s feet positioned ^ ^ ^0.17 run tp @s ~ %d ~
-''' % (HERE.replace("limit=1", "distance=..1.8"), HERE, FL), "after the nearest one it hears: the claws (venom), the body")
+function %%C%%/stride
+''' % (), "after the nearest one it hears: the claws (venom), the body")
 fn("k/cave_centipede/bite", STRIKE % "execute as @a[tag=le.hhd,distance=..3.2,sort=nearest,limit=1] at @s run function last_ember:contract/m/strike", "the claws close")
 fn("k/cave_centipede/slam_start", '''
 scoreboard players set @s le.hus 7
@@ -816,7 +887,7 @@ execute at @s run function last_ember:lab/cent/rear_body_up
 function last_ember:lab/s/fish_taunt
 ''', "it rears up for a blow of the whole body")
 fn("k/cave_centipede/slam", '''
-execute if score @s le.hut matches 21 run function %C%/slam_hit
+execute if score @s le.hut matches 20 run function %C%/slam_hit
 execute if score @s le.hut matches 33.. run function %C%/down
 ''', "le.hus 7")
 fn("k/cave_centipede/burrow", '''
@@ -838,6 +909,8 @@ scoreboard players set @s le.hut 0
 scoreboard players set #c_cool@ 100
 scoreboard players set #c_has@ 0
 tag @a remove le.hhs
+tp @s ~ 60.5 ~
+function %C%/coil
 ''', "under for 5 s at least")
 fn("k/cave_centipede/tick10", "function last_ember:contract/m/tick10", "every 10 ticks")
 fn("k/cave_centipede/half", "function last_ember:lab/s/fish_taunt\n" + snd("scolopendromorph.combat_eruption_big", 2, 0.8), "half of its health: faster, shorter above the ground (#r2_centipede_hf)")
@@ -870,19 +943,17 @@ CRY = "playsound last_ember:sfx.mind.cry hostile @a[distance=..64] ~ ~ ~ %s %s"
 fn("k/lake_maiden/warn", "\n".join("execute if score #warn le.ct matches %d run %s" % (t, CRY % (v, p)) for t, v, p in ((20, 2.6, 0.6), (15, 3, 0.55), (10, 3.2, 0.6), (5, 3.4, 0.55))) + "\n" +
    "\n".join("execute if score #warn le.ct matches %d run %s" % (t, snd("water_hag.vo_mumble_high", v, p)) for t, v, p in ((18, 2.4, 0.75), (12, 2.8, 0.7), (7, 3.2, 0.75), (2, 3.4, 0.7))) +
    "\nexecute if score #warn le.ct matches 1.. run particle minecraft:cloud ~ 53.3 ~ 5 0.2 3 0.005 14 force @a[distance=..64]", "the song out of the fog, every second (#warn le.ct = the seconds left)")
+fn("k/lake_maiden/still", "function %M%/appear", "le.ls 1")
 fn("k/lake_maiden/pre", '''
-execute if score @s le.ls matches 1 run return run function %M%/appear
-execute if score #h le.ct matches ..5000 run return 0
-execute if score #hurt le.ct matches 1 if score #m_vial@ > #gt le.l run function %M%/holy_hurt
-scoreboard players add @s le.hut 1
+scoreboard players add @s le.hut 2
 function %M%/light
 execute if score #m_vis@ matches 0 if entity @s[tag=le.hvis] run function %M%/hide
 execute if score #m_vis@ matches 1.. if entity @s[tag=!le.hvis] run function %M%/show
 execute if score #m_vis@ matches 0 run function %M%/dark
 execute if score #m_vis@ matches 1.. run function %M%/seen
 execute at @s run function %M%/level
-return 0
-''', "every tick, as she at herself: all she does")
+''', "every second tick (contract/r2/tick), as she at herself: all she does")
+fn("k/lake_maiden/hurt", "execute if score #m_vial@ > #gt le.l run function %M%/holy_hurt", "she lost health")
 fn("k/lake_maiden/holy_hurt", '''
 function last_ember:contract/m/more {p:50}
 execute if score #r2_maiden_rs le.ct matches 1.. if score #h le.ct matches ..5160 run scoreboard players set #h le.ct 5160
@@ -896,9 +967,9 @@ scoreboard players set #m_lit@ 0
 execute if entity @a[tag=le.hlh] run scoreboard players set #m_lit@ 1
 scoreboard players set #lit_r2_maiden le.ct 0
 execute positioned %s run execute if entity @a[tag=le.hlh,distance=%s..] run scoreboard players set #lit_r2_maiden le.ct 1
-execute if score #m_vis@ matches 1.. run scoreboard players remove #m_vis@ 1
+execute if score #m_vis@ matches 1.. run scoreboard players remove #m_vis@ 2
 execute if score #m_lit@ matches 1 run scoreboard players set #m_vis@ 40
-execute if score #m_vial@ > #gt le.l if score #m_vis@ matches ..1 run scoreboard players set #m_vis@ 2
+execute if score #m_vial@ > #gt le.l if score #m_vis@ matches ..2 run scoreboard players set #m_vis@ 4
 ''' % (P([ci[0], ci[1], ci[2]]), n(m["r"] + 0.01)), "who within 6 holds a light (le.hlh); #lit_r2_maiden: one who does not stand in the circle; without light she is seen 2 s more; the vial: seen anyway")
 out["k/lake_maiden/light"] = out["k/lake_maiden/light"].replace("run execute if entity", "if entity")
 fn("k/lake_maiden/holds", '''
@@ -931,8 +1002,8 @@ execute if score #r2_maiden_rs le.ct matches 0 run tag @p[%%PL%%,distance=..40] 
 execute if score #r2_maiden_rs le.ct matches 1.. as @a[%%PL%%,distance=..40,sort=nearest] at @s positioned %s unless entity @s[distance=..%s] unless entity @a[tag=le.htm] run tag @s add le.htm
 ''' % (P(ci), n(m["r"] + 0.01)), "the nearest one (during the ritual: not who stands in the circle)")
 fn("k/lake_maiden/dark", '''
-scoreboard players operation #x@ = #gt le.l
-scoreboard players operation #x@ %= #5@
+scoreboard players operation #x@ = @s le.hut
+scoreboard players operation #x@ %= #6@
 execute if score #x@ matches 0 run function %M%/traces
 scoreboard players operation #x@ = @s le.hut
 scoreboard players operation #x@ %= #10@
@@ -971,7 +1042,8 @@ fn("k/lake_maiden/seen", '''
 scoreboard players operation #x@ = @s le.hut
 scoreboard players operation #x@ %%= #10@
 execute if score #x@ matches 0 run function %%M%%/target
-execute if score #x@ matches 5 run particle minecraft:falling_water ~ ~1.2 ~ 0.3 0.6 0.3 0 3
+execute if score #x@ matches 4 run particle minecraft:falling_water ~ ~1.2 ~ 0.3 0.6 0.3 0 3
+execute if score #m_dawn@ matches 1.. run return run function %%M%%/retreat
 execute if score @s le.hus matches 2 run scoreboard players set @s le.hus 1
 execute if score #m_lit@ matches 1 run return run function %%M%%/to_light
 execute unless entity @a[tag=le.htm] run return 0
@@ -988,9 +1060,9 @@ execute unless entity @a[tag=le.hlh,distance=..1.7] facing entity @p[tag=le.hlh]
 ''' % (P(ci), n(m["r"] + 0.01), P(ci), n(m["r"] + 0.01)), "to who holds the light; she strikes only when he is nearer than 2")
 out["k/lake_maiden/to_light"] = out["k/lake_maiden/to_light"].replace("run return run execute as @s at @s facing", "at @s run return run execute facing")
 fn("k/lake_maiden/burned", "function %M%/strike\nscoreboard players set @s le.lcd 40", "too near")
-for nm, st in (("go13", "0.13"), ("go8", "0.078"), ("go16", "0.16")):
+for nm, st in (("go13", "0.26"), ("go8", "0.156"), ("go16", "0.32")):
     way = lambda c, L: "\n".join("execute %srotated ~%s 0 if function %%M%%/try%s run return 1" % (c, a, nm[2:]) for a in L)      # round it on the side of the lake (north) first: on the other one the hill makes a pocket
-    fn("k/lake_maiden/" + nm, "rotate @s ~ 0\n" + way("", ("",)) + "\n" + way("if entity @s[y_rotation=-180..0] ", ("-40", "-80", "-105", "40", "80")) + "\n" + way("if entity @s[y_rotation=0..180] ", ("40", "80", "105", "-40", "-80")) + "\nreturn 0", "a step of %s where the caller looks, or round what is in the way" % st)
+    fn("k/lake_maiden/" + nm, "execute if score #m_stuck@ > #gt le.l run return 0\nrotate @s ~ 0\n" + way("", ("",)) + "\n" + way("if entity @s[y_rotation=-180..0] ", ("-40", "-80", "-105", "40", "80")) + "\n" + way("if entity @s[y_rotation=0..180] ", ("40", "80", "105", "-40", "-80")) + "\nscoreboard players operation #m_stuck@ = #gt le.l\nscoreboard players add #m_stuck@ 10\nreturn 0", "two ticks of her way (%s) where the caller looks, or round what is in the way; no way at all: she looks again half a second later" % st)
     fn("k/lake_maiden/try" + nm[2:], "tp @s ^ ^ ^%s ~ 0\nexecute at @s if function %%M%%/ok run return 1\ntp @s ~ ~ ~\nreturn 0" % st, "one direction: back again when she must not be there")
 fn("k/lake_maiden/ok", "execute unless entity @s[%s] run return 0\n" % ("x=%d,y=40,z=%d,dx=%d,dy=30,dz=%s" % (mx1, mz1, mx2 - mx1, n(-191.6 - 0.75 - mz1))) + "execute positioned %s %s %s unless entity @s[distance=..31] run return 0\n" % tuple(m["lair"]) +      # the leash of T-020 (32) would put her back into the middle of the lake
    "\n".join("execute positioned %s ~ %s if entity @s[distance=..%s] run return 0" % (n(x), n(z), n(float(r_))) for x, z, r_ in m["keep"]) + '''
@@ -1000,27 +1072,19 @@ execute positioned ~ 53 ~ unless block ~ ~ ~ #last_ember:blink_pass run return 0
 execute positioned ~ 54 ~ unless block ~ ~ ~ #last_ember:blink_pass run return 0
 return 1
 ''', "1 = she may be here: her water or 6 of the shore; not near the stone, the hidden bridge, the bonfire; not beyond her leash")
-fn("k/lake_maiden/level", '''
-scoreboard players set #t@ 5300
-execute positioned ~ 52 ~ if block ~ ~ ~ minecraft:water run scoreboard players set #t@ %d
-execute if score @s le.hus matches 2 positioned ~ 52 ~ if block ~ ~ ~ minecraft:water run scoreboard players set #t@ %d
-execute store result score #y@ run data get entity @s Pos[1] 100
-execute if score #y@ = #t@ run return 0
-scoreboard players operation #t@ -= #y@
-execute if score #t@ matches 14.. run scoreboard players set #t@ 14
-execute if score #t@ matches ..-14 run scoreboard players set #t@ -14
-scoreboard players operation #y@ += #t@
-execute store result entity @s Pos[1] double 0.01 run scoreboard players get #y@
-''' % (UP, DN), "how high she is: the ground, the head over the water, or under it")
+lev = lambda y: ("fn", "k/lake_maiden/level_%d" % round(y * 100))[1]
+fn("k/lake_maiden/level", "execute if score @s le.hus matches 2 positioned ~ 52 ~ if block ~ ~ ~ minecraft:water positioned as @s run return run function %%M%%/level_%d\nexecute positioned ~ 52 ~ if block ~ ~ ~ minecraft:water positioned as @s run return run function %%M%%/level_%d\nfunction %%M%%/level_5300" % (DN, UP), "how high she is: the ground, the head over the water, or under it")
+for y_ in (DN, UP, 5300):
+    fn(lev(y_ / 100), "\n".join(("execute positioned ~ %s ~ if entity @s[distance=..0.005] run return 0" % n(y_ / 100), "execute positioned ~ %s ~ if entity @s[distance=..0.281] run return run tp @s ~ ~ ~" % n(y_ / 100), "execute positioned ~ %s ~ if entity @s[distance=..64] at @s run return run tp @s ~ ~0.28 ~" % n(y_ / 100 - 64), "tp @s ~ ~-0.28 ~")), "a step to that height (without her NBT)")
 fn("k/lake_maiden/appear", '''
-scoreboard players add @s le.hut 1
-execute if score @s le.hut matches 1 run function %%M%%/show
-execute if score @s le.hut matches 1 run tag @p[%%PL%%,distance=..48] add le.htm
-execute if score @s le.hut matches 1 run %s
+scoreboard players add @s le.hut 2
+execute if score @s le.hut matches 2 run function %%M%%/show
+execute if score @s le.hut matches 2 run tag @p[%%PL%%,distance=..48] add le.htm
+execute if score @s le.hut matches 2 run %s
 execute if score @s le.hut matches 20..60 if entity @a[tag=le.htm] facing entity @p[tag=le.htm] feet rotated ~ 0 run function %%M%%/go8
 execute positioned ~ 52.95 ~ run particle minecraft:bubble_pop ~ ~ ~ 0.5 0 0.5 0.01 1 force @a[distance=..48]
 execute at @s run function %%M%%/level
-execute if score @s le.hut matches 61 run %s
+execute if score @s le.hut matches 62 run %s
 execute if score @s le.hut matches 90.. run function %%M%%/awake
 return 1
 ''' % (snd("water_hag.emerge", 1.6, 1.1), CRY % (2.4, 0.6)), "le.ls 1: a head over the water, it swims, it stops")
@@ -1066,7 +1130,7 @@ scoreboard players add #m_vial@ 400
 
 # ================================================================== r2: setup, props, the brood, Liv
 fn("r2/setup", "\n".join("scoreboard objectives add %s %s" % o for o in (("le.hun", "dummy"), ("le.hus", "dummy"), ("le.hut", "dummy"), ("le.huh", "dummy"), ("le.hua", "minecraft.custom:minecraft.walk_one_cm"), ("le.hub", "minecraft.custom:minecraft.sprint_one_cm"),
-   ("le.huc", "minecraft.custom:minecraft.jump"), ("le.hud", "minecraft.custom:minecraft.fall_one_cm"), ("le.huw", "dummy"), ("le.liv", "dummy"), ("le.livwin", "dummy"))) + "\n" +
+   ("le.huc", "minecraft.custom:minecraft.jump"), ("le.hud", "minecraft.custom:minecraft.fall_one_cm"), ("le.huw", "dummy"), ("le.hug", "dummy"), ("le.liv", "dummy"), ("le.livwin", "dummy"))) + "\n" +
    "\n".join("scoreboard players set #%s@ %d" % (k, v) for k, v in (("100", 100), ("4", 4), ("5", 5), ("10", 10), ("20", 20), ("30", 30), ("floor", FL), ("deepm", DN))) + "\n" +
    "\n".join("execute unless score %s matches 0.. run scoreboard players set %s 0" % (s, s) for s in ("#liv le.ct", "#livg le.ct", "#livm le.ct", "#lit_r2_maiden le.ct", "#dc_g le.ct", "#dc_c le.ct", "#dc_m le.ct", "#dm_g le.ct", "#dm_c le.ct", "#dm_m le.ct", "#m_vial@", "#c_ci@")), "T-050: called from last_ember:load")
 
@@ -1220,6 +1284,8 @@ def main():
     window("liv_again", ["Вода сегодня тихая. Я тоже."]); window("liv_stranger", ["Я тебя не помню. Это хорошо: я многих помню по голосу."])
     dump("advancement/contract/r2_click.json", {"criteria": {"click": {"trigger": "minecraft:player_interacted_with_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": "minecraft:interaction", "minecraft:nbt": '{Tags:["le.cr2i"]}'}}}}}, "rewards": {"function": "last_ember:contract/r2/click"}})
     dump("advancement/contract/ghoul_hit.json", {"criteria": {"c": {"trigger": "minecraft:entity_hurt_player", "conditions": {"damage": {"source_entity": {"minecraft:nbt": '{Tags:["le.hghoul"]}'}}}}}, "rewards": {"function": "last_ember:contract/k/harbor_ghoul/hit"}})
+    dump("advancement/contract/r2_struck.json", {"criteria": {"c": {"trigger": "minecraft:player_hurt_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": ["minecraft:drowned", "minecraft:silverfish"]}}}}}, "rewards": {"function": "last_ember:contract/r2/struck"}})
+    dump("advancement/lab/box_hit.json", {"criteria": {"c": {"trigger": "minecraft:player_hurt_entity", "conditions": {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": "minecraft:interaction"}}}}}, "rewards": {"function": "last_ember:lab/cent/struck"}})
     dump("predicate/contract/lit8.json", {"type": "minecraft:location_check", "predicate": {"light": {"light": {"min": 8}}}})
     dump("tags/item/hand_light.json", {"values": ["minecraft:" + i for i in LIGHTS]})
     dump("tags/block/near_wet.json", {"values": ["minecraft:water", "minecraft:lava"]}); dump("tags/block/near_water.json", {"values": ["#last_ember:blink_pass", "minecraft:water"]})

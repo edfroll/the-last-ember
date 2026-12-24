@@ -2,6 +2,7 @@
 scoreboard players set @s le.hus 5
 scoreboard players set @s le.hut 0
 execute store result entity @s Pos[1] double 1 run scoreboard players get #floor le.hun
+data merge entity @s {Invulnerable:0b}
 execute if entity @a[tag=le.hhd] run rotate @s facing entity @p[tag=le.hhd] feet
 execute rotated as @s run rotate @s ~ 0
 function last_ember:lab/turn

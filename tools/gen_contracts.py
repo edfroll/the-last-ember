@@ -23,9 +23,9 @@ KINDS = {  # the monsters (function/contract/k/<kind>/): lab sample, the head on
     # T-050. dawn: at daybreak function k/<kind>/dawn (every second, as it) takes it to its lair whole, however near the players are; warnfx: the
     # warning is its function k/<kind>/warn (at the first `from` point, #warn le.ct = the seconds left); hitby: k/<kind>/hitby as every player who
     # hurts it; quiet: no sound of the lair from here (the kind makes its own)
-    "harbor_ghoul": {"head": "last_ember:lab/ghoul_head", "hs": 0.5, "lair": "last_ember:creature.alghoul.calm_growl", "dawn": 1, "warnfx": 1},
-    "cave_centipede": {"head": "last_ember:lab/cent_head", "hs": 0.7, "lair": "last_ember:creature.scolopendromorph.combat_underground_mouvement", "hitby": 1, "quiet": 1},
-    "lake_maiden": {"head": "last_ember:lab/maiden_head", "hs": 0.5, "lair": "last_ember:creature.water_hag.vo_mumble_high", "dawn": 1, "warnfx": 1},
+    "harbor_ghoul": {"own": 1, "head": "last_ember:lab/ghoul_head", "hs": 0.5, "lair": "last_ember:creature.alghoul.calm_growl", "dawn": 1, "warnfx": 1},
+    "cave_centipede": {"own": 1, "head": "last_ember:lab/cent_head", "hs": 0.7, "lair": "last_ember:creature.scolopendromorph.combat_underground_mouvement", "hitby": 1, "quiet": 1},
+    "lake_maiden": {"own": 1, "head": "last_ember:lab/maiden_head", "hs": 0.5, "lair": "last_ember:creature.water_hag.vo_mumble_high", "dawn": 1, "warnfx": 1},
 }
 STRENGTH = {"r0": (120, 6, 4), "r1": (120, 6, 4), "r2": (160, 8, 6), "r3": (200, 9, 8), "r4": (240, 10, 10), "r5": (300, 12, 12), "r6": (360, 14, 14)}   # contracts.md: health, blow, armour
 VALUE = {"r0": 8, "r1": 8, "r2": 10, "r3": 11, "r4": 12, "r5": 14, "r6": 15}
@@ -436,8 +436,24 @@ for c in contracts.values():
     m.append("execute if score #t10 le.ct matches 0 unless score #noleash le.ct matches 1 %spositioned %s unless entity @s[distance=..%d] facing %s run tp @s ^ ^ ^1.5" % (I.replace("execute ", ""), L, int(c.get("leash", 32)), L))
     m.append("execute if score #t10 le.ct matches 0 run function last_ember:contract/k/%s/tick10" % kd)
     m.append("return 0")
+    if KINDS[kd].get("own"):
+        # T-050: a monster with its own body (no lab/body after it): it lives every second tick (contract/r2/tick), its health is read after a blow (the NBT of a monster is the dearest
+        # thing of its tick); k/<kind>/hurt after a blow, k/<kind>/still while le.ls is not 2, k/<kind>/pre in the fight, contract/r2/rest the clocks of the sample
+        k_ = "last_ember:contract/k/%s/" % kd
+        w("mtt_" + i, ["# generated: mt_%s in the tick of ten: is it still here, the health, the leash, the slow clocks" % i,
+                       "execute if function last_ember:contract/r2/gap run return run function last_ember:contract/gen/return_%s" % i, "execute unless score @s le.ls matches 2 run return run function %sstill" % k_,
+                       "scoreboard players operation #t20 le.ct = #gt le.l", "scoreboard players operation #t20 le.ct %= #20 le.hun",
+                       "execute if score #hunt_hit le.hun matches 1.. run scoreboard players set #t20 le.ct 0", "execute if score #t20 le.ct matches 0 if function last_ember:contract/gen/mh_%s run return 1" % i, "function %spre" % k_] + [l.replace("execute if score #t10 le.ct matches 0 run ", "").replace("if score #t10 le.ct matches 0 ", "") for l in m if l.startswith("execute if score #t10")] +
+          ["function last_ember:contract/r2/rest", "function last_ember:contract/r2/rest10"])
+        m = ["# generated: as the main monster of %s at itself, every second tick (from contract/r2/tick; #t10 = the tick of ten)" % i,
+             "execute if score #t10 le.ct matches 0 run return run function last_ember:contract/gen/mtt_%s" % i, "execute unless score @s le.ls matches 2 run return run function %sstill" % k_,
+             "execute if score #hunt_hit le.hun matches 1.. if function last_ember:contract/gen/mh_%s run return 1" % i, "function %spre" % k_, "function last_ember:contract/r2/rest"]
+        w("mh_" + i, ["# generated: the health of the monster of %s: after a blow of a player (#hunt_hit), else every second" % i, "scoreboard players set #hurt le.ct 0", "execute store result score #h le.ct run data get entity @s Health 10",
+                      "execute if score #h le.ct < @s le.chp run function last_ember:contract/gen/hurt_%s" % i, "execute if score #hurt le.ct matches 1 run function last_ember:contract/k/%s/hurt" % kd, "scoreboard players operation @s le.chp = #h le.ct",
+                      "execute if score #hurt le.ct matches 1 run function last_ember:lab/pain", "execute if score #h le.ct matches ..5000 run tag @s add le.hodd", "execute if score #h le.ct matches ..5000 run function last_ember:lab/die", "execute if score #h le.ct matches ..5000 run return 1",
+                      "execute if score %s matches 0 if score #h le.ct matches ..%d run function last_ember:contract/gen/half_%s" % (S(c, "hf"), (500 + hp // 2) * 10, i), "return 0"])
     w("mt_" + i, m)
-    mt.append("execute if entity @s[tag=le.ct_%s,tag=le.cmain] run return run function last_ember:contract/gen/mt_%s" % (i, i))
+    if not KINDS[kd].get("own"): mt.append("execute if entity @s[tag=le.ct_%s,tag=le.cmain] run return run function last_ember:contract/gen/mt_%s" % (i, i))
     hu = ["# generated: the monster of %s lost health (#h < le.chp, x10)" % i, "scoreboard players set #hurt le.ct 1", "scoreboard players operation #d le.ct = @s le.chp", "scoreboard players operation #d le.ct -= #h le.ct",
           "tag @s add le.cme", "execute on attacker if entity @s[type=minecraft:player] run function last_ember:contract/gen/hitby_%s" % i]
     if "back" in c["coop"]:

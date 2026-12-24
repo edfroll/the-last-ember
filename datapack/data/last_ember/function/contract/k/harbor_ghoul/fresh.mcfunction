@@ -3,6 +3,8 @@ scoreboard players set @s le.hus 0
 scoreboard players set @s le.hut 0
 scoreboard players set #g_loss le.hun 0
 scoreboard players set #g_lit le.hun 0
+scoreboard players set #g_miss le.hun 0
+scoreboard players set #g_hid le.hun 0
 scoreboard players set #g_far le.hun 0
 scoreboard players set #g_farh le.hun 0
 scoreboard players set #g_dawn le.hun 0
