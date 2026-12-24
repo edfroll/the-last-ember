@@ -56,9 +56,13 @@ def main():
         if len(pts[i]) > 3 and pts[i][3] == 2:            # a ladder up: face the wall, forward held until the top
             rc.run(f"rotate {P} {pts[i][4]:.1f} -30")
             if not held: agent("!fwd_on"); held = True
-            t0 = time.time(); best = y; opened = False
+            t0 = time.time(); best = y; opened = False; turn = pts[i][4]
             while y < ey - 0.02:
                 time.sleep(0.12); x, y, z = pos(P)
+                la = math.radians(pts[i][4]); off = (tx - x) * -math.cos(la) + (tz - z) * -math.sin(la)      # T-048: beside the middle of the ladder: turned a little to it, as a player does (a hatch one block wide leaves 0.2)
+                if abs(off) < 0.12: off = 0
+                lw = pts[i][4] + max(-45, min(45, 120 * off))
+                if abs(lw - turn) > 8: rc.run(f"rotate {P} {lw:.1f} -30"); turn = lw
                 if y > best + 0.05: best = y; t0 = time.time()
                 if not opened and time.time() - t0 > 1.2:       # a hatch over the ladder: look up, open it, on
                     rc.run(f"rotate {P} {pts[i][4]:.1f} -90"); time.sleep(0.3); agent("!use"); time.sleep(0.4)
