@@ -218,8 +218,7 @@ def tower(b, meta):
     for i, z in enumerate(range(-4, 6)): step((-6, -5), (z,), 287 + i, "south", None if z >= 3 else 1 if z >= -2 else 0, 283)
     for dx in range(-7, 8):                                                    # the roof
         for dz in range(-7, 8):
-            if not (dx in (-6, -5) and 3 <= dz <= 5): p(dx, 295, dz, FLOOR if max(abs(dx), abs(dz)) < 7 else BRICKS)
-    for dx in (-6, -5): p(dx, 295, 2, slab("polished_blackstone_slab", "top"))
+            if not (dx in (-6, -5) and 2 <= dz <= 5): p(dx, 295, dz, FLOOR if max(abs(dx), abs(dz)) < 7 else BRICKS)
     # the rails round the wells of the stairs
     for y, x1, x2, z, xe, zz in ((257, -1, 1, -2, 2, N), (265, -3, -1, 2, 0, S), (273, -3, -1, -2, 0, N)):
         for x in range(x1, x2 + 1): p(x, y, z, PAR)

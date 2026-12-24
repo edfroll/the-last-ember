@@ -18,7 +18,6 @@ nm = lambda s: (s or P.AIR).split("[")[0].split("{")[0][10:]
 D = M["door"]; I = M["iron"]
 def opened(x, y, z):                                                           # the two doors open, the soft snow as a hole
     if D[0] <= x <= D[3] and D[1] <= y <= D[4] and D[2] <= z <= D[5]: return P.AIR
-    if y == 295 and z == CZ + 2 and x - CX in (-6, -5): return P.AIR           # the upper half slab at the hatch: one goes under it (the bot walks it), the nav rounds the head up
     s = get(x, y, z); return P.AIR if nm(s) in ("iron_door", "lever", "powder_snow") else s
 box = (P.BOX[0] + 1, P.BOX[1] + 1, P.BOX[2] - 1, P.BOX[3]); N = Nav(opened, box, 178, 300)
 snow = {(q[0], q[2]) for a in M["snow"] for q in a}; T = {tuple(q): a["feet"] for a in M["trail"] for q in a["cells"]}
