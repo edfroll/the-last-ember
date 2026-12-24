@@ -4,7 +4,7 @@ execute as @e[type=minecraft:item_display,tag=le.the_w1] unless score @s le.thge
 execute unless score #w1 le.th matches 0 run return run function last_ember:thorns/gen/off_w1
 scoreboard players set #here le.th 1
 execute if loaded -1025 284 -183 if loaded -1025 283 -183 positioned -1024.5 284 -182.5 unless entity @e[type=minecraft:item_display,tag=le.thware1,distance=..0.6] run scoreboard players set #here le.th 0
-execute if loaded -1025 284 -183 if loaded -1025 283 -183 positioned -1024.5 283 -182.5 unless entity @e[type=minecraft:interaction,tag=le.thw1,distance=..0.6] run scoreboard players set #here le.th 0
+execute if loaded -1025 284 -183 if loaded -1025 283 -183 positioned -1024.5 283.0 -182.5 unless entity @e[type=minecraft:interaction,tag=le.thw1,distance=..0.6] run scoreboard players set #here le.th 0
 execute if score #here le.th matches 1 run return run scoreboard players set #miss_w1 le.th 0
 scoreboard players add #miss_w1 le.th 1
 execute if score #miss_w1 le.th matches 2.. if loaded -1025 284 -183 if loaded -1025 283 -183 run function last_ember:thorns/gen/put_w1

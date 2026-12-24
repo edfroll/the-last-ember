@@ -2,7 +2,7 @@
 execute unless loaded -1026 285 -225 run return 0
 scoreboard players add #d.g le.tr 1
 execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s
-summon minecraft:ender_dragon -1025.5 285 -224.5 {Tags:["le.tr_dragon","le.boss","le.keep","le.noelite","le.eq_done","le.rolled","le.trnew"],UUID:[I;81,1885695488,0,55904],PersistenceRequired:1b,Invulnerable:1b,DragonPhase:10,HurtTime:10s,Health:1000f,CustomName:{"text":"Терновый","color":"dark_red"},CustomNameVisible:0b,DeathLootTable:"minecraft:empty",attributes:[{id:"minecraft:max_health",base:1000d},{id:"minecraft:armor",base:6d}],Rotation:[-90f,0f]}
+summon minecraft:ender_dragon -1025.5 285.0 -224.5 {Tags:["le.tr_dragon","le.boss","le.keep","le.noelite","le.eq_done","le.rolled","le.trnew"],UUID:[I;81,1885695488,0,55904],PersistenceRequired:1b,Invulnerable:1b,DragonPhase:10,HurtTime:10s,Health:1000f,CustomName:{"text":"Терновый","color":"dark_red"},CustomNameVisible:0b,DeathLootTable:"minecraft:empty",attributes:[{id:"minecraft:max_health",base:1000d},{id:"minecraft:armor",base:6d}],Rotation:[-90f,0f]}
 scoreboard players operation @e[type=minecraft:ender_dragon,tag=le.trnew] le.trg = #d.g le.tr
 tag @e[type=minecraft:ender_dragon,tag=le.trnew] remove le.trnew
 function last_ember:treasury/gen/thorns/go/r3

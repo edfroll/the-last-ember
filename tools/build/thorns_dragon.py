@@ -14,7 +14,12 @@ T-034 (treasury_dp.py) with its own flight and death. Scores le.tr:
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import treasury_dp as T, thorns_plan as PL, thorns_fly as F
-from harbor_dp import n, P, sel, ld
+from harbor_dp import n, sel, ld
+
+
+def P(p):
+    """a position: a whole number of blocks keeps its `.0` (the game moves a whole x or z half a block to the middle)"""
+    return " ".join("%.1f" % v if isinstance(v, float) and v == int(v) else n(v) for v in p)
 SUB = "thorns"; NAME = "Терновый"; G = "function last_ember:treasury/gen/thorns/"; TH = "function last_ember:thorns/gen/"
 UID = (0x51, 0x70656e00, 0, 0xda60); D = "%08x-%04x-%04x-%04x-%04x%08x" % (UID[0], UID[1] >> 16, UID[1] & 0xffff, UID[2] >> 16, UID[2] & 0xffff, UID[3])      # one UUID for ever: no doubles, found at once, and also while it dies (`@e` finds only the living)
 CX, CZ = PL.CX + 0.5, PL.CZ + 0.5; ROOF = F.ROOF
@@ -116,7 +121,7 @@ def owner(m):
     alive = LIVE + ",x=%d,y=200,z=%d,dx=50,dy=56,dz=75]" % (PL.CX - 45, PL.CZ - 5); trail = [sum(([*c, r["feet"]] for c in r["cells"]), []) for r in S[0]["rows"]]
     for j, q in enumerate(S, 1):
         R = q["rows"]; mid = lambda r: (sum(c[0] for c in r["cells"]) / len(r["cells"]) + .5, r["feet"], sum(c[1] for c in r["cells"]) / len(r["cells"]) + .5)
-        wr("shade_%d" % j, "the shadow over the strip %d" % j, ["particle minecraft:%s %s 0.9 0.15 0.9 0.01 %d force @a[distance=..64]" % (("large_smoke", "%s %s %s" % tuple(n(v) for v in (mid(r)[0], mid(r)[1] + .4, mid(r)[2])), 5) if i % 2 else ("dust{color:[0.05,0.03,0.06],scale:3.0}", P((mid(r)[0], mid(r)[1] + .3, mid(r)[2])), 7)) for i, r in enumerate(R)])
+        wr("shade_%d" % j, "the shadow over the strip %d" % j, ["particle minecraft:%s %s 0.9 0.15 0.9 0.01 %d force @a[distance=..64]" % (("large_smoke", P((float(mid(r)[0]), float(mid(r)[1] + .4), float(mid(r)[2]))), 5) if i % 2 else ("dust{color:[0.05,0.03,0.06],scale:3.0}", P((mid(r)[0], mid(r)[1] + .3, mid(r)[2])), 7)) for i, r in enumerate(R)])
         B = trail_boxes(R); wr("in_strip_%d" % j, "1 = @s stands on the trail (one cell to each side) in the strip %d" % j, ["execute if entity @s[%s] run return 1" % b for b in B] + ["return 0"])
         th = [R[:len(R) // 3 + 1], R[len(R) // 3 + 1:2 * len(R) // 3], R[2 * len(R) // 3:]]
         for i, part in enumerate(th): wr("in_strip_%d_%d" % (j, i), "the third %d of it" % i, ["execute if entity @s[%s] run return 1" % b for b in trail_boxes(part)] + ["return 0"])

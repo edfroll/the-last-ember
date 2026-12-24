@@ -3,4 +3,4 @@ execute unless predicate last_ember:night run return 0
 scoreboard players add #gl le.th 1
 execute if score #gl le.th matches ..1 run return 0
 scoreboard players set #gl le.th 0
-execute positioned -1017 286 -176 run particle minecraft:dust{color:[1.0,0.62,0.25],scale:4.0} ~ ~ ~ 0.9 1.0 0.9 0 12 force @a[x=-1600,y=-64,z=-640,dx=959,dy=1000,dz=1343]
+execute positioned -1017.0 286.0 -176.0 run particle minecraft:dust{color:[1.0,0.62,0.25],scale:4.0} ~ ~ ~ 0.9 1.0 0.9 0 12 force @a[x=-1600,y=-64,z=-640,dx=959,dy=1000,dz=1343]

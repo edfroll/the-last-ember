@@ -4,6 +4,6 @@ scoreboard players add #gen_w2 le.th 1
 kill @e[type=minecraft:interaction,tag=le.the_w2]
 kill @e[type=minecraft:item_display,tag=le.the_w2]
 summon minecraft:item_display -1022.5 284 -182.5 {Tags:["le.thware2","le.the_w2","le.thnew"],item:{id:"minecraft:leather_boots",count:1,components:{"minecraft:dyed_color":1447450,"minecraft:enchantment_glint_override":true}},item_display:"fixed",transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.04f,0f],scale:[0.6f,0.6f,0.6f]},Rotation:[180f,0f]}
-summon minecraft:interaction -1022.5 283 -182.5 {Tags:["le.thw2","le.the_w2","le.thnew"],width:1.08f,height:1.6f,response:1b}
+summon minecraft:interaction -1022.5 283.0 -182.5 {Tags:["le.thw2","le.the_w2","le.thnew"],width:1.08f,height:1.6f,response:1b}
 scoreboard players operation @e[type=#last_ember:thorns_ents,tag=le.thnew] le.thgen = #gen_w2 le.th
 tag @e[type=#last_ember:thorns_ents,tag=le.thnew] remove le.thnew

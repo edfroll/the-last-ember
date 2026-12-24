@@ -2,4 +2,4 @@
 scoreboard players add #ash le.th 1
 execute if score #ash le.th matches ..2 run return 0
 scoreboard players set #ash le.th 0
-particle minecraft:white_ash -1023.5 284.4 -181 0.5 0.7 0.5 0 14
+particle minecraft:white_ash -1023.5 284.4 -181.0 0.5 0.7 0.5 0 14

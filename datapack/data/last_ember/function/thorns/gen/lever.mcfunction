@@ -5,6 +5,6 @@ scoreboard players set #ever le.th 1
 scoreboard players set #open le.th 1
 function last_ember:thorns/gen/door_sync
 function last_ember:thorns/gen/lever_sync
-particle minecraft:block{block_state:"minecraft:polished_blackstone"} -1032.5 249.5 -185 0.3 0.8 0.5 0.05 30
-execute positioned -1032.5 249.5 -185 run playsound minecraft:block.lever.click block @a[distance=..24] ~ ~ ~ 1 0.6
-execute positioned -1032.5 249.5 -185 run playsound minecraft:block.piston.contract block @a[distance=..32] ~ ~ ~ 1.4 0.5
+particle minecraft:block{block_state:"minecraft:polished_blackstone"} -1032.5 249.5 -185.0 0.3 0.8 0.5 0.05 30
+execute positioned -1032.5 249.5 -185.0 run playsound minecraft:block.lever.click block @a[distance=..24] ~ ~ ~ 1 0.6
+execute positioned -1032.5 249.5 -185.0 run playsound minecraft:block.piston.contract block @a[distance=..32] ~ ~ ~ 1.4 0.5

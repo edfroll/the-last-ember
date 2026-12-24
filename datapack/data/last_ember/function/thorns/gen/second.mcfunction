@@ -2,7 +2,7 @@
 execute store result score #df le.th run difficulty
 scoreboard players set #near le.th 0
 scoreboard players set #trail le.th 0
-execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative] at @s positioned -1025.5 ~ -184.5 if entity @s[distance=..130] if entity @s[y=170,dy=200] run scoreboard players set #trail le.th 1
+execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative] at @s if entity @s[y=170,dy=200] positioned -1025.5 ~ -184.5 if entity @s[distance=..130] run scoreboard players set #trail le.th 1
 execute positioned -1025.5 272 -184.5 if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,distance=..80] run scoreboard players set #near le.th 1
 scoreboard players enable @a le.thtrig
 scoreboard players add #fl le.th 1

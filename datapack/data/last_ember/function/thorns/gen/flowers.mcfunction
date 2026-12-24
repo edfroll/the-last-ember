@@ -30,6 +30,6 @@ execute if items entity @s weapon.mainhand minecraft:golden_dandelion run functi
 item replace entity @s weapon.mainhand with minecraft:air
 scoreboard players operation #petals le.th += #v le.th
 scoreboard players add #stacks le.th 1
-execute positioned -1026 284.6 -182.5 run title @a[distance=..12] actionbar [{"text":"Лепестков: ","color":"#d8a0b8"},{"score":{"name":"#petals","objective":"le.th"},"color":"white"}]
-execute positioned -1026 284.6 -182.5 run playsound minecraft:block.azalea_leaves.break block @a[distance=..12] ~ ~ ~ 1 1.3
-particle minecraft:cherry_leaves -1026 284.6 -182.5 1.5 0.3 0.3 0 14
+execute positioned -1026.0 284.6 -182.5 run title @a[distance=..12] actionbar [{"text":"Лепестков: ","color":"#d8a0b8"},{"score":{"name":"#petals","objective":"le.th"},"color":"white"}]
+execute positioned -1026.0 284.6 -182.5 run playsound minecraft:block.azalea_leaves.break block @a[distance=..12] ~ ~ ~ 1 1.3
+particle minecraft:cherry_leaves -1026.0 284.6 -182.5 1.5 0.3 0.3 0 14

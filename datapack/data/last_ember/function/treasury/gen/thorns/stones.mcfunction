@@ -4,8 +4,8 @@ scoreboard players set #d.b le.tr 0
 execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1027,y=296,z=-191,dx=1,dy=1,dz=1] run scoreboard players add #d.b le.tr 1
 execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1027,y=296,z=-180,dx=1,dy=1,dz=1] run scoreboard players add #d.b le.tr 1
 execute unless score #d.b le.tr matches 1 run return 0
-execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1027,y=296,z=-191,dx=1,dy=1,dz=1] positioned -1026 296.2 -190 run particle minecraft:enchanted_hit ~ ~ ~ 0.7 0.1 0.7 0.02 10 force @a[distance=..32]
-execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1027,y=296,z=-180,dx=1,dy=1,dz=1] positioned -1026 296.2 -179 run particle minecraft:enchanted_hit ~ ~ ~ 0.7 0.1 0.7 0.02 10 force @a[distance=..32]
+execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1027,y=296,z=-191,dx=1,dy=1,dz=1] positioned -1026.0 296.2 -190.0 run particle minecraft:enchanted_hit ~ ~ ~ 0.7 0.1 0.7 0.02 10 force @a[distance=..32]
+execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1027,y=296,z=-180,dx=1,dy=1,dz=1] positioned -1026.0 296.2 -179.0 run particle minecraft:enchanted_hit ~ ~ ~ 0.7 0.1 0.7 0.02 10 force @a[distance=..32]
 scoreboard players remove #d.sr le.tr 1
 execute if score #d.sr le.tr matches 1.. run return 0
 scoreboard players set #d.sr le.tr 6

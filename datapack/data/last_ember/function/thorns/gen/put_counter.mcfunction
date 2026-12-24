@@ -2,9 +2,9 @@
 scoreboard players set #miss_counter le.th 0
 scoreboard players add #gen_counter le.th 1
 kill @e[type=minecraft:interaction,tag=le.the_counter]
-summon minecraft:interaction -1026.5 283 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
-summon minecraft:interaction -1025.5 283 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
-summon minecraft:interaction -1023.5 283 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
-summon minecraft:interaction -1021.5 283 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
+summon minecraft:interaction -1026.5 283.0 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
+summon minecraft:interaction -1025.5 283.0 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
+summon minecraft:interaction -1023.5 283.0 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
+summon minecraft:interaction -1021.5 283.0 -182.5 {Tags:["le.thpay","le.the_counter","le.thnew"],width:1.08f,height:1.5f,response:1b}
 scoreboard players operation @e[type=#last_ember:thorns_ents,tag=le.thnew] le.thgen = #gen_counter le.th
 tag @e[type=#last_ember:thorns_ents,tag=le.thnew] remove le.thnew

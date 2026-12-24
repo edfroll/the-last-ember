@@ -2,6 +2,6 @@
 scoreboard players set #miss_door le.th 0
 scoreboard players add #gen_door le.th 1
 kill @e[type=minecraft:text_display,tag=le.the_door]
-summon minecraft:text_display -1033.06 251.62 -185 {Tags:["le.thtext","le.the_door","le.thnew"],Rotation:[90f,0f],billboard:"fixed",line_width:140,background:0,view_range:0.4f,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]},text:{"text":"Терн пускает двоих","color":"#8d8794","italic":true}}
+summon minecraft:text_display -1033.06 251.62 -185.0 {Tags:["le.thtext","le.the_door","le.thnew"],Rotation:[90f,0f],billboard:"fixed",line_width:140,background:0,view_range:0.4f,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]},text:{"text":"Терн пускает двоих","color":"#8d8794","italic":true}}
 scoreboard players operation @e[type=#last_ember:thorns_ents,tag=le.thnew] le.thgen = #gen_door le.th
 tag @e[type=#last_ember:thorns_ents,tag=le.thnew] remove le.thnew

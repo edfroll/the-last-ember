@@ -5,5 +5,5 @@ scoreboard players remove #petals le.th 60
 scoreboard players set #w2 le.th 1
 function last_ember:thorns/gen/off_w2
 function last_ember:give/loot {table:"last_ember:item/thorns_boots",need:1}
-execute positioned -1026 284.6 -182.5 run title @a[distance=..12] actionbar [{"text":"Лепестков: ","color":"#d8a0b8"},{"score":{"name":"#petals","objective":"le.th"},"color":"white"}]
+execute positioned -1026.0 284.6 -182.5 run title @a[distance=..12] actionbar [{"text":"Лепестков: ","color":"#d8a0b8"},{"score":{"name":"#petals","objective":"le.th"},"color":"white"}]
 playsound minecraft:block.amethyst_block.chime player @a[distance=..12] ~ ~ ~ 1 0.7

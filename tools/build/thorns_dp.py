@@ -14,9 +14,9 @@ Scores le.th (everything runs only while a living player is in Р2: the tags r2/
 import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import treasury_dp as T, thorns_plan as PL, thorns_dragon
-from harbor_dp import n, P, sel, ld
+from harbor_dp import n, sel, ld
 from chalice_dp import in_place
-from thorns_dragon import LIVE, SAY, box, feet
+from thorns_dragon import LIVE, P, SAY, box, feet
 ROOT = T.ROOT; DP = T.DP; CX, CZ = PL.CX + 0.5, PL.CZ + 0.5
 FN = "function last_ember:thorns/gen/"; NAME = "Сольвейг"; ENTS = "#last_ember:thorns_ents"
 SIMPLE = "dandelion poppy cornflower allium azure_bluet oxeye_daisy lily_of_the_valley blue_orchid red_tulip orange_tulip white_tulip pink_tulip wildflowers pink_petals".split()
@@ -117,7 +117,7 @@ def run(m):
     G_["counter"] = ("", [IA("le.thpay", [x + .5, 283.0, ct[2] + .5], 1.08, 1.5) for x in (ct[0], ct[0] + 1, ct[0] + 3, ct[0] + 5)])
     pose = {"crown": disp(model("crown", "iron_helmet"), .62, ctx="fixed", rot=flat, tr=(0, .04, 0)), "boots": disp('id:"minecraft:leather_boots",count:1,components:{"minecraft:dyed_color":1447450,"minecraft:enchantment_glint_override":true}', .6, flat, tr=(0, .04, 0)), "bracers": disp(model("bracers"), .62, flat, tr=(0, .04, 0))}
     for i, (k, *_), q in zip((1, 2, 3), WARES, rm["wares"]): G_["w%d" % i] = ("execute if score #w%d le.th matches 0" % i, [("item_display", "le.thware%d" % i, [q[0] + .5, q[1], q[2] + .5], pose[k] + ",Rotation:[180f,0f]"), IA("le.thw%d" % i, [q[0] + .5, 283.0, q[2] + .5], 1.08, 1.6)])
-    G_["feather"] = ("execute if score #fe le.th matches 0", [("item_display", "le.thfe", [sl[0], sl[1] - .45, sl[2] + .5], disp('id:"minecraft:feather",count:1', .55, flat, tr=(0, .02, 0)) + ",Rotation:[25f,0f]"), IA("le.thfeather", [sl[0], sl[1] - .5, sl[2] + .5], .9, .6)])
+    G_["feather"] = ("execute if score #fe le.th matches 0", [("item_display", "le.thfe", [sl[0], sl[1] + .03, sl[2] + .5], disp('id:"minecraft:feather",count:1', .55, flat, tr=(0, .02, 0)) + ",Rotation:[25f,0f]"), IA("le.thfeather", [sl[0], sl[1] - .1, sl[2] + .5], .9, .6)])
     ar = [((-2.2, 257.35, -2.6), 160, 60), ((-.4, 257.35, -2.9), 190, 55), ((1.3, 257.4, -2.2), 175, 70), ((.3, 258.6, -3.5), 180, 5), ((-1.7, 258.9, -3.5), 172, 12)]
     G_["arrows"] = ("", [("item_display", "le.tharr", [CX + q[0], q[1], CZ + q[2]], 'item:{id:"minecraft:arrow",count:1},item_display:"fixed",transformation:{left_rotation:[0f,0f,%sf,%sf],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]},Rotation:[%sf,0f]' % (n(math.sin(math.radians(45 + p) / 2)), n(math.cos(math.radians(45 + p) / 2)), n(y + 90))) for q, y, p in ar])
     for i, (x, y, z, k) in enumerate(m["snow_signs"], 1):
@@ -172,7 +172,7 @@ def run(m):
     lp = [rm["lamp"][0] + 3.0, 286.0, rm["lamp"][2] + 3.0]
     w("glow", ["execute unless predicate last_ember:night run return 0", "scoreboard players add #gl le.th 1", "execute if score #gl le.th matches ..1 run return 0", "scoreboard players set #gl le.th 0", "execute positioned %s run particle minecraft:dust{color:[1.0,0.62,0.25],scale:4.0} ~ ~ ~ 0.9 1.0 0.9 0 12 force @a[x=-1600,y=-64,z=-640,dx=959,dy=1000,dz=1343]" % P(lp)], "every 5 ticks at night: the light of the one window, seen from the valley")
     w("quick", ["execute as @a[scores={le.thtrig=1..}] at @s run %strig" % FN, "%sglow" % FN, "execute unless score #near le.th matches 1 run return run execute if score #ph le.th matches 1.. run %sph_anchor" % FN, "%sdoor" % FN, "%sgroom_near" % FN, "execute if score #ph le.th matches 1.. run %sph_anchor" % FN], "every 5 ticks while a living player is in Р2 (tag r2/quick)")
-    pos = P(top); on = "execute as %s] at @s positioned %s ~ %s if entity @s[distance=..%%d] if entity @s[y=170,dy=200]" % (LIVE, n(CX), n(CZ))
+    pos = P(top); on = "execute as %s] at @s if entity @s[y=170,dy=200] positioned %s ~ %s if entity @s[distance=..%%d]" % (LIVE, n(CX), n(CZ))
     w("second", ["execute store result score #df le.th run difficulty", "scoreboard players set #near le.th 0", "scoreboard players set #trail le.th 0", (on % 130) + " run scoreboard players set #trail le.th 1", "execute positioned %s if entity %s,distance=..80] run scoreboard players set #near le.th 1" % (pos, LIVE), "scoreboard players enable @a le.thtrig",
         "scoreboard players add #fl le.th 1", "execute if score #fl le.th matches 5.. if score #fe le.th matches 1..2 run %sfeather_lost" % FN, "execute if score #fl le.th matches 5.. run scoreboard players set #fl le.th 0", "execute if score #fe le.th matches 2 run %sprices_check" % FN,
         "execute if score #ph le.th matches 1.. if score #trail le.th matches 0 run %sphantoms" % FN, "execute if score #trail le.th matches 0 run return 0", "%ssigns" % FN, "%sphantoms" % FN, "execute if score #near le.th matches 0 run return 0", "%sdoor_sync" % FN, "%slever_sync" % FN, "%sgrooms" % FN, "%sents" % FN, "%sash" % FN], "once a second while a living player is in Р2 (tag r2/second), in the overworld")
@@ -184,7 +184,7 @@ def run(m):
     w("reset", ["scoreboard players set #%s le.th 0" % k for k in ["open", "ever", "petals", "fe", "w1", "w2", "w3", "dt", "capped", "opened", "woke", "stacks"] + ["k_" + f for f, _ in FLOWERS] + ["g%d.%s" % (i, k) for i in range(1, 8) for k in ("st", "w")]] + ["%sdoor_sync" % FN, "%slever_sync" % FN] + ["function last_ember:treasury/gen/thorns/%s" % k for k in ("clear", "lock")] +
       ["scoreboard players set #d.%s le.tr 0" % k for k in ("st", "pcd", "pn", "empty", "rt", "off")] + ["scoreboard players set #d.die le.tr -1", "function last_ember:treasury/gen/thorns/save", "tag @a remove le.thg1", "tag @a remove le.thg2", "tag @a remove le.trp_d", "execute as %s run function last_ember:trader/reset {id:\"r2_falconer\"}" % V if False else "",
        "clear @a *[minecraft:custom_data~%s]" % FEATHER, "data modify storage last_ember:thorns feather.gen set value 1"], "ADMIN/TEST: the tower as in a new world (the world has to be near the tower: loaded)")
-    for k, q in dict(door=[-1036.5, 248, -184.5], hall=[-1028.5, 248, -184.5], slits=[CX, 257, -187.5], rot=[-1029.5, 265, -186.5], snow=[-1029.5, 273, -185.5], grate=[-1023.5, 283, -189.5], rooms=[-1023.5, 283, -184.5], roof=[CX, 296, CZ], trail=[-1059.5, 205, -130.5], bonfire=[-1069.5, 188, -92.5]).items(): w("tp_" + k, ["execute in minecraft:overworld run tp @s %s" % P(q)], "ADMIN: to the %s" % k)
+    for k, q in dict(door=[-1034.5, 248, -184.5], hall=[-1028.5, 248, -184.5], slits=[CX, 257, -187.5], rot=[-1029.5, 265, -186.5], snow=[-1029.5, 273, -185.5], grate=[-1023.5, 283, -189.5], rooms=[-1023.5, 283, -184.5], roof=[CX, 296, CZ], trail=[-1059.5, 205, -130.5], bonfire=[-1069.5, 188, -92.5]).items(): w("tp_" + k, ["execute in minecraft:overworld run tp @s %s" % P(q)], "ADMIN: to the %s" % k)
     G = os.path.join(DP, "function/thorns/gen"); os.makedirs(G, exist_ok=True)
     for q in os.listdir(G): os.remove(os.path.join(G, q))
     for k, v in out.items(): open(os.path.join(G, k + ".mcfunction"), "w", encoding="utf-8").write("\n".join(v) + "\n")

@@ -2,6 +2,6 @@
 scoreboard players set #open le.th 1
 scoreboard players add #opened le.th 1
 function last_ember:thorns/gen/door_sync
-particle minecraft:block{block_state:"minecraft:polished_blackstone"} -1032.5 249.5 -185 0.3 0.8 0.5 0.05 30
-execute positioned -1032.5 249.5 -185 run playsound minecraft:block.big_dripleaf.tilt_up block @a[distance=..32] ~ ~ ~ 2 0.5
-execute positioned -1032.5 249.5 -185 run playsound minecraft:block.piston.contract block @a[distance=..32] ~ ~ ~ 1.2 0.6
+particle minecraft:block{block_state:"minecraft:polished_blackstone"} -1032.5 249.5 -185.0 0.3 0.8 0.5 0.05 30
+execute positioned -1032.5 249.5 -185.0 run playsound minecraft:block.big_dripleaf.tilt_up block @a[distance=..32] ~ ~ ~ 2 0.5
+execute positioned -1032.5 249.5 -185.0 run playsound minecraft:block.piston.contract block @a[distance=..32] ~ ~ ~ 1.2 0.6
