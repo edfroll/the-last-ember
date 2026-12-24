@@ -25,7 +25,7 @@ def ways(M):
 def tide_ways(m):
     """the cave: the pier, down to the low floor by the northern steps, up by the southern ones, the stair, the gallery to the portrait, back over the planks"""
     L = m["low"]; g = m["gallery"]; c = m["chest"]; f = m["pier"]; T = m["table"]
-    return {"tc_hall": ((-1236, -161, -1206, -140), [(math.floor(f[0]), math.floor(f[2]), 63), (L[0] + 1, L[2] + 2, 61), ((L[0] + L[3]) // 2, (L[2] + L[5]) // 2 + 2, 61), (L[3] - 1, L[5] + 2, 63), (math.floor(g[0]), math.floor(g[2]), 67), (c[0] - 1, c[2], 67), (T[0] - 1, T[2] - 1, 63), (L[0] - 2, L[2] + 4, 63)], False)}
+    return {"tc_hall": ((-1236, -161, -1206, -140), [(math.floor(f[0]), math.floor(f[2]), 63), (L[0] + 1, L[2] + 2, 61), ((L[0] + L[3]) // 2, (L[2] + L[5]) // 2 + 2, 61), (L[3] - 1, L[5] + 2, 63), (math.floor(g[0]), math.floor(g[2]), 67), (c[0] - 1, c[2], 67), (T[0] - 1, T[2] - 1, 63), (T[0] - 1, T[2] - 3, 63), (L[0] - 2, L[2] + 4, 63)], False)}
 
 
 def walk(b, stops, jumps):
