@@ -149,11 +149,13 @@ def gt_(): return int(re.search(r"is (\d+)", R("time query gametime")).group(1))
 def online(): r = R("list"); return all(re.search(r"\b%s\b" % p, r) for p in BOTH)
 def profiles(own, n=3):
     """n measures; one before or after which a player is not in the game does not count (a client paused in the air is kicked)"""
-    v = []
+    v = []; kb = lambda c: [R(f"attribute {p} minecraft:knockback_resistance modifier {c}") for p in BOTH]; kb("add last_ember:test_perf 1 add_value")      # nobody is thrown up in the moment the client stops
+    still = lambda: all(passed(f"execute as {p} at @s if data entity @s {{OnGround:1b}}") or passed(f"execute at {p} if block ~ ~ ~ minecraft:water") for p in BOTH)
     for _ in range(n + 2):
         if len(v) == n: break
-        a = online(); q = profile(own); b = online(); v.append(q) if a and b else print("         not counted: in the game before %s, after %s %s" % (a, b, q))
-    return v
+        a = online() and wait(still, 10, 0.1); q = profile(own) if a else 0; b = a and online(); v.append(q) if b else print("         not counted: both in the game and on the ground before %s, both in the game after %s %s" % (bool(a), bool(b), q))
+        if not online(): break
+    kb("remove last_ember:test_perf"); return v
 def t_bperf():
     print("[perf] of the band, ms per tick (the cycles of Р2, where the band's own cycle runs; its functions apart)"); bstage(); band(1); own = "ebb/(?:second|quick)"; near_at("Cam", 1, 8); near_at("Cam2", 1, -8); wake_all(); time.sleep(2); v = profiles(own); print("        ", v); chk("awake, two players: at most 0.15 (the middle of three), both in the game before and after each", len(v) == 3 and 0 < sorted(sum(q) for q in v)[1] <= 0.15, v); away(*BOTH); fl(1, False); time.sleep(3); v = profiles(own, 1); print("         two in Р2, far from the camps:", v)
 

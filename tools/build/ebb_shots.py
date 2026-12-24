@@ -13,6 +13,7 @@ S = [   # name, eye, target, time, stage
     ("camp1_live", (-1191.5, 82, -285), (-1191.5, 73, -301), DAY, 1), ("camp1_in", (-1184, 76.5, -291), (-1194, 73.4, -302), DAY, 1), ("camp1_table", (-1196.5, 75.2, -299), (-1199.5, 73.4, -301.5), DAY, 1), ("camp1_gone", (-1191.5, 82, -285), (-1191.5, 73, -301), DAY, "gone"),
     ("camp2_live", (-1212, 71, 64), (-1212.5, 66.5, 48), DAY, 2), ("camp2_gone", (-1212, 71, 64), (-1212.5, 66.5, 48), DAY, "gone"), ("camp3_live", (-1048.5, 79, 169), (-1059, 73, 178.5), DAY, 3), ("camp3_gone", (-1048.5, 79, 169), (-1059, 73, 178.5), DAY, "gone"),
     ("trace1", (-1211, 74, 58), (-1227, 68, 69), DAY, None), ("trace2", (-1197, 76, -364), (-1208, 70, -377), DAY, None), ("trace3", (-702, 77, -158), (-713, 73.5, -165), DAY, None), ("trace4", (-833, 76, -299), (-838, 74, -309.5), DAY, None), ("trace5", (-988, 78, 149.5), (-988.5, 74.5, 160), DAY, None),
+    ("camp3_gone_awning", (-1059.5, 75.62, 184.5), (-1065, 75.4, 177.5), DAY, "gone"), ("trace1_ribs", (-1221.5, 73.62, 54.5), (-1229.5, 68.5, 60), DAY, None), ("trace2_ribs", (-1203.5, 73.62, -361.5), (-1210, 69, -370.5), DAY, None),
     ("path_start", (-1168.5, 77, 8), (-1176, 66, -14), DAY, None), ("path_mid", None, None, DAY, None), ("path_end", (-1190, 78, -278), (-1194, 73, -292), DAY, None), ("sign_near", (-1194, 74.6, -285), (-1194, 76, -293), DAY, None), ("camp1_night", (-1191.5, 82, -285), (-1191.5, 73, -301), NIGHT, 1)]
 
 
@@ -26,6 +27,9 @@ def ask(t):
         time.sleep(0.25)
 def snap(n, out=OUT):
     os.makedirs(out, exist_ok=True); ask(n + " 0 clean"); time.sleep(0.5); p = os.path.join(CL, "screenshots", n + ".png")
+    for _ in range(20):                                                              # on a busy machine the client is still writing the file
+        try: Image.open(p).load(); break
+        except OSError: time.sleep(0.5)
     if os.path.exists(p): Image.open(p).convert("RGB").resize((1280, 720)).save(os.path.join(out, n + ".jpg"), quality=82); os.remove(p); print("  shot", n, flush=True)
 
 
