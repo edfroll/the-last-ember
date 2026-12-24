@@ -112,5 +112,5 @@ def written(rep, name, parts, get, out):
         A, C = Scan(os.path.join(out, p + "_pre.bin")), Scan(os.path.join(out, p + "_post.bin")); D = (A.ground != C.ground) | (A.top != C.top) | (A.water != C.water); n += int(D.sum())
         far += sum((int(x) + A.x0, int(z) + A.z0) not in cols for z, x in zip(*np.nonzero(D)))
     rep(far == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (n, far))
-    nm = lambda s: (s or "minecraft:air").split("[")[0].split("{")[0]; w = [(q, s, get(*q)) for q, s in Q.items() if nm(get(*q)) != nm(s)]
+    nm = lambda s: (s or "minecraft:air").split("[")[0].split("{")[0]; w = [(q, s, get(*q)) for q, s in Q.items() if nm(get(*q)) != nm(s) and (nm(s), nm(get(*q))) != ("minecraft:air", "minecraft:vine")]      # (vines grow in the running world)
     rep(not w, "the world holds the %d listed blocks (%d differ %s)" % (len(Q), len(w), w[:3])); return Q
