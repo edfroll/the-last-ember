@@ -11,6 +11,7 @@ from castle_build import vnoise3
 BOX = (-1252, -170, -1199, -131, 50, 100)                              # x1 z1 x2 z2 y1 y2: the snapshot (the same numbers in tide_step.sh)
 HALL = (-1233, -159, -1210, -142); TOP = 69                             # the hall; no air over TOP
 CHAN = (-1238, -151, -1234, -149); BED = 59; VAULT = 64                 # the channel from the sea: water 60..62, one block of air, the rock of the vault
+SLITS = ((-1238, -166, -1235, -164), (-1238, -137, -1235, -135))        # under the two side ledges: blind niches full of water, as wide, high and dark as the mouth (HQ, before the merge)
 BASIN = (-1233, -154, -1227, -147)
 BRIDGE = (-1226, -1225); GATE_Z = (-151, -149)                          # the wall between the basin and the low floor, under planks; the wooden gate in it
 LOW = (-1224, -154, -1215, -147); LF = 60                               # the low floor: feet 61

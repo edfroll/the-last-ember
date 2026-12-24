@@ -145,8 +145,17 @@ def profile(own):
     """ms a tick: (all modules of Р2 and the fights, those of `own`)"""
     d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 1); time.sleep(2); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
     f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms; return round(f("(?:region/r2_(?:second|quick))"), 4), round(f(own), 4)
+def gt_(): return int(re.search(r"is (\d+)", R("time query gametime")).group(1))
+def online(): r = R("list"); return all(re.search(r"\b%s\b" % p, r) for p in BOTH)
+def profiles(own, n=3):
+    """n measures; one before or after which a player is not in the game does not count (a client paused in the air is kicked)"""
+    v = []
+    for _ in range(n + 2):
+        if len(v) == n: break
+        a = online(); q = profile(own); b = online(); v.append(q) if a and b else print("         not counted: in the game before %s, after %s %s" % (a, b, q))
+    return v
 def t_bperf():
-    print("[perf] of the band, ms per tick"); bstage(); band(1); own = "ebb/(?:second|quick)"; near_at("Cam", 1, 8); near_at("Cam2", 1, -8); wake_all(); time.sleep(2); v = [profile(own) for _ in range(3)]; print("        ", v); chk("awake, two players: at most 0.15 (the middle of three)", sorted(q[1] for q in v)[1] <= 0.15, v); away(*BOTH); fl(1, False); time.sleep(3); v = profile(own); print("         two in Р2, far from the camps:", v)
+    print("[perf] of the band, ms per tick (the cycles of Р2, where the band's own cycle runs; its functions apart)"); bstage(); band(1); own = "ebb/(?:second|quick)"; near_at("Cam", 1, 8); near_at("Cam2", 1, -8); wake_all(); time.sleep(2); v = profiles(own); print("        ", v); chk("awake, two players: at most 0.15 (the middle of three), both in the game before and after each", len(v) == 3 and 0 < sorted(sum(q) for q in v)[1] <= 0.15, v); away(*BOTH); fl(1, False); time.sleep(3); v = profiles(own, 1); print("         two in Р2, far from the camps:", v)
 
 # ---------------------------------------------------------------- the cave (owner w)
 W1 = "@e[type=minecraft:illusioner,tag=le.tr_widow,limit=1]"; MEN = "@e[type=minecraft:vindicator,tag=le.tr_wman]"; W = lambda k: sc("#w." + k, "le.tr"); tw = lambda f: R("function last_ember:treasury/gen/tide/" + f); L = D.get("low"); CHN = (-1235.5, 62.6, -149.5)
@@ -381,7 +390,7 @@ def t_glint():
     print("[glint]"); f = open(os.path.join(ROOT, "datapack/data/last_ember/function/carrack/gen/glint.mcfunction")).read().split("\n"); P_ = [l for l in f if " run particle " in l]; stage(); safe("Cam"); R("gamemode spectator Cam2"); tpp("Cam2", *OUT); n = lambda: [int(tc.num(R(l.replace("execute ", "execute store result score #tq le.eb ", 1)) and str(sc("#tq")), r"(\d+)")) for l in P_]
     fly("Cam"); tpp("Cam", -1200.5, 74, -300.5); time.sleep(1.5); a = n(); tpp("Cam", -1300.5, 64, -271); time.sleep(1); b = n(); tpp("Cam", -1100.5, 74, -271); time.sleep(1); c = n(); print("        seen by, at camp 1 / 28 away / 228 away:", a, b, c); chk("sent to who is 48..180 away, not to who is near or far", len(P_) == 2 and all(a) and not any(b) and not any(c), (a, b, c)); tpp("Cam", -1200.5, 74, -300.5)
     for nm, t, w in (("night", 16000, True), ("day", 6000, False), ("dusk, 12400", 12400, False), ("12600", 12600, True), ("22900", 22900, True), ("23100", 23100, False)):
-        R(f"time set {t}"); time.sleep(2.2); v = passed("execute if score #tm le.eb matches 12500..23000"); chk(f"{nm}: {'yes' if w else 'no'}", v == w and wait(lambda: sc("#gl") == 0, 3, 0.05), (v, sc("#tm"))); 
+        R(f"time set {t}"); time.sleep(2.2); v = passed("execute if score #tm le.eb matches 12500..23000"); a, t0 = sc("#gl") or 0, gt_(); time.sleep(6); b, t1 = sc("#gl") or 0, gt_(); s = (t1 - t0) / 20; chk(f"{nm}: {'once a second' if w else 'never'}", v == w and (abs(b - a - s) <= 1.5 if w else a == b), (v, sc("#tm"), b - a, round(s, 1)))
     R("time set 6000")
 
 # ---------------------------------------------------------------- both owners
@@ -414,9 +423,9 @@ def t_restart():
 
 def t_perf():
     print("[perf] ms per tick, the middle of three 10 s: (Р2's own cycles, the place)"); regen = lambda: [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in BOTH]
-    def m(nm, own, lim, ok_): v = [profile(own) for _ in range(3)]; w = sorted(sum(q) for q in v)[1]; chk(f"{nm}: at most {lim}", w <= lim and ok_(), v); print("        ", v)
+    def m(nm, own, lim, ok_): v = profiles(own); w = sorted(sum(q) for q in v)[1] if len(v) == 3 else 99; chk(f"{nm}: at most {lim}, both in the game before and after each", w <= lim and ok_(), v); print("        ", v)
     # the owners run in treasury/*: all of it and Р2's cycles together
-    own = "treasury/(?:second|loop|gen/(?:tide|carrack)/tick)"; tstage(); regen(); wwake(*BOTH); whit(130); time.sleep(3); m("the Widow, two players, the tide", own, 0.4, lambda: W("st") == 1); wfresh(); cstage(); regen(); cwake(*BOTH); chit(130); time.sleep(2); m("the captain, two players, the second half", own, 0.4, lambda: C("st") == 1); cfresh(); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:tide|carrack|ebb)/.*"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v)
+    own = "treasury/(?:second|loop|gen/(?:tide|carrack)/tick)"; tstage(); regen(); wwake(*BOTH); whit(130); time.sleep(3); m("the Widow, two players, the tide", own, 0.4, lambda: W("st") == 1); wfresh(); cstage(); regen(); cwake(*BOTH); chit(130); time.sleep(2); m("the captain, two players, the second half", own, 0.4, lambda: C("st") == 1); cfresh(); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profiles("(?:tide|carrack|ebb)/.*", 1); chk("nobody in Р2: 0.00", len(v) == 1 and max(v[0]) <= 0.005, v); print("        ", v)
 
 BANDS = "build camps wake sneak leash return rout move cycle end map notes both peace bzones brestart bperf".split(); CAVE = "cave boat widow tide tideback guards wdeath".split(); SHIP = "ship air captain swim half door letter trail glint leash2 absent peace2 vaults zones restart perf".split()
 ALL = BANDS + CAVE + SHIP

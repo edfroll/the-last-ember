@@ -113,7 +113,12 @@ def build():
                 p(x, P.BED, z, BED)
                 for y in range(P.BED + 1, P.SEA + 1): p(x, y, z, WATER)
                 p(x, 63, z, AIR); p(x, P.VAULT, z, WALL)
-    # three ledges of the cliff's own rock right over the sea, pale moss under each: the middle one hides the mouth, the others are nothing
+    for x1, z1, x2, z2 in P.SLITS:                                   # the same dark mouth under the side ledges: nothing in it, no air, no light
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                p(x, P.BED, z, BED)
+                for y in range(P.BED + 1, P.SEA + 1): p(x, y, z, WATER)
+    # three ledges of the cliff's own rock right over the sea, pale moss under each: the middle one hides the mouth, the others hide blind niches
     for zc, w, hi in ((-150, 6, 3.2), (-163, 4, 2.6), (-138, 3, 3.0)):
         for x in (c[0] - 1, c[0] - 2):
             k = c[0] - x

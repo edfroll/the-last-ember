@@ -259,12 +259,11 @@ def L1(F, live):
     U, V = F.U, F.V; wagon(F, 1, V - 4, True); F.put(8, V - 2, 1, trapdoor("dark_oak", F.d("front")))
     for i in range(6):                                                            # the awning from the wagon towards the fire
         for j in range(3):
-            if live or (i < 2 and j > 0): F.put(1 + i, V - 8 + j, 4 if j else 3, WOOL[(i // 2 + j) % 2])
+            if live or i < 2: F.put(1 + i, V - 8 + j, 4 if j else 3, WOOL[(i // 2 + j) % 2])
     for u, n in ((1, 3), (6, 3 if live else 2)):
         for y in range(1, n): F.put(u, V - 8, y, st(FENCE))
-    if live:                                                                       # it is tied to the wagon's stakes
-        for u in (1, 6):
-            for y in (3,): F.put(u, V - 6, y, st(FENCE))
+    for u in (1, 6) if live else (1,):                                             # its back lies on stakes; in the left camp a piece of it still does
+        for y in (1, 2, 3): F.put(u, V - 6, y, st(FENCE))
     if not live: F.put(5, V - 7, 1, WOOL[1]); F.put(4, V - 7, 1, CAR[1])
     for u in ((2, 4) if live else (2,)):
         F.put(u, V - 6, 1, WOOL[u // 2 % 2]); F.put(u, V - 7, 1, CAR[u // 2 % 2])
@@ -332,11 +331,11 @@ def C5(b, s, part):
     broken = lambda st_, a, h: st_ < 1.2 + 2.6 * vnoise3(int(a * 1.7) + 9, 1, int(h * 1.7) + 9, 2.2, 4915)
     ins = lambda st_, a, h: -0.8 < h <= deck(st_) and abs(a) <= half(st_, h) and st_ <= LEN - 1.0 + (0.12 * h if bow else 0)
     bd = (x1, g - 1, z1, x2, g + 13, z2); body = HL.solid_of(T, ins, bd); shell = HL.shell_of(body, lambda c, n: T.local(*n)[0] < 0)
-    n = 0
+    n = 0; ribs = []
     for c in sorted(body, key=lambda c: c[1]):
         st_, a, h = body[c]
         if broken(st_, a, h):
-            if c in shell and int(st_ * 1.0) % 2 == 0 and st_ > 0.4 and h < deck(st_) - 1 and hsh(*c, 4916) < 0.35: b.p(*c, "stripped_dark_oak_log[axis=y]")      # ribs stick out
+            if c in shell and int(st_ * 1.0) % 2 == 0 and st_ > 0.4 and h < deck(st_) - 1 and hsh(*c, 4916) < 0.35: b.p(*c, "stripped_dark_oak_log[axis=y]"); ribs.append(c)      # ribs stick out
             continue
         if c in shell:
             top = h > deck(st_) - 1.05; keel = h < 0.4 and abs(a) < 0.9
@@ -371,6 +370,17 @@ def C5(b, s, part):
         for j in (0, 1):
             z = dz + (j if bow else -j)
             if P.boxes()["ebb_" + s["name"]][0] < x and not wet(x, z) and nm(b.now(x, gh(x, z) + 1, z)) == "air" and hsh(x, 3, z, 4921) < 0.8: b.p(x, gh(x, z), z, ("coarse_dirt", "gravel")[(x + j) % 3 == 0])
+    # nothing hangs loose: a rib off the hull is a beam that runs into it; a plank held by nothing goes; what falls has something under it
+    void = lambda c: nm(b.now(*c)) in VOID or nm(b.now(*c)) in SOFT; near = lambda c, m: [q for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1) if 0 < abs(i) + abs(j) + abs(k) <= m for q in [(c[0] + i, c[1] + j, c[2] + k)] if not void(q)]
+    for c in ribs:
+        if near(c, 1): continue
+        e = 1 if bow else -1; w = [(c[0], c[1], c[2] + e * k) for k in range(4)]; k = next((k for k in range(1, 4) if set(near(w[k], 1)) - set(w[:k])), None)
+        for q in w[:k + 1] if k else (): b.p(*q, "stripped_dark_oak_log[axis=z]")
+        if not k: b.p(*c, AIR)
+    for c in shell:
+        if not void(c) and not near(c, 2): b.p(*c, AIR)
+    for x, y, z in [c for c, v in b.v.items() if v == AIR]:
+        if nm(b.now(x, y + 1, z)) in ("gravel", "sand"): b.p(x, y, z, "coarse_dirt")
     return meta, F, body
 
 

@@ -29,7 +29,8 @@ def tide_ways(m):
 
 
 def walk(b, stops, jumps):
-    w = World(b[0], b[1], b[2], b[3], 58, 100); go = H.no_water(type("W", (), {"get": staticmethod(w.get)})); q = []
+    w = World(b[0], b[1], b[2], b[3], 58, 100); dry = H.no_water(type("W", (), {"get": staticmethod(w.get)})); q = []
+    go = lambda x, y, z: "minecraft:oak_fence" if (w.get(x, y, z) or "").startswith("minecraft:water") else dry(x, y, z)      # water is no floor and no way
     def ft(p):
         c = [s for s, _ in WC.surfaces(go, p[0], p[1], int(p[2]) - 2, int(p[2]) + 2)]
         if not c: raise SystemExit("no place to stand at %s" % (p,))

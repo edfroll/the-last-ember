@@ -3,7 +3,7 @@
 blocks changed; the rock round the hall whole and >= 5 over it; the levels, the two ways out of the low floor, the ways without jumps there
 and back; out of any water of the cave to the planks; a boat 3 wide from the Harbor through the channel to the pier; the lights, the one
 container under its lock; the hollow unseen from above, dark from the sea; the stone hook."""
-import json, os, sys
+import json, math, os, sys
 from collections import Counter, deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -33,6 +33,14 @@ while q:
         if n in seen or n[0] < P.CHAN[0]: continue
         if WC.kind(t) == "air" or wat(t) or any(k in t for k in ("slab", "stairs", "fence", "campfire", "chest", "lantern", "trapdoor", "chain", "carpet", "cobweb")): seen.add(n); q.append(n)
 box = [(min(c[i] for c in seen), max(c[i] for c in seen)) for i in range(3)]; H = P.HALL; rep(box[0] == (P.CHAN[0], H[2] + 1) and box[1] == (60, P.TOP) and box[2][0] >= H[1] and box[2][1] <= H[3], "the hollow is closed but for the channel: %d cells, x %s y %s z %s" % (len(seen), *box))
+air_, chan_ = [c for c in seen if c[0] > P.CHAN[2]], [c for c in seen if c[0] <= P.CHAN[2]]
+for n_, (x1, z1, x2, z2) in enumerate(P.SLITS):
+    N = [(x, y, z) for x in range(x1, x2 + 1) for y in range(P.BED + 1, P.SEA + 1) for z in range(z1, z2 + 1)]; I = set(N)
+    leak = sorted({(n, nm(g(*n))) for c in N for d in D6 for n in [(c[0] + d[0], c[1] + d[1], c[2] + d[2])] if n not in I and n[0] >= x1 and (WC.kind(g(*n)) == "air" or wat(g(*n)) or nm(g(*n)) == "lava")})
+    dry = [c for c in N if not wat(g(*c))]; sea = [z for z in range(z1, z2 + 1) for y in range(P.BED + 1, P.SEA + 1) if not wat(g(x1 - 1, y, z))]
+    gap = lambda A_: min(math.sqrt(sum(max(0, abs(c[i] - a[i]) - 1) ** 2 for i in range(3))) for c in N for a in A_); ax = lambda A_: min(max(abs(c[i] - a[i]) - 1 for i in range(3)) for c in N for a in A_)
+    h_, c_ = (gap(air_), ax(air_)), (gap(chan_), ax(chan_))
+    rep(not dry and not leak and not sea and h_[0] >= 5 and h_[1] >= 3 and c_[1] >= 3, "the blind niche %d under a side ledge: %d deep, 3 wide, 3 high, water only %s%s%s; rock to the hall %.1f (>= 5), to the channel %.1f (>= 3)" % (n_ + 1, x2 - x1 + 1, dry[:2], leak[:2], sea[:2], h_[0], c_[0]))
 top = {}
 for x, y, z in seen: top[(x, z)] = max(y, top.get((x, z), 0))
 rk = min(sum(WC.kind(g(x, k, z)) != "air" and not wat(g(x, k, z)) for k in range(y + 1, B[5] + 1)) for (x, z), y in top.items() if x > P.CHAN[2]); rep(rk >= 5, "rock over the hall: %d (>= 5)" % rk)
