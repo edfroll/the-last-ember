@@ -33,6 +33,8 @@ tools/build/ebb_step.sh
 tools/build/tide_step.sh
 # T-049: the Black Carrack on the bottom of the sea
 tools/build/carrack_step.sh
+# T-051: the Tower of Thorns (the trail over the ridge from the bonfire 19, the plinth, the tower of six tiers)
+tools/build/thorns_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
