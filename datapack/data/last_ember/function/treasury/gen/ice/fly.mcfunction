@@ -3,5 +3,5 @@ execute on vehicle at @s run particle minecraft:snowflake ~ ~ ~ 0.05 0.05 0.05 0
 execute on vehicle run return 0
 particle minecraft:snowflake ~ ~0.3 ~ 1.1 0.5 1.1 0.06 50
 playsound minecraft:block.powder_snow.break hostile @a[distance=..24] ~ ~ ~ 1.4 0.7
-execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,distance=..3] run function last_ember:treasury/gen/ice/cold
+execute positioned ~ ~-1 ~ as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,distance=..3] run function last_ember:treasury/gen/ice/cold
 kill @s

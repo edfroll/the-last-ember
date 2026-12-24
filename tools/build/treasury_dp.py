@@ -59,7 +59,7 @@ def common(sub, P, idn, name, line, lock, lock_after, unlock_sound, center, lair
     """the functions every owner has: save, peace, unlock, pay, hurt (the advancement), the second (difficulty, payments, the
     missing owner, the empty lair), the dedup of old generations"""
     kw = dict(P=P, ID=idn, NAME=name, LINE=line, LX=lock[0], LY=lock[1], LZ=lock[2], LB=lock[3], LA=lock_after, US=unlock_sound,
-              CX=f2(center[0]), CY=f2(center[1]), CZ=f2(center[2]), LAIR=lairsel, LEASH=leashsel, XP=xp, XPAT=xp_at, ALIVE=ALIVE, TR=trophy[0], TRN=trophy[1])
+              CX=f2(center[0]), CY=f2(center[1]), CZ=f2(center[2]), LAIR=lairsel, LEASH=leashsel, XP=xp, XPAT=xp_at, ALIVE=ALIVE, TR=trophy[0])
     write(sub, "save", "the state into storage last_ember:treasury «ID».state", """
 execute store result storage last_ember:treasury «ID».state int 1 run scoreboard players get #«P».st le.tr
 """, **kw)
@@ -67,7 +67,7 @@ execute store result storage last_ember:treasury «ID».state int 1 run scoreboa
 execute if block «LX» «LY» «LZ» «LB» run setblock «LX» «LY» «LZ» «LA»
 execute positioned «LX» «LY» «LZ» run playsound «US» block @a[distance=..24] ~ ~ ~ 1 0.7
 """, **kw)
-    write(sub, "pay", "as a player of the fight that killed it (now or when back): 1 Trophy of the «TRN» (no free slot: at the feet)", """
+    write(sub, "pay", "as a player of the fight that killed it (now or when back): 1 Trophy of the %s (no free slot: at the feet)" % trophy[1], """
 function last_ember:give/free
 execute if score #free le.gv matches 1.. run loot give @s loot last_ember:contract/trophy_«TR»
 execute if score #free le.gv matches 0 at @s run loot spawn ~ ~ ~ loot last_ember:contract/trophy_«TR»
@@ -1126,7 +1126,14 @@ def run_ice(o):
     kw = dict(LAIR=LAIR, LEASH=LEASH, ALIVE=ALIVE, CX=f2(c[0]), CY=c[1], CZ=f2(c[2]), SX=f2(sx), SY=sy, SZ=f2(sz), YAW=f2(yaw), LX=lock[0], LY=lock[1], LZ=lock[2], W=W + "]", W1=W + ",limit=1]", BOX="@e[type=minecraft:interaction,tag=le.ic_pot",
               MX=f2(pot[1][0] + 0.5), MY=f2(pot[1][1] + 1.05), MZ=f2(pot[1][2] + 0.5), DROP="@e[type=minecraft:marker,tag=le.icm]")
     common(sub, "i", "ice", "the Ice Witch", "Котлы остыли.", lock + ["minecraft:blue_ice"], "minecraft:air", "minecraft:block.glass.break", (c[0], c[1], c[2]), LAIR, LEASH, 15,
-           "execute at @e[type=minecraft:marker,tag=le.tr_idead,limit=1] run summon minecraft:experience_orb ~ ~0.5 ~ {Value:15s}\nkill @e[type=minecraft:marker,tag=le.tr_idead]\nfunction last_ember:treasury/gen/ice/pots_sync\nfunction last_ember:treasury/gen/ice/lamp_sync", trophy=("r2", "Second region"))
+           "execute at @e[type=minecraft:marker,tag=le.tr_idead,limit=1] run summon minecraft:experience_orb ~ ~0.5 ~ {Value:15s}\nkill @e[type=minecraft:marker,tag=le.tr_idead]", trophy=("r2", "Second region"))
+    write(sub, "hurt", "advancement reward: a player hit the Witch or a stray of hers: asleep - she wakes; the player takes part in this fight (a stray that outlived her pays nothing)", """
+advancement revoke @s only last_ember:treasury/hurt_ice
+execute if score #i.st le.tr matches 2 run return 0
+execute if score #i.st le.tr matches 0 run function last_ember:treasury/gen/ice/wake
+tag @s add le.trp_i
+scoreboard players operation @s le.trf_i = #i.fight le.tr
+""", **kw)
     # ------------------------------------------------------------------ she and her strays
     mob = 'Tags:[%s"le.tr_istuff","le.tr_imob","le.noelite","le.keep","le.eq_done","le.rolled","le.trnew"],PersistenceRequired:1b,CanPickUpLoot:0b,DeathLootTable:"minecraft:empty"'
     eff = ",".join('{id:"minecraft:%s",amplifier:0b,duration:-1,show_particles:0b,show_icon:0b}' % e for e in ("fire_resistance", "water_breathing", "speed"))
@@ -1226,7 +1233,7 @@ item replace entity @s weapon.mainhand with minecraft:air
 scoreboard players add #i.drinks le.tr 1
 """, **kw)
     # ------------------------------------------------------------------ the potions of cold
-    write(sub, "thrown", "as a splash potion new in the hall: hers -> cold: blue, without effects, a marker rides on it", """
+    write(sub, "thrown", "as a splash potion new in the hall: hers -> cold: blue, without effects, a marker rides on it; at somebody right before her it goes down (she throws from high up, over his head)", """
 tag @s add le.icp
 scoreboard players set #q le.tr 0
 execute on origin if entity @s[tag=le.tr_ice] run scoreboard players set #q le.tr 1
@@ -1236,13 +1243,14 @@ scoreboard players add #i.throws le.tr 1
 execute at @s run summon minecraft:marker ~ ~ ~ {Tags:["le.icm","le.icnew"]}
 ride @e[type=minecraft:marker,tag=le.icnew,limit=1] mount @s
 tag @e[type=minecraft:marker,tag=le.icnew] remove le.icnew
+execute at @s positioned ~ ~-1.6 ~ if entity @e[«ALIVE»,distance=..2.4] run data modify entity @s Motion[1] set value -0.35d
 """, **kw)
     write(sub, "fly", "as/at the marker of a potion: it still flies, or it broke here", """
 execute on vehicle at @s run particle minecraft:snowflake ~ ~ ~ 0.05 0.05 0.05 0.01 1
 execute on vehicle run return 0
 particle minecraft:snowflake ~ ~0.3 ~ 1.1 0.5 1.1 0.06 50
 playsound minecraft:block.powder_snow.break hostile @a[distance=..24] ~ ~ ~ 1.4 0.7
-execute as @e[«ALIVE»,distance=..3] run function last_ember:treasury/gen/ice/cold
+execute positioned ~ ~-1 ~ as @e[«ALIVE»,distance=..3] run function last_ember:treasury/gen/ice/cold
 kill @s
 """, **kw)
     write(sub, "cold", "as a living player where a potion broke: 4 damage and the Frost", """
