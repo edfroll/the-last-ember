@@ -33,7 +33,7 @@ def J(o): return json.dumps(o, ensure_ascii=False)
 def tx(t, color="white", **k): return dict({"text": t, "color": color, "italic": False}, **k)
 def fn(name, text, note):
     """%G% / %C% / %M% the folder of a kind, %PL% a living player, %T% the r2 folder; `#x` of our objective: le.hun is written as `#x@`"""
-    t = text.strip("\n").replace("%G%", "last_ember:contract/k/harbor_ghoul").replace("%C%", "last_ember:contract/k/cave_centipede").replace("%M%", "last_ember:contract/k/lake_maiden").replace("%T%", "last_ember:contract/r2").replace("%PL%", PL)
+    t = text.strip("\n").replace("%%", "%").replace("%G%", "last_ember:contract/k/harbor_ghoul").replace("%C%", "last_ember:contract/k/cave_centipede").replace("%M%", "last_ember:contract/k/lake_maiden").replace("%T%", "last_ember:contract/r2").replace("%PL%", PL)
     t = re.sub(r"(#[A-Za-z0-9_]+)@(?=\s|$)", r"\1 le.hun", t)
     out[name] = "# generated (tools/build/hunt_dp.py): %s\n%s\n" % (note, t)
 def box(x1, y1, z1, x2, y2, z2): return "x=%d,y=%d,z=%d,dx=%d,dy=%d,dz=%d" % (x1, y1, z1, x2 - x1, y2 - y1, z2 - z1)
@@ -59,9 +59,9 @@ execute store result entity @s Health float 0.1 run scoreboard players get #h le
 scoreboard players operation @s le.chp = #h le.ct
 ''', "as a monster hurt this tick (#d = the loss x10): p % more of it")
 fn("m/near", '''
-scoreboard players set #tries@ 24
+scoreboard players set #tries@ 40
 $data modify storage last_ember:contracts br set value {id:"$(id)",kind:"$(kind)"}
-return run function last_ember:contract/m/near_try
+return run execute at @s run function last_ember:contract/m/near_try
 ''', "guard_at=near: as/at a player (macro id, kind): one of the brood in a free cell 7..12 from him, out of his sight (#wet le.ct 1 = in water too)")
 fn("m/near_try", '''
 execute if score #tries@ matches ..0 run return 0
@@ -398,8 +398,8 @@ execute if score @s le.hus matches 3 run return 0
 # hurt from where it can neither walk nor leap: it does not stand there as a target, light or not
 execute if score #g_farh@ matches 1 run function %G%/dive
 ''', "nobody in reach for 5 s: it leaps from the boards too")
-W3 = [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2), (1, 0), (-1, 0), (0, 1), (0, -1), (0, 0)]
-fn("k/harbor_ghoul/near_water", "\n".join("execute positioned ~%s 62 ~%s if block ~ ~ ~ minecraft:water run return 1" % (x or "", z or "") for x, z in W3) + "\nreturn 0", "1 = water within 3")
+W3 = [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2), (2, 0), (-2, 0), (0, 2), (0, -2), (1, 0), (-1, 0), (0, 1), (0, -1), (0, 0)]
+fn("k/harbor_ghoul/near_water", "\n".join("execute positioned ~%s 62 ~%s if block ~ ~ ~ minecraft:water if block ~ ~1 ~ #last_ember:blink_pass run return 1" % (x or "", z or "") for x, z in W3) + "\nreturn 0", "1 = open water within 3 (not the water under a floor)")
 fn("k/harbor_ghoul/dive", '''
 scoreboard players set #g_st@ 0
 function %%G%%/pos
@@ -989,16 +989,17 @@ execute unless entity @a[tag=le.hlh,distance=..1.7] facing entity @p[tag=le.hlh]
 out["k/lake_maiden/to_light"] = out["k/lake_maiden/to_light"].replace("run return run execute as @s at @s facing", "at @s run return run execute facing")
 fn("k/lake_maiden/burned", "function %M%/strike\nscoreboard players set @s le.lcd 40", "too near")
 for nm, st in (("go13", "0.13"), ("go8", "0.078"), ("go16", "0.16")):
-    fn("k/lake_maiden/" + nm, "\n".join("execute rotated ~%s 0 if function %%M%%/try%s run return 1" % (a, nm[2:]) for a in ("", "40", "-40", "80", "-80")) + "\nreturn 0", "a step of %s where the caller looks, or round what is in the way" % st)
+    way = lambda c, L: "\n".join("execute %srotated ~%s 0 if function %%M%%/try%s run return 1" % (c, a, nm[2:]) for a in L)      # round it on the side of the lake (north) first: on the other one the hill makes a pocket
+    fn("k/lake_maiden/" + nm, "rotate @s ~ 0\n" + way("", ("",)) + "\n" + way("if entity @s[y_rotation=-180..0] ", ("-40", "-80", "-105", "40", "80")) + "\n" + way("if entity @s[y_rotation=0..180] ", ("40", "80", "105", "-40", "-80")) + "\nreturn 0", "a step of %s where the caller looks, or round what is in the way" % st)
     fn("k/lake_maiden/try" + nm[2:], "tp @s ^ ^ ^%s ~ 0\nexecute at @s if function %%M%%/ok run return 1\ntp @s ~ ~ ~\nreturn 0" % st, "one direction: back again when she must not be there")
-fn("k/lake_maiden/ok", "execute unless entity @s[%s] run return 0\n" % ("x=%d,y=40,z=%d,dx=%d,dy=30,dz=%s" % (mx1, mz1, mx2 - mx1, n(-191.6 - 0.75 - mz1))) +
+fn("k/lake_maiden/ok", "execute unless entity @s[%s] run return 0\n" % ("x=%d,y=40,z=%d,dx=%d,dy=30,dz=%s" % (mx1, mz1, mx2 - mx1, n(-191.6 - 0.75 - mz1))) + "execute positioned %s %s %s unless entity @s[distance=..31] run return 0\n" % tuple(m["lair"]) +      # the leash of T-020 (32) would put her back into the middle of the lake
    "\n".join("execute positioned %s ~ %s if entity @s[distance=..%s] run return 0" % (n(x), n(z), n(float(r_))) for x, z, r_ in m["keep"]) + '''
 execute positioned ~ 52 ~ if block ~ ~ ~ minecraft:water run return 1
 execute positioned ~ 52 ~ if block ~ ~ ~ #last_ember:blink_pass run return 0
 execute positioned ~ 53 ~ unless block ~ ~ ~ #last_ember:blink_pass run return 0
 execute positioned ~ 54 ~ unless block ~ ~ ~ #last_ember:blink_pass run return 0
 return 1
-''', "1 = she may be here: her water or 6 of the shore; not near the stone, the hidden bridge, the bonfire")
+''', "1 = she may be here: her water or 6 of the shore; not near the stone, the hidden bridge, the bonfire; not beyond her leash")
 fn("k/lake_maiden/level", '''
 scoreboard players set #t@ 5300
 execute positioned ~ 52 ~ if block ~ ~ ~ minecraft:water run scoreboard players set #t@ %d
@@ -1148,7 +1149,7 @@ fn("r2/cured", '''
 kill @e[type=minecraft:villager,tag=le.cured_r2_maiden]
 stopsound @a[distance=..64] hostile last_ember:sfx.mind.cry
 stopsound @a[distance=..64] hostile last_ember:creature.water_hag.vo_mumble_high
-execute as @e[type=minecraft:block_display,tag=le.cdh7] run data modify entity @s block_state.properties.lit set value "true"
+execute as @e[type=minecraft:block_display,tag=le.cdh7] run data modify entity @s block_state set value {id:"minecraft:candle",properties:{candles:"1",lit:"true",waterlogged:"false"}}
 execute as @e[type=minecraft:block_display,tag=le.cdh7] run data modify entity @s brightness set value {sky:4,block:13}
 execute positioned %s run playsound minecraft:item.flintandsteel.use block @a[distance=..32] ~ ~ ~ 1 1.2
 scoreboard players set #liv le.ct 1
