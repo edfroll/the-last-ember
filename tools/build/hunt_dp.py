@@ -407,7 +407,9 @@ return 1
 ''', "the end of the leap is here")
 # ---- on the boards
 fn("k/harbor_ghoul/board", '''
-function last_ember:lab/move
+scoreboard players operation #t4 le.l = #gt le.l
+scoreboard players operation #t4 le.l %= #4 le.l
+execute if score #t4 le.l matches 0..1 run function last_ember:lab/move
 execute if score @s le.lst matches 90.. run function %G%/step
 execute if score @s le.lcd matches ..0 if entity @a[%PL%,distance=..2.8] run function %G%/swing
 execute if block ~ ~0.4 ~ minecraft:water run return run function %G%/fell
