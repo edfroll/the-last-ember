@@ -25,6 +25,7 @@ le.hut, le.huh (tools/build/hunt_dp.py).
   third        three vials for who took part (also who was away), two for the others, the ender chest counts
   kill         she is killed: no Liv, the ribbon gone, two vials
   lost, leash, death, both, restart, dawn, perf
+  reward       from the last blow to the board: each of the three, both players by a real click; after the cure only the levels
 Usage: python3 tools/test_hunt.py [names]"""
 import glob, importlib.util, json, math, os, re, subprocess, sys, threading, time, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools/build"))
@@ -301,7 +302,7 @@ def t_vial():
     chk(f"she does not go under ({min(lo):.1f})", min(lo) >= 51.0, lo[:6]); safe("Cam"); R("scoreboard players remove #m_vial le.hun 160"); wait(bare, 5); chk("20 s, then the dark", bare() and hu("m_vial") <= sc("#gt", "le.l")); reset(D)
 def ritual(start=True):
     """Cam with the ribbon in the circle, Cam2 with a torch outside, she 4 from the centre"""
-    r = lake(); tpp("Cam", *CC, 180); r2 = ribbon("Cam"); tpp("Cam2", CC[0] + 4.5, 53, CC[2], 90); give("Cam2", "weapon.mainhand", "minecraft:torch"); pin = holdm(CC[0] + 1, CC[2] - 4); [R(f"tag {p} add le.cp_r2_maiden") for p in BOTH]
+    r = lake(); tpp("Cam", *CC, 180); r2 = ribbon("Cam"); tpp("Cam2", CC[0] + 4.5, 53, CC[2], 90); give("Cam2", "weapon.mainhand", "minecraft:torch"); pin = holdm(CC[0] + 1, CC[2] - 4); [R(f"execute as {p} run function last_ember:contract/gen/part_r2_maiden") for p in BOTH]
     want = start
     if start: give_vial("Cam2"); start = wait(lambda: S(D, "rs") == 1, 6)
     return pin, r and r2 and (not want or start)
@@ -396,6 +397,28 @@ def t_restart():
     [in_cave(p, CX - 5 + 10 * i, CZ + 5, 180) for i, p in enumerate(BOTH)]; time.sleep(6); a = count("@e[tag=le.hcent]"); s = count("@e[type=minecraft:item_display,tag=le.cseg]"); chk(f"in the cave: one scolopendra ({a}), its own segments ({s}), below or up", a == 1 and s in (0, 7, 8, 9, 10), (a, s, pos(CM)))
     tpp("Cam", -1249.5, 64, 158.5); tpp("Cam2", -1249.5, 64, 160.5); time.sleep(5); R("scoreboard players set #r2_ghoul_w le.ct 2"); wait(lambda: S(G, "m") == 1, 10); time.sleep(1); chk("in the harbour: one ghoul", count(f"@e[tag=le.ct_{G},tag=le.cmain]") == 1, count(f"@e[tag=le.ct_{G},tag=le.cmain]")); chk("props of each contract once", (count("@e[type=#last_ember:displays,tag=le.cdh_g]") == 20), count("@e[type=#last_ember:displays,tag=le.cdh_g]")); reset()
 
+def t_reward():
+    """each of the three from the last blow to the board: both take theirs by a real click"""
+    print("[the reward at the board]"); stage(); R("scoreboard players set #open_r2 le.gate 1"); tpp("Cam", *BOARD); time.sleep(1.5)
+    for n in SLOTS: R("tp Cam %s %s %s 0 0" % tuple(BOARD)); time.sleep(0.3); box[n] = pos("@e[type=minecraft:interaction,tag=le.cboard,scores={le.cslot=%d},limit=1]" % (100 + n))
+    def claim(p, n):
+        R(f"clear {p}"); R(f"xp set {p} 0 levels"); R(f"xp set {p} 0 points"); n0 = sc("#clicks"); b = box[n]
+        for _ in range(4):
+            tc.face(p, b[0], BOARD[1], BOARD[2], b[0], b[1] + 0.4, b[2]); time.sleep(0.8); tc.act(p, "!use"); time.sleep(1.0)
+            if sc("#clicks") > n0: break
+        inv = R(f"data get entity {p} Inventory"); ember = 1 if "le_ember" in inv else 0; tr = 1 if 'le_trophy: "r2"' in inv else 0; q = (len(re.findall(r'id: "', inv)) - ember - tr, int(re.search(r"has (\d+)", R(f"xp query {p} levels")).group(1)), tr)
+        R(f"dialog clear {p}"); tpp(p, BOARD[0] + 3, BOARD[1], BOARD[2] - 2); return q
+    def heads(): return count("@e[type=minecraft:item_display,tag=le.chead]")
+    for n, k, start in ((4, G, ghoul), (5, C, cent), (6, D, lake)):
+        reset(k); start()
+        for i in range(80):
+            if S(k, "s") >= 5: break
+            hurt(k, 30, BOTH[i % 2]); time.sleep(0.55)
+        last = BOTH[(i - 1) % 2]; other = BOTH[i % 2]; a = wait(lambda: S(k, "s") == 5, 5); k == C and uncave_keep(); time.sleep(1.5); stage(); tpp(other, *BOARD); time.sleep(1.5); h = heads(); x = claim(other, n); s5 = S(k, "s"); y = claim(last, n); time.sleep(0.6)
+        chk(f"{k}: killed; the first {x[0]} stacks and 7 levels, the last hitter {y[0]} and 7 and the trophy; state 6", a and x[0] >= 1 and x[1] == 7 and x[2] == 0 and s5 == 5 and y[0] >= 1 and y[1] == 7 and y[2] == 1 and S(k, "s") == 6, (a, x, s5, y, S(k, "s"), h)); z = claim(last, n); chk("again: nothing", z == (0, 0, 0), z); reset(k)
+    a = cured(); stage(); tpp("Cam", *BOARD); time.sleep(1.5); x = claim("Cam", 6); y = claim("Cam2", 6); chk(f"the maiden cured: 7 levels and nothing else {x} {y}", a and x == y == (0, 7, 0), (a, x, y, S(D, "s"))); reset()
+def uncave_keep(): [p.stop() for p in still]; still.clear(); R("team remove t_hunt"); R("execute as @e[tag=le.tstill] run data merge entity @s {NoAI:0b}"); R("tag @e remove le.tstill")
+
 def profile():
     """ms a tick, inclusive: (the cycles of R2, the monsters' tick, the cycle of the contracts)"""
     d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 0.5); time.sleep(1.5); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms_ = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
@@ -414,7 +437,7 @@ def t_perf():
     cent(); pin = Pin("scoreboard players set Cam le.hua 5", "scoreboard players set Cam2 le.hua 5", step=0.3); time.sleep(12); measure("the scolopendra fights", 0.45); pin.stop(); uncave()
     lake(); give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(3); measure("the maiden fights", 0.30); reset(D); time.sleep(3); measure("nothing taken, at the lake", 0.02)
 
-ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush quiet arena song dark lit vial ritual holy pause cure third kill lost leash dawn death both restart perf".split()
+ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush quiet arena song dark lit vial ritual holy pause cure third kill lost leash dawn death both reward restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     try:
