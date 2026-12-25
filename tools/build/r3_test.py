@@ -117,8 +117,8 @@ def t_sleep():
         s = R("data get entity Cam sleeping_pos"); ok = "[I;" in s; ex = block(x, y, z, f"minecraft:{bed}"); chk(f"{nm}: {'sleeps' if ok else 'refused'}, the bed is {'there' if ex else 'gone'}", ok == want, s[:120]); R("tp Cam ~ ~3 ~"); R(f"fill {x} {y} {z - 1} {x} {y} {z} air"); time.sleep(0.5); R("time set midnight")
     R("gamerule advance_time false"); R("time set noon"); safe("Cam")
 
-def t_burn():
-    print("[burn: the undead at noon under the clear sky]"); safe("Cam"); R("gamemode creative Cam"); R("gamemode spectator Cam2"); R("difficulty easy"); R("time set noon"); R("weather clear"); time.sleep(1); R("gamerule spawn_mobs false"); x, y, z = 100, top(100, -960) + 1, -960; go(x + 0.5, z - 12.5); time.sleep(1.5)
+def t_burn():      # Cam in survival: the zones keep no cell of a creative player, so the flag of the region would stay as it was before
+    print("[burn: the undead at noon under the clear sky]"); safe("Cam"); R("gamemode spectator Cam2"); R("difficulty easy"); R("time set noon"); R("weather clear"); time.sleep(1); R("gamerule spawn_mobs false"); x, y, z = 100, top(100, -960) + 1, -960; go(x + 0.5, z - 12.5); time.sleep(1.5)
     R(f"fill {x - 7} {y} {z - 3} {x + 7} {y + 4} {z + 3} air"); R(f"fill {x - 7} {y - 1} {z - 3} {x + 7} {y - 1} {z + 3} stone"); R("kill @e[tag=r3b]"); kinds = ("zombie", "zombie_villager", "skeleton", "stray", "bogged", "drowned", "phantom"); hot = {k: 0 for k in kinds}
     for i, k in enumerate(kinds): R(f"summon minecraft:{k} {x - 6 + 2 * i} {y} {z} {{Tags:[\"r3b\",\"r3b_{k}\",\"le.noelite\"],NoAI:1b,PersistenceRequired:1b}}")
     def fire(k): m = re.search(r": (-?\d+)s", R(f"data get entity @e[tag=r3b_{k},limit=1] Fire")); return int(m.group(1)) if m else None
