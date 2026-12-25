@@ -1,0 +1,22 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:player_hurt_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:entity_type": [
+       "minecraft:drowned",
+       "minecraft:silverfish"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:contract/r2/struck"
+ }
+}

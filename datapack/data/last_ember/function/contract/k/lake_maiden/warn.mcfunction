@@ -1,0 +1,10 @@
+# generated (tools/build/hunt_dp.py): the song out of the fog, every second (#warn le.ct = the seconds left)
+execute if score #warn le.ct matches 20 run playsound last_ember:sfx.mind.cry hostile @a[distance=..64] ~ ~ ~ 2.6 0.6
+execute if score #warn le.ct matches 15 run playsound last_ember:sfx.mind.cry hostile @a[distance=..64] ~ ~ ~ 3 0.55
+execute if score #warn le.ct matches 10 run playsound last_ember:sfx.mind.cry hostile @a[distance=..64] ~ ~ ~ 3.2 0.6
+execute if score #warn le.ct matches 5 run playsound last_ember:sfx.mind.cry hostile @a[distance=..64] ~ ~ ~ 3.4 0.55
+execute if score #warn le.ct matches 18 run playsound last_ember:creature.water_hag.vo_mumble_high hostile @a[distance=..64] ~ ~ ~ 2.4 0.75
+execute if score #warn le.ct matches 12 run playsound last_ember:creature.water_hag.vo_mumble_high hostile @a[distance=..64] ~ ~ ~ 2.8 0.7
+execute if score #warn le.ct matches 7 run playsound last_ember:creature.water_hag.vo_mumble_high hostile @a[distance=..64] ~ ~ ~ 3.2 0.75
+execute if score #warn le.ct matches 2 run playsound last_ember:creature.water_hag.vo_mumble_high hostile @a[distance=..64] ~ ~ ~ 3.4 0.7
+execute if score #warn le.ct matches 1.. run particle minecraft:cloud ~ 53.3 ~ 5 0.2 3 0.005 14 force @a[distance=..64]

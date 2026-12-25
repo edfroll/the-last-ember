@@ -5,7 +5,9 @@ execute if score @s le.hlf matches 1.. run return 0
 execute if score #dry le.hl matches 1 unless predicate last_ember:night run return run function last_ember:holy/no {t:"Вода молчит. Она просыпается ночью."}
 execute unless items entity @s weapon.* minecraft:glass_bottle run return 0
 function last_ember:holy/count
-execute if score #n le.hl matches 2.. run return run function last_ember:holy/no {t:"Купель даёт только то, что можно унести."}
+# (T-050: who took part in the cure of r2_maiden carries three)
+execute if score #n le.hl matches 3.. run return run function last_ember:holy/no {t:"Купель даёт только то, что можно унести."}
+execute if score #n le.hl matches 2.. unless entity @s[tag=le.holy3] run return run function last_ember:holy/no {t:"Купель даёт только то, что можно унести."}
 execute if score @s le.hlc > #gt le.e run return run function last_ember:holy/no {t:"Вода ещё не поднялась."}
 scoreboard players set @s le.hlf 1
 playsound minecraft:item.bottle.fill player @a[distance=..12] ~ ~ ~ 0.6 0.7

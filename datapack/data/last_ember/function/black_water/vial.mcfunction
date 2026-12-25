@@ -8,3 +8,5 @@ scoreboard players operation #glow le.bw = #gt le.bw
 scoreboard players add #glow le.bw 600
 scoreboard players add #vials le.bw 1
 function last_ember:black_water/gen/glow_on
+# T-050: the maiden of the lake is seen without light
+function last_ember:contract/k/lake_maiden/vial
