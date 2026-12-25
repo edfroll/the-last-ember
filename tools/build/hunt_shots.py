@@ -4,7 +4,7 @@ with three contracts of R2; every clue as a crouching player sees it; the ghoul 
 scolopendra: the strip over the floor, surfacing, reared up; the maiden from one point without and with a light; the circle before and during
 the ritual; Liv on the shore and by the rotunda; the shelf with six heads. Everything is staged with the helpers of tools/test_hunt.py and
 put back afterwards. Cam2 plays, Cam looks (a spectator is nobody's prey).
-  python3 tools/build/hunt_shots.py [--out DIR] [board clues ghoul cent maiden ritual liv shelf]"""
+  python3 tools/build/hunt_shots.py [--out DIR] [board clues ghoul cent maiden two ritual liv shelf]"""
 import math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import valley_shots as V
 sys.path.insert(0, os.path.join(V.ROOT, "tools")); import test_hunt as T
@@ -76,6 +76,23 @@ def s_maiden():
     T.give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(2.0); print("   shown:", not T.bare(), T.ms(D)); snap("maiden_light"); look((-944.4, 54.7, -192.2), (-942, 54.0, -193.6), 0.8); snap("maiden_near"); pin.stop(); T.reset(D); T.give("Cam2", "weapon.mainhand", "minecraft:air")
 
 
+def both(n):
+    """the same moment by the two clients: <n>_cam.jpg, <n>_cam2.jpg"""
+    from PIL import Image
+    T.tc.act("Cam", n + " 0 clean"); T.tc.act("Cam2", n + " 0 clean"); time.sleep(2.5)
+    for p, e in (("Cam", "cam"), ("Cam2", "cam2")):
+        q = os.path.join(V.ROOT, T.tc.DIR[p], "screenshots", n + ".png"); T.wait(lambda: os.path.exists(q), 10)
+        if os.path.exists(q): Image.open(q).convert("RGB").resize((960, 540)).save(os.path.join(V.OUT, "%s_%s.jpg" % (n, e)), quality=82); os.remove(q); print("  shot", n, e, flush=True)
+    time.sleep(10)
+
+
+def s_two():
+    """what two players see of her at the same moment: without a light, with the torch of one of them"""
+    T.lake(); e = {"Cam": (-938.4, 53, -192.4, 111, 12), "Cam2": (-945.6, 53, -192.4, -105, 12)}; pin = T.holdm(-942.0, -193.6)
+    R("effect give Cam2 minecraft:resistance infinite 4 true"); [T.tpp(p, *v) for p, v in e.items()]; time.sleep(5); [T.tpp(p, *v) for p, v in e.items()]; time.sleep(0.6); print("   hidden:", T.bare(), T.invis()); both("two_dark")
+    T.give("Cam2", "weapon.mainhand", "minecraft:torch"); [T.tpp(p, *v) for p, v in e.items()]; time.sleep(1.5); print("   shown:", not T.bare()); both("two_light"); pin.stop(); T.reset(D); T.give("Cam2", "weapon.mainhand", "minecraft:air")
+
+
 def s_ritual():
     T.lake(False); time.sleep(3); cam(); look((-933.6, 55.6, -190.6), (-937, 53.2, -194.2), 6); snap("circle_before")
     T.ritual(); cam(); T.tpp("Cam2", -937.2, 53, -194.4); time.sleep(2.5); look((-933.6, 55.6, -190.6), (-937, 53.4, -195), 1.5); snap("circle_ritual"); T.reset(D)
@@ -96,7 +113,7 @@ def s_shelf():
 def main():
     for c in ("gamerule locator_bar false", "gamerule advance_time false", "weather clear", "scoreboard players set #r2_hold le.reg 1"): R(c)
     try:
-        for n in "board clues ghoul cent maiden ritual liv shelf".split():
+        for n in "board clues ghoul cent maiden two ritual liv shelf".split():
             if a and n not in a: continue
             print("[%s]" % n, flush=True); globals()["s_" + n]()
     finally:

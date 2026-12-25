@@ -186,15 +186,19 @@ def t_light():
     print("[ghoul: a lamp]"); ghoul((-1262.5, 64, 147.5)); leapt(); on_boards(); pin = Pin(f"tp {GM} -1262.5 64 147.5", "tp @a -1262.5 64 149.5"); time.sleep(0.7); s0 = spd(); a = loss(); R("scoreboard players set #g_loss le.hun 0"); old = "minecraft:air"
     R("setblock -1261 64 147 minecraft:lantern"); time.sleep(1.0); s1 = spd(); b = loss(); R(f"scoreboard players set {GM} le.hut 250"); R("scoreboard players set #g_loss le.hun 400"); time.sleep(2.5); c = ms(G); chk(f"by a lamp: hurt {b / a:.2f} times (1.25), speed {s1 / s0:.2f} (0.7), no dive", abs(b / a - 1.25) < 0.05 and abs(s1 / s0 - 0.7) < 0.03 and c == 4, (a, b, s0, s1, c))
     R("setblock -1261 64 147 minecraft:air"); d = wait(lambda: ms(G) in (5, 6), 3, 0.05); pin.stop(); chk("the lamp gone: down it goes", d, ms(G)); wait(lambda: ms(G) == 1, 8); R("scoreboard players set #g_loss le.hun 0"); leapt(); on_boards(); give("Cam", "weapon.mainhand", "minecraft:torch"); time.sleep(1); chk("a torch in a hand is no lamp (it is put down for it)", hu("g_lit") == 0); reset(G)
+BURN = ("scoreboard players operation #litn le.hb = #day le.hb", "scoreboard players set #lit le.hb 1")
+def beacon():
+    """the fire in the bowl as a click lights it: for this night (#litn), else harbor/dawn puts it out at once"""
+    [R(c) for c in BURN]
 def t_lighthouse():
-    print("[ghoul: the lighthouse]"); ghoul(); R("scoreboard players set #lit le.hb 1"); leapt(); on_boards(); pin = Pin("scoreboard players set #lit le.hb 1", step=0.3); time.sleep(1); R(f"scoreboard players set {GM} le.hut 250"); R("scoreboard players set #g_loss le.hun 400"); time.sleep(2); chk("the fire in the bowl: no dive, slower without a lamp", ms(G) == 4 and hu("g_lit") == 1, (ms(G), hu("g_lit")))
+    print("[ghoul: the lighthouse]"); ghoul(); beacon(); leapt(); on_boards(); pin = Pin(*BURN, step=0.3); time.sleep(1); R(f"scoreboard players set {GM} le.hut 250"); R("scoreboard players set #g_loss le.hun 400"); time.sleep(2); chk("the fire in the bowl: no dive, slower without a lamp", ms(G) == 4 and hu("g_lit") == 1, (ms(G), hu("g_lit")))
     R("scoreboard players set #g_loss le.hun 0"); R(f"data modify entity {GM} Health set value 575f"); wait(lambda: S(G, "hf") == 1, 3); time.sleep(1); R(f"execute as {GM} at @s run function last_ember:contract/k/harbor_ghoul/travel"); [tpp(p, -1249.5, 64, 158.5) for p in BOTH]; time.sleep(7); n = count("@e[type=minecraft:drowned,tag=le.brood_r2_ghoul]"); chk(f"8 s with nobody near its water: it and its two ({n}) are not sent away", count("@e[tag=le.ct_r2_ghoul,tag=le.cmain]") == 1 and n == 2, (count("@e[tag=le.ct_r2_ghoul,tag=le.cmain]"), n)); pin.stop(); R("scoreboard players set #lit le.hb 0"); reset(G)
 def t_brood():
     print("[ghoul: half]"); ghoul(); leapt(); on_boards(); B = "@e[type=minecraft:drowned,tag=le.brood_r2_ghoul]"; R(f"data modify entity {GM} Health set value 575f"); wait(lambda: count(B) == 2, 4); time.sleep(0.4); n = count(B); q = [R(f"data get entity @e[type=minecraft:drowned,tag=le.brood_r2_ghoul,limit=1,sort={s}] equipment") for s in ("nearest", "furthest")]; chk("two drowned, no tridents", n == 2 and all("trident" not in v for v in q), (n, q))
     R(f"data modify entity {GM} Health set value 640f"); time.sleep(0.4); R(f"data modify entity {GM} Health set value 570f"); time.sleep(1); chk("once", count(B) == 2, count(B)); reset(G)
 def t_reach():
     print("[ghoul: shot from where it can neither walk nor leap]"); ghoul(); leapt(); on_boards(); R("setblock -1260 64 147 minecraft:lantern"); [tpp(p, -1253.5, 72, 158.5) for p in BOTH]; pin = Pin("tp @a -1253.5 72 158.5"); t0 = time.time(); n = 0; st = []
-    R("scoreboard players set #lit le.hb 1"); p2 = Pin("scoreboard players set #lit le.hb 1", step=0.3)
+    beacon(); p2 = Pin(*BURN, step=0.3)
     while time.time() - t0 < 14 and ms(G) == 4: hurt(G, 4); n += 1; time.sleep(0.6)
     t1 = time.time() - t0; t2 = time.time(); wait(lambda: (pos(GM) or [0, 99])[1] < 58.5, 18, 0.3); t2 = time.time() - t2; q = pos(GM); chk(f"players in the air over the bay, the lighthouse lit: it stands there {t1:.1f} s, after {t2:.1f} s more it is deep in the water ({[round(v, 1) for v in q]})", t1 < 12 and q[1] < 59.5 and t2 < 15, (t1, t2, q)); pin.stop(); p2.stop(); R("scoreboard players set #lit le.hb 0"); R("setblock -1260 64 147 minecraft:air"); reset(G)
 
@@ -219,7 +223,7 @@ def t_cent_trail():
     print("[scolopendra: the trail]"); stage(False); [tpp(p, -845.5, 73, -191.5) for p in BOTH]; time.sleep(3); reset(C); wait(lambda: count("@e[type=#last_ember:displays,tag=le.cdh_c]") == 0, 6); take(C); time.sleep(1)
     chk("taken: it lies under its hall already, invisible", wait(lambda: pos(CM) is not None, 8) and pos(CM)[1] < 61, pos(CM))
     for k, p in enumerate(CENT["clues"], 1): crouch("Cam", *p); chk(f"clue {k}", S(C, "cl") == k + 1 or S(C, "s") >= 3, (S(C, "cl"), S(C, "s"), pos("Cam")))
-    chk("the trail read: state 3", S(C, "s") == 3, S(C, "s")); q = CENT["clues"][-1]; out = max(AR[0] - q[0], q[0] - AR[3], AR[2] - q[2], q[2] - AR[5]); chk(f"the last clue {out} from the hall (<= 3)", out <= 3); chk("the props lie there", count("@e[type=#last_ember:displays,tag=le.cdh_c]") == 39, count("@e[type=#last_ember:displays,tag=le.cdh_c]")); uncave()
+    chk("the trail read: state 3 (or 4: it has heard the steps at the last clue)", S(C, "s") in (3, 4), S(C, "s")); q = CENT["clues"][-1]; out = max(AR[0] - q[0], q[0] - AR[3], AR[2] - q[2], q[2] - AR[5]); chk(f"the last clue {out} from the hall (<= 3)", out <= 3); chk("the props lie there", count("@e[type=#last_ember:displays,tag=le.cdh_c]") == 39, count("@e[type=#last_ember:displays,tag=le.cdh_c]")); uncave()
 def t_deaf():
     print("[scolopendra: deaf to who stands or sneaks]"); a = cent(False); chk("it waits under the hall (le.ls 0), two players in it stand still", a and ms(C, "le.ls") == 0, (a, ms(C, "le.ls"))); q = pos(CM); in_cave("Cam", q[0] + 2, q[2], 90); time.sleep(0.5); tc.act("Cam", "!sneak_on"); time.sleep(0.4)
     # sneaking for real, back and forth 2 from it

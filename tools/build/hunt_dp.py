@@ -1211,7 +1211,7 @@ for s_, (cid, lst, cl) in SITES.items():
     D += [want, "execute if score %s matches 2..4 run scoreboard players set #dc_any le.ct 1" % st]
     if s_ == "m": D += ["execute if score #r2_maiden_cu le.ct matches 1 if score #dc_m le.ct matches 1 positioned %s if entity @a[gamemode=!spectator,distance=..32] run return run scoreboard players set #dc_any le.ct 1" % P(ci)]
     D += ["execute unless score %s matches 2..4 if score #dc_%s le.ct matches 1 run scoreboard players set #dc_any le.ct 1" % (st, s_), "execute unless score %s matches 2..4 if score #dc_%s le.ct matches 1 %s run function %%T%%/clear_%s" % (st, s_, ld, s_)]
-    fn("r2/clear_" + s_, "kill @e[type=#last_ember:displays,tag=le.cdh_%s]\nscoreboard players set #dc_%s le.ct 0\nscoreboard players set #dm_%s le.ct 0" % (s_, s_, s_), "the props of %s go" % cid)
+    fn("r2/clear_" + s_, "kill @e[type=#last_ember:displays,tag=le.cdh_%s]\nscoreboard players add #dm_%s le.ct 1\nexecute if score #dm_%s le.ct matches 5.. run scoreboard players set #dc_%s le.ct 0\nexecute if score #dc_%s le.ct matches 0 run scoreboard players set #dm_%s le.ct 0" % ((s_,) * 6), "the props of %s go: five seconds running, with its place loaded (the entities of a chunk come later than its blocks)" % cid)
     fn("r2/deco_" + s_, '''
 execute store result score #dn le.ct if entity @e[type=#last_ember:displays,tag=le.cdh_%s]
 execute if score #dn le.ct matches %d run scoreboard players set #dm_%s le.ct 0
@@ -1295,7 +1295,7 @@ scoreboard players add #livg le.ct 1
 tag @a remove le.holy3
 tag @a remove le.livgot
 scoreboard players reset @a le.livwin
-''' + "\n".join("function %%T%%/clear_%s" % s_ for s_ in SITES), "TEST / admin: no Liv, no props, two vials again (the contracts themselves: contract/reset)")
+''' + "\n".join("function %%T%%/clear_%s\nscoreboard players set #dc_%s le.ct 1\nscoreboard players set #dm_%s le.ct 0" % (s_, s_, s_) for s_ in SITES) + "\nscoreboard players set #dc_any le.ct 1", "TEST / admin: no Liv, no props, two vials again (the contracts themselves: contract/reset)")
 
 def dump(p, o):
     p = os.path.join(DP, p); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
