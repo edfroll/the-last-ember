@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """T-016 checks (server + dev clients Cam, Cam2): traps of 8 types on the test playground (traps/test_traps.txt at x 1000-1064, z 998-1007, floor y=199).
-Usage: python3 tools/test_traps.py [build pit arrows plate gas collapse lava chest treasure multi perf]"""
+Usage: python3 tools/test_traps.py [build pit arrows plate gas collapse lava asleep chest treasure multi perf]"""
 import importlib.util, math, os, re, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -122,6 +122,16 @@ def t_lava():
     time.sleep(2.5); chk("a player still stands in the way-back box: the lava waits, nobody burns", "passed" not in rc.run("execute if block 1040 200 1001 minecraft:lava") and tc.hp("Cam") >= hb - 0.5, (hb, tc.hp("Cam")))
     rc.run("tp Cam 1046.5 200 1002.5"); time.sleep(2.5); chk("he has gone on: the way back closes", "passed" in rc.run("execute if block 1040 200 1001 minecraft:lava"))
     rc.run('function last_ember:trap/reset {id:"tt_lava"}'); rc.run("tp Cam 1007.5 200 1006.5"); rc.run("tp Cam2 1007.5 200 1007.5")
+def t_asleep():
+    """T-051: everybody goes far away before a trap restores itself: `fill` in a chunk that is not loaded does nothing, so the traps wait for it"""
+    print("[asleep]"); away(); prep("Cam", 1); prep("Cam2", 4); T = ("tt_pit", "tt_collapse", "tt_lava"); [rc.run('function last_ember:trap/reset {id:"%s"}' % t) for t in T]; time.sleep(0.5); block = lambda q: "passed" in rc.run("execute if block " + q); far = lambda: "passed" not in rc.run("execute if loaded 1000 199 1000") and "passed" not in rc.run("execute if loaded 1046 200 1002")
+    [rc.run('function last_ember:trap/fire {id:"%s"}' % t) for t in T]; time.sleep(4); chk("the pit is open, the floor fell, the lava is there", block("1001 199 1001 air") and block("1031 199 1001 air") and block("1043 199 999 lava"), [st(t) for t in T])
+    rc.run("forceload remove 990 985 1070 1012"); rc.run("gamemode spectator @a"); rc.run("tp @a 3000 200 3000"); ok_ = False
+    for _ in range(40):
+        time.sleep(0.5)
+        if far(): ok_ = True; break
+    chk("everybody 2000 away: the chunks sleep", ok_); [rc.run("scoreboard players set #%s_t le.tr %d" % q) for q in (("tt_pit", 1195), ("tt_collapse", 1240), ("tt_lava", 425))]; time.sleep(4); chk("their time is over: all three wait", st("tt_pit") == 3 and st("tt_collapse") == 3 and st("tt_lava") != 0, [st(t) for t in T])
+    rc.run("forceload add 990 985 1070 1012"); rc.run("tp @a 1005.5 201 1006.5"); time.sleep(12); chk("back: the cover, the floor, no lava", block("1001 199 1001 minecraft:moss_block") and block("1031 199 1001 minecraft:cracked_stone_bricks") and not block("1043 199 999 minecraft:lava") and not block("1040 200 1001 minecraft:lava") and [st(t) for t in T] == [0, 0, 0], [st(t) for t in T]); rc.run("kill @e[tag=le.trap_owner]"); rc.run("gamemode survival @a"); [rc.run('function last_ember:trap/reset {id:"%s"}' % t) for t in T]
 def t_chest():
     print("[cursed chest]"); away(); prep("Cam", 1); prep("Cam2", 1); rc.run('function last_ember:trap/reset {id:"tt_chest"}'); rc.run("kill @e[type=minecraft:zombie]"); rc.run("kill @e[type=minecraft:zombie]"); time.sleep(0.5)
     rc.run("gamemode creative Cam"); rc.run("gamemode creative Cam2"); rc.run("tp Cam 1052.5 200 1005.5"); tc.face("Cam", 1052.5, 200, 1005.5, 1052.5, 200.5, 1002.5); rc.run("tp Cam2 1056.5 200 1005.5"); time.sleep(1.5)
@@ -157,6 +167,6 @@ def t_perf():
     away(); time.sleep(8); b = mspt(); print("   idle with the playground (9 traps): avg %.1f ms" % b[0])
     rc.run("tp Cam 1012.5 200 1002.5"); rc.run("tp Cam2 1031.5 200 1001.5"); time.sleep(8); a = mspt(); print("   players in two trap areas: avg %.1f ms" % a[0]); chk("tick does not grow noticeably (< +3 ms)", a[0] - b[0] < 3.0, (b, a)); away()
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["build", "pit", "arrows", "plate", "gas", "collapse", "lava", "chest", "treasure", "multi", "perf"]
+    want = sys.argv[1:] or ["build", "pit", "arrows", "plate", "gas", "collapse", "lava", "asleep", "chest", "treasure", "multi", "perf"]
     for w in want: globals()["t_" + w]()
     print(f"\n{ok} ok, {bad} failed"); sys.exit(1 if bad else 0)

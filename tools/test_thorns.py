@@ -185,6 +185,16 @@ def t_feather():
 def t_window():
     print("[window]"); stage(); L = M["rooms"]["lamp"]; tpp("Cam", -1034.5, 248, -184.5); time.sleep(1); chk("two blocks of light behind the glass of the south-east window", sum(blk((L[0], L[1] + k, L[2]), "minecraft:shroomlight") for k in (0, 1)) == 2 or passed("execute if block %d %d %d minecraft:shroomlight" % tuple(L)))
 
+def t_restore():
+    """a trap sprung, everybody far away: its chunk sleeps when the 60 s are over; the floor is there when they come back (gen_traps.py, loaded())"""
+    print("[restore] the floors of the traps nobody stayed at"); stage(); quiet(); away("Cam2"); T_ = (("thorns_rot", (-1026, 264, -185), "minecraft:cracked_polished_blackstone_bricks", (-1022.5, 265, -181.5)), ("climb_ledge_6", (-1104, 112, -94), "minecraft:cracked_stone_bricks", (-1101.5, 113, -93.5)), ("pt_pit_a", (-150, 82, -190), "minecraft:rooted_dirt", (-145.5, 84, -189.5)))
+    R("gamemode spectator Cam"); st("#path_off", 0)
+    for k, c, b, at in T_:
+        R("tp Cam %.1f %d %.1f" % at); wait(lambda: passed("execute if loaded %d %d %d" % c), 10); time.sleep(1); whole = blk(c, b); R('function last_ember:trap/fire {id:"%s"}' % k); chk(f"{k}: the floor is gone", whole and wait(lambda: blk(c, "minecraft:air") and sc("#%s_st" % k, "le.tr") == 3, 6, 0.1), (whole, sc("#%s_st" % k, "le.tr")))
+    [R(f"tp {p} 900 200 900") for p in BOTH]; R("gamemode spectator Cam2"); time.sleep(8); [chk(f"   {k}: its chunk sleeps", not passed("execute if loaded %d %d %d" % c)) for k, c, *_ in T_]; time.sleep(82); [chk(f"   {k}: 60 s are over, it waits", sc("#%s_t" % k, "le.tr") > 1250 and sc("#%s_st" % k, "le.tr") == 3, (sc("#%s_t" % k, "le.tr"), sc("#%s_st" % k, "le.tr"))) for k, *_ in T_]
+    for k, c, b, at in T_: R("tp Cam %.1f %d %.1f" % at); chk(f"{k}: they come back after 90 s: the floor is there", wait(lambda: passed("execute if loaded %d %d %d" % c) and blk(c, b), 10, 0.1) and sc("#%s_st" % k, "le.tr") == 0, sc("#%s_st" % k, "le.tr"))
+    R('function last_ember:trap/reset {id:"pt_pit_a"}'); R("kill @e[tag=le.trap_owner]"); [R(f"gamemode survival {p}") for p in BOTH]; away(*BOTH)
+
 # ---------------------------------------------------------------- the dragon over the ridge
 import thorns_fly as FY
 ST = FY.strips(); TRO = "minecraft:nautilus_shell"
@@ -394,7 +404,7 @@ def t_zones():
     tpp("Cam", CX, ROOF, CZ); time.sleep(0.6); chk("no staffs of the Blink, no chorus", passed("execute if entity @a[name=Cam,tag=le.zf.no_blink,tag=le.zf.no_chorus]")); tpp("Cam", *FIRE); chk("the bonfire 19 keeps its own zone: adventure, but no marks of the tower", wait(lambda: passed("execute if entity @a[name=Cam,gamemode=adventure,tag=!le.zf.no_blink,tag=!le.zf.no_chorus]"), 3))
     Z = {q[0]: q[2:] for q in (l.split() for l in open(os.path.join(ROOT, "zones/zones.txt"), encoding="utf-8")) if len(q) > 3 and not q[0].startswith("#")}; chk("   its line in the list of the zones", any(l.split()[:1] == ["bonfire_r2_thorns"] for l in open(os.path.join(ROOT, "zones/bonfires.gen.txt"), encoding="utf-8")))
     # the chambers: a stranger that gets in is gone within 2 s, the suitors (le.keep) and Solveig stay; on the tier 4 under them nothing changes
-    b = M["rooms"]["box"]; tpp("Cam", -1025.5, 283, -185); time.sleep(1.5); mob = lambda t, x, y, z, k="": R('summon minecraft:%s %.1f %d %.1f {Tags:["tst","le.noelite","le.eq_done","le.rolled"%s],NoAI:1b,PersistenceRequired:1b}' % (t, x, y, z, k)); mob("zombie", -1022.5, 283, -186.5); mob("zombie", -1026.5, 283, -186.5, ',"le.keep"'); mob("zombie", CX, 272, CZ); chk("the chambers: a stranger is gone, who has le.keep stays", wait(lambda: count("@e[type=minecraft:zombie,tag=tst,tag=!le.keep,y=283,dy=6,x=-1032,dx=14,z=-192,dz=14]") == 0, 3) and count("@e[type=minecraft:zombie,tag=tst,tag=le.keep]") == 1); chk("   Solveig stays", count("@e[type=minecraft:mannequin,tag=le.thher]") == 1); chk("   the tiers below have no such rule", count("@e[type=minecraft:zombie,tag=tst,tag=!le.keep,y=260,dy=20,x=-1032,dx=14,z=-192,dz=14]") == 1); chk("   the zone is exactly the room", Z.get("thorns_chambers", [])[:6] == [str(v) for v in b], (Z.get("thorns_chambers"), b)); R("kill @e[tag=tst]"); R("kill @e[type=minecraft:item,distance=0..,x=-1025,y=280,z=-185]")
+    b = M["rooms"]["box"]; tpp("Cam", -1025.5, 283, -185); time.sleep(1.5); mob = lambda t, x, y, z, k="": R('summon minecraft:%s %.1f %d %.1f {Tags:["tst","le.noelite","le.eq_done","le.rolled"%s],NoAI:1b,PersistenceRequired:1b}' % (t, x, y, z, k)); mob("zombie", -1022.5, 283, -186.5); mob("zombie", -1026.5, 283, -186.5, ',"le.keep"'); mob("zombie", CX, 272, CZ); chk("the chambers: a stranger is gone, who has le.keep stays", wait(lambda: count("@e[type=minecraft:zombie,tag=tst,tag=!le.keep,y=283,dy=6,x=-1032,dx=14,z=-192,dz=14]") == 0, 3) and count("@e[type=minecraft:zombie,tag=tst,tag=le.keep]") == 1); chk("   Solveig stays", count("@e[type=minecraft:mannequin,tag=le.thher]") == 1); chk("   the tiers below have no such rule", count("@e[type=minecraft:zombie,tag=tst,tag=!le.keep,y=260,dy=20,x=-1032,dx=14,z=-192,dz=14]") == 1); chk("   the zone is exactly the room", Z.get("thorns_chambers", [])[1:7] == [str(v) for v in b], (Z.get("thorns_chambers"), b)); R("kill @e[tag=tst]"); R("kill @e[type=minecraft:item,distance=0..,x=-1025,y=280,z=-185]")
 
 def profile(own):
     import glob, zipfile
@@ -411,7 +421,7 @@ def t_perf():
         [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; w = sorted(sum(q) for q in v)[2] if len(v) == 5 else 99; chk(f"{nm}: at most {lim}", w <= lim, v); print("        ", v)
     ridge(); tpp("Cam", *shelter(1)); tpp("Cam2", *shelter(2)); time.sleep(4); m("on the ridge under it, two players", 0.25, lambda: d("on") == 1 and d("st") == 0); begin(); m("the fight, two players", 0.4, lambda: d("st") == 1); stage(); quiet(); tpp("Cam", -1023.5, 283, -185); won(); tpp("Cam2", -1025.5, 283, -185); time.sleep(4); m("in the chambers, two players", 0.15); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:thorns/.*|treasury/gen/thorns/(?:drive|ring))"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v); F("reset")
 
-TOWER = "build door traps grooms cap grate chest petals buy keep feather window".split()
+TOWER = "build door traps restore grooms cap grate chest petals buy keep feather window".split()
 DRAGON = "sky pass shelter snow phantoms fight stripes cling pin half stairs leash death dying absent both peace".split()
 REST = "zones restart perf".split()
 ALL = TOWER + DRAGON + REST

@@ -32,7 +32,7 @@ def p_place():
 def p_tiers():
     """inside (with Night Vision: the tower is dark), the grate (its suitor out of the way), the chambers, the roof"""
     ready(False); R("effect give Cam minecraft:night_vision infinite 0 true"); T.tpp("Cam2", -1034.5, 248, -184.5); R("gamemode adventure Cam2"); time.sleep(4)
-    for n, c, t in (("tier0_hall", (-1031.2, 251.2, -188.2), (-1024, 249, -181.5)), ("tier1_slits", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5)), ("tier1_arrows", (-1022.6, 259.6, -183.0), (-1027.5, 257.8, -188)), ("tier2_rotten", (-1029.6, 268.0, -188.6), (-1024.5, 264.6, -183)), ("tier3_snow", (-1029.6, 276.2, -188.6), (-1024.2, 272.9, -183)),
+    for n, c, t in (("tier0_hall", (-1031.2, 251.2, -188.2), (-1024, 249, -181.5)), ("tier1_slits", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5)), ("tier1_arrows", (-1022.6, 259.6, -183.0), (-1027.5, 257.8, -188)), ("tier2_rotten", (-1022.8, 268.2, -188.2), (-1026.6, 264.4, -184.2)), ("tier3_snow", (-1029.6, 276.2, -188.6), (-1024.2, 272.9, -183)),
                     ("grate", (-1024.0, 284.9, -190.6), (-1023.3, 284.5, -186)), ("chambers", (-1027.3, 285.6, -186.2), (-1022, 283.9, -181)), ("counter", (-1023.5, 285.3, -184.4), (-1023.0, 284.3, -181)), ("sill_feather", (-1022.4, 285.0, -183.4), (-1019.5, 284.0, -184.8)), ("roof_day", (-1032.0, 301.5, -178.4), (-1023, 296, -188))): n == "grate" and T.quiet(); shot(n, c, t)
     R("effect clear Cam minecraft:night_vision"); shot("tier1_dark", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5))
 
