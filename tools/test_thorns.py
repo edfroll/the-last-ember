@@ -341,13 +341,13 @@ def profile(own):
     f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms; return round(f("(?:region/r2_(?:second|quick))"), 4), round(f(own), 4)
 def online(): r = R("list"); return all(re.search(r"\b%s\b" % p, r) for p in BOTH)
 def t_perf():
-    print("[perf] ms per tick, the middle of three 10 s: (Р2's own cycles, the owners and the dragon)"); own = "treasury/(?:second|loop|gen/thorns/(?:drive|ring))"
+    print("[perf] ms per tick, the middle of five 10 s: (Р2's own cycles, the owners and the dragon)"); own = "treasury/(?:second|loop|gen/thorns/(?:drive|ring))"
     def m(nm, lim, ok_=lambda: True):
         v = []; [R(f"attribute {p} minecraft:knockback_resistance modifier add last_ember:test_perf 1 add_value") for p in BOTH]
-        for _ in range(5):
-            if len(v) == 3: break
+        for _ in range(8):
+            if len(v) == 5: break
             a = online(); q = profile(own); v.append(q) if a and online() and ok_() else print("         not counted", q)
-        [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; w = sorted(sum(q) for q in v)[1] if len(v) == 3 else 99; chk(f"{nm}: at most {lim}", w <= lim, v); print("        ", v)
+        [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; w = sorted(sum(q) for q in v)[2] if len(v) == 5 else 99; chk(f"{nm}: at most {lim}", w <= lim, v); print("        ", v)
     ridge(); tpp("Cam", *shelter(1)); tpp("Cam2", *shelter(2)); time.sleep(4); m("on the ridge under it, two players", 0.25, lambda: d("on") == 1 and d("st") == 0); begin(); m("the fight, two players", 0.4, lambda: d("st") == 1); stage(); quiet(); tpp("Cam", -1023.5, 283, -185); won(); tpp("Cam2", -1025.5, 283, -185); time.sleep(4); m("in the chambers, two players", 0.15); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:thorns/.*|treasury/gen/thorns/(?:drive|ring))"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v); F("reset")
 
 TOWER = "build door traps grooms cap grate chest petals buy keep feather window".split()

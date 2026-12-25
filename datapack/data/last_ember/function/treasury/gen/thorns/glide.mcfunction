@@ -8,6 +8,6 @@ execute store result storage last_ember:treasury gl.z double 0.01 run scoreboard
 execute store result storage last_ember:treasury gl.a double 0.005 run scoreboard players get #d.tx le.tr
 execute store result storage last_ember:treasury gl.b double 0.005 run scoreboard players get #d.ty le.tr
 execute store result storage last_ember:treasury gl.c double 0.005 run scoreboard players get #d.tz le.tr
-data merge entity @s {DragonPhase:7}
+data modify entity @s DragonPhase set value 7
 function last_ember:treasury/gen/thorns/glide_to with storage last_ember:treasury gl
 particle minecraft:dragon_breath ~ ~1 ~ 2 1 2 0.02 10 force @a[distance=..96]
