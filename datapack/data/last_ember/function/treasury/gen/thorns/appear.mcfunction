@@ -6,10 +6,14 @@ summon minecraft:ender_dragon -1025.5 285.0 -224.5 {Tags:["le.tr_dragon","le.bos
 scoreboard players operation @e[type=minecraft:ender_dragon,tag=le.trnew] le.trg = #d.g le.tr
 tag @e[type=minecraft:ender_dragon,tag=le.trnew] remove le.trnew
 function last_ember:treasury/gen/thorns/go/r3
+scoreboard players set #d.rl le.tr 0
+scoreboard players set #d.rn le.tr 1
+data modify storage last_ember:flight y set value "0.000"
 scoreboard players set #d.on le.tr 1
 scoreboard players set #d.miss le.tr 0
 scoreboard players set #d.ro le.tr 100
 scoreboard players set #d.pj le.tr 0
 scoreboard players set #d.wc le.tr 0
 scoreboard players set #d.wl le.tr 0
-schedule function last_ember:treasury/gen/thorns/drive 1t replace
+execute store result score #d.ph le.tr run time query gametime
+schedule function last_ember:treasury/gen/thorns/ring 3t replace

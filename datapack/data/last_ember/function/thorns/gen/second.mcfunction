@@ -11,11 +11,13 @@ execute if score #fl le.th matches 5.. run scoreboard players set #fl le.th 0
 execute if score #fe le.th matches 2 run function last_ember:thorns/gen/prices_check
 execute if score #ph le.th matches 1.. if score #trail le.th matches 0 run function last_ember:thorns/gen/phantoms
 execute if score #trail le.th matches 0 run return 0
-function last_ember:thorns/gen/signs
+scoreboard players add #s3 le.th 1
+execute if score #s3 le.th matches 3.. run scoreboard players set #s3 le.th 0
+execute if score #s3 le.th matches 0 run function last_ember:thorns/gen/signs
 function last_ember:thorns/gen/phantoms
 execute if score #near le.th matches 0 run return 0
 function last_ember:thorns/gen/door_sync
 function last_ember:thorns/gen/lever_sync
-function last_ember:thorns/gen/grooms
-function last_ember:thorns/gen/ents
+execute if score #s3 le.th matches 1 run return run function last_ember:thorns/gen/grooms
+execute if score #s3 le.th matches 2 run return run function last_ember:thorns/gen/ents
 function last_ember:thorns/gen/ash

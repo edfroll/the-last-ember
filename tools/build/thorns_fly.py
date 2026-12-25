@@ -6,7 +6,7 @@ second one and lets its Motion carry it between them; no tp: see docs/reports/T-
 
 A clip = {name, n (ticks), pts [n + 1 points], ev [(tick, event)], yaw0/yaw1}. Coordinates from the middle of the tower (x east, z south), y of the world.
 Angles: 0 = east, 90 = south (the circles go 0 -> 90 -> 180 -> 270). The clips fit each other: the end of one is the start of the next with the same speed.
-  R           the circle over the ridge: r 40, y 285..300, 400 ticks; nodes 0..3 at 0, 90, 180, 270 degrees
+  R           the circle over the ridge: r 40, y 285..300, RT = 408 ticks (20.4 s); nodes 0..3 at 0, 90, 180, 270 degrees
   E<k>        from the node k to the start of a pass over the trail (k 0, 1: from the south; 2, 3: from the north), 60 ticks
   D<s|n><j>   the pass over the strip j (1 the lowest .. 3 at the tower), then up to the node 2; ev fire
   F<k>        from the node k of R to the node k of C (the fight begins); G<k>: back
@@ -21,6 +21,7 @@ import thorns_plan as P
 ROOF = 296                                                    # feet on the roof
 RR, FR, GRIP, HOLD = 40, 28, 11, ROOF + 4                     # the two circles, the point of the grip from the middle, its y (the bottom of the head 3 over the floor)
 OVER = ROOF + 7                                               # the passes over the roof
+RT = 408                                                      # ticks of the circle over the ridge
 HEAD = 6.5                                                    # the head is so far before the point of the dragon
 HALF = 2.5                                                    # half the width of a strip of fire
 WARN, TRAIL_WARN = 30, 90
@@ -52,7 +53,7 @@ def ways(points, v0, v1, speed=None, n=None):
     return [f(t) for t in range(n + 1)]
 
 
-def ridge(t): a = 2 * math.pi * t / 400; return (RR * math.cos(a), 292.5 + 7.5 * math.sin(a), RR * math.sin(a))
+def ridge(t): a = 2 * math.pi * t / RT; return (RR * math.cos(a), 292.5 + 7.5 * math.sin(a), RR * math.sin(a))
 def ring(t): a = 2 * math.pi * t / 160; return (FR * math.cos(a), ROOF + 12 + 1.5 * math.sin(4 * a), FR * math.sin(a))
 def vel(f, t): a, b = f(t - 0.5), f(t + 0.5); return tuple(b[i] - a[i] for i in range(3))
 def turn(p, k):
@@ -75,29 +76,29 @@ def strips():
 def clips():
     C = {}
     def add(name, pts, ev=(), y0=None, y1=None): C[name] = dict(name=name, n=len(pts) - 1, pts=pts, ev=list(ev), yaw0=y0, yaw1=y1)
-    add("R", [ridge(t) for t in range(401)]); add("C", [ring(t) for t in range(161)])
+    add("R", [ridge(t) for t in range(RT + 1)]); add("C", [ring(t) for t in range(161)])
     # ---- over the ridge
     S = strips(); gate = {"s": ((-38, 262, 90), (0.15, -0.35, -1.45)), "n": ((-28, 284, -36), (-0.35, -0.4, 1.45))}
     mid = {0: [(37, 288, 28), (22, 281, 64), (0, 275, 90), (-22, 269, 104), (-36, 265, 102)], 1: [(-22, 296, 45), (-46, 289, 62), (-57, 280, 88), (-50, 270, 106), (-41, 265, 102)],
            2: [(-43, 297, -20), (-49, 300, -42), (-42, 298, -58), (-31, 293, -55)], 3: [(16, 288, -46), (20, 290, -60), (4, 292, -70), (-14, 291, -66), (-25, 288, -52)]}
     for k in range(4):
-        g, v = gate["s" if k < 2 else "n"]; add("E%d" % k, ways([ridge(100 * k)] + mid[k] + [g], vel(ridge, 100 * k), v, n=(116, 96, 66, 78)[k]))
+        g, v = gate["s" if k < 2 else "n"]; add("E%d" % k, ways([ridge(RT // 4 * k)] + mid[k] + [g], vel(ridge, RT // 4 * k), v, n=(116, 96, 66, 78)[k]))
     for w in "sn":
         g, v = gate[w]
         for j, q in enumerate(S, 1):
             sg = 1 if w == "s" else -1; at = lambda s, y: (float(q["c"][0] + q["d"][0] * s), y, float(q["c"][1] + q["d"][1] * s)); a, b = (q["lo"], q["hi"]) if sg > 0 else (q["hi"], q["lo"])
             a2 = b - 16 if j == 3 and sg > 0 else b; a1 = a - 15 if j == 3 and sg < 0 else a      # at the tower the flight leaves the line (it may not touch the tower), the fire goes on
             line = ([] if sg > 0 else [[(-38, 262, -4), (-38, 244, 22)], [(-34, 264, -8), (-30, 251, 10)], [(-32, 272, -14), (-26, 262, 2)]][j - 1]) + [at(a1, q["y"]), at((a1 + a2) / 2, q["y"]), at(a2, q["y"])]
-            end = ridge(200); back = [[(-36, 238, 24), (-52, 248, 10), (-71, 260, 20), (-74, 272, 44), (-59, 283, 52), (-45, 290, 30)], [(-34, 254, 10), (-52, 262, 2), (-68, 270, 18), (-65, 279, 42), (-50, 287, 42), (-42, 291, 20)],
+            end = ridge(RT // 2); back = [[(-36, 238, 24), (-52, 248, 10), (-71, 260, 20), (-74, 272, 44), (-59, 283, 52), (-45, 290, 30)], [(-34, 254, 10), (-52, 262, 2), (-68, 270, 18), (-65, 279, 42), (-50, 287, 42), (-42, 291, 20)],
                                       [(-31, 262, 4), (-50, 268, -4), (-67, 274, 9), (-68, 281, 32), (-54, 288, 40), (-43, 292, 20)]][j - 1] if sg > 0 else \
                 [[(-44, 239, 76), (-58, 251, 86), (-71, 265, 74), (-67, 278, 50), (-50, 288, 24)], [(-37, 253, 60), (-50, 262, 72), (-64, 273, 60), (-60, 284, 36), (-46, 291, 16)], [(-27, 262, 38), (-42, 268, 54), (-61, 277, 46), (-59, 286, 23), (-45, 291, 11)]][j - 1]
-            pts = ways([g] + line + back + [end], v, vel(ridge, 200), speed=1.45)
+            pts = ways([g] + line + back + [end], v, vel(ridge, RT // 2), speed=1.45)
             head = lambda p, t: ((p[0] - q["c"][0]) * q["d"][0] + (p[2] - q["c"][1]) * q["d"][1]) * sg + HEAD            # the head along the line
             la, lb = sorted((q["lo"] * sg, q["hi"] * sg)); t0 = next(t for t, p in enumerate(pts) if head(p, t) >= la); t1 = next((t for t, p in enumerate(pts) if t0 < t < t0 + 30 and head(p, t) >= lb), t0 + round((lb - la) / 1.45))
             add("D%s%d" % (w, j), pts, [(t0, "burn_a"), ((t0 + t1) // 2, "burn_b"), (t1, "burn_c")])
     for k in range(4):
-        add("F%d" % k, ways([ridge(100 * k), turn((34, 300, 14), k), turn((8, 306, 33), k), ring(40 * (k + 1))], vel(ridge, 100 * k), vel(ring, 40 * (k + 1)), n=52))      # to the next node
-        add("G%d" % k, ways([ring(40 * k), turn((30, 303, 18), k), turn((6, 296, 39), k), ridge(100 * (k + 1))], vel(ring, 40 * k), vel(ridge, 100 * (k + 1)), n=60))
+        add("F%d" % k, ways([ridge(RT // 4 * k), turn((34, 300, 14), k), turn((8, 306, 33), k), ring(40 * (k + 1))], vel(ridge, RT // 4 * k), vel(ring, 40 * (k + 1)), n=52))      # to the next node
+        add("G%d" % k, ways([ring(40 * k), turn((30, 303, 18), k), turn((6, 296, 39), k), ridge(RT // 4 * (k + 1))], vel(ring, 40 * k), vel(ridge, RT // 4 * (k + 1)), n=60))
     # ---- the fight: written from the node 0 (east, on its way south), turned by quarters
     v0 = vel(ring, 0); far = 26; up = OVER + 4
     grip = lambda s: turn((GRIP, HOLD, 0), s); inn = lambda s: turn((-0.12, -0.02, 0), s)

@@ -3,3 +3,4 @@ scoreboard players set #d.c le.tr 1
 scoreboard players set #d.k le.tr 2
 scoreboard players set #d.tk le.tr 80
 scoreboard players set #d.len le.tr 120
+data modify storage last_ember:flight c set value "c"

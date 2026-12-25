@@ -2,3 +2,4 @@
 scoreboard players set #d.c le.tr 26
 scoreboard players set #d.tk le.tr 0
 scoreboard players set #d.len le.tr 334
+data modify storage last_ember:flight c set value "b2"

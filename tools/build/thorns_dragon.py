@@ -3,7 +3,7 @@
 T-034 (treasury_dp.py) with its own flight and death. Scores le.tr:
   #d.st       0 over the ridge (invulnerable; or away: nobody near), 1 the fight, 2 dead (storage last_ember:treasury thorns.state); #d.die -1 none, ticks of the death
   #d.on       1 = it is in the world; #d.g its generation, #d.miss seconds it is not found; #d.off 1 = switched off (the bot); #d.n110 / #d.n125 players alive near
-  #d.c #d.tk #d.len  the clip it flies (thorns_fly.py), its tick, the tick of its end; #d.i the tick inside a circle; #d.k the node; #d.cc nodes passed in the fight
+  #d.c #d.tk #d.len  the clip it flies (thorns_fly.py), its tick, the tick of its end; storage last_ember:flight; #d.rn #d.rl steps left and ticks of the piece of the circle over the ridge, #d.ph the gametime it was summoned (its steps keep to every 3rd tick from it); #d.k the node; #d.cc nodes passed in the fight
   #d.pj       the strip of the trail of the pass ordered (0 none), #d.pf 1 = it is on its way; #d.wc ticks to the warning, #d.wl ticks of the warning that are left;
               #d.pcd seconds to the next pass, #d.pn passes of this climb; le.thop (player) seconds in the open over y 205
   #d.rt       ticks somebody alive stands on the roof (60 -> the fight), #d.empty seconds nobody is there nor on the stairs of the tier 4 (20 -> back, whole)
@@ -26,6 +26,7 @@ CX, CZ = PL.CX + 0.5, PL.CZ + 0.5; ROOF = F.ROOF
 LIVE = "@e[type=minecraft:player,gamemode=!spectator,gamemode=!creative"
 SAY = "Терн шевельнулся. Ждёт второго."
 OFFS = {0: -4, 1: 0, 2: 4}
+SN, PIECES = 3, [9, 8, 9, 8]                                                                # the circle over the ridge: ticks of a step, steps of the pieces of a quarter
 
 
 def box(x1, y1, z1, x2, y2, z2):      # real corners (a hit box that touches it counts)
@@ -47,24 +48,46 @@ def trail_boxes(rows):
     return [feet(b[0] - 1, b[4] - 1, b[2] - 1, b[1] + 2, b[5] + 4, b[3] + 2) for b in out]
 
 
-def flights(C, w):
+def flights(C, w, evs):
     """the ready flight of every clip: every second tick the phase goes 7 -> 10 (its target and its neck start anew: no lag, no turn of the head) with the
-    point, the speed that carries it to the next one and the yaw (0.6 to and fro: the neck stays straight)"""
-    ids = {name: i for i, name in enumerate(C)}; tree = []
+    point, the speed that carries it to the next one and the yaw (0.6 to and fro: the neck stays straight). Files of 8 points (`fly/<clip>_<n>`), the right one
+    by a macro (fly/go): the profiler showed that the commands that only look for the point cost more than the point. evs = {clip: [(tick, command)]}.
+    The circle over the ridge is not here (ring_*): nobody is near it there"""
+    ids = {name: i for i, name in enumerate(C)}
     for name, c in C.items():
-        p = [(x + CX, y, z + CZ) for x, y, z in c["pts"]]; yw = F.yaws(c); N = c["n"]; st = range(0, N, 2); loop = name in "RC"; L = []; blocks = []
-        for b in range((len(st) + 15) // 16):
+        if name == "R": continue
+        p = [(x + CX, y, z + CZ) for x, y, z in c["pts"]]; yw = F.yaws(c); N = c["n"]; st = range(0, N, 2); ev = sorted((2 * (t // 2), q) for t, q in evs.get(name, []))
+        for b in range((len(st) + 7) // 8):
             ls = []
-            for t in st[b * 16:b * 16 + 16]:
+            for t in st[b * 8:b * 8 + 8]:
                 d = [p[t + 1][i] - p[t][i] for i in range(3)]; h = math.hypot(d[0], d[2]) or 1; s = 0.6 if (t // 2) % 2 else -0.6
-                ls.append("execute if score #d.i le.tr matches %d run return run data merge entity @s {DragonPhase:10,HurtTime:10s,sitting_damage_received:0f,Pos:[%.2fd,%.2fd,%.2fd],Motion:[%.3fd,%.3fd,%.3fd],Rotation:[%.1ff,0f]}"
+                ls += ["execute if score #d.tk le.tr matches %d run %s" % (t, q) for a, q in ev if a == t]
+                ls.append("execute if score #d.tk le.tr matches %d run return run data merge entity @s {DragonPhase:10,HurtTime:10s,sitting_damage_received:0f,Pos:[%.2fd,%.2fd,%.2fd],Motion:[%.3fd,%.3fd,%.3fd],Rotation:[%.1ff,0f]}"
                           % (t, *p[t], d[0] + .02 * d[0] / h, d[1], d[2] + .02 * d[2] / h, (yw[t] + s + 180) % 360 - 180))
-            w("fly/%s_%d" % (name.lower(), b), "the clip %s, part %d" % (name, b), ls); L.append("execute if score #d.i le.tr matches %d..%d run return run %sfly/%s_%d" % (st[b * 16], st[min(b * 16 + 15, len(st) - 1)], G, name.lower(), b))
-        w("fly/" + name.lower(), "the clip %s: %d ticks" % (name, N), L)
-    names = list(C)
-    for a in range(0, len(names), 8): w("fly/set_%d" % (a // 8), "clips %s..%s" % (names[a], names[min(a + 7, len(names) - 1)]), ["execute if score #d.c le.tr matches %d run return run %sfly/%s" % (ids[q], G, q.lower()) for q in names[a:a + 8]])
-    w("fly/put", "as the dragon, every second tick: on its point of the clip", ["data merge entity @s {DragonPhase:7}"] + ["execute if score #d.c le.tr matches %d..%d run return run %sfly/set_%d" % (a, min(a + 7, len(names) - 1), G, a // 8) for a in range(0, len(names), 8)])
+            w("fly/%s_%d" % (name.lower(), b), "the clip %s (%d ticks), part %d" % (name, N, b), ls)
+        assert all(a < N for a, _ in ev), name
+    w("fly/go", "macro c b: the part of the clip", ["$function last_ember:treasury/gen/thorns/fly/$(c)_$(b)"])
     return ids
+
+
+def ring(C, w, R):
+    """the circle over the ridge: 408 ticks in steps of SN, 16 pieces. The phase 6 has no target of its own while no player is within 20 (and 10 up or down) of
+    it, so nothing moves it but us: one plain tp a step along its own heading (steps of 3 stutter on the client, of 2 do not)"""
+    p = [(x + CX, y, z + CZ) for x, y, z in C["R"]["pts"]]; turn = 360 * SN / F.RT; step = 2 * F.RR * math.sin(math.radians(turn / 2)); L = []; at = 0; W = {}
+    for i in range(16):
+        k = (PIECES if i // 4 % 2 == 0 else PIECES[::-1])[i % 4]; a, b, q = p[at], p[at + SN * k], p[at + SN]; yaw = (F.yaw_of((q[0] - a[0], 0, q[2] - a[2])) + 180) % 360 - 180; y = "%.3f" % ((b[1] - a[1]) / k); W[y] = 1
+        L.append("execute if score #d.tk le.tr matches %d run return run %sring_p%d" % (at, G, i))
+        w("ring_p%d" % i, "the piece %d of the circle over the ridge" % i, (["data merge entity @s {DragonPhase:10}", "data merge entity @s {DragonPhase:6,HurtTime:10s,sitting_damage_received:0f,Motion:[0d,0d,0d]}"] if i % 2 == 0 else []) +
+          ["tp @s %.2f %.2f %.2f %.2f 0" % (*a, yaw), 'data modify storage last_ember:flight y set value "%s"' % y, "scoreboard players set #d.rn le.tr %d" % k, "scoreboard players set #d.rl le.tr %d" % (SN * k)])
+        at += SN * k
+    assert at == F.RT and len(W) <= 8, (at, W)
+    w("ring_set", "as the dragon: at the start of a piece of the circle over the ridge; the phase starts anew every 2 pieces (it would end after 100 ticks)", L)
+    w("ring_go", "as the dragon: from a flight onto the circle. The server tells the clients where it is every 3rd tick of its life (#d.ph): the steps keep to these ticks, off them the client sees it stutter",
+      ["schedule clear last_ember:treasury/gen/thorns/drive", "%sring_set" % G, "execute store result score #d.b le.tr run time query gametime", "scoreboard players operation #d.b le.tr -= #d.ph le.tr", "scoreboard players operation #d.b le.tr %%= #%d le.tr" % SN,
+       "execute if score #d.b le.tr matches 0 run return run schedule %sring 3t replace" % G, "execute if score #d.b le.tr matches 1 run return run schedule %sring 2t replace" % G, "schedule %sring 4t replace" % G])
+    w("ring", "every step on the circle over the ridge (its own clock: nothing else to look at)", ["schedule %sring %dt replace" % (G, SN), "execute in minecraft:overworld as %s at @s run %sring_step with storage last_ember:flight" % (D, G), "scoreboard players remove #d.rn le.tr 1", "execute if score #d.rn le.tr matches ..0 in minecraft:overworld as %s at @s run %sring_next" % (D, G)])
+    w("ring_step", "macro y (8 values: the game keeps them ready): a step of the circle", ["$tp @s ^ ^$(y) ^-%.4f ~%.4f ~" % (step, turn)])
+    w("ring_next", "as the dragon: a piece is over", ["scoreboard players operation #d.tk le.tr += #d.rl le.tr", "scoreboard players remove #d.ro le.tr 23", "%sridge" % G, "execute if score #d.st le.tr matches 1 run %sbar" % G, "execute if score #d.tk le.tr >= #d.len le.tr run %snext" % G, "execute if score #d.c le.tr matches %d run return run %sring_set" % (R, G), "schedule clear last_ember:treasury/gen/thorns/ring", "schedule %sdrive 2t replace" % G, "%splace" % G])
 
 
 def run(m):
@@ -85,22 +108,26 @@ def owner(m):
         "setblock %d %d %d minecraft:iron_door[facing=south,half=upper,hinge=left,open=true,powered=false]" % (iron[0], iron[1] + 1, iron[2]), "setblock %d %d %d minecraft:iron_door[facing=south,half=lower,hinge=left,open=true,powered=false]" % tuple(iron),
         "execute positioned %s run playsound minecraft:block.iron_door.open block @a[distance=..32] ~ ~ ~ 1.2 0.7" % P([iron[0] + .5, iron[1] + 1, iron[2] + .5])])
     wr("lock", "TEST (thorns/gen/reset): the iron door is shut again", ["setblock %d %d %d minecraft:iron_door[facing=south,half=upper,hinge=left,open=false,powered=false]" % (iron[0], iron[1] + 1, iron[2]), "setblock %d %d %d minecraft:iron_door[facing=south,half=lower,hinge=left,open=false,powered=false]" % tuple(iron)])
-    ids = flights(C, wr)
+    ids = {q: i for i, q in enumerate(C)}; evs = {}
+    for q, c in C.items():
+        if q[0] in "ABH": evs[q] = [(t, "execute if score #d.st le.tr matches 1 run %s%s" % (G, e)) for t, e in c["ev"]]
+        if q[0] == "D":
+            j = int(q[2]); order = (0, 1, 2) if q[1] == "s" else (2, 1, 0); evs[q] = [(t, "execute if score #d.st le.tr matches 0 run %sburn_%d_%d" % (G, j, i)) for (t, _), i in zip(c["ev"], order)] + [(c["ev"][2][0] + 2, "scoreboard players set #d.pj le.tr 0")]
+    flights(C, wr, evs); ring(C, wr, ids["R"])
     LEN = {q: c["n"] for q, c in C.items()}
     # ------------------------------------------------------------------ the clock: every second tick while it is in the world
-    wr("drive", "every second tick while the dragon is in the world", ["execute unless score #d.on le.tr matches 1 run return 0", "schedule %sdrive 2t replace" % G, "execute in minecraft:overworld as %s at @s run %sstep" % (D, G)])
-    clip = lambda q: ["scoreboard players set #d.c le.tr %d" % ids[q], "scoreboard players set #d.tk le.tr 0", "scoreboard players set #d.len le.tr %d" % LEN[q]]
+    wr("drive", "every second tick while the dragon is in the world and not on the circle over the ridge (ring)", ["execute unless score #d.on le.tr matches 1 run return 0", "schedule %sdrive 2t replace" % G, "execute in minecraft:overworld as %s at @s run %sstep" % (D, G)])
+    clip = lambda q: ["scoreboard players set #d.c le.tr %d" % ids[q], "scoreboard players set #d.tk le.tr 0", "scoreboard players set #d.len le.tr %d" % LEN[q], 'data modify storage last_ember:flight c set value "%s"' % q.lower()]
     for q in C:
         if q not in "RC": wr("go/" + q.lower(), "the clip %s begins" % q, clip(q))
     for k in range(4):
-        wr("go/r%d" % k, "on the circle over the ridge from its node %d" % k, ["scoreboard players set #d.c le.tr %d" % ids["R"], "scoreboard players set #d.k le.tr %d" % k, "scoreboard players set #d.tk le.tr %d" % (100 * k), "scoreboard players set #d.len le.tr %d" % (100 * k + 100), "scoreboard players set #d.pf le.tr 0"])
-        wr("go/c%d" % k, "on the circle of the fight from its node %d" % k, ["scoreboard players set #d.c le.tr %d" % ids["C"], "scoreboard players set #d.k le.tr %d" % k, "scoreboard players set #d.tk le.tr %d" % (40 * k), "scoreboard players set #d.len le.tr %d" % (40 * k + 40)])
+        wr("go/r%d" % k, "on the circle over the ridge from its node %d" % k, ["scoreboard players set #d.c le.tr %d" % ids["R"], "scoreboard players set #d.k le.tr %d" % k, "scoreboard players set #d.tk le.tr %d" % (F.RT // 4 * k), "scoreboard players set #d.len le.tr %d" % (F.RT // 4 * (k + 1)), "scoreboard players set #d.pf le.tr 0"])
+        wr("go/c%d" % k, "on the circle of the fight from its node %d" % k, ["scoreboard players set #d.c le.tr %d" % ids["C"], "scoreboard players set #d.k le.tr %d" % k, "scoreboard players set #d.tk le.tr %d" % (40 * k), "scoreboard players set #d.len le.tr %d" % (40 * k + 40), 'data modify storage last_ember:flight c set value "c"'])
     GRIP = 90
-    wr("step", "as the dragon at itself, every second tick: the end of the clip, the point, what the clip brings", ["execute if score #d.die le.tr matches 0.. run return run %sdying" % G, "scoreboard players add #d.tk le.tr 2",
-        "execute if score #d.tk le.tr >= #d.len le.tr run %snext" % G, "scoreboard players operation #d.i le.tr = #d.tk le.tr", "execute if score #d.c le.tr matches %d..%d run return run %sgrip" % (GRIP, GRIP + 3, G),
-        "%sfly/put" % G, "execute if score #d.wc le.tr matches 1.. run %spass_clock" % G, "execute if score #d.wl le.tr matches 1.. run %spass_shade" % G] +
-       ["execute if score #d.c le.tr matches %d run %sev/%s" % (ids[q], G, q.lower()) for q in C if q[0] == "D"] +
-       ["execute if score #d.st le.tr matches 0 run return run %sridge" % G, "execute if score #d.c le.tr matches %d..%d run %sev/fight" % (min(ids[q] for q in C if q[0] in "ABH"), max(ids[q] for q in C if q[0] in "ABH"), G), "%sfight" % G])
+    wr("step", "as the dragon at itself, every second tick: the end of the clip, the point, what the clip brings", ["execute if score #d.die le.tr matches 0.. run return run %sdying" % G, "scoreboard players add #d.tk le.tr 2", "execute if score #d.tk le.tr >= #d.len le.tr run %snext" % G, "%splace" % G])
+    wr("place", "as the dragon at itself: on the point of its clip (its fires are in fly/*), then the ridge or the fight", ["execute if score #d.c le.tr matches %d..%d run return run %sgrip" % (GRIP, GRIP + 3, G), "execute if score #d.c le.tr matches %d run return run %sring_go" % (ids["R"], G), "data merge entity @s {DragonPhase:7}",
+        "execute store result storage last_ember:flight b int 0.0625 run scoreboard players get #d.tk le.tr", "%sfly/go with storage last_ember:flight" % G, "execute if score #d.st le.tr matches 1 run return run %sfight" % G, "execute if score #d.pj le.tr matches 1.. run %spass_clocks" % G, "%sridge" % G])
+    wr("pass_clocks", "while a pass is ordered", ["execute if score #d.wc le.tr matches 1.. run %spass_clock" % G, "execute if score #d.wl le.tr matches 1.. run %spass_shade" % G])
     wr("next", "the clip is over: what comes after it", ["execute if score #d.c le.tr matches %d run return run %snode_r" % (ids["R"], G), "execute if score #d.c le.tr matches %d run return run %snode_c" % (ids["C"], G), "execute if score #d.c le.tr matches %d..%d run return run %sgrip_end" % (GRIP, GRIP + 3, G)] +
        ["execute if score #d.c le.tr matches %d if score #d.pj le.tr matches %d run return run %sgo/d%s%d" % (ids["E%d" % k], j, G, "s" if k < 2 else "n", j) for k in range(4) for j in (1, 2, 3)] +
        ["execute if score #d.c le.tr matches %d run return run %sgo/r2" % (ids[q], G) for q in C if q[0] == "D"] + ["execute if score #d.c le.tr matches %d run return run %sfight_node%d" % (ids["F%d" % k], G, (k + 1) % 4) for k in range(4)] +
@@ -131,11 +158,6 @@ def owner(m):
                 "execute as %s if function last_ember:treasury/gen/thorns/in_strip_%d_%d unless function last_ember:treasury/gen/thorns/in_shelter at @s run %sburnt" % (alive, j, i, G)])
     wr("in_shelter", "1 = @s stands in one of the shelters of the trail", ["execute if entity @s[%s] run return 1" % feet(b["box"][0], b["box"][1] - .5, b["box"][2], b["box"][3] + 1, b["box"][4] + 1, b["box"][5] + 1) for b in m["shelters"]] + ["return 0"])
     wr("burnt", "as a player at himself: the fire of the pass over the trail", ["damage @s 5 minecraft:in_fire", "function last_ember:wound/burn", "scoreboard players add #d.hits le.tr 1"])
-    for q in C:
-        if q[0] == "D":
-            j = int(q[2]); order = (0, 1, 2) if q[1] == "s" else (2, 1, 0)
-            wr("ev/" + q.lower(), "the fires of the clip %s" % q, ["execute if score #d.st le.tr matches 0 if score #d.i le.tr matches %d..%d run %sburn_%d_%d" % (2 * (t // 2), 2 * (t // 2) + 1, G, j, i) for (t, _), i in zip(C[q]["ev"], order)] +
-               ["execute if score #d.i le.tr matches %d..%d run scoreboard players set #d.pj le.tr 0" % (2 * (C[q]["ev"][2][0] // 2) + 2, 2 * (C[q]["ev"][2][0] // 2) + 3)])
     wr("ridge", "every second tick over the ridge: its roar every 15..25 s", ["scoreboard players remove #d.ro le.tr 2", "execute if score #d.ro le.tr matches 1.. run return 0", "execute store result score #d.ro le.tr run random value 300..500",
         "playsound minecraft:entity.ender_dragon.growl hostile @a[distance=..160] ~ ~ ~ 9 0.9"])
     # ------------------------------------------------------------------ the fight: the start
@@ -148,7 +170,7 @@ def owner(m):
         "scoreboard players operation #d.a le.tr = #d.n le.tr", "scoreboard players operation #d.a le.tr *= #60 le.tr", "scoreboard players add #d.a le.tr 740", "execute store result storage last_ember:treasury hp.max int 1 run scoreboard players get #d.a le.tr", "execute store result storage last_ember:treasury hp.hp int 1 run scoreboard players get #d.a le.tr",
         "execute as %s run function last_ember:treasury/set_hp with storage last_ember:treasury hp" % D, "execute as %s run data merge entity @s {Invulnerable:0b}" % D, "scoreboard players operation #d.max le.tr = #d.a le.tr", "scoreboard players remove #d.max le.tr 500", "scoreboard players operation #d.max le.tr *= #100 le.tr",
         "scoreboard players operation #d.half le.tr = #d.max le.tr", "scoreboard players operation #d.half le.tr /= #2 le.tr", "scoreboard players add #d.half le.tr 50000", "scoreboard players operation #d.hl le.tr = #d.max le.tr", "scoreboard players add #d.hl le.tr 50000", "scoreboard players operation #d.hp le.tr = #d.hl le.tr",
-        "scoreboard players set #d.st le.tr 1", "scoreboard players add #d.fight le.tr 1"] + ["scoreboard players set #d.%s le.tr 0" % k for k in ("t", "rt", "empty", "nr", "pc", "pin", "br") + tuple("b_%s%d" % q for q in STRIPS)] + ["scoreboard players set #d.die le.tr -1", "execute if score #d.pf le.tr matches 0 run scoreboard players set #d.pj le.tr 0", "%sph_leave" % TH,
+        "scoreboard players set #d.st le.tr 1", "scoreboard players add #d.fight le.tr 1"] + ["scoreboard players set #d.%s le.tr 0" % k for k in ("t", "rt", "empty", "nr", "pc", "pin", "br", "wc", "wl") + tuple("b_%s%d" % q for q in STRIPS)] + ["scoreboard players set #d.die le.tr -1", "execute if score #d.pf le.tr matches 0 run scoreboard players set #d.pj le.tr 0", "%sph_leave" % TH,
         "execute positioned %s run playsound minecraft:entity.ender_dragon.growl hostile @a[distance=..80] ~ ~8 ~ 5 0.6" % P(top), "%ssave" % G])
     # ------------------------------------------------------------------ the fight: its circle
     for k in range(4): wr("fight_node%d" % k, "back on the circle of the fight at its node %d" % k, ["scoreboard players set #d.cc le.tr 0", "%sgo/c%d" % (G, k)])
@@ -157,13 +179,6 @@ def owner(m):
     wr("node_c", "a node of the circle of the fight (every 2 s): after a whole round (8 s) the two passes - while somebody stands on the roof itself", L)
     wr("attack", "the two passes: the crossing pair from the half of its health on, else one of two kinds", ["execute store result score #d.a le.tr run random value 0..1", "execute if score #d.hp le.tr <= #d.half le.tr run scoreboard players set #d.a le.tr 2"] +
        ["execute if score #d.a le.tr matches %d if score #d.k le.tr matches %d run return run %sgo/%s%d" % (i, k, G, q, k) for i, q in enumerate("abh") for k in range(4)])
-    L = []
-    for q, c in C.items():
-        if q[0] in "ABH":
-            for t, e in c["ev"]: L.append("execute if score #d.c le.tr matches %d if score #d.i le.tr matches %d..%d run return run %s%s" % (ids[q], 2 * (t // 2), 2 * (t // 2) + 1, G, e))
-    for q in "ABH":
-        lo, hi = ids[q + "0"], ids[q + "3"]; wr("ev/fight_" + q.lower(), "the events of the passes %s" % q, [l for l in L if any("#d.c le.tr matches %d if" % i in l for i in range(lo, hi + 1))])
-    wr("ev/fight", "the roars, the smoke and the fires of the passes over the roof", ["execute unless score #d.st le.tr matches 1 run return 0"] + ["execute if score #d.c le.tr matches %d..%d run return run %sev/fight_%s" % (ids[q + "0"], ids[q + "3"], G, q.lower()) for q in "ABH"])
     def spots(a, k, dy, step=2):
         o = OFFS[k]
         return [P((CX + u, ROOF + dy, CZ + v) if a == "z" else (CX + v, ROOF + dy, CZ + u)) for u in (o - 1.7, o, o + 1.7) for v in range(-6, 7, step)]
@@ -179,8 +194,8 @@ def owner(m):
         wr("breathe_" + s, "2 to everybody alive in the strip %s" % s, [who + "damage @s 2 minecraft:dragon_breath"])
     wr("scorch", "as a player at himself: the fire of a pass over the roof", ["damage @s 8 minecraft:in_fire", "function last_ember:wound/burn", "scoreboard players add #d.hits le.tr 1"])
     # ------------------------------------------------------------------ the fight: every second tick
-    wr("fight", "every second tick of the fight", ["scoreboard players add #d.t le.tr 2", "scoreboard players operation #d.a le.tr = #d.t le.tr", "scoreboard players operation #d.a le.tr %= #10 le.tr", "execute if score #d.warn le.tr matches 1.. run %swarning" % G,
-        "execute if score #d.br le.tr matches 1.. if score #d.a le.tr matches 0 run %sbreath" % G, "execute if score #d.a le.tr matches 2 run return run %shealth" % G, "execute if score #d.a le.tr matches 6 run return run %shealth" % G, "execute if score #d.a le.tr matches 8 run %sstones" % G])
+    wr("fight", "every second tick of the fight", ["scoreboard players add #d.t le.tr 2", "execute if score #d.t le.tr matches 10.. run scoreboard players set #d.t le.tr 0", "execute if score #d.warn le.tr matches 1.. run %swarning" % G,
+        "execute if score #d.br le.tr matches 1.. if score #d.t le.tr matches 0 run %sbreath" % G, "execute if score #d.t le.tr matches 2 run return run %shealth" % G, "execute if score #d.t le.tr matches 6 run return run %shealth" % G, "execute if score #d.t le.tr matches 8 run %sstones" % G])
     wr("warning", "the smoke of the warned strips every 6 ticks", ["scoreboard players remove #d.warn le.tr 2", "scoreboard players operation #d.b le.tr = #d.warn le.tr", "scoreboard players operation #d.b le.tr %= #6 le.tr", "execute unless score #d.b le.tr matches 0 run return 0"] +
        [l for a, k in STRIPS for l in ("execute if score #d.w_%s%d le.tr matches 1.. run %ssmoke_%s%d" % (a, k, G, a, k), "execute if score #d.w_%s%d le.tr matches 1.. run scoreboard players remove #d.w_%s%d le.tr 6" % (a, k, a, k))])
     wr("breath", "every half a second while a strip burns", ["scoreboard players remove #d.br le.tr 10"] + ["execute if score #d.b_%s%d le.tr matches 1.. run %sbreath_%s%d" % (a, k, G, a, k) for a, k in STRIPS])
@@ -206,7 +221,8 @@ def owner(m):
             E.append('summon minecraft:block_display %s {Tags:["le.tr_spike"],block_state:"minecraft:polished_blackstone",start_interpolation:0,interpolation_duration:8,view_range:2f,transformation:{left_rotation:%s,right_rotation:[0f,0f,0f,1f],translation:[-0.25f,0f,-0.25f],scale:[0.5f,0.1f,0.5f]}}' % (P(q), "[0f,0f,%sf,%sf]" % (n(math.sin(lean)), n(math.cos(lean))) if ax == "x" else "[%sf,0f,0f,%sf]" % (n(math.sin(-lean)), n(math.cos(lean)))))
         wr("spikes_%d" % s, "the thorns of the parapet, side %d" % s, E + ["scoreboard players operation @e[type=minecraft:block_display,tag=le.tr_spike] le.trg = #d.g le.tr", "schedule %sspikes_up 2t replace" % G])
     wr("spikes_up", "2 ticks later: they grow over its neck", ["execute as @e[type=minecraft:block_display,tag=le.tr_spike] run data merge entity @s {start_interpolation:0,interpolation_duration:8,transformation:{scale:[0.5f,4.4f,0.5f]}}"])
-    wr("grip", "every second tick of the grip: it hangs, bites every 3 s, the stones, the end", ["scoreboard players operation #d.a le.tr = #d.tk le.tr", "scoreboard players operation #d.a le.tr %= #4 le.tr"] + ["execute if score #d.a le.tr matches 0 if score #d.s le.tr matches %d run %shold_%d" % (s, G, s) for s in range(4)] +
+    wr("hold", "every 4 ticks of the grip", ["execute if score #d.s le.tr matches %d run return run %shold_%d" % (s, G, s) for s in range(4)])
+    wr("grip", "every second tick of the grip: it hangs, bites every 3 s, the stones, the end", ["scoreboard players operation #d.a le.tr = #d.tk le.tr", "scoreboard players operation #d.a le.tr %= #4 le.tr"] + ["execute if score #d.a le.tr matches 0 run %shold" % G] +
        ["execute unless score #d.st le.tr matches 1 run return run scoreboard players set #d.len le.tr 0", "execute if score #d.pin le.tr matches 0 run %sstones_two" % G, "execute unless score #d.pin le.tr matches 1 run %sbite_clock" % G, "%sfight" % G])
     wr("bite_clock", "every 3 s a bite, 1 s after the snarl", ["scoreboard players remove #d.bt le.tr 2"] + ["execute if score #d.bt le.tr matches 20 if score #d.s le.tr matches %d run %ssnarl_%d" % (s, G, s) for s in range(4)] +
        ["execute if score #d.bt le.tr matches ..0 if score #d.s le.tr matches %d run %sbite_%d" % (s, G, s) for s in range(4)] + ["execute if score #d.bt le.tr matches ..0 run scoreboard players set #d.bt le.tr 60"])
@@ -243,11 +259,11 @@ def owner(m):
         "kill @s", "scoreboard players set #d.on le.tr 0", "execute in minecraft:overworld run %swon" % G])
     # ------------------------------------------------------------------ there and away
     summon = 'summon minecraft:ender_dragon %s {Tags:["le.tr_dragon","le.boss","le.keep","le.noelite","le.eq_done","le.rolled","le.trnew"],UUID:[I;%d,%d,%d,%d],PersistenceRequired:1b,Invulnerable:1b,DragonPhase:10,HurtTime:10s,Health:1000f,CustomName:{"text":"%s","color":"dark_red"},CustomNameVisible:0b,DeathLootTable:"minecraft:empty",attributes:[{id:"minecraft:max_health",base:1000d},{id:"minecraft:armor",base:6d}],Rotation:[%sf,0f]}'
-    at = [CX, C["R"]["pts"][300][1], CZ - F.RR]
-    wr("appear", "somebody alive within 110: it comes on its circle behind the tower (the north of it), a new generation", ["execute unless loaded %s run return 0" % P([math.floor(v) for v in at]), "scoreboard players add #d.g le.tr 1", "execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s", summon % (P(at), *UID, NAME, n(F.yaws(C["R"])[300] % 360 - 180)),
-        "scoreboard players operation @e[type=minecraft:ender_dragon,tag=le.trnew] le.trg = #d.g le.tr", "tag @e[type=minecraft:ender_dragon,tag=le.trnew] remove le.trnew", "%sgo/r3" % G, "scoreboard players set #d.on le.tr 1", "scoreboard players set #d.miss le.tr 0", "scoreboard players set #d.ro le.tr 100", "scoreboard players set #d.pj le.tr 0",
-        "scoreboard players set #d.wc le.tr 0", "scoreboard players set #d.wl le.tr 0", "schedule %sdrive 1t replace" % G])
-    wr("clear", "it is gone from the world without a trace, the thorns of the parapet too", ["execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s", "%sspikes_off" % G, "scoreboard players set #d.on le.tr 0", "scoreboard players set #d.pj le.tr 0", "scoreboard players set #d.warn le.tr 0", "scoreboard players set #d.br le.tr 0"])
+    at = [CX, C["R"]["pts"][F.RT * 3 // 4][1], CZ - F.RR]
+    wr("appear", "somebody alive within 110: it comes on its circle behind the tower (the north of it), a new generation", ["execute unless loaded %s run return 0" % P([math.floor(v) for v in at]), "scoreboard players add #d.g le.tr 1", "execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s", summon % (P(at), *UID, NAME, n(F.yaws(C["R"])[F.RT * 3 // 4] % 360 - 180)),
+        "scoreboard players operation @e[type=minecraft:ender_dragon,tag=le.trnew] le.trg = #d.g le.tr", "tag @e[type=minecraft:ender_dragon,tag=le.trnew] remove le.trnew", "%sgo/r3" % G, "scoreboard players set #d.rl le.tr 0", "scoreboard players set #d.rn le.tr 1", 'data modify storage last_ember:flight y set value "0.000"', "scoreboard players set #d.on le.tr 1", "scoreboard players set #d.miss le.tr 0", "scoreboard players set #d.ro le.tr 100", "scoreboard players set #d.pj le.tr 0",
+        "scoreboard players set #d.wc le.tr 0", "scoreboard players set #d.wl le.tr 0", "execute store result score #d.ph le.tr run time query gametime", "schedule %sring 3t replace" % G])
+    wr("clear", "it is gone from the world without a trace, the thorns of the parapet too", ["schedule clear last_ember:treasury/gen/thorns/ring", "execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s", "%sspikes_off" % G, "scoreboard players set #d.on le.tr 0", "scoreboard players set #d.pj le.tr 0", "scoreboard players set #d.warn le.tr 0", "scoreboard players set #d.br le.tr 0"])
     wr("sleep", "20 s nobody alive on the roof nor on the stairs under it (or it went missing): the fight is over, it flies back to its circle, whole", ["scoreboard players set #d.st le.tr 0", "scoreboard players set #d.empty le.tr 0", "scoreboard players set #d.rt le.tr 0", "scoreboard players set #d.warn le.tr 0", "scoreboard players set #d.br le.tr 0", "scoreboard players set #d.die le.tr -1", "scoreboard players add #d.resets le.tr 1"] +
        ["scoreboard players set #d.b_%s%d le.tr 0" % q for q in STRIPS] + ["execute as %s run data merge entity @s {Invulnerable:1b,Health:1000f}" % D, "%sspikes_off" % G, "%ssave" % G])
     near = "execute as %s] at @s if dimension minecraft:overworld if entity @s[y=170,dy=200] positioned %s ~ %s if entity @s[distance=..%%d] run scoreboard players add #d.n%%d le.tr 1" % (LIVE, n(CX), n(CZ))
@@ -275,8 +291,8 @@ def owner(m):
         "execute store result entity @s Health float 0.01 run scoreboard players get #d.hp le.tr", "execute as @a[tag=le.caster,limit=1] run %sjoin" % G, "scoreboard players add #d.wraths le.tr 1", "execute at @s run playsound minecraft:entity.ender_dragon.hurt hostile @a[distance=..64] ~ ~ ~ 4 1"])
     wr("setup", "treasury/setup: the state is read back; a restart in a fight: over the ridge and whole (a new generation; the dragon of the old one goes when its chunk loads)", ["scoreboard objectives add le.trf_d dummy", "scoreboard objectives add le.thop dummy", "scoreboard objectives add le.thst dummy",
         "execute unless data storage last_ember:treasury thorns.state run data modify storage last_ember:treasury thorns.state set value 0", "execute store result score #d.st le.tr run data get storage last_ember:treasury thorns.state", "execute if score #d.st le.tr matches 1 run scoreboard players set #d.st le.tr 0", "scoreboard players add #d.g le.tr 1"] +
-       ["scoreboard players set #%d le.tr %d" % (k, k) for k in (2, 4, 6, 10, 20, 30, 60, 100)] + ["scoreboard players set #d.%s le.tr 0" % k for k in ("on", "pj", "pf", "wc", "wl", "pcd", "pn", "rt", "empty", "warn", "br", "miss", "bar", "say", "sr", "nr")] + ["scoreboard players set #d.w_%s%d le.tr 0" % q for q in STRIPS] + ["scoreboard players add #d.%s le.tr 0" % k for k in ("won", "off", "fight")] +
-       ["scoreboard players set #d.die le.tr -1", "kill @e[type=minecraft:block_display,tag=le.tr_spike]", "%ssave" % G])
+       ["scoreboard players set #%d le.tr %d" % (k, k) for k in (2, 3, 4, 6, 10, 20, 30, 60, 100)] + ["scoreboard players set #d.%s le.tr 0" % k for k in ("on", "pj", "pf", "wc", "wl", "pcd", "pn", "rt", "empty", "warn", "br", "miss", "bar", "say", "sr", "nr")] + ["scoreboard players set #d.w_%s%d le.tr 0" % q for q in STRIPS] + ["scoreboard players add #d.%s le.tr 0" % k for k in ("won", "off", "fight")] +
+       ["scoreboard players set #d.die le.tr -1", "schedule clear last_ember:treasury/gen/thorns/ring", "kill @e[type=minecraft:block_display,tag=le.tr_spike]", "%ssave" % G])
     T.adv("hurt_thorns", "minecraft:player_hurt_entity", {"entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:nbt": "{Tags:[\"le.tr_dragon\"]}", "minecraft:entity_type": "minecraft:ender_dragon"}}}, "last_ember:treasury/gen/thorns/hurt")
     wr("hurt", "advancement reward: a player hit the dragon: he takes part in this fight", ["advancement revoke @s only last_ember:treasury/hurt_thorns", "execute if score #d.st le.tr matches 1 run %sjoin" % G])
     print("thorns dragon: %d clips, %d functions" % (len(C), sum(len(f) for _, _, f in os.walk(os.path.join(T.GEN, SUB)))))

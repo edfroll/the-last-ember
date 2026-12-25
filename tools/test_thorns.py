@@ -167,7 +167,7 @@ def t_keep():
 
 def trades(): return [tuple(map(int, q)) for q in re.findall(r"buy: \{[^}]*count: (\d+)", R("data get entity @e[tag=le.tr_r2_falconer,limit=1] Offers"))]
 def t_feather():
-    print("[feather]"); stage(); quiet(); away("Cam2"); tpp("Cam", -1023.5, 283, -185); time.sleep(1); won(); time.sleep(3); sl = M["rooms"]["sill"]; tpp("Cam", -1021.5, 283, -184.5); time.sleep(0.4); look("Cam", sl[0], 284.1, -184.5); time.sleep(0.4); clicked("Cam", "le.thfeather"); chk("a click on the feather: in the hand", wait(lambda: have("Cam", "minecraft:feather") == 1, 2) and sc("#fe") == 1); chk("   the sill is empty", wait(lambda: count("@e[tag=le.thfe]") == 0, 3)); R("clear Cam"); chk("lost: on the sill again", wait(lambda: sc("#fe") == 0 and count("@e[tag=le.thfe]") == 1, 14, 0.5), sc("#fe"))
+    print("[feather]"); stage(); quiet(); away("Cam2"); tpp("Cam", -1023.5, 283, -185); time.sleep(1); won(); time.sleep(3); sl = M["rooms"]["sill"]; tpp("Cam", -1021.5, 283, -184.5); time.sleep(0.4); look("Cam", sl[0], 284.1, -184.5); time.sleep(0.4); clicked("Cam", "le.thfeather"); chk("a click on the feather: in the hand", wait(lambda: have("Cam", "minecraft:feather") == 1, 2) and sc("#fe") == 1); chk("   the sill is empty", wait(lambda: count("@e[tag=le.thfe]") == 0, 3)); R("clear Cam"); chk("lost: on the sill again", wait(lambda: sc("#fe") == 0 and count("@e[tag=le.thfe]") == 1, 20, 0.5), sc("#fe"))
     clicked("Cam", "le.thfeather"); wait(lambda: have("Cam", "minecraft:feather") == 1, 2)
     V = "@e[type=minecraft:villager,tag=le.tr_r2_falconer,limit=1]"; E = json.load(open(os.path.join(ROOT, "server/build/r2/eyrie.json"), encoding="utf-8")); D_ = [[int(q.split()[-1]) for q in l.strip()[4:].split("->")[0].split(" + ")] for l in open(os.path.join(ROOT, "traders/r2_falconer.gen.txt"), encoding="utf-8") if l.strip().startswith("buy ")]
     n = lambda c: int((re.findall(r"(-?\d+)\D*$", R(c).strip()) or [-1])[0]); price = lambda: [[n(f"data get entity {V} Offers.Recipes[{i}].{k}.count") for k in ("buy", "buyB")[:len(q)]] for i, q in enumerate(D_)]
@@ -341,14 +341,14 @@ def profile(own):
     f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms; return round(f("(?:region/r2_(?:second|quick))"), 4), round(f(own), 4)
 def online(): r = R("list"); return all(re.search(r"\b%s\b" % p, r) for p in BOTH)
 def t_perf():
-    print("[perf] ms per tick, the middle of three 10 s: (Р2's own cycles, the owners and the dragon)"); own = "treasury/(?:second|loop|gen/thorns/drive)"
+    print("[perf] ms per tick, the middle of three 10 s: (Р2's own cycles, the owners and the dragon)"); own = "treasury/(?:second|loop|gen/thorns/(?:drive|ring))"
     def m(nm, lim, ok_=lambda: True):
         v = []; [R(f"attribute {p} minecraft:knockback_resistance modifier add last_ember:test_perf 1 add_value") for p in BOTH]
         for _ in range(5):
             if len(v) == 3: break
             a = online(); q = profile(own); v.append(q) if a and online() and ok_() else print("         not counted", q)
         [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; w = sorted(sum(q) for q in v)[1] if len(v) == 3 else 99; chk(f"{nm}: at most {lim}", w <= lim, v); print("        ", v)
-    ridge(); tpp("Cam", *shelter(1)); tpp("Cam2", *shelter(2)); time.sleep(4); m("on the ridge under it, two players", 0.25, lambda: d("on") == 1 and d("st") == 0); begin(); m("the fight, two players", 0.4, lambda: d("st") == 1); stage(); quiet(); tpp("Cam", -1023.5, 283, -185); won(); tpp("Cam2", -1025.5, 283, -185); time.sleep(4); m("in the chambers, two players", 0.15); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:thorns/.*|treasury/gen/thorns/drive)"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v); F("reset")
+    ridge(); tpp("Cam", *shelter(1)); tpp("Cam2", *shelter(2)); time.sleep(4); m("on the ridge under it, two players", 0.25, lambda: d("on") == 1 and d("st") == 0); begin(); m("the fight, two players", 0.4, lambda: d("st") == 1); stage(); quiet(); tpp("Cam", -1023.5, 283, -185); won(); tpp("Cam2", -1025.5, 283, -185); time.sleep(4); m("in the chambers, two players", 0.15); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:thorns/.*|treasury/gen/thorns/(?:drive|ring))"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v); F("reset")
 
 TOWER = "build door traps grooms cap grate chest petals buy keep feather window".split()
 DRAGON = "sky pass shelter snow phantoms fight stripes cling pin half stairs leash death absent both peace".split()

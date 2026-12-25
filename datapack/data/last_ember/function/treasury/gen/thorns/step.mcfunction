@@ -2,17 +2,4 @@
 execute if score #d.die le.tr matches 0.. run return run function last_ember:treasury/gen/thorns/dying
 scoreboard players add #d.tk le.tr 2
 execute if score #d.tk le.tr >= #d.len le.tr run function last_ember:treasury/gen/thorns/next
-scoreboard players operation #d.i le.tr = #d.tk le.tr
-execute if score #d.c le.tr matches 90..93 run return run function last_ember:treasury/gen/thorns/grip
-function last_ember:treasury/gen/thorns/fly/put
-execute if score #d.wc le.tr matches 1.. run function last_ember:treasury/gen/thorns/pass_clock
-execute if score #d.wl le.tr matches 1.. run function last_ember:treasury/gen/thorns/pass_shade
-execute if score #d.c le.tr matches 6 run function last_ember:treasury/gen/thorns/ev/ds1
-execute if score #d.c le.tr matches 7 run function last_ember:treasury/gen/thorns/ev/ds2
-execute if score #d.c le.tr matches 8 run function last_ember:treasury/gen/thorns/ev/ds3
-execute if score #d.c le.tr matches 9 run function last_ember:treasury/gen/thorns/ev/dn1
-execute if score #d.c le.tr matches 10 run function last_ember:treasury/gen/thorns/ev/dn2
-execute if score #d.c le.tr matches 11 run function last_ember:treasury/gen/thorns/ev/dn3
-execute if score #d.st le.tr matches 0 run return run function last_ember:treasury/gen/thorns/ridge
-execute if score #d.c le.tr matches 20..31 run function last_ember:treasury/gen/thorns/ev/fight
-function last_ember:treasury/gen/thorns/fight
+function last_ember:treasury/gen/thorns/place

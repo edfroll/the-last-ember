@@ -7,6 +7,7 @@ execute store result score #d.st le.tr run data get storage last_ember:treasury 
 execute if score #d.st le.tr matches 1 run scoreboard players set #d.st le.tr 0
 scoreboard players add #d.g le.tr 1
 scoreboard players set #2 le.tr 2
+scoreboard players set #3 le.tr 3
 scoreboard players set #4 le.tr 4
 scoreboard players set #6 le.tr 6
 scoreboard players set #10 le.tr 10
@@ -40,5 +41,6 @@ scoreboard players add #d.won le.tr 0
 scoreboard players add #d.off le.tr 0
 scoreboard players add #d.fight le.tr 0
 scoreboard players set #d.die le.tr -1
+schedule clear last_ember:treasury/gen/thorns/ring
 kill @e[type=minecraft:block_display,tag=le.tr_spike]
 function last_ember:treasury/gen/thorns/save

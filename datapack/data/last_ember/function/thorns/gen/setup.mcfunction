@@ -85,7 +85,7 @@ scoreboard players set #pa le.th 0
 scoreboard players set #fl le.th 0
 scoreboard players set #fm le.th 0
 scoreboard players set #gl le.th 0
-scoreboard players set #ash le.th 0
+scoreboard players set #s3 le.th 0
 scoreboard players set #g1.m le.th 0
 scoreboard players set #g1.w le.th 0
 scoreboard players set #g2.m le.th 0

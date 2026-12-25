@@ -28,6 +28,8 @@ scoreboard players set #d.nr le.tr 0
 scoreboard players set #d.pc le.tr 0
 scoreboard players set #d.pin le.tr 0
 scoreboard players set #d.br le.tr 0
+scoreboard players set #d.wc le.tr 0
+scoreboard players set #d.wl le.tr 0
 scoreboard players set #d.b_x0 le.tr 0
 scoreboard players set #d.b_x1 le.tr 0
 scoreboard players set #d.b_x2 le.tr 0

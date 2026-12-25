@@ -42,7 +42,7 @@ def p_light():
 
 def p_ridge():
     """the circle, the pass over the trail"""
-    ready(True); T.quiet(); T.tpp("Cam2", *T.shelter(1)); T.wait(lambda: d("on") == 1, 8); cam((-1069.5, 191, -95), (CX, 292, CZ - 30)); time.sleep(5); T.wait(lambda: d("i") in range(230, 250), 25, 0.05); snap("dragon_circle_bonfire19"); T.safe("Cam2"); T.nopass(); T.tpp("Cam2", *T.rowp(1)); cam((-1072.5, 222, -127), (-1057, 216, -141)); T.wait(lambda: d("wl") > 0, 40, 0.05); time.sleep(1.6); snap("pass_shadow"); q = d("hits"); T.wait(lambda: d("hits") > q, 6, 0.02); snap("pass_fire")
+    ready(True); T.quiet(); T.tpp("Cam2", *T.shelter(1)); T.wait(lambda: d("on") == 1, 8); cam((-1069.5, 191, -95), (CX, 292, CZ - 30)); time.sleep(5); T.wait(lambda: d("tk") in range(200, 260), 25, 0.05); snap("dragon_circle_bonfire19"); T.safe("Cam2"); T.nopass(); T.tpp("Cam2", *T.rowp(1)); cam((-1072.5, 222, -127), (-1057, 216, -141)); T.wait(lambda: d("wl") > 0, 40, 0.05); time.sleep(1.6); snap("pass_shadow"); q = d("hits"); T.wait(lambda: d("hits") > q, 6, 0.02); snap("pass_fire")
 
 
 def p_fight():
