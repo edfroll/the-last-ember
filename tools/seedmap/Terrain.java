@@ -414,7 +414,7 @@ public class Terrain {
                         if (GRASSY.contains(nm) && !nameOf(col[i + 1]).equals("barrier")) col[i] = T(nm + "[snowy=" + (nameOf(col[i + 1]).equals("snow") || nameOf(col[i + 1]).equals("snow_block")) + "]");
                     }
                     for (int y = 40; y <= MAXY; y++) { int i = y - MINY; String nm = nameOf(col[i]); if (spruce(nm) && !Boolean.TRUE.equals(nm.equals("spruce_leaves") ? leaves.get(key(x, y, z)) : logs.get(key(x, y, z)))) { col[i] = AIR; n[3]++; } }      // crowns cut off under an overhang
-                    for (int y = 60; y < MAXY; y++) { int i = y - MINY; String nm = nameOf(col[i]); if (!nm.equals("water")) continue; boolean fl = flowing(col[i]); String up = nameOf(col[i + 1]);
+                    for (int y = MAXY - 1; y >= 60; y--) { int i = y - MINY; String nm = nameOf(col[i]); if (!nm.equals("water")) continue; boolean fl = flowing(col[i]); String up = nameOf(col[i + 1]);
                         if (fl) { if (y >= 63 || airy(up)) { col[i] = AIR; n[4]++; } continue; }
                         if (airy(up)) { col[i] = T((code & 4) != 0 ? "packed_ice" : "ice"); n[1]++; continue; }
                         if (y >= 63 && !up.equals("water") && !up.equals("ice") && !up.equals("packed_ice")) { boolean open = lx == 0 || lx == 15 || lz == 0 || lz == 15; String dn = nameOf(col[i - 1]); int kd = kind(dn); if (airy(dn) || flowing(col[i - 1]) || kd > 0 && kd < 4) open = true;

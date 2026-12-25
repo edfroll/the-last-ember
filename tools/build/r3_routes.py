@@ -6,6 +6,7 @@ Prints the table route -> length (card) -> server/build/r3/lengths.txt and check
 no step between neighbouring cells of its line, and across it, is higher than 1/2 (snow[layers=5] is half a block of collision, which
 tools/build/walkcheck.py takes for a full one: the check is here)"""
 import json, math, os, sys, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import r3_trails as TR
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "server/build/walk"); os.makedirs(OUT, exist_ok=True)
 m = json.load(open(os.path.join(ROOT, "server/build/r3/r3.json"))); B = {b[0]: b[2:5] for b in m["bonfires"]}
@@ -33,11 +34,15 @@ for t in m["trails"]:
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 if abs(feet(x + dx, z + dz) - feet(x, z)) > 0.5 * (abs(dx) + abs(dz)): bad.append((t["id"], "across", (x, z), (x + dx, z + dz), feet(x, z), feet(x + dx, z + dz)))
+    for n, q in ((t["a"], c[0]), (t["b"], c[-1])):          # the end of a trail lies at its pad, on its level
+        if n in B:
+            x1, z1, x2, z2 = TR.pad_box(n, B[n][0], B[n][2]); far = max(x1 - q[0], q[0] - x2, z1 - q[1], q[1] - z2, 0)
+            if far > 2 or abs(feet(*q) - B[n][1]) > 0.5: bad.append((t["id"], "the pad", n, q, far, feet(*q), B[n][1]))
     pr = thin(t["prof"])
     if t["a"] in B: pr = [pad(t["a"], pr[0])] + pr
     if t["b"] in B: pr = pr + [pad(t["b"], pr[-1])]
     save("r3_" + t["id"], pr); save("r3_" + t["id"] + "_b", pr[::-1]); rows.append((t["id"], t["card"], t["len"], round(100 * (t["len"] / t["card"] - 1))))
-dx, dy, dz = m["door"]; b = B[24]; d = [[dx + .5, dz - 2.5, dy], [dx + .5, dz - 9.5, dy]]; p = [pad(24, d[-1])] + d[::-1]; save("r3_door", p); save("r3_door_b", p[::-1])
+dx, dy, dz = m["door"]; bad += [("door", x, z, feet(x, z)) for x in range(dx - 2, dx + 10) for z in range(dz - 14, dz - 2) if abs(feet(x, z) - dy) > 0.5]; b = B[24]; d = [[dx + .5, dz - 2.5, dy], [dx + .5, dz - 9.5, dy]]; p = [pad(24, d[-1])] + d[::-1]; save("r3_door", p); save("r3_door_b", p[::-1])
 with open(os.path.join(ROOT, "server/build/r3/lengths.txt"), "w") as f:
     f.write("%-14s %6s %6s %6s\n" % ("trail", "card", "length", "diff%"))
     for r in rows: f.write("%-14s %6s %6s %6s\n" % r)

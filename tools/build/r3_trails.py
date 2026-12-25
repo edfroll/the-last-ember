@@ -17,7 +17,7 @@ PADS = {24: (-571, -914, -548, -895)}                            # the pad of th
 def pad_box(n, x, z): return PADS.get(n, (x - 6, z - 5, x + 7, z + 8))
 URN = (-551, -899)               # centre of the podium 7x7 of the Urn, the south-eastern corner of pad 24, facing north
 DOOR = (-574, -889)              # shortcut door of Р3: the portal stands before the face of the Wall (z -890), faces north
-NICHE = (-578, -896, -566, -891)
+NICHE = (-578, -906, -566, -891)
 RIBS = (320, -1250)              # the end of the Path (bonfire 29, a later task)
 TRAILS = [  # id, from, to, card length, way points, the list W attribute to follow, ids of the places it may enter
     ("24_25", 24, 25, 165, [], None), ("25_26", 25, 26, 160, [], None), ("26_27", 26, 27, 175, [], None), ("27_28", 27, 28, 330, [], None),
@@ -183,10 +183,12 @@ def trails(W, P):
         i0 = 0; i1 = len(path) - 1
         while i0 < i1 and onpad(path[i0], a): i0 += 1
         while i1 > i0 and onpad(path[i1], b): i1 -= 1
-        core = path[i0:i1 + 1]; pts = core if line else (simplify(core, 4) if len(core) > 8 else core); cells = []; seen = {}
+        core = path[max(i0 - 1, 0):i1 + 2] if line else path[i0:i1 + 1]; pts = core if line else (simplify(core, 4) if len(core) > 8 else core); cells = []; seen = {}
         for c in cells_of([tuple(map(float, p)) if line else (p[0] + 0.5 if isinstance(p[0], int) else p[0], p[1] + 0.5 if isinstance(p[1], int) else p[1]) for p in pts]):
             if c in seen: cells = cells[:seen[c] + 1]; seen = {q: i for i, q in enumerate(cells)}; continue
             seen[c] = len(cells); cells.append(c)
+        while line and onpad(cells[0], a): cells.pop(0)                          # a given line: from the rim of the pad on
+        while line and onpad(cells[-1], b): cells.pop()
         y0 = W.pads[a][2] + 1 if a in W.pads else None; y1 = W.pads[b][2] + 1 if b in W.pads else None
         prof, dm, ni, ns = lay(W, P, cells, y0, y1, name, 4 if line else 9)
         L = round(sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(pts, pts[1:]))); runs = sum(1 for i, c in enumerate(cells) if c in W.icy and (i == 0 or cells[i - 1] not in W.icy))
