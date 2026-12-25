@@ -254,10 +254,10 @@ def t_arena():
 # ================================================================== the maiden
 MM = ME(D); CI = MAIDEN["circle"]; CC = (CI[0] + 0.5, CI[1], CI[2] + 0.5); VIAL = "loot last_ember:holy/vial"
 def lake(alive=True, s=4):
-    """midnight at the southern shore; she lives (hidden, state hus 1); Cam in the circle's west, Cam2 beside"""
+    """(her clothes come off no sooner than a second after she is there: at once, and the client keeps the picture of the summon) midnight at the southern shore; she lives (hidden, state hus 1); Cam in the circle's west, Cam2 beside"""
     stage(); tpp("Cam", -934.5, 53, -193.5); tpp("Cam2", -932.5, 53, -193.5); wait(lambda: passed("execute if loaded -944 51 -213 if loaded -900 53 -194 if entity @a[name=Cam,x=-934,y=53,z=-193,distance=..6]"), 20); time.sleep(1.5); reset(D); take(D); state(D, 3)
     if not alive: return True
-    R("execute positioned -943.5 50.5 -212.5 run function last_ember:contract/gen/spawn_r2_maiden"); R("scoreboard players set #r2_maiden_s le.ct %d" % s); r = wait(lambda: ms(D, "le.ls") == 1, 4); R(f"scoreboard players set {MM} le.hut 88"); return r and wait(lambda: ms(D, "le.ls") == 2, 4)
+    R("execute positioned -943.5 50.5 -212.5 run function last_ember:contract/gen/spawn_r2_maiden"); R("scoreboard players set #r2_maiden_s le.ct %d" % s); r = wait(lambda: ms(D, "le.ls") == 1, 4); time.sleep(1.0); R(f"scoreboard players set {MM} le.hut 88"); return r and wait(lambda: ms(D, "le.ls") == 2, 4)
 def holdm(x, z): return Pin(f"tp {MM} {x} 53 {z}")
 def ribbon(p="Cam"): R(f"item replace entity {p} weapon.mainhand with minecraft:air"); R(f"execute as {p} run function last_ember:contract/gen/item_r2_ribbon"); time.sleep(0.2); return passed(f'execute if items entity {p} weapon.mainhand *[minecraft:custom_data~{{le_citem:"r2_ribbon"}}]')
 def give_vial(p, n=1): [R(f"loot give {p} loot last_ember:holy/vial") for _ in range(n)]
@@ -396,7 +396,7 @@ def profile():
     d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 0.5); time.sleep(1.5); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms_ = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
     f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms_; return tuple(round(f(n), 3) for n in ("(?:region/r2_(?:second|quick))", "lab/tick", "contract/loop"))
 IDLE = [0.0, 0.0, 0.0]
-def measure(nm, most, idle=False, n=3):
+def measure(nm, most, idle=False, n=5):
     """most = the limit of what the hunt adds: the monsters' tick and the contracts, without what both cost when nothing is taken (IDLE); the cycles of R2 are printed beside it"""
     v = [profile() for _ in range(n)]; m = [sorted(q[k] for q in v)[len(v) // 2] for k in range(3)]
     if idle: IDLE[:] = m

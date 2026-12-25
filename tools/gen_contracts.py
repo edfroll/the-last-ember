@@ -23,9 +23,9 @@ KINDS = {  # the monsters (function/contract/k/<kind>/): lab sample, the head on
     # T-050. dawn: at daybreak function k/<kind>/dawn (every second, as it) takes it to its lair whole, however near the players are; warnfx: the
     # warning is its function k/<kind>/warn (at the first `from` point, #warn le.ct = the seconds left); hitby: k/<kind>/hitby as every player who
     # hurts it; quiet: no sound of the lair from here (the kind makes its own)
-    "harbor_ghoul": {"own": 1, "head": "last_ember:lab/ghoul_head", "hs": 0.5, "lair": "last_ember:creature.alghoul.calm_growl", "dawn": 1, "warnfx": 1},
-    "cave_centipede": {"own": 1, "head": "last_ember:lab/cent_head", "hs": 0.7, "lair": "last_ember:creature.scolopendromorph.combat_underground_mouvement", "hitby": 1, "quiet": 1},
-    "lake_maiden": {"own": 1, "head": "last_ember:lab/maiden_head", "hs": 0.5, "lair": "last_ember:creature.water_hag.vo_mumble_high", "dawn": 1, "warnfx": 1},
+    "harbor_ghoul": {"own": 1, "head": "last_ember:lab/ghoul_head", "hs": 0.36, "hy": 0.36, "ht": 180, "lair": "last_ember:creature.alghoul.calm_growl", "dawn": 1, "warnfx": 1},
+    "cave_centipede": {"own": 1, "head": "last_ember:lab/cent_head", "hs": 0.7, "ht": 180, "lair": "last_ember:creature.scolopendromorph.combat_underground_mouvement", "hitby": 1, "quiet": 1},
+    "lake_maiden": {"own": 1, "head": "last_ember:lab/maiden_head", "hs": 0.36, "hy": 0.36, "ht": 180, "lair": "last_ember:creature.water_hag.vo_mumble_high", "dawn": 1, "warnfx": 1},
 }
 STRENGTH = {"r0": (120, 6, 4), "r1": (120, 6, 4), "r2": (160, 8, 6), "r3": (200, 9, 8), "r4": (240, 10, 10), "r5": (300, 12, 12), "r6": (360, 14, 14)}   # contracts.md: health, blow, armour
 VALUE = {"r0": 8, "r1": 8, "r2": 10, "r3": 11, "r4": 12, "r5": 14, "r6": 15}
@@ -477,8 +477,8 @@ for c in contracts.values():
     hx = ["# generated: the head of the monster of %s on the trophy shelf of the board %s (the next free place)" % (i, b["id"]), "scoreboard players add #b_%s_hd le.ct 1" % b["id"]]
     for h, (x, y, z) in enumerate(b["heads"], 1):
         fn_, fx_, fz_, yaw = FACE[b.get("facing", "n")]
-        hx.append("execute if score #b_%s_hd le.ct matches %d run execute in minecraft:%s run summon minecraft:item_display %.1f %.2f %.1f {Tags:[\"le.chead\"],Rotation:[%df,0f],item_display:\"none\",item:{id:\"minecraft:stick\",count:1,components:{\"minecraft:item_model\":\"%s\"}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[%sf,%sf,%sf],right_rotation:[0f,0f,0f,1f]}}"
-                  % (b["id"], h, b["dim"], x + 0.5, y + 0.05, z + 0.5, yaw + 180, KINDS[kd]["head"], KINDS[kd]["hs"], KINDS[kd]["hs"], KINDS[kd]["hs"]))
+        hx.append("execute if score #b_%s_hd le.ct matches %d run execute in minecraft:%s run summon minecraft:item_display %.1f %.2f %.1f {Tags:[\"le.chead\"],Rotation:[%df,0f],item_display:\"none\",item:{id:\"minecraft:stick\",count:1,components:{\"minecraft:item_model\":\"%s\"}},transformation:{translation:[0f,%sf,0f],left_rotation:[0f,0f,0f,1f],scale:[%sf,%sf,%sf],right_rotation:[0f,0f,0f,1f]}}"
+                  % (b["id"], h, b["dim"], x + 0.5, y + 0.05, z + 0.5, yaw + 180 - KINDS[kd].get("ht", 0), KINDS[kd]["head"], KINDS[kd].get("hy", 0), KINDS[kd]["hs"], KINDS[kd]["hs"], KINDS[kd]["hs"]))
     w("head_" + i, hx)
     reg = c["region"]
     rw = ["# generated: as a participant of %s at a board: his own full reward, the trophy to the last hitter" % i, "tag @s add le.cr_%s" % i]
