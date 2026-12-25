@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../.."
 P="${PLAYER:-Cam}"; LOG="server/build/walk/r2_walk_$P.log"; : > "$LOG"
 tools/server.sh rcon 'function last_ember:gate/open {id:"west_pass"}' >/dev/null; sleep 2
 DIFF=$(tools/server.sh rcon difficulty | awk '{print tolower($NF)}'); tools/server.sh rcon "difficulty peaceful" >/dev/null
+tools/server.sh rcon "scoreboard players set #path_off le.tr 1" >/dev/null   # T-052: the traps of the roads are walked round by path_traps_walk.sh and wayside_walk.sh
 for f in server/build/walk/r2_*.json; do
   n=$(basename "$f" .json); [ -n "${1:-}" ] && [[ ! "$n" =~ $1 ]] && continue
   for try in "" " RETRY"; do
@@ -15,5 +16,5 @@ for f in server/build/walk/r2_*.json; do
     echo "$out" | grep -q PROBLEM || break
   done
 done
-[ -n "${KEEP:-}" ] || { tools/server.sh rcon 'function last_ember:gate/close {id:"west_pass"}' >/dev/null; tools/server.sh rcon "difficulty ${DIFF:-normal}" >/dev/null; }
+[ -n "${KEEP:-}" ] || { tools/server.sh rcon "scoreboard players set #path_off le.tr 0" >/dev/null; tools/server.sh rcon 'function last_ember:gate/close {id:"west_pass"}' >/dev/null; tools/server.sh rcon "difficulty ${DIFF:-normal}" >/dev/null; }
 echo "$(grep -c '::' "$LOG") runs, problems left: $(awk -F' ::' '{split($1,a," "); r[a[1]]=$0} END{n=0; for(k in r) if (r[k] ~ /PROBLEM/) n++; print n}' "$LOG")"

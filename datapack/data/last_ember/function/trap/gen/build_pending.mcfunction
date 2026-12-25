@@ -21,3 +21,10 @@ execute if score #climb_ledge_12_bl le.tr matches 0 in minecraft:overworld if lo
 execute if score #thorns_slits_bl le.tr matches 0 in minecraft:overworld if loaded -1026 256 -186 run function last_ember:trap/gen/build_thorns_slits
 execute if score #thorns_plate_bl le.tr matches 0 in minecraft:overworld if loaded -1026 256 -185 run function last_ember:trap/gen/build_thorns_plate
 execute if score #thorns_rot_bl le.tr matches 0 in minecraft:overworld if loaded -1026 264 -185 run function last_ember:trap/gen/build_thorns_rot
+execute if score #ws_pit_f_bl le.tr matches 0 in minecraft:overworld if loaded -762 71 -240 run function last_ember:trap/gen/build_ws_pit_f
+execute if score #ws_pit_h_bl le.tr matches 0 in minecraft:overworld if loaded -1116 72 161 run function last_ember:trap/gen/build_ws_pit_h
+execute if score #ws_arrows_bl le.tr matches 0 in minecraft:overworld if loaded -930 114 -484 run function last_ember:trap/gen/build_ws_arrows
+execute if score #ws_glint_bl le.tr matches 0 in minecraft:overworld if loaded -924 116 -484 run function last_ember:trap/gen/build_ws_glint
+execute if score #ws_wolf_bl le.tr matches 0 in minecraft:overworld if loaded -705 72 -19 run function last_ember:trap/gen/build_ws_wolf
+execute if score #ws_smoke_bl le.tr matches 0 in minecraft:overworld if loaded -803 71 126 run function last_ember:trap/gen/build_ws_smoke
+execute if score #ws_ember_bl le.tr matches 0 in minecraft:overworld if loaded -803 72 125 run function last_ember:trap/gen/build_ws_ember

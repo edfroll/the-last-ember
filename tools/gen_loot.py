@@ -193,6 +193,8 @@ dump(os.path.join(LT, "chests", "r2", "sump.json"), table([pool([book(e, l) for 
 # chest of R1 and the good pool of the R1 treasuries
 for k in ("a", "b"):
     dump(os.path.join(LT, "lair", "r1_%s.json" % k), table([pool([ref("chests/r1/common")]), pool([ref("vault/good_r1")])]))
+for k in ("f", "h"):      # T-052: the chests of the two lairs on the roads of R2
+    dump(os.path.join(LT, "lair", "r2_%s.json" % k), table([pool([ref("chests/r2/common")]), pool([ref("vault/good_r2")])]))
 dump(os.path.join(LT, "mines", "bran.json"), table([pool([ref("mines/bran_pick")]), pool([ref("mines/bran_letter")]), pool([ref("elite/r1/zombie")])], "minecraft:entity"))   # + the elite's (T-014: its trophy only when a player killed him)
 for r in BOOKS:
     good = [book(e, l, 3) for e, l in BOOKS[r]] + [item(i, 6 // len(INGOTS[r]), 1, count=(4, 8)) for i in INGOTS[r]] + [potion(p, 2) for p in POTIONS[r]]
