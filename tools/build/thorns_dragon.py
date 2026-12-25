@@ -49,8 +49,9 @@ def trail_boxes(rows):
 
 
 def flights(C, w, evs):
-    """the ready flight of every clip: every second tick the phase goes 7 -> 10 (its target and its neck start anew: no lag, no turn of the head) with the
-    point, the speed that carries it to the next one and the yaw (0.6 to and fro: the neck stays straight). Files of 8 points (`fly/<clip>_<n>`), the right one
+    """the ready flight of every clip: every second tick the point, the speed that carries it to the next one and the yaw (0.6 to and fro: the
+    neck stays straight). Every second time the phase goes 7 -> 10 before that (`place`): its target starts anew, else it would turn back to an old one; not
+    every time, because one more write to the dragon costs 0.25 ms. Air 299 is a synced value: the server sends the place at once, not every third tick. Files of 8 points (`fly/<clip>_<n>`), the right one
     by a macro (fly/go): the profiler showed that the commands that only look for the point cost more than the point. evs = {clip: [(tick, command)]}.
     The circle over the ridge is not here (ring_*): nobody is near it there"""
     ids = {name: i for i, name in enumerate(C)}
@@ -62,7 +63,7 @@ def flights(C, w, evs):
             for t in st[b * 8:b * 8 + 8]:
                 d = [p[t + 1][i] - p[t][i] for i in range(3)]; h = math.hypot(d[0], d[2]) or 1; s = 0.6 if (t // 2) % 2 else -0.6
                 ls += ["execute if score #d.tk le.tr matches %d run %s" % (t, q) for a, q in ev if a == t]
-                ls.append("execute if score #d.tk le.tr matches %d run return run data merge entity @s {DragonPhase:10,HurtTime:10s,sitting_damage_received:0f,Pos:[%.2fd,%.2fd,%.2fd],Motion:[%.3fd,%.3fd,%.3fd],Rotation:[%.1ff,0f]}"
+                ls.append("execute if score #d.tk le.tr matches %d run return run data merge entity @s {DragonPhase:10,Air:299s,HurtTime:10s,sitting_damage_received:0f,Pos:[%.2fd,%.2fd,%.2fd],Motion:[%.3fd,%.3fd,%.3fd],Rotation:[%.1ff,0f]}"
                           % (t, *p[t], d[0] + .02 * d[0] / h, d[1], d[2] + .02 * d[2] / h, (yw[t] + s + 180) % 360 - 180))
             w("fly/%s_%d" % (name.lower(), b), "the clip %s (%d ticks), part %d" % (name, N, b), ls)
         assert all(a < N for a, _ in ev), name
@@ -125,7 +126,8 @@ def owner(m):
         wr("go/c%d" % k, "on the circle of the fight from its node %d" % k, ["scoreboard players set #d.c le.tr %d" % ids["C"], "scoreboard players set #d.k le.tr %d" % k, "scoreboard players set #d.tk le.tr %d" % (40 * k), "scoreboard players set #d.len le.tr %d" % (40 * k + 40), 'data modify storage last_ember:flight c set value "c"'])
     GRIP = 90
     wr("step", "as the dragon at itself, every second tick: the end of the clip, the point, what the clip brings", ["execute if score #d.die le.tr matches 0.. run return run %sdying" % G, "scoreboard players add #d.tk le.tr 2", "execute if score #d.tk le.tr >= #d.len le.tr run %snext" % G, "%splace" % G])
-    wr("place", "as the dragon at itself: on the point of its clip (its fires are in fly/*), then the ridge or the fight", ["execute if score #d.c le.tr matches %d..%d run return run %sgrip" % (GRIP, GRIP + 3, G), "execute if score #d.c le.tr matches %d run return run %sring_go" % (ids["R"], G), "data modify entity @s DragonPhase set value 7",
+    wr("place", "as the dragon at itself: on the point of its clip (its fires are in fly/*), then the ridge or the fight", ["execute if score #d.c le.tr matches %d..%d run return run %sgrip" % (GRIP, GRIP + 3, G), "execute if score #d.c le.tr matches %d run return run %sring_go" % (ids["R"], G),
+        "scoreboard players add #d.fl le.tr 1", "execute if score #d.fl le.tr matches 2.. run scoreboard players set #d.fl le.tr 0", "execute if score #d.fl le.tr matches 0 run data modify entity @s DragonPhase set value 7",
         "execute store result storage last_ember:flight b int 0.0625 run scoreboard players get #d.tk le.tr", "%sfly/go with storage last_ember:flight" % G, "execute if score #d.st le.tr matches 1 run return run %sfight" % G, "execute if score #d.pj le.tr matches 1.. run %spass_clocks" % G, "%sridge" % G])
     wr("pass_clocks", "while a pass is ordered", ["execute if score #d.wc le.tr matches 1.. run %spass_clock" % G, "execute if score #d.wl le.tr matches 1.. run %spass_shade" % G])
     wr("next", "the clip is over: what comes after it", ["execute if score #d.c le.tr matches %d run return run %snode_r" % (ids["R"], G), "execute if score #d.c le.tr matches %d run return run %snode_c" % (ids["C"], G), "execute if score #d.c le.tr matches %d..%d run return run %sgrip_end" % (GRIP, GRIP + 3, G)] +
