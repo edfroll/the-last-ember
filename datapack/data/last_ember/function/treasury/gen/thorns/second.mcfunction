@@ -3,6 +3,7 @@ scoreboard players set #d.n110 le.tr 0
 scoreboard players set #d.n125 le.tr 0
 execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative] at @s if dimension minecraft:overworld if entity @s[y=170,dy=200] positioned -1025.5 ~ -184.5 if entity @s[distance=..110] run scoreboard players add #d.n110 le.tr 1
 execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative] at @s if dimension minecraft:overworld if entity @s[y=170,dy=200] positioned -1025.5 ~ -184.5 if entity @s[distance=..125] run scoreboard players add #d.n125 le.tr 1
+execute if score #d.on le.tr matches 0 as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s
 execute if score #df le.tr matches 0 if score #d.st le.tr matches ..1 if score #d.n110 le.tr matches 1.. run return run function last_ember:treasury/gen/thorns/peace
 execute if score #d.st le.tr matches 2 run return run function last_ember:treasury/gen/thorns/unlock
 execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] unless score @s le.trg = #d.g le.tr run kill @s

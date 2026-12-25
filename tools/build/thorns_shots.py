@@ -7,9 +7,13 @@ import ebb_shots as S, test_thorns as T
 R = T.R; O = os.path.join(ROOT, "docs/reports/T-051"); d, sd = T.d, T.sd; CX, CZ, ROOF = T.CX, T.CZ, T.ROOF
 
 
-def shot(n, c, t, w=6): S.shoot(c, t, w); S.snap(n, O); time.sleep(0.2)
-def snap(n): S.snap(n, O)
-def cam(c, t): S.shoot(c, t, 0)
+LAST = [0]
+def rest():
+    """the line of the client about the last saved frame stays 10 s on the screen"""
+    time.sleep(max(0, 12.5 - (time.time() - LAST[0])))
+def snap(n): S.snap(n, O); LAST[0] = time.time()
+def shot(n, c, t, w=6): S.shoot(c, t, w); rest(); snap(n)
+def cam(c, t): rest(); S.shoot(c, t, 0)
 def ready(dragon):
     T.stage(dragon); T.quiet(False); [R("gamerule %s false" % g) for g in ("advance_time", "locator_bar")]; R("effect clear Cam minecraft:night_vision"); R("gamemode spectator Cam")
 def out(): T.away("Cam2")
@@ -26,29 +30,30 @@ def p_place():
 
 
 def p_tiers():
-    """inside (with Night Vision: the tower is dark), the grate, the chambers, the roof"""
+    """inside (with Night Vision: the tower is dark), the grate (its suitor out of the way), the chambers, the roof"""
     ready(False); R("effect give Cam minecraft:night_vision infinite 0 true"); T.tpp("Cam2", -1034.5, 248, -184.5); R("gamemode adventure Cam2"); time.sleep(4)
     for n, c, t in (("tier0_hall", (-1031.2, 251.2, -188.2), (-1024, 249, -181.5)), ("tier1_slits", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5)), ("tier1_arrows", (-1022.6, 259.6, -183.0), (-1027.5, 257.8, -188)), ("tier2_rotten", (-1029.6, 268.0, -188.6), (-1024.5, 264.6, -183)), ("tier3_snow", (-1029.6, 276.2, -188.6), (-1024.2, 272.9, -183)),
-                    ("grate", (-1024.0, 284.9, -190.6), (-1023.3, 284.5, -186)), ("chambers", (-1027.3, 285.6, -186.2), (-1022, 283.9, -181)), ("counter", (-1023.5, 285.3, -184.4), (-1023.0, 284.3, -181)), ("sill_feather", (-1022.4, 285.0, -183.4), (-1019.5, 284.0, -184.8)), ("roof_day", (-1032.0, 301.5, -178.4), (-1023, 296, -188))): shot(n, c, t)
+                    ("grate", (-1024.0, 284.9, -190.6), (-1023.3, 284.5, -186)), ("chambers", (-1027.3, 285.6, -186.2), (-1022, 283.9, -181)), ("counter", (-1023.5, 285.3, -184.4), (-1023.0, 284.3, -181)), ("sill_feather", (-1022.4, 285.0, -183.4), (-1019.5, 284.0, -184.8)), ("roof_day", (-1032.0, 301.5, -178.4), (-1023, 296, -188))): n == "grate" and T.quiet(); shot(n, c, t)
     R("effect clear Cam minecraft:night_vision"); shot("tier1_dark", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5))
 
 
 def p_light():
     """the one window at night: from the font, from the bonfire 13, close"""
     ready(False); T.tpp("Cam2", -1100.5, 90, 160.5); R("time set 18000"); v = json.load(open(os.path.join(ROOT, "server/build/r2/valley.json"), encoding="utf-8"))["font"]
-    for n, c, t in (("window_from_font", (v["x"], v["y"] + 1.62, v["z"]), (CX + 8, 286, CZ + 8)), ("window_from_bonfire13", (-912.5, 82.7, -36.5), (CX + 8, 286, CZ + 8)), ("window_close", (-1000, 283, -160), (CX + 6, 285, CZ + 6))): shot(n, c, t, 9)
+    for n, c, t in (("window_from_font", (v["x"], v["y"] + 1.62, v["z"]), (CX + 8, 286, CZ + 8)), ("window_from_bonfire13", (-917.5, 82.7, -33.5), (CX + 8, 286, CZ + 8)), ("window_from_slope_y105", (v["x"], 105, v["z"]), (CX + 8, 286, CZ + 8)), ("window_close", (-1000, 283, -160), (CX + 6, 285, CZ + 6))): shot(n, c, t, 9)
     R("time set 6000")
 
 
 def p_ridge():
     """the circle, the pass over the trail"""
-    ready(True); T.quiet(); T.tpp("Cam2", *T.shelter(1)); T.wait(lambda: d("on") == 1, 8); cam((-1069.5, 191, -95), (CX, 292, CZ - 30)); time.sleep(5); T.wait(lambda: d("tk") in range(200, 260), 25, 0.05); snap("dragon_circle_bonfire19"); T.safe("Cam2"); T.nopass(); T.tpp("Cam2", *T.rowp(1)); cam((-1072.5, 222, -127), (-1057, 216, -141)); T.wait(lambda: d("wl") > 0, 40, 0.05); time.sleep(1.6); snap("pass_shadow"); q = d("hits"); T.wait(lambda: d("hits") > q, 6, 0.02); snap("pass_fire")
+    ready(True); T.quiet(); T.tpp("Cam2", *T.shelter(1)); T.wait(lambda: d("on") == 1, 8); cam((-1069.5, 189.9, -92.5), (CX, 280, CZ)); time.sleep(5); T.wait(lambda: d("tk") in range(250, 285), 25, 0.05); snap("dragon_circle_bonfire19"); T.safe("Cam2"); T.nopass(); T.tpp("Cam2", *T.rowp(1)); cam((-1072.5, 222, -127), (-1057, 216, -141)); T.wait(lambda: d("wl") > 0, 40, 0.05); time.sleep(1.6); snap("pass_shadow"); q = d("hits"); T.wait(lambda: d("hits") > q, 6, 0.02); snap("pass_fire")
 
 
 def p_fight():
     """the smoke, the fire, the grip, the thorns"""
     ready(True); T.quiet(); T.wait(lambda: d("on") == 1, 8); R("gamemode survival Cam2"); T.roof("Cam2"); C = (CX - 9.5, ROOF + 9, CZ - 13); cam(C, (CX + 1, ROOF + 2, CZ + 2)); T.wait(lambda: d("st") == 1, 10); time.sleep(3)
     cam((CX - 12, ROOF + 5, CZ - 12), (CX + 16, ROOF + 13, CZ + 16)); T.wait(lambda: d("tk") in range(20, 36), 12, 0.03); snap("fight_circle"); cam(C, (CX + 1, ROOF + 1, CZ + 2)); w = lambda k: any(d(k + a + str(i)) > 0 for a in "xz" for i in range(3)); T.wait(lambda: w("w_"), 30, 0.03); time.sleep(0.8); snap("fight_smoke"); T.wait(lambda: w("b_"), 6, 0.02); snap("fight_fire"); time.sleep(1.2); snap("fight_burning")
+    eye = (CX + 5.4, ROOF + 1.62, CZ + 5.4); cam(eye, (CX - 3, ROOF + 0.5, CZ - 3)); T.wait(lambda: not w("b_"), 20, 0.1); T.wait(lambda: w("w_"), 40, 0.03); time.sleep(0.9); snap("fight_smoke_eye"); T.wait(lambda: w("b_"), 6, 0.02); time.sleep(1.5); snap("fight_burning_eye")
     R("gamemode survival Cam2"); s = 1; T.hold(s); sd("bt", 4000); sd("len", 4000); x, z = T.muzz(s); T.roof("Cam2", x + 1.5, z - 1); T.look("Cam2", x, ROOF + 3, z + 1); cam((CX - 8.5, ROOF + 4.5, CZ - 3), (CX + 1, ROOF + 3.5, CZ + 8)); time.sleep(4); snap("grip"); T.asd("pin"); time.sleep(1.4); snap("grip_thorns"); sd("len", 0)
 
 
