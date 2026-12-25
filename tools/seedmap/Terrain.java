@@ -417,8 +417,8 @@ public class Terrain {
                     for (int y = 60; y < MAXY; y++) { int i = y - MINY; String nm = nameOf(col[i]); if (!nm.equals("water")) continue; boolean fl = flowing(col[i]); String up = nameOf(col[i + 1]);
                         if (fl) { if (y >= 63 || airy(up)) { col[i] = AIR; n[4]++; } continue; }
                         if (airy(up)) { col[i] = T((code & 4) != 0 ? "packed_ice" : "ice"); n[1]++; continue; }
-                        if (y >= 63 && !up.equals("water") && !up.equals("ice") && !up.equals("packed_ice")) { boolean open = lx == 0 || lx == 15 || lz == 0 || lz == 15; String dn = nameOf(col[i - 1]); if (airy(dn) || flowing(col[i - 1])) open = true;
-                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int a = lx + d[0], c = lz + d[1]; if (a < 0 || c < 0 || a > 15 || c > 15) continue; Tag t = at(b, a, y, c); if (airy(nameOf(t)) || flowing(t)) open = true; }
+                        if (y >= 63 && !up.equals("water") && !up.equals("ice") && !up.equals("packed_ice")) { boolean open = lx == 0 || lx == 15 || lz == 0 || lz == 15; String dn = nameOf(col[i - 1]); int kd = kind(dn); if (airy(dn) || flowing(col[i - 1]) || kd > 0 && kd < 4) open = true;
+                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int a = lx + d[0], c = lz + d[1]; if (a < 0 || c < 0 || a > 15 || c > 15) continue; Tag t = at(b, a, y, c); int kk = kind(nameOf(t)); if (airy(nameOf(t)) || flowing(t) || kk > 0 && kk < 4) open = true; }     // a plant or a tree next to it goes in this pass
                             if (open) { col[i] = T("packed_ice"); n[4]++; } } }
                     boolean ch1 = false;
                     for (int y = MINY; y <= MAXY; y++) { Tag o = at(b, lx, y, lz); Tag t = col[y - MINY]; if (o != t && !o.toString().equals(t.toString())) { put(b, lx, y, lz, t); dirty[(y - MINY) >> 4] = true; ch1 = true; String a = nameOf(t); if (a.equals("snow")) n[0]++; } }

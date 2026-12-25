@@ -27,5 +27,5 @@ function last_ember:bonfire/place {i:26,id:"r3_rime",dim:"minecraft:overworld",d
 function last_ember:bonfire/place {i:27,id:"r3_river",dim:"minecraft:overworld",d:0,x:-80,y:65,z:-1010,rx:-80,ry:65,rz:-1005,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
 function last_ember:bonfire/place {i:28,id:"r3_path",dim:"minecraft:overworld",d:0,x:240,y:81,z:-950,rx:240,ry:81,rz:-945,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
 function last_ember:bonfire/place {i:30,id:"r3_circle",dim:"minecraft:overworld",d:0,x:580,y:151,z:-1290,rx:580,ry:151,rz:-1285,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
-function last_ember:bonfire/place {i:31,id:"r3_glacier",dim:"minecraft:overworld",d:0,x:-60,y:66,z:-1345,rx:-60,ry:66,rz:-1340,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:31,id:"r3_glacier",dim:"minecraft:overworld",d:0,x:-60,y:65,z:-1345,rx:-60,ry:65,rz:-1340,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
 function last_ember:bonfire/place {i:32,id:"r3_tower",dim:"minecraft:overworld",d:0,x:-790,y:66,z:-1210,rx:-790,ry:66,rz:-1205,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}

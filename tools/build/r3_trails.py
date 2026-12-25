@@ -37,7 +37,7 @@ def slopes(W, box, y, kind, r=30):
     x1, z1, x2, z2 = box; k = 0
     for zz in range(z1 - r, z2 + r + 1):
         for xx in range(x1 - r, x2 + r + 1):
-            d = max(x1 - xx, xx - x2, z1 - zz, zz - z2, 0); zi, xi = zz - W.z0, xx - W.x0
+            d = int(round(math.hypot(max(x1 - xx, xx - x2, 0), max(z1 - zz, zz - z2, 0)))); zi, xi = zz - W.z0, xx - W.x0
             if d == 0 or not W.free[zi, xi] or W.kind[zi, xi] in (K_PAD, K_NICHE) or W.pillar[zi, xi]: continue
             cur = W.at(xx, zz); up = d // 2 if d <= 4 else 2 + (d - 4) if d <= 12 else 10 + 3 * (d - 12); wl = W.wl(xx, zz)      # 1:2 at the rim, then 1:1, then steep
             t = min(max(cur, y - up), y + up)
@@ -197,9 +197,10 @@ def trails(W, P):
 # ------------------------------------------------------------------ markers
 def markers(W, P, tr):
     """posts of 3 spruce_fence with a red banner on top, at most 40 apart along the trail, closer where a turn or a hill hides the next one"""
-    out = []; taken = []
+    out = []; taken = []; old = RL.edt((W.base.flags & 1 > 0) & ~W.touch, 4) < 2.5      # the spruces of the seed stay: none on the line of sight
     def sees(a, b):
         n = int(max(abs(a[0] - b[0]), abs(a[2] - b[2]))) or 1
+        if any(old[int(round(a[2] + (b[2] - a[2]) * i / n)) - W.z0, int(round(a[0] + (b[0] - a[0]) * i / n)) - W.x0] for i in range(n + 1)): return False
         return all(W.H[int(round(a[2] + (b[2] - a[2]) * i / n)) - W.z0, int(round(a[0] + (b[0] - a[0]) * i / n)) - W.x0] < a[1] + (b[1] - a[1]) * i / n for i in range(2, n - 1))
     def spot(c, d):
         for off in (3, -3, 4, -4, 5, -5):

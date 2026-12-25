@@ -199,7 +199,9 @@ def glacier(W):
     top = 100 + 80 * np.clip((-1360 - Z) / 120, 0, 1) ** 1.05 + 5 * P_(W, 43, 5573) + 1.5 * P_(W, 12, 5574);
     cr = np.abs(perlin(X / 58 + 0.35 * P_(W, 40, 5575), Z / 15, 5576)); open_ = smooth((P_(W, 38, 5580) + 0.10) / 0.3)                         # cracks across the flow, broken off here and there
     top = top - np.where(sd < -5, np.clip((0.07 * open_ - cr) * 60, 0, 3), 0); top = np.clip(top, 97, 181)
-    T = np.where(sd <= 0, top, top - (3.4 + 1.8 * P_(W, 19, 5577)) * sd + 3 * P_(W, 6, 5578)); m = (T > W.H + 0.5) & (sd < 60)
+    T = np.where(sd <= 0, top, top - (3.4 + 1.8 * P_(W, 19, 5577)) * sd + 3 * P_(W, 6, 5578))
+    r = np.hypot(X + 59.5, (Z + 1343.5) * 1.1) + 5 * P_(W, 17, 5590) + 2 * P_(W, 6, 5589); T = np.minimum(T, 64 + 0.62 * np.maximum(r - 12, 0) + 4.5 * np.maximum(r - 36 - 5 * P_(W, 23, 5588), 0))     # a round bay of the tongue at bonfire 31
+    m = (T > W.H + 0.5) & (sd < 60)
     set_(W, m, T, F_GLACIER, r=R_ICE); W.glacier = m & (sd <= 0)
 def tower(W):
     """the pillar of the Frost Tower: sheer from 80 to 170, the top level; a low scree round it"""

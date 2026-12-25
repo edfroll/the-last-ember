@@ -28,7 +28,7 @@ def die(): R("effect clear Cam"); time.sleep(0.2); R("kill Cam"); time.sleep(3.8
 def top(x, z): i = S.ix(int(x // 1), int(z // 1)); return max(int(S.ground[i]), int(S.water[i]))      # the ice counts
 def go(x, z, up=1.2, yaw=0, y=None):
     y = y if y is not None else top(x, z) + up; R(f"tp Cam {x} {y} {z} {yaw} 0"); wait(lambda: "passed" in R(f"execute if loaded {int(x)} 64 {int(z)}"), 20, 0.3); time.sleep(0.8); return y
-def reg(): time.sleep(1.3); return tc.score("#r3", "le.reg")
+def reg(): time.sleep(2.4); return tc.score("#r3", "le.reg")
 
 def t_region():
     print("[region: the flag, the elites, the urn]"); safe("Cam"); safe("Cam2"); R("tp Cam2 0.5 103 10.5"); R("scoreboard players set #r3_hold le.reg 0")
@@ -85,7 +85,7 @@ def cross(name, x, z, yaw, axis, a0, side, y=None, secs=4, jump=True):
 NW, ED = -870, 1500
 def t_border():
     print("[border: no way out of Р3]"); safe("Cam"); R("gamemode spectator Cam2"); R("tp Cam2 -560 260 -900"); R("gamerule fall_damage false")
-    for nm, x in (("the Wall at the future Gates, its foot", -560.5), ("the Wall at x 0", 0.5)): cross(nm, x, -887.5, 0, "z", NW + 0.5, -1)
+    for nm, x in (("the Wall at the future Gates, its foot", -560.5), ("the Wall at x 0", 0.5)): cross(nm, x, -892.5, 0, "z", NW + 0.5, -1)
     for nm, x in (("the crest of the Wall over the future Gates", -559.5), ("the crest of the Wall at x 300", 300.5), ("the east ridge", 1000.5), ("the ridge in the west", -1200.5)): cross(nm, x, NW - 3.5, 0, "z", NW + 0.5, -1)
     cross("the west edge, over the ice", -ED + 5.5, -1300.5, 90, "x", -ED + 0.5, 1); cross("the east edge", ED - 5.5, -1200.5, -90, "x", ED + 0.5, -1); cross("the north edge", 300.5, -ED + 5.5, 180, "z", -ED + 0.5, 1); cross("the north edge at the glacier", -60.5, -1476.5, 180, "z", -ED + 0.5, 1, secs=8)
     print("  the ender pearl and the top of the world")
@@ -132,7 +132,8 @@ def t_burn():
     # through the usual scan: the roll first (100 % elites), then the hat
     R("scoreboard players set #elitechance le.el 100000"); R(f"summon minecraft:zombie {x} {y} {z} {{Tags:[\"r3b\"],NoAI:1b,PersistenceRequired:1b}}"); time.sleep(2.5); h = R("data get entity @e[tag=r3b,limit=1] equipment.head"); tags = R("data get entity @e[tag=r3b,limit=1] Tags"); R("scoreboard players set #elitechance le.el 100"); chk("a new zombie that becomes an elite gets the helmet of the elites, not the hat", "leather_helmet" in h and "le.elite" in tags, (h, tags)) if "le.elite" in tags else print("    (the roll gave no elite: capped at 20 %, skipped)", tags[-80:]); R("kill @e[tag=r3b]")
     # out of the region: put over the axis
-    R(f"summon minecraft:zombie {x} {y} {z} {{Tags:[\"r3b\",\"r3b_zombie\",\"le.noelite\"],NoAI:1b,PersistenceRequired:1b}}"); time.sleep(1.5); a = 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); gx, gz = -559, -858; go(gx + .5, NW - 6.5); time.sleep(1.5); R(f"tp @e[tag=r3b] {gx}.5 {top(gx, gz) + 1.2} {gz}.5"); wait(lambda: 'le_hat' not in R("data get entity @e[tag=r3b,limit=1] equipment.head"), 6); b = 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); burn = wait(lambda: (fire("zombie") or 0) > 0, 15, 0.5)
+    gx, gz = -559, -858; go(gx + .5, NW - 6.5); ny = top(gx, NW - 3) + 1; R(f"summon minecraft:zombie {gx}.5 {ny} {NW - 3}.5 {{Tags:[\"r3b\",\"r3b_zombie\",\"le.noelite\"],NoAI:1b,PersistenceRequired:1b}}"); time.sleep(2); a = 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); f0 = fire("zombie")
+    R(f"tp @e[tag=r3b] {gx}.5 {top(gx, gz) + 1.2} {gz}.5"); wait(lambda: 'le_hat' not in R("data get entity @e[tag=r3b,limit=1] equipment.head"), 6); b = 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); burn = wait(lambda: (fire("zombie") or 0) > 0, 15, 0.5); a = a and f0 == 0
     chk(f"put south of the axis: the hat {a} -> {b}, it burns: {bool(burn)}", a and not b and burn); R("kill @e[tag=r3b]"); R("gamerule spawn_mobs true"); R("difficulty peaceful"); safe("Cam")
 
 def t_snowfall():

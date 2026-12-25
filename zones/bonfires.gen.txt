@@ -27,5 +27,5 @@ bonfire_r3_rime overworld cyl -255 -991 6 62 71
 bonfire_r3_river overworld cyl -80 -1010 6 62 71
 bonfire_r3_path overworld cyl 240 -950 6 78 87
 bonfire_r3_circle overworld cyl 580 -1290 6 148 157
-bonfire_r3_glacier overworld cyl -60 -1345 6 63 72
+bonfire_r3_glacier overworld cyl -60 -1345 6 62 71
 bonfire_r3_tower overworld cyl -790 -1210 6 63 72

@@ -36,5 +36,5 @@
 27 r3_river      overworld  -80 65 -1010  normal  r3  variant=snow
 28 r3_path       overworld  240 81 -950  normal  r3  variant=snow
 30 r3_circle     overworld  580 151 -1290  normal  r3  variant=snow
-31 r3_glacier    overworld  -60 66 -1345  normal  r3  variant=snow
+31 r3_glacier    overworld  -60 65 -1345  normal  r3  variant=snow
 32 r3_tower      overworld  -790 66 -1210  normal  r3  variant=snow

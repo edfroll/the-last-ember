@@ -83,7 +83,7 @@ def place(W):
     print("band_2: score %.1f at (%d, %d), dry %.2f, ground median %.0f (%.0f..%.0f)" % best); return best
 
 # ------------------------------------------------------------------ spruces
-def forests(W, P, bonf):
+def forests(W, P, bonf, marks):
     """our spruces under the snow: a dense wood from the foot of the Wall to z about -1050, thin along the river, single ones on the plains;
     ragged edges by noise, glades; nothing on trails, pads, places, ice, steep rock"""
     X, Z = W.X.astype(float), W.Z.astype(float); N = lambda c, s: RL.perlin(X / c, Z / c, s)
@@ -97,6 +97,8 @@ def forests(W, P, bonf):
         if p["under"] or p["id"] == "ice_spikes": continue
         lim = dict(rime=2, field=2, glacier=4, frost_tower=6, hermit=2, circle=2).get(p["id"], 2); ok &= p["dist"] > lim
     ok &= ~((X > 500) & (X < 900) & (Z > -1150) & (Z < -950)) | (hsh_grid(W, 5708) < 0.15)
+    for a, b in zip(marks, marks[1:]):                                       # from a marker the next one is seen: the wood leaves a gap along the line
+        if a["trail"] == b["trail"] and math.hypot(a["x"] - b["x"], a["z"] - b["z"]) < 60: ok &= RL.line_dist(W, [(a["x"], a["z"]), (b["x"], b["z"])], (min(a["x"], b["x"]) - 8, min(a["z"], b["z"]) - 8, max(a["x"], b["x"]) + 8, max(a["z"], b["z"]) + 8))[0] > 5.5
     r = hsh_grid(W, 5707); cand = np.argwhere(ok & (r < dens)); order = np.argsort(r[cand[:, 0], cand[:, 1]] / dens[cand[:, 0], cand[:, 1]]); cell = {}; n = 0; LV = "spruce_leaves[persistent=true,distance=1,waterlogged=false]"
     for zi, xi in cand[order]:
         x, z = int(xi) + W.x0, int(zi) + W.z0; near = W.sp_natural[zi, xi]
@@ -153,7 +155,7 @@ def plan(W, tr, bonf, marks, path):
     for a, b in (((-1500, -1500), (1500, -1500)), ((-1500, -1500), (-1500, -870)), ((1500, -1500), (1500, -870)), ((-1500, -870), (1500, -870))): d.line([q(*a), q(*b)], fill=(10, 10, 10), width=2)
     for t in tr: d.line([q(*c) for c in t["cells"]], fill=(200, 90, 0), width=3)
     for m in marks: x, z = q(m["x"], m["z"]); d.rectangle([x - 2, z - 2, x + 2, z + 2], fill=(220, 0, 0))
-    for k, (x, z) in RL.HOLES.items(): d.ellipse([q(x - 4, z - 4), q(x + 4, z + 4)], outline=(0, 0, 90), width=2); d.text(q(x + 5, z + 3), k, fill=(0, 0, 90))
+    for k, (x, z) in W.holes.items(): d.ellipse([q(x - 4, z - 4), q(x + 4, z + 4)], outline=(0, 0, 90), width=2); d.text(q(x + 5, z + 3), k, fill=(0, 0, 90))
     for n, bid, x, y, z, k in bonf: d.ellipse([q(x - 6, z - 6), q(x + 6, z + 6)], fill=(255, 110, 0), outline=(0, 0, 0)); d.text(q(x + 8, z - 14), str(n), fill=(160, 40, 0))
     x, z = TR.DOOR; d.rectangle([q(x - 4, z - 2), q(x + 4, z + 2)], fill=(60, 180, 60)); x, z = TR.URN; d.rectangle([q(x - 3, z - 3), q(x + 3, z + 3)], fill=(0, 170, 170))
     for x in range(-1600, 1600, 100):
@@ -179,6 +181,13 @@ def frame(W):
 def report_stops(W):
     print("stop conditions: " + ("none" if not W.stop else "")); [print("   !! " + s) for s in W.stop]
 
+def holes(W):
+    """the future polynyas P1..P7: the point of the card moved with the bed of the river to its open ice (at most 14), 8 from the crossings of the trails"""
+    ice = np.where(W.touch, W.Wset, W.Wn) == RL.ICE; inner = RL.edt(~ice, 8); cross = RL.edt(W.kind == TR.K_ICE, 14); out = {}
+    for n, (x, z) in RL.HOLES.items():
+        d = np.hypot(W.X - x, W.Z - z); s = np.where(ice & (d <= 14) & (cross >= 11), np.minimum(inner, 5) - 0.15 * d, -99); zi, xi = np.unravel_index(np.argmax(s), s.shape); out[n] = (int(W.X[zi, xi]), int(W.Z[zi, xi]))
+        if s[zi, xi] < 1: W.stop.append(f"{n}: no open ice within 14 of ({x}, {z})")
+    print("polynyas: " + ", ".join(f"{n} {q}" for n, q in out.items())); return out
 def snow_mask(W, bonf, urn, door_y):
     """codes of tools/seedmap/Terrain.java snow(): 1 winter, +2 no layer here, +4 packed_ice, +8 drifts; 0 = built by the datapack (bonfires,
     the Urn, the door)"""
@@ -186,7 +195,7 @@ def snow_mask(W, bonf, urn, door_y):
     on = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE)); C[(W.half > 0) | W.post | W.slab] |= 2
     for b in bonf: C[np.hypot(X - b[2], Z - b[4]) <= 3.8] |= 2                          # the hearth melts it
     hole = np.zeros(W.H.shape, bool)
-    for x, z in RL.HOLES.values(): hole |= np.hypot(X - x, Z - z) < 6
+    for x, z in W.holes.values(): hole |= np.hypot(X - x, Z - z) < 6
     pk = 0.62 * RL.perlin(X / 19, Z / 19, 5801) + 0.38 * RL.perlin(X / 7, Z / 7, 5802); W.pack = (wt == RL.ICE) & (W.Z <= LINE) & (((pk > 0.16) & ~hole) | (W.kind == TR.K_ICE)); C[W.pack] |= 4
     C[(C & 1 > 0) & ~(RL.edt(on, 5) < 5) & (W.slope < 0.8) & (W.kind <= 1)] |= 8
     for b in bonf: C[np.hypot(X - b[2], Z - b[4]) <= (5.5 if b[5] == "main" else 4.5)] = 0
@@ -212,8 +221,8 @@ def build():
     W.slab = np.zeros(W.H.shape, bool)
     for (x, y, z), b in P.v.items():
         if "_slab" in b: W.slab[z - W.z0, x - W.x0] = True
-    lg = (W.base.flags & 1) > 0; W.sp_natural = RL.edt(lg & ~W.touch, 4) < 3; W.nocrown = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)); n = forests(W, P, bonf); print(f"spruces: {n}; blocks {len(P.v)}")
-    ux, uz = TR.URN; urn = (ux, W.pads[24][2] + 1, uz); C = snow_mask(W, bonf, urn, door_y); H = np.round(W.H).astype(np.int32); lo = H.copy()
+    lg = (W.base.flags & 1) > 0; W.sp_natural = RL.edt(lg & ~W.touch, 4) < 3; W.nocrown = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)); n = forests(W, P, bonf, marks); print(f"spruces: {n}; blocks {len(P.v)}")
+    W.holes = holes(W); ux, uz = TR.URN; urn = (ux, W.pads[24][2] + 1, uz); C = snow_mask(W, bonf, urn, door_y); H = np.round(W.H).astype(np.int32); lo = H.copy()
     for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): lo = np.minimum(lo, np.roll(np.roll(H, dz, 0), dx, 1))
     F = np.minimum(np.minimum(np.minimum(H, W.G.astype(np.int32)), lo) - 4, W.Fdeep); F = np.maximum(F, -60)
     Gs = H.copy(); Ws = np.where(W.touch, W.Wset, W.Wn); Gs[W.pack] = RL.ICE; Ws[W.pack] = NONE; Gs[W.post] = H[W.post] + 4                # what a scan of the finished world reads
@@ -234,14 +243,14 @@ def build():
     np.savez_compressed(os.path.join(OUT, "ground.npz"), H=np.where(W.kind == TR.K_ICE, RL.ICE, H).astype(np.int16), W=np.where(W.kind == TR.K_ICE, NONE, np.where(W.touch, W.Wset, W.Wn)).astype(np.int16), kind=W.kind, touch=W.touch, x0=W.x0, z0=W.z0,
                         half=W.half, form=W.form, solid=W.pack, code=C)
     vb = void_boxes(W); ribs = dict(x=TR.RIBS[0], y=W.at(*TR.RIBS) + 1, z=TR.RIBS[1])
-    json.dump(dict(bonfires=bonf, door=[TR.DOOR[0], door_y, TR.DOOR[1]], urn=list(urn), trails=tr, markers=marks, ribs=ribs, polynyas={k: [x, RL.ICE, z] for k, (x, z) in RL.HOLES.items()},
+    json.dump(dict(bonfires=bonf, door=[TR.DOOR[0], door_y, TR.DOOR[1]], urn=list(urn), trails=tr, markers=marks, ribs=ribs, polynyas={k: [x, RL.ICE, z] for k, (x, z) in W.holes.items()},
                    false_chain=false_chain(W), band_2=[W.pid["band_2"]["cx"], W.pid["band_2"]["y"], W.pid["band_2"]["cz"]], scouts_4=[W.pid["scouts_4"]["cx"], W.pid["scouts_4"]["y"], W.pid["scouts_4"]["cz"]],
                    gorge=[[round(a, 1), round(b, 1)] for a, b in W.gorge], causeway=[[round(v, 1) for v in p] for p in W.causeway], river=[[[round(a, 1), round(b, 1)] for a, b in l] for l in W.lines], columns=int(W.touch.sum()), spruces=n), open(os.path.join(OUT, "r3.json"), "w"))
     files(bonf, door_y, urn, vb); os.makedirs(DOC, exist_ok=True); plan(W, tr, bonf, marks, os.path.join(DOC, "r3_plan.png"))
     print(f"terrain: {int(todo.sum())} columns to write of {int(W.touch.sum())}; packed ice {int(W.pack.sum())}; void boxes {len(vb)}")
 def false_chain(W):
     """the points of the future chain of false markers: from the fork at bonfire 27 to the polynya P4 (the task of the Silence)"""
-    x, y, z = W.pads[27][0], 0, W.pads[27][1]; px, pz = RL.HOLES["P4"]; return [[round(x + 10 + (px - x - 14) * i / 2), round(z - 4 + (pz - z + 6) * i / 2)] for i in range(3)]
+    x, y, z = W.pads[27][0], 0, W.pads[27][1]; px, pz = W.holes["P4"]; return [[round(x + 10 + (px - x - 14) * i / 2), round(z - 4 + (pz - z + 6) * i / 2)] for i in range(3)]
 def files(bonf, door_y, urn, vb):
     R = lambda f, keys, new: r1.replace_lines(os.path.join(ROOT, f), keys, new)
     R("bonfires/bonfires.txt", ["# Р3: "] + [f"{n} r3_" for n in range(24, 33)], ["# Р3: номера 23 r3_post (двор Чёрного Поста) и 29 r3_ribs (конец Тропы) заняты местами Р3 (строки добавят их задачи, T-054)."]
@@ -258,5 +267,5 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["place"]:
         W = World(); W.plots = [p for p in W.plots if p["id"] != "band_2"]; RL.relief(W); place(W); sys.exit()
     if sys.argv[1:2] == ["plan"]:
-        W = World(); P, bonf, door_y, tr, marks = frame(W); os.makedirs(DOC, exist_ok=True); plan(W, tr, bonf, marks, os.path.join(DOC, "r3_plan.png")); report_stops(W); sys.exit(1 if W.stop else 0)
+        W = World(); P, bonf, door_y, tr, marks = frame(W); W.holes = holes(W); os.makedirs(DOC, exist_ok=True); plan(W, tr, bonf, marks, os.path.join(DOC, "r3_plan.png")); report_stops(W); sys.exit(1 if W.stop else 0)
     build()
