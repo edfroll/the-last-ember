@@ -187,7 +187,7 @@ def t_window():
 
 def t_restore():
     """a trap sprung, everybody far away: its chunk sleeps when the 60 s are over; the floor is there when they come back (gen_traps.py, loaded())"""
-    print("[restore] the floors of the traps nobody stayed at"); stage(); quiet(); away("Cam2"); T_ = (("thorns_rot", (-1026, 264, -185), "minecraft:cracked_polished_blackstone_bricks", (-1022.5, 265, -181.5)), ("climb_ledge_6", (-1104, 112, -94), "minecraft:cracked_stone_bricks", (-1101.5, 113, -93.5)), ("pt_pit_a", (-150, 82, -190), "minecraft:rooted_dirt", (-145.5, 84, -189.5)))
+    print("[restore] the floors of the traps nobody stayed at"); stage(); quiet(); away("Cam2"); T_ = (("thorns_rot", (-1026, 264, -185), "minecraft:cracked_polished_blackstone_bricks", (-1022.5, 265, -181.5)), ("climb_ledge_6", (-1104, 112, -94), "minecraft:cracked_stone_bricks", (-1099.5, 115, -93.5)), ("pt_pit_a", (-150, 82, -190), "minecraft:rooted_dirt", (-145.5, 84, -189.5)))
     R("gamemode spectator Cam"); st("#path_off", 0)
     for k, c, b, at in T_:
         R("tp Cam %.1f %d %.1f" % at); wait(lambda: passed("execute if loaded %d %d %d" % c), 10); time.sleep(1); whole = blk(c, b); R('function last_ember:trap/fire {id:"%s"}' % k); chk(f"{k}: the floor is gone", whole and wait(lambda: blk(c, "minecraft:air") and sc("#%s_st" % k, "le.tr") == 3, 6, 0.1), (whole, sc("#%s_st" % k, "le.tr")))

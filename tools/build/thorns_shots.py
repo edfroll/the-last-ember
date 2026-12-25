@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """T-051: the frames of the Tower of Thorns -> docs/reports/T-051/*.jpg (server + Cam as the camera, Cam2 as the player in the picture).
-Usage: python3 tools/build/thorns_shots.py [place tiers light ridge fight death]"""
+Usage: python3 tools/build/thorns_shots.py [place tiers light ridge fight line death]"""
 import json, math, os, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]
 import ebb_shots as S, test_thorns as T
@@ -32,7 +32,7 @@ def p_place():
 def p_tiers():
     """inside (with Night Vision: the tower is dark), the grate (its suitor out of the way), the chambers, the roof"""
     ready(False); R("effect give Cam minecraft:night_vision infinite 0 true"); T.tpp("Cam2", -1034.5, 248, -184.5); R("gamemode adventure Cam2"); time.sleep(4)
-    for n, c, t in (("tier0_hall", (-1031.2, 251.2, -188.2), (-1024, 249, -181.5)), ("tier1_slits", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5)), ("tier1_arrows", (-1022.6, 259.6, -183.0), (-1027.5, 257.8, -188)), ("tier2_rotten", (-1022.8, 268.2, -188.2), (-1026.6, 264.4, -184.2)), ("tier3_snow", (-1029.6, 276.2, -188.6), (-1024.2, 272.9, -183)),
+    for n, c, t in (("tier0_hall", (-1031.2, 251.2, -188.2), (-1024, 249, -181.5)), ("tier1_slits", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5)), ("tier1_arrows", (-1022.6, 259.6, -183.0), (-1027.5, 257.8, -188)), ("tier2_rotten", (-1022.7, 268.6, -181.7), (-1026.5, 264.2, -185.4)), ("tier3_snow", (-1029.6, 276.2, -188.6), (-1024.2, 272.9, -183)),
                     ("grate", (-1024.0, 284.9, -190.6), (-1023.3, 284.5, -186)), ("chambers", (-1027.3, 285.6, -186.2), (-1022, 283.9, -181)), ("counter", (-1023.5, 285.3, -184.4), (-1023.0, 284.3, -181)), ("sill_feather", (-1022.4, 285.0, -183.4), (-1019.5, 284.0, -184.8)), ("roof_day", (-1032.0, 301.5, -178.4), (-1023, 296, -188))): n == "grate" and T.quiet(); shot(n, c, t)
     R("effect clear Cam minecraft:night_vision"); shot("tier1_dark", (-1029.6, 260.0, -187.6), (-1024.5, 257.2, -182.5))
 
@@ -57,6 +57,13 @@ def p_fight():
     R("gamemode survival Cam2"); s = 1; T.hold(s); sd("bt", 4000); sd("len", 4000); x, z = T.muzz(s); T.roof("Cam2", x + 1.5, z - 1); T.look("Cam2", x, ROOF + 3, z + 1); cam((CX - 8.5, ROOF + 4.5, CZ - 3), (CX + 1, ROOF + 3.5, CZ + 8)); time.sleep(4); snap("grip"); T.asd("pin"); time.sleep(1.4); snap("grip_thorns"); sd("len", 0)
 
 
+def p_line():
+    """the line of its health over the hotbar: somebody on the roof; nobody there for 5 s (the stairs)"""
+    ready(True); T.quiet(); T.wait(lambda: d("on") == 1, 8); R("gamemode survival Cam2"); T.roof("Cam2"); T.wait(lambda: d("st") == 1, 10); T.wait(lambda: d("c") == T.CIRC, 20)
+    def hud(n): rest(); S.shoot((CX - 5, ROOF + 6, CZ + 5), (CX + 4, ROOF + 2, CZ - 5), 0); time.sleep(2); T.tc.act("Cam", n + " 1 clean"); time.sleep(1.5); im = os.path.join(S.CL, "screenshots", n + ".png"); S.Image.open(im).convert("RGB").resize((1280, 720)).save(os.path.join(O, n + ".jpg"), quality=82); os.remove(im); LAST[0] = time.time(); print("  shot", n)
+    hud("line_on_the_roof"); T.tpp("Cam2", -1030.5, 291, -184.5); T.wait(lambda: d("inv") == 1, 9); hud("line_on_the_stairs"); T.away("Cam2")
+
+
 def p_death():
     """the end: the rays, the empty roof"""
     ready(True); T.quiet(); T.wait(lambda: d("on") == 1, 8); R("gamemode survival Cam2"); T.roof("Cam2"); T.wait(lambda: d("st") == 1, 10); T.calm(); R(f"damage {T.D} 8 minecraft:player_attack by Cam2"); T.kill_dragon(); time.sleep(2.6); p = T.pos(T.D) or [CX, ROOF + 12, CZ + 24]
@@ -64,6 +71,6 @@ def p_death():
 
 
 if __name__ == "__main__":
-    P = sys.argv[1:] or ["place", "tiers", "light", "ridge", "fight", "death"]
+    P = sys.argv[1:] or ["place", "tiers", "light", "ridge", "fight", "line", "death"]
     for k in P: globals()["p_" + k]()
     R("gamemode survival Cam"); T.stage(True); R("time set 6000")
