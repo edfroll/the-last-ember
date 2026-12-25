@@ -2,3 +2,11 @@
 execute if entity @s[x=-966,y=33,z=-276,dx=92,dy=49,dz=94] run scoreboard players set #hit le.z 1
 execute if entity @s[y=95,dy=60] positioned -957.5 ~ -190.5 if entity @s[distance=..19] run scoreboard players set #hit le.z 1
 execute if entity @s[y=95,dy=60] positioned -957.5 ~ -190.5 if entity @s[distance=..19] run tag @s add le.zf.no_spawn
+execute if entity @s[x=-1043,y=239,z=-202,dx=34,dy=72,dz=34] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1043,y=239,z=-202,dx=34,dy=72,dz=34] run tag @s add le.zf.no_blink
+execute if entity @s[x=-1043,y=239,z=-202,dx=34,dy=72,dz=34] run tag @s add le.zf.no_chorus
+execute if entity @s[y=220,dy=32] positioned -1025.5 ~ -184.5 if entity @s[distance=..25] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1033,y=278,z=-192,dx=18,dy=15,dz=18] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1033,y=278,z=-192,dx=18,dy=15,dz=18] run tag @s add le.zf.no_blink
+execute if entity @s[x=-1033,y=278,z=-192,dx=18,dy=15,dz=18] run tag @s add le.zf.no_chorus
+execute if entity @s[x=-1033,y=278,z=-192,dx=18,dy=15,dz=18] run tag @s add le.zf.no_spawn

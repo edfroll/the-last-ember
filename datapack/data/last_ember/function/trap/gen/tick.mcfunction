@@ -18,3 +18,6 @@ execute if score #pt_spores_st le.tr matches 1 run function last_ember:trap/gen/
 execute if score #pt_chest_st le.tr matches 1 run function last_ember:trap/gen/tk_pt_chest
 execute if score #climb_ledge_6_st le.tr matches 1..3 run function last_ember:trap/gen/tk_climb_ledge_6
 execute if score #climb_ledge_12_st le.tr matches 1..3 run function last_ember:trap/gen/tk_climb_ledge_12
+execute if score #thorns_slits_st le.tr matches 1 run function last_ember:trap/gen/tk_thorns_slits
+execute if score #thorns_plate_st le.tr matches 1 run function last_ember:trap/gen/tk_thorns_plate
+execute if score #thorns_rot_st le.tr matches 1..3 run function last_ember:trap/gen/tk_thorns_rot

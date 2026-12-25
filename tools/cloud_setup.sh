@@ -9,8 +9,13 @@ cd "$R" && mkdir -p server/jdk25
 # rsync — для tools/server.sh setup/sync; vorbis-tools — oggenc; xvfb + libegl — клиенты Cam/Cam2
 (apt-get update -q && apt-get install -y -q rsync zip vorbis-tools imagemagick xvfb libegl1 libegl-mesa0) >/dev/null 2>&1 || true
 if ! ls server/jdk25/*/bin/java >/dev/null 2>&1; then
-  curl -fsSL https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse -o /tmp/jdk25.tgz
-  tar -xzf /tmp/jdk25.tgz -C server/jdk25
+  # Temurin; Adoptium недоступен — OpenJDK 25 из пакетов Ubuntu, ссылкой server/jdk25/ubuntu
+  if curl -fsSL --retry 2 --connect-timeout 20 https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse -o /tmp/jdk25.tgz && tar -tzf /tmp/jdk25.tgz >/dev/null 2>&1; then
+    tar -xzf /tmp/jdk25.tgz -C server/jdk25
+  else
+    apt-get install -y -q openjdk-25-jdk-headless >/dev/null
+    ln -sfn "$(dirname "$(dirname "$(dpkg -L openjdk-25-jdk-headless | grep -m1 '/bin/javac$')")")" server/jdk25/ubuntu
+  fi
 fi
 if [ ! -f server/server-26.3.jar ]; then
   M=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c 'import json,sys;print([v["url"] for v in json.load(sys.stdin)["versions"] if v["id"]=="26.3"][0])')

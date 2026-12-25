@@ -1,0 +1,52 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "Сольвейг",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Я слышу, как он кружит. Он вас тоже слышит.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "columns": 1,
+ "actions": [
+  {
+   "label": {
+    "text": "Кто тебя запер?",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.thtrig set 1"
+   }
+  },
+  {
+   "label": {
+    "text": "А дракон?",
+    "color": "green"
+   },
+   "width": 200,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "trigger le.thtrig set 2"
+   }
+  }
+ ],
+ "exit_action": {
+  "label": {
+   "text": "Уйти",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}

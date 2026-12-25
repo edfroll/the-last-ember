@@ -1,0 +1,43 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Сокольничий",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Это Буран. Я его осенью в ту сторону пустил.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Значит, долетел.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Бери дешевле. Не спорь со стариком.",
+    "color": "white"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Уйти",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}

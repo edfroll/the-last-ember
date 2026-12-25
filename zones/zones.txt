@@ -125,3 +125,16 @@ ice_grotto        overworld box  -823 189 -190  -798 205 -175  no_spawn # T-048:
 tide_cave         overworld box  -1240 58 -160  -1208 70 -141  no_spawn # T-049: the Sea Cave of the Ebb (the hall, the channel)
 carrack           overworld box  -1352 35 -270  -1309 54 -251  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, her hull
 carrack_mast      overworld box  -1330 55 -272  -1326 60 -258  no_spawn,no_blink,no_chorus # T-049: the Black Carrack, the stub of her mast
+thorns_tower      overworld box  -1038 244 -197  -1014 306 -173  no_blink,no_chorus # T-051: the Tower of Thorns
+thorns_peak       overworld cyl  -1026 -185 20 225 247   # T-051: the Tower of Thorns
+thorns_trail_1    overworld box  -1067 184 -109  -1064 200 -97   # T-051: the Tower of Thorns
+thorns_trail_2    overworld box  -1067 193 -121  -1064 201 -108   # T-051: the Tower of Thorns
+thorns_trail_3    overworld box  -1067 194 -130  -1061 206 -119   # T-051: the Tower of Thorns
+thorns_trail_4    overworld box  -1064 199 -139  -1058 215 -128   # T-051: the Tower of Thorns
+thorns_trail_5    overworld box  -1062 209 -146  -1052 222 -138   # T-051: the Tower of Thorns
+thorns_trail_6    overworld box  -1055 216 -154  -1049 231 -144   # T-051: the Tower of Thorns
+thorns_trail_7    overworld box  -1050 224 -164  -1044 241 -150   # T-051: the Tower of Thorns
+thorns_trail_8    overworld box  -1050 234 -169  -1040 246 -163   # T-051: the Tower of Thorns
+thorns_trail_9    overworld box  -1041 237 -177  -1036 251 -166   # T-051: the Tower of Thorns
+thorns_trail_10   overworld box  -1042 244 -183  -1036 254 -175   # T-051: the Tower of Thorns
+thorns_chambers   overworld box  -1028 283 -187  -1020 288 -179  no_blink,no_chorus,no_spawn # T-051: the Tower of Thorns

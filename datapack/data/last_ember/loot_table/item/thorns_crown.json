@@ -1,0 +1,48 @@
+{
+ "type": "minecraft:generic",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "minecraft:iron_helmet",
+     "modifier": [
+      {
+       "type": "minecraft:set_components",
+       "components": {
+        "minecraft:custom_data": "{le_keep:1b,le_thorns:\"crown\"}",
+        "minecraft:custom_name": {
+         "text": "Венец Шипов",
+         "color": "gold",
+         "italic": false
+        },
+        "minecraft:lore": [
+         {
+          "text": "Он не ранит того, кто носит. Почти.",
+          "color": "gray",
+          "italic": false
+         }
+        ],
+        "minecraft:item_model": "last_ember:thorns/crown",
+        "minecraft:equippable": {
+         "slot": "head",
+         "asset_id": "last_ember:thorns_crown",
+         "equip_sound": "minecraft:item.armor.equip_iron"
+        }
+       }
+      },
+      {
+       "type": "minecraft:set_enchantments",
+       "enchantments": {
+        "minecraft:thorns": 3,
+        "minecraft:protection": 2,
+        "minecraft:unbreaking": 2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -9,4 +9,4 @@ execute if score #climb_ledge_12_t le.tr matches 20 run function last_ember:trap
 execute if score #climb_ledge_12_t le.tr matches 45 run execute in minecraft:overworld run kill @e[type=minecraft:falling_block,tag=le.trap_fb]
 execute if score #climb_ledge_12_t le.tr matches 46.. if score #climb_ledge_12_st le.tr matches 1 run scoreboard players set #climb_ledge_12_st le.tr 3
 # (the waiting state counts the ticks)
-execute if score #climb_ledge_12_t le.tr matches 1250.. if score #climb_ledge_12_st le.tr matches 3 in minecraft:overworld unless entity @a[x=-1088,y=150,z=-97,dx=4,dy=5,dz=5] run function last_ember:trap/gen/restore_climb_ledge_12
+execute if score #climb_ledge_12_t le.tr matches 1250.. if score #climb_ledge_12_st le.tr matches 3 in minecraft:overworld if loaded -1087 151 -96 unless entity @a[x=-1088,y=150,z=-97,dx=4,dy=5,dz=5] run function last_ember:trap/gen/restore_climb_ledge_12

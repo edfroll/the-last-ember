@@ -94,6 +94,21 @@ execute unless score #climb_ledge_12_t le.tr matches -2147483648..2147483647 run
 execute unless score #climb_ledge_12_cd le.tr matches -2147483648..2147483647 run scoreboard players set #climb_ledge_12_cd le.tr 0
 execute unless score #climb_ledge_12_bl le.tr matches -2147483648..2147483647 run scoreboard players set #climb_ledge_12_bl le.tr 0
 execute unless score #climb_ledge_12_ow le.tr matches -2147483648..2147483647 run scoreboard players set #climb_ledge_12_ow le.tr 0
+execute unless score #thorns_slits_st le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_slits_st le.tr 0
+execute unless score #thorns_slits_t le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_slits_t le.tr 0
+execute unless score #thorns_slits_cd le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_slits_cd le.tr 0
+execute unless score #thorns_slits_bl le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_slits_bl le.tr 0
+execute unless score #thorns_slits_ow le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_slits_ow le.tr 0
+execute unless score #thorns_plate_st le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_plate_st le.tr 0
+execute unless score #thorns_plate_t le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_plate_t le.tr 0
+execute unless score #thorns_plate_cd le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_plate_cd le.tr 0
+execute unless score #thorns_plate_bl le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_plate_bl le.tr 0
+execute unless score #thorns_plate_ow le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_plate_ow le.tr 0
+execute unless score #thorns_rot_st le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_rot_st le.tr 0
+execute unless score #thorns_rot_t le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_rot_t le.tr 0
+execute unless score #thorns_rot_cd le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_rot_cd le.tr 0
+execute unless score #thorns_rot_bl le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_rot_bl le.tr 0
+execute unless score #thorns_rot_ow le.tr matches -2147483648..2147483647 run scoreboard players set #thorns_rot_ow le.tr 0
 data modify storage last_ember:traps cells.o120_133 set value 1b
 data modify storage last_ember:traps cells.o132_135 set value 1b
 data modify storage last_ember:traps cells.o131_134 set value 1b
@@ -109,3 +124,5 @@ data modify storage last_ember:traps cells.o131_127 set value 1b
 data modify storage last_ember:traps cells.o129_133 set value 1b
 data modify storage last_ember:traps cells.o110_126 set value 1b
 data modify storage last_ember:traps cells.o111_126 set value 1b
+data modify storage last_ember:traps cells.o111_125 set value 1b
+data modify storage last_ember:traps cells.o112_125 set value 1b

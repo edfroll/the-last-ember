@@ -28,3 +28,6 @@ pt_spores gas overworld 233 101 -72 234 103 -66 vents=230,101,-72;229,103,-67;23
 pt_chest cursed_chest overworld 79 214 359 87 217 368 chest=83,215,363 mob=minecraft:zombie wr=5 flag=path_off   # T-039: the wayfarer's chest
 climb_ledge_6 collapse overworld -1105 112 -95 -1103 114 -92 floor=minecraft:cracked_stone_bricks flag=path_off   # T-048: the middle of ledge 6 of the Dangerous Climb
 climb_ledge_12 collapse overworld -1087 151 -96 -1085 153 -93 floor=minecraft:cracked_stone_bricks flag=path_off   # T-048: the middle of ledge 12 of the Dangerous Climb
+thorns_slits arrows overworld -1030 256 -187 -1022 258 -184 pts=-1029,259,-182;-1028,259,-182;-1027,259,-182;-1026,259,-182 passive=1   # T-051: the tier of the slits (fired by the plate only)
+thorns_plate plate overworld -1027 256 -186 -1025 257 -184 link=thorns_slits flag=path_off   # T-051: the middle of that tier
+thorns_rot collapse overworld -1027 264 -186 -1025 266 -184 floor=minecraft:cracked_polished_blackstone_bricks flag=path_off   # T-051: the rotten middle of the third tier

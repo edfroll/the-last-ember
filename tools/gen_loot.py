@@ -162,6 +162,15 @@ dump(os.path.join(LT, "chests", "r2", "harbor_office.json"), table([pool([potion
 dump(os.path.join(LT, "chests", "r2", "harbor_hold.json"), table([pool([book(e, l) for e, l in BOOKS["r2"]]), pool([item("iron_ingot", count=(4, 8))]), pool([item("arrow", count=(8, 16))])]))
 # T-047: the gold room of the Sunken Temple
 dump(os.path.join(LT, "chests", "r2", "temple_gold.json"), table([pool([ref("vault/good_r2")]), pool([book(e, l) for e, l in BOOKS["r2"]]), pool([item("iron_ingot", count=(6, 10))]), pool([potion("long_water_breathing", 1)])]))
+# T-051: the chest of the Tower of Thorns; the three things of Solveig (function/thorns/gen/buy_1..3)
+dump(os.path.join(LT, "chests", "r2", "thorns.json"), table([pool([ref("vault/good_r2")]), pool([ref("chests/r2/common")]), pool([item("iron_ingot", count=(6, 10))])]))
+def thorns(name, base, title, lore, ench_, extra=None):
+    c = {"minecraft:custom_data": '{le_keep:1b,le_thorns:"%s"}' % name, "minecraft:custom_name": {"text": title, "color": "gold", "italic": False}, "minecraft:lore": [tx(lore)], **(extra or {})}
+    dump(os.path.join(ITEM, "thorns_%s.json" % name), table([pool([item(base, mods=[comps(c), ench(ench_)])])], "minecraft:generic"))
+_attr = lambda t, k, a, slot: {"type": "minecraft:" + t, "id": "last_ember:thorns_" + k, "amount": a, "operation": "add_value", "slot": slot}
+thorns("crown", "iron_helmet", "Венец Шипов", "Он не ранит того, кто носит. Почти.", {"thorns": 3, "protection": 2, "unbreaking": 2}, {"minecraft:item_model": "last_ember:thorns/crown", "minecraft:equippable": {"slot": "head", "asset_id": "last_ember:thorns_crown", "equip_sound": "minecraft:item.armor.equip_iron"}})
+thorns("boots", "leather_boots", "Поступь Терна", "След зарастает за спиной.", {"protection": 2, "feather_falling": 3}, {"minecraft:dyed_color": 0x161616, "minecraft:max_damage": 195, "minecraft:damage": 0, "minecraft:attribute_modifiers": [_attr("armor", "boots_armor", 2, "feet")]})      # the armour and the durability of iron boots
+thorns("bracers", "stick", "Шипастые наручи", "Обнимать нельзя. Можно держать.", {"thorns": 2}, {"minecraft:item_model": "last_ember:thorns/bracers", "minecraft:max_stack_size": 1, "minecraft:attribute_modifiers": [_attr("attack_damage", "bracers_damage", 1, "offhand"), _attr("armor", "bracers_armor", 2, "offhand")]})
 dump(os.path.join(LT, "item", "harbor_gift.json"), table([pool([potion("water_breathing", 1)])], "minecraft:generic"))
 # T-033: the miner's chest and barrels of the Iron Ore Mines (2..4 of: torches, bread, coal, rails, ladders, a worn stone pickaxe, a worn
 # flint and steel ~10 %, a lantern ~10 %; no ore, ingots or nuggets: T-001), Bran's things (his death table: both always)

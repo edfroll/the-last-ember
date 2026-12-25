@@ -58,6 +58,7 @@ py tools/build/ice_build.py;     gen gen_loot gen_zones gen_seer
 py tools/build/ebb_build.py
 py tools/build/tide_build.py;    gen gen_loot gen_zones gen_seer
 py tools/build/carrack_build.py; gen gen_loot gen_zones gen_seer
+py tools/build/thorns_build.py;  gen gen_traps gen_loot gen_zones gen_seer
 echo "== check_gen" >> $LOG; tools/check_gen.sh >> $LOG 2>&1 || true    # the rest of the chain (its own verdict is the state below)
 if [ -n "$BK" ]; then rm -rf server/build/r1 && mv "$BK/r1" server/build/r1 && rmdir "$BK"; fi
 after=$(state)

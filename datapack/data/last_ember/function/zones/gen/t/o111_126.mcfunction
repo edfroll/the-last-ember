@@ -11,4 +11,8 @@ execute if entity @s[x=-1052,y=124,z=-98,dx=27,dy=37,dz=28] run scoreboard playe
 execute if entity @s[x=-1046,y=107,z=-97,dx=28,dy=36,dz=28] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-1039,y=99,z=-95,dx=26,dy=27,dz=27] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-1035,y=76,z=-94,dx=24,dy=43,dz=24] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1075,y=176,z=-117,dx=19,dy=32,dz=28] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1075,y=185,z=-129,dx=19,dy=24,dz=29] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1075,y=186,z=-138,dx=22,dy=28,dz=27] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1072,y=191,z=-147,dx=22,dy=32,dz=27] run scoreboard players set #hit le.z 1
 execute if entity @s[y=177,dy=25] positioned -1068.5 ~ -90.5 if entity @s[distance=..14] run scoreboard players set #hit le.z 1

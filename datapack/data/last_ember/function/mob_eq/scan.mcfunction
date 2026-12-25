@@ -14,3 +14,5 @@ execute in minecraft:overworld run function last_ember:eyrie/gen/scan
 execute if score #r2 le.reg matches 1 in minecraft:overworld run function last_ember:black_water/gen/cap
 # T-045: at most 15 drowned in the Rotting Harbor, no new ones while the lighthouse burns
 execute in minecraft:overworld run function last_ember:harbor/gen/scan
+# T-051: at most 8 monsters in the Tower of Thorns
+execute if score #r2 le.reg matches 1 in minecraft:overworld run function last_ember:thorns/gen/scan

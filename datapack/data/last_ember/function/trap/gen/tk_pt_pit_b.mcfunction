@@ -15,4 +15,4 @@ execute if score #pt_pit_b_t le.tr matches 10 in minecraft:overworld positioned 
 execute if score #pt_pit_b_t le.tr matches 10 if score #pt_pit_b_ow le.tr matches 0 run function last_ember:trap/gen/owner_pt_pit_b
 execute if score #pt_pit_b_t le.tr matches 10 run scoreboard players set #pt_pit_b_st le.tr 3
 execute if score #pt_pit_b_t le.tr matches 10 run scoreboard players set #pt_pit_b_t le.tr 11
-execute if score #pt_pit_b_t le.tr matches 1210.. if score #pt_pit_b_st le.tr matches 3 in minecraft:overworld unless entity @a[x=-357,y=77,z=-68,dx=2,dy=16,dz=2] run function last_ember:trap/gen/restore_pt_pit_b
+execute if score #pt_pit_b_t le.tr matches 1210.. if score #pt_pit_b_st le.tr matches 3 in minecraft:overworld if loaded -357 88 -68 unless entity @a[x=-357,y=77,z=-68,dx=2,dy=16,dz=2] run function last_ember:trap/gen/restore_pt_pit_b
