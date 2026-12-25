@@ -19,7 +19,7 @@
 # ---- Границы (docs/design/locations/Границы регионов.md). Проёмы — предварительные: точную ширину даст задача региона.
 border west_ridge   x -665  -620  650   gap=-194..-186:west_pass
 border watch_ridge  z -620  -1500 -665  gap=-888..-873:watch_gates
-border north_wall   z -870  -1500 1500  gap=-563..-557
+border north_wall   z -870  -1500 1500      # T-054: the gap of the future Gates of the Wall (x -563..-557) is shut until its task builds them: it was open above the crest of the Wall, and the crest is reached on foot from the eastern mountains of Р3; that task puts gap=-563..-557:<gate> back
 border rift         z  650  -1500 1500  gap=-2..2:south_bridge
 border east_ridge   x  665  -870  650
 border edge_w       x -1500 -1500 1500

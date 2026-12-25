@@ -56,13 +56,17 @@ def blur(a, r):
 def foot(W):
     """from 78 at z >= -910 (the ridges: from their own foot) down to 66..70 at z -945..-975, then into the ground of the seed at z -1000,
     where the map of T-022 ended with a step of 12..15"""
-    X, Z = W.X.astype(float), W.Z; nat = W.N; low = blur(nat, 3)
+    X, Z = W.X.astype(float), W.Z; nat = W.N.astype(float); c = nat
+    for fn in (np.maximum, np.minimum):                          # cave mouths and wells of the seed up to 9 across (T-022 had buried them) stay buried
+        for ax in (0, 1):
+            for r in (1, 1, 2): c = fn(fn(c, np.roll(c, r, ax)), np.roll(c, -r, ax))
+    nat = np.where(c - nat > 4, c, nat); low = blur(nat, 3)
     wall = smooth((X + 690) / 40) * smooth((190 - X) / 40)                      # 1 in front of the Wall, 0 in front of the ridges
     start = -912 * wall + -938 * (1 - wall) + 5 * perlin(X / 61, Z * 0 + 0.5, 5401)
     end = start - (44 + 12 * perlin(X / 83, Z * 0 + 0.5, 5402)) * wall - (54 - 4 * wall) * (1 - wall); end = np.maximum(end, -994)
     inner = np.where(low > 70, 70 + np.maximum(low - 78, 0) * (1 - wall), np.maximum(low, 66)) + 1.4 * P_(W, 23, 5403)
     k = smooth((-974 - Z) / 25.0); L = inner * (1 - k) + nat * k
-    t = smooth((start - Z) / np.maximum(start - end, 1)); T = W.G + (L - W.G) * t
+    t = smooth((start - Z) / np.maximum(start - end, 1)) * smooth((751 - X) / 40.0); T = W.G + (L - W.G) * t
     m = (Z >= -1000) & (Z <= -905) & (X >= -1504) & (X <= 751)
     set_(W, m & (np.abs(T - W.G) > 0.5), T, F_FOOT, r=R_STONE)
 
@@ -86,8 +90,8 @@ def ridges(W):
         first = T[:, 0]; off = col[-1000 - W.z0:-680 - W.z0] - first
         for j, x in enumerate(xs):
             xi = x - W.x0; rows = slice(-1000 - W.z0, -680 - W.z0); k = 1 - smooth(j / 60.0); o = off if j < 2 else blur(off[None, :], max(1, min(12, j // 3)))[0]
-            ends = smooth((zs + 1000) / 24.0) * smooth((-681 - zs) / 24.0); F = T[:, j] + o * k * ends; F = np.minimum(F, np.maximum(280 + 14 * max(0, 1 - j / 14), W.G[rows, xi]))
-            m = np.abs(F - W.G[rows, xi]) > 0.5; H = W.H[rows, xi]; H[m] = F[m]; W.H[rows, xi] = H; W.form[rows, xi] = np.where(m, F_RIDGE, W.form[rows, xi]); W.R[rows, xi] = np.where(m, R_NORTH, W.R[rows, xi])
+            ends = smooth((zs + 1000) / 24.0) * smooth((-681 - zs) / 24.0); F = T[:, j] + o * k; F = np.minimum(F, np.maximum(280 + 14 * max(0, 1 - j / 14), W.G[rows, xi])); g0 = W.H[rows, xi]; F = g0 + (F - g0) * ends      # the foot at 78 runs out into the seed's ground at both ends
+            m = (np.abs(F - W.G[rows, xi]) > 0.5) & (F >= ICE + 1); H = W.H[rows, xi]; H[m] = F[m]; W.H[rows, xi] = H; W.form[rows, xi] = np.where(m, F_RIDGE, W.form[rows, xi]); W.R[rows, xi] = np.where(m, R_NORTH, W.R[rows, xi])
 
 # ------------------------------------------------------------------ 3. the edge of the world
 def edge(W):
@@ -135,7 +139,7 @@ def river(W):
         near_ = D + lim; half = np.where(D < 30, np.minimum(half, np.maximum(near_, 4.0)), half)          # along the bank: distance axis -> place minus the gap
         half = np.maximum(half, 3.0); e = D - half; W.lines = getattr(W, "lines", []) + [ln]; W.rd = np.minimum(W.rd, e)
         dep = 1 + np.clip(-e * 1.6, 0, 4.2) + 0.8 * P_(W, 11, 5523); bed = ICE - np.clip(np.round(dep), 1, 6)
-        bank = ICE + 1 + np.maximum(e, 0) / 2.0 + 1.6 * np.maximum(e - 18, 0) + 0.5 * P_(W, 9, 5524); T = np.where(e <= 0, np.minimum(bed, np.where(W.Wn != NONE, W.G, 1e9)), np.minimum(W.H, bank))
+        bank = ICE + 1 + np.maximum(e, 0) / 2.0 + 1.6 * np.maximum(e - 18, 0) + 0.5 * P_(W, 9, 5524); T = np.where(e <= 0, np.minimum(bed, np.where(W.Wn != NONE, W.G, 1e9)), np.minimum(W.H, W.H + (np.minimum(W.H, bank) - W.H) * (1 - smooth((e - 20) / 34.0))))      # further out the valley runs out in the face of the ridge: no cut at its edge
         T = np.where((e > 0) & (e < 3.5) & (W.Wn == NONE), np.maximum(T, ICE + 1), T)
         m = (e <= 0) | ((e < 60) & (np.abs(T - W.H) > 0.5)); set_(W, m, T, F_RIVER, r=R_STONE); W.river |= (e <= 0) & W.free
 

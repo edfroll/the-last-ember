@@ -22,4 +22,4 @@ tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
 tools/terrain.sh scan $RB server/build/r3/after.bin
-python3 tools/build/r3_check.py ground keep water snow
+python3 tools/build/r3_check.py ground keep water snow trees profiles

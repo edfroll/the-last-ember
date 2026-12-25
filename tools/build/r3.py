@@ -161,10 +161,21 @@ def plan(W, tr, bonf, marks, path):
     d.text((8, 4), "T-054 R3 plan: keep red, foot orange, forms violet, level green, points grey; trails brown, markers red, bonfires orange dots, future polynyas P1..P7 blue, borders black, door green, urn cyan; 1 px = 1 block, dots every 100", fill=(0, 0, 0))
     im.save(path)
 
+def heal(W):
+    """the seam of the frame: where a natural pit (a cave mouth, a ravine of the seed) opens right under our edge deeper than 4, earth slides into it
+    1:1 (T-054, 6: no cliff of ours at a seam); the places `keep` and the hummocks of the world's edge are left as they are"""
+    top = lambda h, w: np.where(w != NONE, w, h); g0 = top(W.G, W.Wn); g = top(W.H, np.where(W.touch, W.Wset, W.Wn)); ok = ~W.touch & W.free
+    for p in W.plots:
+        if p["mark"] == "keep" and not p["under"]: ok &= p["dist"] > 0
+    sh4 = lambda a: [np.roll(a, s, ax) for ax, s in ((0, 1), (0, -1), (1, 1), (1, -1))]; was = np.max([g0 - q for q in sh4(g0)], 0); low = np.max([np.where(o, g - q, -99) for o, q in zip(sh4(ok), sh4(g))], 0)
+    seed = W.touch & (low > 4) & (low > was + 1) & ~((W.form == RL.FORMS.index("edge")) & ((np.abs(W.X) > 1430) | (W.Z < -1430))); f = np.where(seed, g, -999.0)
+    for _ in range(40): f = np.where(ok, np.maximum(f, np.max(sh4(f), 0) - 1), np.where(seed, g, -999.0))
+    n = ok & (f > g0); W.H[n] = f[n]; W.touch |= n; W.Wset[n] = NONE; W.S[n] = RL.S_NORTH; W.R[n] = R_STONE; W.kind[n] = 1
+    print(f"seam: {int(seed.sum())} columns of the edge stood over natural pits, {int(n.sum())} columns filled 1:1")
 # ------------------------------------------------------------------ main
 def frame(W):
     P = Placer(); W.stop = []; W.half = np.zeros(W.H.shape, np.uint8); W.post = np.zeros(W.H.shape, bool); RL.relief(W); W.kind[W.touch] = 1
-    bonf = TR.pads(W); door_y = TR.niche(W); tr = TR.trails(W, P); marks = TR.markers(W, P, tr); checks(W, tr, bonf); return P, bonf, door_y, tr, marks
+    bonf = TR.pads(W); door_y = TR.niche(W); tr = TR.trails(W, P); marks = TR.markers(W, P, tr); heal(W); heal(W); checks(W, tr, bonf); return P, bonf, door_y, tr, marks
 def report_stops(W):
     print("stop conditions: " + ("none" if not W.stop else "")); [print("   !! " + s) for s in W.stop]
 
