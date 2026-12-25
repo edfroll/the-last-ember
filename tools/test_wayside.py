@@ -80,7 +80,7 @@ def t_fuse():
     p, ig = pos("Cam"), 0; tpp("Cam", pos(W)[0] + 1.6, 60, pos(W)[2])
     while g("f.ph") == 2: ig += "1b" in nbt(W, "ignited")
     t2 = gt(); chk(f"Cam beside it all the while: empty {t2 - t1} ticks (80), never lit", 76 <= t2 - t1 <= 84 and ig == 0)
-    wait(lambda: g("f.ph") == 0, 9, .05); tpp("Cam", *spot("f", 1)); still(-750.5, -228.5); fn("f", "wind"); wait(lambda: g("f.ph") == 2, 4, .05); time.sleep(.5); R("item replace entity Cam weapon.mainhand with minecraft:flint_and_steel"); n, q = g("f.winds"), pos(W); tpp("Cam", q[0] + 2, 60, q[2]); time.sleep(.6); look_at("Cam", q[0], 61.2, q[2]); time.sleep(.3); tc.act("Cam", "!use"); w = wait(lambda: g("f.winds") > n and g("f.ph") == 1, 2, .02); t0 = gt(); b = g("f.blasts"); wait(lambda: g("f.blasts") > b, 4, .02); t1 = gt()
+    tpp("Cam", *spot("f", 1)); time.sleep(.3); wait(lambda: g("f.ph") == 0, 9, .05); still(-750.5, -228.5); time.sleep(.2); fn("f", "wind"); wait(lambda: g("f.ph") == 2, 4, .05); time.sleep(.5); R("item replace entity Cam weapon.mainhand with minecraft:flint_and_steel"); n, q = g("f.winds"), pos(W); tpp("Cam", q[0] + 2, 60, q[2]); time.sleep(.6); look_at("Cam", q[0], 61.2, q[2]); time.sleep(.3); tc.act("Cam", "!use"); w = wait(lambda: g("f.winds") > n and g("f.ph") == 1, 2, .02); t0 = gt() - g("f.wt"); b = g("f.blasts"); wait(lambda: g("f.blasts") > b, 4, .02); t1 = gt()
     chk(f"a real flint on the empty one: our wind-up at once, the blast {t1 - t0} ticks later", w and 25 <= t1 - t0 <= 33); still(-750.5, -228.5); tpp("Cam", *spot("f", 1)); time.sleep(.5); n = g("f.winds"); R(f"data merge entity {W} {{ignited:1b}}"); chk("lit while it walks, nobody near: our wind-up", wait(lambda: g("f.winds") == n + 1 and g("f.ph") == 1, 1.5, .05)); wait(lambda: g("f.ph") == 0, 9)
     st("f.lone", 0); tpp("Cam", *spot("f", 0)); tpp("Cam2", *spot("f", 1)); [R(f"execute as Cam at @s run summon minecraft:cat ~{i} ~ ~1 {{Tags:[\"t.z\"],PersistenceRequired:1b}}") for i in (0, 1)]; R("execute as @e[type=minecraft:cat,tag=t.z] run data modify entity @s Owner set from entity Cam UUID"); n = g("f.blasts"); chk("two tamed cats beside Cam: it keeps off, and still blasts", wait(lambda: g("f.blasts") >= n + 2, 45, .5), g("f.blasts") - n); R("tp @e[type=minecraft:cat,tag=t.z] ~ -300 ~"); end("f")
 def blast_at(d, wick=(-750.5, -228.5), prep=None):
@@ -206,7 +206,7 @@ def t_wolf():
     chk("the third lane is free", g("ws_wolf_st") == 0); tpp("Cam", x + .5, s + 1, z + .5); f = wait(lambda: pos("Cam")[1] < s - 1.5, 4, .05); tc.act("Cam", "!fwd_on"); h = low(["Cam"], 2.5)["Cam"]; tc.act("Cam", "!fwd_off"); chk(f"in the middle: down 4, thorns when he moves: 20 -> {h:.1f}", f and 2 <= h < 20, (f, h)); safe("Cam"); away("Cam"); time.sleep(1); [load_at(*q) for q in m["hole"]]; st("ws_wolf_t", 1209); chk("the cover back", wait(lambda: blk((x, s, z), "minecraft:rooted_dirt"), 6)); [unload_at(*q) for q in m["hole"]]; reset_traps()
 def t_camp():
     m = M["camp"]; stage(); x, y, z = m["plate"]; tpp("Cam", m["cell"][0] + .5, 73, m["cell"][1] + .5); time.sleep(3); reset_traps(); time.sleep(.5); bare("Cam"); full("Cam"); r = subprocess.run(["bash", os.path.join(ROOT, "tools/build/wayside_walk.sh"), "ws_lane_camp"], capture_output=True, text=True); print("\n".join("     " + l for l in r.stdout.strip().splitlines()[-8:])); chk("the bot along every lane of the road: the trap is silent", r.returncode == 0 and g("ws_smoke_st") == 0 and g("ws_ember_st") == 0); stage(); bare("Cam"); R("effect clear Cam"); full("Cam"); poison = lambda p: "poison" in R(f"data get entity {p} active_effects")
-    near = m["reach"][0]; lanes = sorted({tuple(c) for c in m["reach"]}); tpp("Cam2", *[(-810.5, 73, 117.5)][0]); R("effect clear Cam2"); time.sleep(.5); tpp("Cam", x + .5, y + 1, z + .5); w = wait(lambda: g("ws_smoke_st") == 1, 2, .05); time.sleep(1.2); p1 = poison("Cam"); p2 = poison("Cam2"); chk("on the bare ground by the fire: the smoke, poison I to Cam; on the third lane nothing", w and p1 and not p2, (w, p1, p2)); q = near; tpp("Cam", q[0] + .5, 73, q[1] + .5); R("effect clear Cam minecraft:poison"); chk("   it reaches the near lanes", wait(lambda: poison("Cam"), 3, .1), q); h = low(["Cam"], 8)["Cam"]; chk(f"   it does not kill ({h:.1f})", h >= 1); c = m["barrel"]; safe("Cam"); time.sleep(3); st("ws_ember_cd", 0); st("ws_smoke_cd", 0); n = tc.score("Cam", "t.open"); reset_traps(); R("scoreboard objectives add t.bar minecraft.custom:minecraft.open_barrel"); n = tc.score("Cam", "t.bar") or 0; tpp("Cam", m["back"][0] + .5, 73, m["back"][1] + .5); time.sleep(1); look_at("Cam", c[0] + .5, c[1] + .5, c[2] + .5); time.sleep(.3); tc.act("Cam", "!use"); time.sleep(1); chk("the barrel opens from the side of the log (a real click), the trap silent", (tc.score("Cam", "t.bar") or 0) > n and g("ws_smoke_st") == 0); away(); reset_traps()
+    near = max((c for c in m["reach"] if math.dist(c, m["fire"][::2]) <= m["r"] - .4), key=lambda c: math.dist(c, m["fire"][::2])); lanes = sorted({tuple(c) for c in m["reach"]}); tpp("Cam2", *[(-810.5, 73, 117.5)][0]); R("effect clear Cam2"); time.sleep(.5); tpp("Cam", x + .5, y + 1, z + .5); w = wait(lambda: g("ws_smoke_st") == 1, 2, .05); time.sleep(1.2); p1 = poison("Cam"); p2 = poison("Cam2"); chk("on the bare ground by the fire: the smoke, poison I to Cam; on the third lane nothing", w and p1 and not p2, (w, p1, p2)); q = near; tpp("Cam", q[0] + .5, 73, q[1] + .5); R("effect clear Cam minecraft:poison"); chk("   it reaches the near lanes", wait(lambda: poison("Cam"), 3, .1), q); h = low(["Cam"], 8)["Cam"]; chk(f"   it does not kill ({h:.1f})", h >= 1); c = m["barrel"]; safe("Cam"); time.sleep(3); st("ws_ember_cd", 0); st("ws_smoke_cd", 0); n = tc.score("Cam", "t.open"); reset_traps(); R("scoreboard objectives add t.bar minecraft.custom:minecraft.open_barrel"); n = tc.score("Cam", "t.bar") or 0; tpp("Cam", m["back"][0] + .5, 73, m["back"][1] + .5); time.sleep(1); look_at("Cam", c[0] + .5, c[1] + .5, c[2] + .5); time.sleep(.3); tc.act("Cam", "!use"); time.sleep(1); chk("the barrel opens from the side of the log (a real click), the trap silent", (tc.score("Cam", "t.bar") or 0) > n and g("ws_smoke_st") == 0); away(); reset_traps()
 def t_hints():
     stage(); R("scoreboard players set @a le.pth 0")
     for k, v in (("f", "f.voices"), ("h", "h.voices")):
@@ -225,14 +225,46 @@ def t_zones():
         for q in (spot(k, 1), (e[0] + .5, e[2], e[1] + .5)): R("summon minecraft:zombie %s %s %s {Tags:[\"t.z\"],PersistenceRequired:1b}" % tuple(q))
         chk(f"lair {k}: no strangers in the cavity and the way out; the owner stays", wait(lambda: count("@e[tag=t.z]") == 0, 5) and count(OWN[k]) == 1); a = passed("execute if entity @a[name=Cam,gamemode=adventure]"); chk("   the place cannot be dug (adventure)", a); (awayh if k == "h" else away)("Cam"); chk("   off it survival again", wait(lambda: passed("execute if entity @a[name=Cam,gamemode=survival]"), 4))
     st("lair_hold", 0); reset()
-def mine(p): return sum(v for f, v in p.items() if "wayside" in f or re.search(r"lair_[fh]/|/(in|tk|hint|fire|build|reset|ftc)_ws_", f))
+PLACES = {"the sleeping Wick": ((-762.5, 72, -234.5), .08, 5), "the sleeping Hermit": ((-1111.5, 73, 164.5), .08, 5), "the wolf pit": ((-702.5, 73, -15.5), .08, 3), "the camp": ((-806.5, 73, 121.5), .08, 3), "the nugget": ((-927.5, 116.2, -483.5), .08, 3)}
+def cost(ready=lambda: True, n=5):
+    """ms a tick, the middle of n measures: the cycles this task added lines to (the treasuries, the owners, the traps, the zones, the second of Р2). LE_QUIET_PERF=1: the clients stand still"""
+    v = []; [R(f"attribute {p} minecraft:knockback_resistance modifier add last_ember:test_perf 1 add_value") for p in BOTH]
+    for _ in range(n + 3):
+        if len(v) == n: break
+        a = R("list"); q = tm.prof(10); b = R("list"); t = sum(x for f, x in q.items() if re.fullmatch(r"last_ember:(?:zones/loop|treasury/(?:loop|second)|treasury/gen/lair_[fh]/tick|region/r2_(?:second|quick)|trap/(?:gen/)?[a-z_]+)", f))
+        if q and "2 of" in a and "2 of" in b and ready(): v.append(t)
+        else: print("         not counted", t)
+    [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; return (sorted(v)[len(v) // 2] if len(v) == n else 99.0), [round(x, 3) for x in v]
+def far(base):
+    """far away the addition is far below what two measures of the game differ by (0.03): the very lines the task added to the common cycles, N times a tick in a function of their own"""
+    F = os.path.join(ROOT, "server/world/datapacks/last_ember/data/last_ember/function"); os.makedirs(F + "/bench", exist_ok=True); N = 40; tot = 0
+    add = lambda f: [l[1:] for l in subprocess.run(["git", "diff", "-U0", base, "--", "datapack/data/last_ember/function/" + f + ".mcfunction"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if l[:1] == "+" and l[1:2] not in "+#"]
+    S = {"tick": (add("trap/gen/tick"), 1), "five": (add("treasury/loop"), 5), "sec": (add("treasury/second") + add("trap/gen/hints") + add("trap/gen/build_pending") + add("zones/gen/nospawn"), 20)}
+    for k, (ls, _) in S.items(): open(F + f"/bench/{k}.mcfunction", "w").write("\n".join([f"schedule function last_ember:bench/{k} 1t replace"] + ls * N) + "\n")
+    try:
+        st("lair_hold", 0); R("reload"); time.sleep(8); tpp("Cam", .5, 103, 12.5); tpp("Cam2", 8.5, 103, 12.5); [R(f"schedule function last_ember:bench/{k} 1t replace") for k in S]; time.sleep(20); Q = [q for q in (tm.prof(10) for _ in range(5)) if q]
+        for k, (ls, per) in S.items(): v = sorted(q.get("last_ember:bench/" + k, 9) / N / per for q in Q); tot += v[len(v) // 2]; print(f"       {k}: {len(ls)} lines, {v[len(v) // 2] * 1000:.1f} us a tick")
+    finally: [R(f"schedule clear last_ember:bench/{k}") for k in S]; subprocess.run(["rm", "-r", F + "/bench"]); R("reload"); time.sleep(6)
+    chk(f"far away, in the Refuge: +{tot:.3f} ms a tick (<= 0.02)", 0 < tot <= .02 and len(Q) >= 3 and "2 of" in R("list"))
 def t_perf():
-    stage(); rows = []
-    def m(name, lim, sec=10): p = tm.prof(sec); v = mine(p); rows.append((name, v)); chk(f"{name}: +{v:.3f} ms a tick (<= {lim}); the tick {p.get('tick', 0):.1f}, both in the game: {R('list').count('Cam')}", p and v <= lim and "2 of" in R("list"), {k: round(v, 3) for k, v in p.items() if "wayside" in k or "lair_f" in k or "lair_h" in k} if v > lim else "")
-    tpp("Cam", -838.5, 120, -160.5); [R(f"gamemode spectator {p}") for p in BOTH]; tpp("Cam", -1025.5, 200, -60.5); tpp("Cam2", -1023.5, 200, -60.5); time.sleep(6); m("far in the Ring Mountains", .02); st("lair_hold", 1); [R(f"gamemode survival {p}") for p in BOTH]
-    for n, a in (("the sleeping Wick", (-762.5, 72, -234.5)), ("the sleeping Hermit", (-1116.5, 73, 167.5)), ("the wolf pit", (-702.5, 73, -15.5)), ("the camp", (-806.5, 73, 121.5)), ("the nugget", (-927.5, 116.2, -483.5))): [tpp(p, a[0] + i, *a[1:]) for i, p in enumerate(BOTH)]; time.sleep(5); (st("lair_hold", 0)); m(n, .08); st("lair_hold", 1)
-    st("lair_hold", 0)
-    for k in "fh": begin(k, True); time.sleep(2); (m(f"the fight {k}", .4, 20)); end(k)
+    """the ADDITION of the task: the same places with the datapack of LE_BASE (main before T-052) and with ours; LE_PERF=<part of a name>: only that place, far: only the lines far away"""
+    import shutil; base = os.environ.get("LE_BASE", "4a24455f"); at, tmp = os.path.join(ROOT, "server/world/datapacks/last_ember"), os.path.join(ROOT, "server/build/wayside_main"); A, B = {}, {}; only = os.environ.get("LE_PERF", ""); todo = {n: v for n, v in PLACES.items() if only in n}; stage(); st("lair_hold", 1); reset(); reset_traps()
+    if only in "far": far(base)
+    if only == "far": return
+    def go(q):
+        for i, p in enumerate(BOTH): tpp(p, q[0] + i, *q[1:])
+        time.sleep(6)
+    def all_(D, nm):
+        for n, (q, lim, k) in todo.items(): go(q); st("lair_hold", 0); D[n], v = cost(n=k); print(f"       {nm}, {n}: {D[n]:.3f} {v}", flush=True); st("lair_hold", 1)
+    all_(B, "ours"); st("lair_hold", 0); F_ = {}
+    for k in "" if only else "fh":
+        begin(k, True); time.sleep(3); F_[k], v = cost(lambda: g(k + ".st") == 1); print(f"       the fight {k}: {F_[k]:.3f} {v}", flush=True); end(k)
+    shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp); a = subprocess.run(["git", "archive", base, "datapack"], cwd=ROOT, capture_output=True, check=True).stdout; subprocess.run(["tar", "-x", "-C", tmp], input=a, check=True); subprocess.run(["rsync", "-a", "--delete", tmp + "/datapack/", at + "/"], check=True); R("reload"); time.sleep(8)
+    try: all_(A, base)
+    finally: subprocess.run(["rsync", "-a", "--delete", os.path.join(ROOT, "datapack") + "/", at + "/"], check=True); R("reload"); time.sleep(8)
+    for n, (q, lim, k) in todo.items(): chk(f"{n}: {B[n] - A[n]:+.3f} ms a tick ({A[n]:.3f} -> {B[n]:.3f}; <= {lim})", B[n] - A[n] <= lim)
+    for k, n in () if only else (("f", "the sleeping Wick"), ("h", "the sleeping Hermit")): chk(f"the fight {k}, two players: {F_[k] - A[n]:+.3f} ms a tick ({A[n]:.3f} -> {F_[k]:.3f}; <= 0.4)", F_[k] - A[n] <= .4)
+    stage(); away()
 
 GROUPS = {n[2:]: f for n, f in list(globals().items()) if n.startswith("t_")}
 if __name__ == "__main__":
