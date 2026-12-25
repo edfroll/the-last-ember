@@ -8,6 +8,7 @@
 #   lava           back=x1,y1,z1,x2,y2,z2 chan=box;box;...   (lava closes the way back and fills the side channels)
 #   cursed_chest   chest=x,y,z mob=<mob>          (the box is the area of the hints round the chest)
 #   false_treasure pos=x,y,z link=<trap id>       (the box is the area of the hints)
+#   more (T-052)   gas: passive=1 (only a link opens the vents, as arrows passive=1); false_treasure: item=<item> scale=N dust=<block>; flag=<score of le.tr> stops its click too
 # The regions' tasks add their traps here, then: python3 tools/gen_traps.py
 fens_ambush cursed_chest overworld -482 134 363 -474 138 371 chest=-478,135,367 mob=minecraft:drowned mob2=minecraft:bogged   # T-026: the house of the ambush in the ruins of the fens
 cem_pit_15 collapse overworld 263 93 464 263 95 465 floor=minecraft:soul_soil   # T-027: the sunken grave 15

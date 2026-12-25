@@ -12,7 +12,7 @@ R, g, act, pos = T.R, T.g, T.tc.act, T.pos; END = threading.Event(); T0 = [0]; S
 def log(*a): os.environ.get("LE_LOG") and print(round(time.time() - T0[0], 1), *a, flush=True)
 class Nav:
     def __init__(s, m):
-        b = m["floor_box"]; no = {tuple(c) for c in m["pillar_cells"]} | {(q[0], q[2]) for q in m["shells"] + m["barrels"]} | {(q[0], q[2]) for q in m["pool"]} | {(m["chest"][0], m["chest"][2])} | {(q[0], q[2]) for q in m["roots"]}
+        b = m["floor_box"]; no = {tuple(c) for c in m["pillar_cells"]} | {(q[0], q[2]) for q in m["shells"] + m["barrels"]} | {(q[0], q[2]) for q in m["pool"]} | {(m["chest"][0], m["chest"][2])}
         s.free = {(x, z) for x in range(b[0], b[3] + 1) for z in range(b[2], b[5] + 1) if (x, z) not in no and T.blk((x, m["floor"] + 1, z), "#last_ember:lair_pass") and T.blk((x, m["floor"] + 2, z), "#last_ember:lair_pass")}; s.pil = {tuple(c) for c in m["pillar_cells"]}
     def near(s, x, z): return min(s.free, key=lambda c: math.hypot(c[0] + .5 - x, c[1] + .5 - z))
     def clear(s, a, b, what=None):
@@ -39,14 +39,17 @@ class Nav:
         while c in P: o.append((c[0] + .5, c[1] + .5)); c = P[c]
         o = o[::-1] or [b]; k = max((i for i, q in enumerate(o) if s.clear(a, q)), default=0); return o[k:]
 class Player(threading.Thread):
-    def __init__(s, p, k, nav, solo, shield): super().__init__(daemon=True); s.p, s.k, s.nav, s.solo, s.shield = p, k, nav, solo, shield; s.keys = {}; s.low, s.blows, s.beef, s.dead, s.taken, s.last = 20, 0, 8, 0, 0, None
+    def __init__(s, p, k, nav, solo, shield): super().__init__(daemon=True); s.p, s.k, s.nav, s.solo, s.shield = p, k, nav, solo, shield; s.keys = {}; s.low, s.blows, s.beef, s.dead, s.taken, s.last, s.stuck = 20, 0, 8, 0, 0, None, (0, None)
     def key(s, k, on):
         if s.keys.get(k, False) != on: act(s.p, f"!{k}_{'on' if on else 'off'}"); s.keys[k] = on
     def turn(s, x, y, z, q): R("execute as %s at @s run rotate @s %.1f %.1f" % (s.p, math.degrees(math.atan2(-(x - q[0]), z - q[2])), -math.degrees(math.atan2(y - q[1] - 1.62, math.hypot(x - q[0], z - q[2])))))
     def go(s, x, z, tol=.5):
         q = pos(s.p)
         if math.hypot(q[0] - x, q[2] - z) < tol: s.key("fwd", False); return True
-        s.key("use", False); w = s.nav.path((q[0], q[2]), (x, z))[0]; s.turn(w[0], q[1] + 1.5, w[1], q); s.key("fwd", True); return False
+        s.key("use", False); w = s.nav.path((q[0], q[2]), (x, z))[0]; s.turn(w[0], q[1] + 1.5, w[1], q); s.key("fwd", True); now = time.time()
+        if s.stuck[1] is None or math.dist(q, s.stuck[1]) > .3: s.stuck = (now, q)
+        elif now - s.stuck[0] > .9: act(s.p, "!fwd_off"); act(s.p, "!fwd_on"); s.stuck = (now, q)          # the key was lost on the way to the client
+        return False
     def hit(s, x, y, z): q = pos(s.p); s.turn(x, y, z, q); act(s.p, "!hit"); s.blows += 1; time.sleep(.55)
     def eat(s): s.key("fwd", False); s.key("use", False); R(f"item replace entity {s.p} weapon.offhand with cooked_beef {s.beef}"); time.sleep(.15); s.key("use", True); time.sleep(1.9); s.key("use", False); s.beef -= 1; R(f"item replace entity {s.p} weapon.offhand with shield"); log(s.p, "ate")
     def run(s):
@@ -61,6 +64,9 @@ class Player(threading.Thread):
         if not h: s.dead += 1; s.dead == 1 and log(s.p, "died"); time.sleep(.5); return
         if s.dead: return time.sleep(.5)
         (s.wick if s.k == "f" else s.hermit)(h, pos(s.p))
+    def bullet(s, q):
+        if not S.get("shot"): return None
+        v = R(f"execute at {s.p} run data get entity @e[type=minecraft:shulker_bullet,sort=nearest,limit=1,distance=..4.2] Pos"); v = [float(x) for x in __import__("re").findall(r"(-?[\d.]+(?:E-?\d+)?)d", v)]; return v if len(v) == 3 and math.hypot(v[0] - q[0], v[2] - q[2]) < 3.4 else None
     def hungry(s, h): return h <= 13 and s.beef and (T.tc.num(R(f"data get entity {s.p} foodLevel")) or 20) < 20
     def wick(s, h, q):
         w, ph = S.get("p"), S.get("ph")
@@ -83,6 +89,8 @@ class Player(threading.Thread):
     def hermit(s, h, q):
         own, emp = S.get("own"), S.get("emp") or []; up = q[1] > T.H["floor"] + 1.7
         if up: s.key("fwd", False); time.sleep(.1); return
+        b = s.bullet(q)
+        if b: s.key("fwd", False); s.hit(b[0], b[1] + .15, b[2]); return                 # they strike the bullet that has come near, as anybody would
         if s.hungry(h) and not S.get("shot"): s.eat(); return
         out = own if own and S.get("ph") == 0 else None; tgt = None
         if out and (S.get("naked") or math.hypot(out[0] - q[0], out[2] - q[2]) < 5 or not emp): tgt = out
