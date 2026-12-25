@@ -3,23 +3,33 @@
 # board <id> <dimension> facing=n|s|e|w signs=x,y,z;x,y,z;... [heads=x,y,z;...] [build=1]
 #   the signs of a board (slot 1 = the first sign); the board text faces `facing`; heads = the trophy shelf (one place per done contract);
 #   build=1 places the signs itself (test boards; the Refuge board is built by BlockWriter, T-008).
-# contract <id> region=rN board=<id> slot=<k> monster=heath_wolf|grove_leshy|bog_womb lair=x,y,z [dim=overworld] spawn=lair|night|storm|bait|event
+# contract <id> region=rN board=<id> slot=<k> monster=heath_wolf|grove_leshy|bog_womb|harbor_ghoul|cave_centipede|lake_maiden lair=x,y,z [dim=overworld] spawn=lair|night|storm|bait|event
 #   [when=night|storm] (with spawn=bait: only at night / in a storm)   [from=x,y,z;...] the points it comes from (the first one = where the warning sound is)
 #   [alt=x,y,z] the spare point (used after 15 s when all `from` points are seen)   [rise=1] (T-037) it rises at the first `from` point
-#   even in sight and near the players (a monster that lives in the water there)   [bait=x,y,z,r] the bait place (a player without a weapon in hand)
+#   even in sight and near the players (a monster that lives in the water there); [rise=2] (T-050) the same at the first `from` point not nearer than 16 to a player   [bait=x,y,z,r] the bait place (a player without a weapon in hand)
 #   [bait_item=<item>] the bait player must hold this quest item   [need=a|b] the bait works only after that branch is read   [warn=15] seconds of warning
 #   [coop=back,guard,split,bait,ritual_hold,twin,drag] (labels; back/guard/drag change the rules)   [guard=<mob>:<count>] the brood that comes for the reader of clues
+#   [guard_at=near] (T-050) the brood appears in a free cell 7..12 from the reader, out of his sight, not higher than 2 over him and not deeper than 3 (without it: 9 behind him
+#   on top of whatever stands there - in a town the roofs); husks and zombies only on dry ground, others also in water; no such cell: it does not come. The kind summons
+#   it: function/contract/k/<monster>/brood {id}
+#   [wipe=<function>] (T-050) run at contract/reset: what is left of its monster without the monster itself
 #   [drag=x,y,z] where it drags its prey   [leash=32]   [duo=1] taking it needs 2 players in the game   [open=N] also needs #chapters >= N (T-021: a contract is on the board when the path to its region is open, #open_rN le.gate)
 #   [reward=<loot table>] (default last_ember:contract/reward_rN)   [give_m|give_a|give_b=<item>] a quest item at the end of the main trail / of a branch
 #   title="…" giver="…" text="…" [branch_a="…"] [branch_b="…"] [fork_text="…"] [warn_sound=<sound event>]
 # clue <contract> <n> x y z "line over the hotbar" [branch=a|b] [p=blood|fur|scratch|track|slime|bark|bone]
+#   [deaf=<tag>] (T-050) a player with this tag sees its glow but does not read it (he listens to an echo of a sword)
 #   the main trail in order of n; branches start at its last clue (the fork); branch a/b each in order of n
 # ritual <contract> x y z [r=3] [item=<item>] [time=midnight|night|any] [secs=40] [hold=12] [human="…"] [on_cure=<function>]
 #   lifting the curse: someone stands in the circle holding the item while the monster is within `hold` blocks; it is not killed meanwhile (stays at 10%)
+#   [holy=1] (T-050) one vial of holy water is spent when the countdown starts: of who stands in the circle, else of a participant within 12; nobody has one: it does not start
+#   (a pause takes no second one; a new ritual after the monster went home does)   [lit=1] the countdown starts and runs only while the monster is in light, and the light of
+#   who stands in the circle does not count (#lit_<contract> le.ct, kept by the monster's kind)   [pron=f] the lines say "her"
+#   the cured one is a villager (tag le.cured_<contract>) where the monster was; a contract whose cured one has an NPC of its own removes it in on_cure
 # twin <contract> <name> a=x,y,z b=x,y,z [kind=brazier|lever|douse] [facing=north] [effect=weak|open] [dur=20] [open=x1,y1,z1,x2,y2,z2] [text="…"] [hint="…"] [on=<function>]
 #   two things done within 1 s: braziers lit (campfires), levers pulled, fires put out
 # choice <id> "question" a="…" b="…" [c="…"] [d="…"] [final=1] [on_a=<function>] ...   offered by function last_ember:contract/gen/offer_<id>
 # item <key> <minecraft id> "name" ["lore"]   a quest item (custom_data le_citem:<key>, le_keep — not lost on death)
+#   [home=x,y,z of=<contract>] (T-037) lost: back at its home   [model=<item model>] (T-050) its own model
 #
 # The contracts of the regions come with the region tasks (their points with the location cards). Р0: the board of the tavern of the Refuge (T-008).
 
@@ -51,3 +61,22 @@ clue r1_womb 1 -346 136 309 "Пузыри со дна — большие, мед
 clue r1_womb 2 -346 136 311 "Оно там, внизу. Само не выйдет." branch=a p=slime
 clue r1_womb 1 -342 136 305 "Кровь на камышах. Что-то бросили и уползли." branch=b p=blood
 clue r1_womb 2 -338 133 302 "Останки. Оно вернётся за ними, если поднести их к воде." branch=b p=bone
+# T-050 (generated by tools/build/hunt_dp.py from tools/build/hunt_plan.py: do not edit; the texts are HQ T-050, 3-5)
+item r2_ribbon minecraft:stick "Лента Лив" "Она вышила её к свадьбе. В полночь у воды, где причалила его лодка." home=-942.35,54.35,-193.0 of=r2_maiden model=last_ember:lab/ribbon
+contract r2_ghoul region=r2 board=r0 slot=4 monster=harbor_ghoul lair=-1272,61,158 spawn=night warn=15 rise=1 duo=1 coop=guard guard=husk:2 guard_at=near title="Тот, кто под сваями" giver="Ида, вязальщица сетей" text="Мой брат пошёл в Гавань за отцовским сундуком и обещал вернуться к утру. Я нашла его на пирсе. То, что оставили. Утопленники мёртвых не едят, я выросла у моря, я знаю. А это ест. Днём его не видно, ночью ходит под досками. Пока у меня горел фонарь, оно держалось за сваи и ждало."
+clue r2_ghoul 1 -1230 70 150 "Бочка с рыбой опрокинута. Рыбу не тронули." p=slime
+clue r2_ghoul 2 -1247 64 153 "Борозды на камнях. Кого-то тащили к воде, и он цеплялся." p=scratch
+clue r2_ghoul 3 -1249 64 166 "Сапог. Не пустой." p=blood
+clue r2_ghoul 4 -1255 64 148 "Мокрые следы выходят на пирс. Обратных нет." p=track
+clue r2_ghoul 5 -1274 64 148 "Доски изодраны снизу. Там, куда достаёт свет с маяка, они целые." p=scratch
+contract r2_centipede region=r2 board=r0 slot=5 monster=cave_centipede lair=-854,62,-236 spawn=lair duo=1 coop=bait wipe=last_ember:contract/k/cave_centipede/wipe title="Не топай" giver="Фритьоф, грибник" text="Мы собирали грибы в нижнем зале, втроём, в мягких сапогах. Гуннар сел переобуться и притопнул, чтобы нога вошла. Пол под ним открылся. Мы стояли в трёх шагах и не дышали. Оно прошло между нами, я мог его потрогать. Глаз у него нет. Оно ждёт, когда кто-нибудь ещё притопнет."
+clue r2_centipede 1 -842 73 -194 "Раздавленный фонарь. Рядом сапог без пары." p=track
+clue r2_centipede 2 -839 62 -213 "Ходы в полу. Земля в них ещё осыпается." p=track
+clue r2_centipede 3 -843 62 -219 "Борозда огибает двоих, кто стоял на месте. Третий бежал." p=blood
+clue r2_centipede 4 -850 62 -225 "Пол вздрагивает, когда переступаешь. Замрёшь — и он замирает." p=scratch
+contract r2_maiden region=r2 board=r0 slot=6 monster=lake_maiden lair=-944,51,-213 from=-944,51,-213;-951,51,-213;-937,51,-215 spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="Жених моей дочери уплыл через чёрное озеро и не вернулся. В ночь, на которую назначили свадьбу, Лив взяла свечу и пошла его встречать. Обещала ждать у воды в полночь. Свеча до сих пор горит на камне посреди озера. А на берегу по ночам поют, и кто идёт на голос, того больше не видят. Не рубите сразу. Посветите ей."
+clue r2_maiden 1 -906 53 -194 "Следы босых ног. Вышли из воды и ушли в воду." p=track deaf=le.el7
+clue r2_maiden 2 -916 53 -194 "Лоскут белого подола на камне. Соли на нём нет: он из озера." p=fur
+clue r2_maiden 3 -934 53 -193 "Семь огарков кругом. Один ни разу не зажигали." p=bone
+clue r2_maiden 4 -941 53 -194 "Разбитая лодка. На весле лента, такие дарят жениху." p=fur
+ritual r2_maiden -937 53 -194 r=3 item=r2_ribbon time=midnight secs=40 hold=12 holy=1 lit=1 pron=f human="Лив" on_cure=last_ember:contract/r2/cured

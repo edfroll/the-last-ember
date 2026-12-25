@@ -8,6 +8,6 @@ execute if score #heal le.bw matches 1 run return run function last_ember:black_
 scoreboard players set @a[scores={le.bwd=1..}] le.bwt 1
 execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-960,y=36,z=-270,dx=80,dy=17,dz=82] at @s run function last_ember:black_water/deep
 execute as @a[scores={le.bwt=1}] unless entity @s[gamemode=!spectator,gamemode=!creative,x=-960,y=36,z=-270,dx=80,dy=17,dz=82] run function last_ember:black_water/gen/out
-execute as @e[type=minecraft:drowned,x=-966,y=34,z=-276,dx=91,dy=58,dz=100] at @s run function last_ember:black_water/drowned
+execute as @e[type=minecraft:drowned,tag=!le.contract,x=-966,y=34,z=-276,dx=91,dy=58,dz=100] at @s run function last_ember:black_water/drowned
 function last_ember:black_water/gen/count_drowned
 execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many

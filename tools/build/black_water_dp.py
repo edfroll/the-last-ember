@@ -111,25 +111,25 @@ def run(m):
           "execute if score #heal le.bw matches 1 run return run function last_ember:black_water/gen/drowned_gone",
           "scoreboard players set @a[scores={le.bwd=1..}] le.bwt 1", "execute as @e[type=minecraft:player,%s,%s] at @s run function last_ember:black_water/deep" % (ALIVE, sel(WATER)),
           "execute as @a[scores={le.bwt=1}] unless entity @s[%s,%s] run function last_ember:black_water/gen/out" % (ALIVE, sel(WATER)),
-          "execute as @e[type=minecraft:drowned,%s] at @s run function last_ember:black_water/drowned" % sel(LAKE), "function last_ember:black_water/gen/count_drowned",
+          "execute as @e[type=minecraft:drowned,tag=!le.contract,%s] at @s run function last_ember:black_water/drowned" % sel(LAKE), "function last_ember:black_water/gen/count_drowned",
           "execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many"]
     ini.append("scoreboard objectives add le.bwt dummy"); w("init", ini, "the scores of the points at the start")
     w("out", ["scoreboard players set @s le.bwd 0", "scoreboard players set @s le.bwb 0", "scoreboard players set @s le.bwt 0"], "as a player who left the water of the lake")
     w("lake", L, "every second with a player at the lake: the stone, the lever, the note, the deep water, the drowned")
     w("in_passage", ["return run execute if entity @s[x=-887,y=49,z=-251,dx=10,dy=5,dz=3]"], "1 = in the flooded passage or its steps (deep, but not the lake's)")
-    w("count_drowned", ["execute store result score #dr le.bw if entity @e[type=minecraft:drowned,%s]" % sel(LAKE)], "#dr = the drowned of the lake")
-    D_ = "@e[type=minecraft:drowned,%s" % sel(LAKE); van = "at @s run function last_ember:black_water/vanish"
+    w("count_drowned", ["execute store result score #dr le.bw if entity @e[type=minecraft:drowned,tag=!le.contract,%s]" % sel(LAKE)], "#dr = the drowned of the lake")
+    D_ = "@e[type=minecraft:drowned,tag=!le.contract,%s" % sel(LAKE); van = "at @s run function last_ember:black_water/vanish"
     w("too_many", ["execute store result score #c le.bw if entity %s,tag=!le.bwdr]" % D_, "execute if score #c le.bw matches 1.. as %s,tag=!le.bwdr,limit=1] %s" % (D_, van),
                    "execute if score #c le.bw matches 0 store result score #c2 le.bw if entity %s,tag=!le.bwup]" % D_, "execute if score #c le.bw matches 0 if score #c2 le.bw matches 1.. as %s,tag=!le.bwup,limit=1,sort=random] %s" % (D_, van),
                    "execute if score #c le.bw matches 0 if score #c2 le.bw matches 0 as %s,limit=1,sort=random] %s" % (D_, van), "scoreboard players remove #dr le.bw 1", "execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many"],
       "one more than six goes (the vanilla spawning brings its own): a newcomer first, then one that did not come up beside a player; until six are left")
-    w("drowned_gone", ["execute as @e[type=minecraft:drowned,%s] at @s run function last_ember:black_water/vanish" % sel(LAKE)], "none is left")
+    w("drowned_gone", ["execute as @e[type=minecraft:drowned,tag=!le.contract,%s] at @s run function last_ember:black_water/vanish" % sel(LAKE)], "none is left")
     p0 = m["piles"][0]
     w("lake_quick", ["execute store result score #gt le.bw run time query gametime", "execute as @e[type=minecraft:item,%s] at @s if items entity @s contents minecraft:potion[minecraft:custom_data~{le_holy:1b}] if block ~ ~ ~ minecraft:water run function last_ember:black_water/vial" % sel(WATER),
                      "execute positioned %s run particle minecraft:flame ~ ~ ~ 0.03 0.04 0.03 0 2 force @a[distance=20..64]" % P([m["candle"][0] + 0.5, m["candle"][1] + 0.65, m["candle"][2] + 0.5]),       # the client draws the flame of a candle only within 32: this one is seen from the shore and through the grate
                      "execute if score #glow le.bw > #gt le.bw run function last_ember:black_water/gen/glow", "execute if score #glow le.bw <= #gt le.bw if loaded %d 54 %d if block %d 54 %d minecraft:light run function last_ember:black_water/gen/glow_off" % (p0[0], p0[1], p0[0], p0[1]),
-                     "execute as @e[type=minecraft:drowned,%s] at @s if entity @a[distance=..4,%s,scores={le.bwd=0,le.bwb=0}] run function last_ember:black_water/dunk" % (sel(LAKE), ALIVE), "function last_ember:black_water/gen/count_drowned", "execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many",
-                     "execute as @e[type=minecraft:drowned,tag=!le.bwdr,%s] run function last_ember:black_water/newcomer" % sel(LAKE),
+                     "execute as @e[type=minecraft:drowned,tag=!le.contract,%s] at @s if entity @a[distance=..4,%s,scores={le.bwd=0,le.bwb=0}] run function last_ember:black_water/dunk" % (sel(LAKE), ALIVE), "function last_ember:black_water/gen/count_drowned", "execute if score #dr le.bw matches 7.. run function last_ember:black_water/gen/too_many",
+                     "execute as @e[type=minecraft:drowned,tag=!le.bwdr,tag=!le.contract,%s] run function last_ember:black_water/newcomer" % sel(LAKE),
                      "execute as @a[scores={le.bwb=9..}] at @s as @e[type=minecraft:drowned,tag=le.bwup,distance=..14] at @s if block ~ ~2 ~ minecraft:water run data modify entity @s Motion[1] set value 0.35d"], "every 5 ticks with a player at the lake: the flame of the candle, a vial in the water, the shining piles, the drowned keep off who is not in the deep")
     w("glow", ["particle minecraft:end_rod %d.5 53.3 %d.5 0.8 0.25 0.8 0.01 3 force @a[distance=..96]" % (x if x >= 0 else x + 1, z + 1) if 0 else "particle minecraft:end_rod %s 0.8 0.25 0.8 0.01 3 force @a[%s]" % (P([x + 0.5, 53.3, z + 0.5]), sel(LAKE)) for x, z in m["piles"]] +
              ["particle minecraft:glow %s 1 0.1 1 0 4 force @a[%s]" % (P([x + 0.5, 52.95, z + 0.5]), sel(LAKE)) for x, z in m["piles"]], "sparks over every pile")

@@ -84,9 +84,10 @@ def click_slot(p, k):
     for _ in range(4):   # the click must reach the board (the client may not have the new look yet)
         R(f"dialog clear {p}"); n0 = score("#clicks", "le.ct") or 0; tc.face(p, x + .5, 201, 1287.5, x + .5, 202.4, 1289.8); time.sleep(0.8); tc.act(p, "!use"); time.sleep(0.8)
         if (score("#clicks", "le.ct") or 0) > n0: time.sleep(0.3); R(f"dialog clear {p}"); return
+NO = sum(l.startswith("contract ") for l in open(os.path.join(ROOT, "contracts/contracts.txt"), encoding="utf-8"))     # the contracts of the game are numbered before those of the playground
 def take(p, cid, n):
     for _ in range(3):
-        click_slot(p, n); R(f"execute as {p} run trigger le.ctake set {n}"); time.sleep(0.8)
+        click_slot(p, n); R(f"execute as {p} run trigger le.ctake set {NO + n}"); time.sleep(0.8)
         if S(cid, "s") != 1 or (score("#online", "le.ct") or 0) < 2: return
 
 def t_build():
@@ -96,7 +97,7 @@ def t_build():
 def t_board():
     print("[board]"); home(); time.sleep(0.3)
     s = sign(1298, 202, 1289); chk("the sign shows the region, the title and «на двоих»", "Сумеречный Дол" in s and "Дерево" in s and "на двоих" in s, s)
-    R("execute as Cam run trigger le.ctake set 1"); time.sleep(0.6)
+    R(f"execute as Cam run trigger le.ctake set {NO + 1}"); time.sleep(0.6)
     chk("the take button does nothing before the window was opened (trigger not enabled)", S("t_leshy", "s") == 1)
     R("tp Cam2 1400 201 1400"); R("gamemode spectator Cam2"); time.sleep(1.3)
     take("Cam", "t_leshy", 1)
@@ -106,8 +107,8 @@ def t_board():
     chk("two players: the click opens the window, its button takes the contract (state 2)", S("t_leshy", "s") == 2, S("t_leshy", "s"))
     chk("the storage mirrors the state", "s: 2" in R("data get storage last_ember:contracts c.t_leshy"))
     time.sleep(0.4); s = sign(1298, 202, 1289); chk("the sign now says «взят»", "взят" in s, s)
-    R("execute as Cam2 run trigger le.ctake set 1"); time.sleep(0.6); chk("a second press changes nothing", S("t_leshy", "s") == 2)
-    R("tp Cam 1310 201 1310"); time.sleep(0.3); R("execute as Cam run scoreboard players enable @s le.ctake"); R("execute as Cam run trigger le.ctake set 2"); time.sleep(0.6)
+    R(f"execute as Cam2 run trigger le.ctake set {NO + 1}"); time.sleep(0.6); chk("a second press changes nothing", S("t_leshy", "s") == 2)
+    R("tp Cam 1310 201 1310"); time.sleep(0.3); R("execute as Cam run scoreboard players enable @s le.ctake"); R(f"execute as Cam run trigger le.ctake set {NO + 2}"); time.sleep(0.6)
     chk("the button works only at the board (within 10 blocks)", S("t_womb", "s") == 1)
     home(); take("Cam2", "t_womb", 2); take("Cam", "t_wolf", 3)
     chk("all three contracts taken", S("t_womb", "s") == 2 and S("t_wolf", "s") == 2, (S("t_womb", "s"), S("t_wolf", "s")))

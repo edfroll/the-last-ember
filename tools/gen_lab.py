@@ -27,7 +27,8 @@ def clamp(v): return max(0, min(255, int(v)))
 # ---------------------------------------------------------------- materials: a 128x64 atlas of 32 tiles of 16x16 (8 columns, 4 rows)
 MATS = ["bark", "moss", "bone", "glow_amber", "dark", "slime", "slime_light", "flesh", "seaweed", "teeth", "root", "glow_green", "glow_red", "glow_violet", "mud", "bark_light",
         "chitin", "chitin_light", "leg_ochre", "flesh_raw", "gore", "feather", "hair", "bone_old", "glow_white",
-        "rust_fur", "heather", "gold"]   # T-020: the heath wolf (appended: the tiles of the others keep their places)
+        "rust_fur", "heather", "gold",   # T-020: the heath wolf (appended: the tiles of the others keep their places)
+        "ghoul_skin", "cloth", "belly", "ribbon"]   # T-050: the ghoul of the Harbor, the maiden of the lake, the belly of the scolopendra (the atlas is full: 32)
 M = {n: i for i, n in enumerate(MATS)}
 GLOW = {"glow_amber", "glow_green", "glow_red", "glow_violet", "glow_white"}
 def tile(name):
@@ -38,7 +39,8 @@ def tile(name):
             "root": (40, 30, 24), "glow_green": (190, 255, 170), "glow_red": (255, 70, 40), "glow_violet": (220, 140, 255), "mud": (64, 52, 38),
             "bark_light": (92, 72, 50), "chitin": (38, 20, 16), "chitin_light": (92, 46, 22), "leg_ochre": (176, 128, 44), "flesh_raw": (122, 40, 36),
             "gore": (70, 14, 14), "feather": (34, 34, 40), "hair": (14, 14, 16), "bone_old": (168, 150, 108), "glow_white": (235, 245, 255),
-            "rust_fur": (86, 44, 30), "heather": (112, 60, 104), "gold": (214, 170, 60)}[name]
+            "rust_fur": (86, 44, 30), "heather": (112, 60, 104), "gold": (214, 170, 60),
+            "ghoul_skin": (52, 60, 54), "cloth": (188, 186, 168), "belly": (206, 170, 112), "ribbon": (92, 120, 176)}[name]
     streak = [r.uniform(-1, 1) for _ in range(16)]
     for y in range(16):
         for x in range(16):
@@ -125,6 +127,42 @@ head = [B(1.5, 2, 1.5, 14.5, 15, 14.5, "flesh"), B(2, 15, 3, 9, 16, 12, "flesh")
 model("drowner_head", head, frame=False, display={"head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}})
 
 
+# ---- T-050: the ghoul under the piles (the head slot of a drowned: the boxes go round the vanilla head and its outer layer): heavier than the
+# drowner, hardly any hair, a split jaw full of long teeth, barnacles
+ghoul = [B(0.9, 1.5, 1.0, 15.1, 15.6, 15.0, "ghoul_skin"), B(2.5, 15.6, 3, 11, 17, 13, "ghoul_skin"), B(0.4, 9.5, 0.4, 15.6, 12.6, 3, "ghoul_skin"),      # the skull, a low heavy brow
+         B(2.6, 7.4, 0.5, 6.8, 9.6, 1.1, "dark"), B(9.2, 7.4, 0.5, 13.4, 9.6, 1.1, "dark"), B(4.4, 8.0, 0.3, 5.3, 8.9, 0.7, "glow_white"), B(10.7, 8.0, 0.3, 11.6, 8.9, 0.7, "glow_white"),
+         B(7.2, 5.6, 0.5, 8.8, 7.2, 1.1, "dark"), B(1.6, -2.5, 0.3, 14.4, 5.0, 1.2, "gore"),                 # the maw: from ear to ear
+         B(1.2, -8, -1.6, 7.2, -2.5, 8, "ghoul_skin"), B(8.8, -7.4, -1.2, 14.8, -2.5, 8, "ghoul_skin"), B(7.2, -6.5, 1.0, 8.8, -2.5, 7, "gore")] + \
+        [B(x, 5.0 - l, 0.0, x + w_, 5.0, 0.5, "teeth") for x, w_, l in ((2, 0.9, 4.2), (3.7, 0.7, 2.6), (5.2, 0.9, 5.0), (7.2, 0.7, 2.2), (8.9, 0.9, 4.6), (10.9, 0.7, 2.8), (12.7, 0.9, 4.0))] + \
+        [B(x, -2.5, -1.5, x + w_, -2.5 + l, -0.9, "teeth") for x, w_, l in ((1.7, 0.8, 3.0), (3.4, 0.7, 4.4), (5.6, 0.8, 2.4), (9.4, 0.8, 3.8), (11.4, 0.7, 2.6), (13.2, 0.8, 4.2))] + \
+        [B(0.2, 3, 6, 0.9, 9, 6.7, "dark"), B(0.2, 3, 8.2, 0.9, 9, 8.9, "dark"), B(15.1, 3, 6, 15.8, 9, 6.7, "dark"), B(15.1, 3, 8.2, 15.8, 9, 8.9, "dark"),   # gills
+         B(12, 13, 0.6, 14.5, 15, 1.4, "bone_old"), B(0.1, 11, 10, 0.9, 13.5, 12.5, "bone_old"), B(4, 17, 6, 6.5, 18, 8.5, "bone_old"),                        # barnacles
+         B(1.5, -9, 14.8, 5.5, 14, 15.6, "seaweed"), B(9, -5, 14.8, 11, 15, 15.6, "seaweed"), B(13.5, -3, 0.2, 14.4, 12, 0.6, "seaweed")]
+model("ghoul_head", ghoul, frame=False)
+
+# ---- T-050: the maiden of the lake: long wet hair over the whole face, a wreath gone dry; worn: with the veil down the back and the skirt of the
+# wedding dress (the skirt hangs from the head slot: she always looks where she goes, level)
+mhair = [B(0.6, 14.6, 0.4, 15.4, 16.4, 15.4, "hair"), B(0.4, -12, 14.6, 15.6, 16, 15.8, "hair"), B(0.1, -10, 1.5, 1.0, 15.5, 15, "hair"), B(15.0, -9, 1.5, 15.9, 15.5, 15, "hair"),
+         B(0.8, -9, 0.1, 3.4, 15.2, 0.8, "hair"), B(3.6, -5, -0.1, 5.8, 15.2, 0.7, "hair"), B(5.6, -11, 0.1, 7.6, 15.2, 0.8, "hair"), B(7.9, -7, -0.1, 9.9, 15.2, 0.7, "hair"),
+         B(9.7, -4, 0.1, 12.2, 15.2, 0.8, "hair"), B(12.4, -10, -0.1, 15.2, 15.2, 0.7, "hair")]
+mwreath = [B(0.2, 13.2, -0.4, 15.8, 14.2, 0.6, "root"), B(-0.2, 13.2, 0, 0.6, 14.2, 15.8, "root"), B(15.4, 13.2, 0, 16.2, 14.2, 15.8, "root"), B(2, 13, -0.9, 4, 15, 0, "bone"), B(6.5, 13.6, -0.9, 8, 15.2, 0, "cloth"),
+           B(11, 12.8, -0.9, 13, 14.8, 0, "bone"), B(-0.7, 13, 5, 0.2, 14.8, 7, "bone"), B(15.8, 13, 8, 16.7, 14.8, 10, "cloth")]
+mskull = [B(1.0, 1.6, 0.9, 15.0, 15.0, 15.0, "flesh"), B(4.6, 7.4, 0.6, 5.6, 8.2, 0.9, "glow_white")]
+model("maiden_head", mskull + mhair + mwreath, frame=False)
+skirt = [B(1.0, -20, 3.2, 15.0, -15, 12.8, "cloth"), B(0.0, -26, 2.2, 16.0, -20, 14.0, "cloth"), B(-1.4, -31, 0.8, 17.4, -26, 15.6, "cloth")] + \
+        [B(x, -31 - l, z, x + 2.4, -31, z + 0.5, "cloth") for x, l, z in ((-1.2, 3.5, 0.9), (2.2, 1.6, 0.9), (5.6, 4.2, 0.9), (9.4, 2.2, 0.9), (13.2, 3.8, 0.9), (-0.6, 2.4, 15.0), (3.4, 4.6, 15.0), (7.6, 1.8, 15.0), (12.4, 4.0, 15.0))] + \
+        [B(-1.3, -31 - l, z, -0.8, -31, z + 2.6, "cloth") for l, z in ((2.6, 2.5), (4.4, 7.0), (1.8, 11.5))] + [B(16.8, -31 - l, z, 17.3, -31, z + 2.6, "cloth") for l, z in ((3.8, 1.5), (1.6, 6.0), (4.0, 10.5))] + \
+        [B(2, -30, 15.7, 14, 13, 16.2, "cloth"), B(3.2, -24, 0.4, 4.2, -15.5, 2.0, "seaweed")]                  # the veil down the back, weed on the skirt
+half = lambda bs: [B(*[8 + (v - 8) / 2 for v in b[:6]], b[6]) for b in bs]      # drawn at half size, shown at twice: the skirt reaches the ground
+model("maiden_gown", half(mskull + mhair + mwreath + skirt), frame=False, display={"head": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [2, 2, 2]}})
+
+# ---- T-050: props of the trails and the ribbon of Liv
+boot = [B(-2.2, 1, -2.4, 2.2, 8, 2.0, "mud"), B(-2.4, 0.8, -2.6, 2.4, 3.4, 6.4, "mud"), B(-2.6, 0, -2.8, 2.6, 0.8, 6.8, "root"), B(-2.5, 6.6, -2.7, 2.5, 8.4, 2.3, "bark_light"), B(-2.5, 3.6, -2.6, 2.5, 4.4, 2.2, "root")]
+model("boot", boot + [B(-1.6, 8.0, -1.8, 1.6, 8.45, 1.4, "dark")])
+model("boot_full", boot + [B(-1.6, 7.8, -1.8, 1.6, 8.7, 1.4, "gore"), B(-0.6, 8.6, -0.8, 0.7, 10.2, 0.4, "bone")])
+model("ribbon", [B(6.6, 6.8, 7.2, 9.4, 9.4, 8.8, "ribbon"), B(1.5, 7.6, 7.4, 6.6, 11.6, 8.6, "ribbon"), B(9.4, 7.6, 7.4, 14.5, 11.6, 8.6, "ribbon"), B(3.0, 8.8, 7.3, 5.6, 10.4, 8.7, "dark"), B(10.4, 8.8, 7.3, 13.0, 10.4, 8.7, "dark"),
+                 B(4.4, 0.6, 7.6, 7.0, 7.0, 8.4, "ribbon"), B(9.0, 1.8, 7.6, 11.6, 7.0, 8.4, "ribbon"), B(4.4, 1.4, 7.5, 7.0, 2.0, 8.5, "gold"), B(9.0, 2.6, 7.5, 11.6, 3.2, 8.5, "gold"), B(7.6, 7.7, 7.0, 8.4, 8.5, 9.0, "gold")], frame=False)
+
 # ---- 3. swamp womb: a blob 1 block wide standing on its pivot (scaled with the size of the slime)
 womb = [B(-6, 0, -6, 6, 1.5, 6, "slime"), B(-7.5, 1.5, -7, 7.5, 4, 7.5, "slime"), B(-8, 4, -7.5, 8, 8, 8, "slime"),
         B(-7, 8, -6.5, 7, 10.5, 7, "slime"), B(-5, 10.5, -4.5, 5.5, 12, 5, "slime_light"), B(-2.5, 12, -2, 3, 13, 2.5, "slime_light"),   # a sagging heap
@@ -147,6 +185,7 @@ def seg(phase):
     f = 1.6 if phase == 0 else -1.6
     return b + legs(2, f, 1) + legs(-3.2, -f, 1) + legs(2, -f, -1) + legs(-3.2, f, -1)
 model("cent_seg_a", seg(0)); model("cent_seg_b", seg(1))
+model("cent_seg_belly", [b for b in seg(0) if b[6] != "chitin" or b[2] != -6] + [B(-7, 3.4, -6, 7, 8, 6, "chitin"), B(-6.4, 1.8, -5.8, 6.4, 3.4, -2.2, "belly"), B(-6.4, 1.6, -1.8, 6.4, 3.4, 1.8, "belly"), B(-6.4, 1.8, 2.2, 6.4, 3.4, 5.8, "belly")])   # T-050: reared up it shows this side
 chead = [B(-6, 2, -5, 6, 7.5, 5, "chitin"), B(-5, 7.5, -4, 5, 8.5, 4, "chitin_light"), B(-4, 2.5, 4.9, 4, 6, 5.3, "dark"),
          B(2, 6, 5, 3, 7, 5.4, "glow_red"), B(3.4, 5.4, 4.6, 4.2, 6.2, 5.0, "glow_red"), B(-3, 6, 5, -2, 7, 5.4, "glow_red"), B(-4.2, 5.4, 4.6, -3.4, 6.2, 5.0, "glow_red"),
          B(0.6, 6.6, 5.1, 1.2, 7.2, 5.4, "glow_red"),
@@ -232,6 +271,35 @@ for y in range(32):
         skin[y][x] = tuple(clamp(v + r.uniform(-7, 7)) for v in c) + (255,)
 for lay in ("humanoid", "humanoid_leggings"): wpng(os.path.join(RP, f"textures/entity/equipment/{lay}/lab_drowner.png"), skin)
 wjson(os.path.join(RP, "equipment/lab_drowner.json"), {"layers": {"humanoid": [{"texture": "last_ember:lab_drowner"}], "humanoid_leggings": [{"texture": "last_ember:lab_drowner"}]}})
+
+# ---------------------------------------------------------------- T-050: the skins of the ghoul (darker, thicker, scarred) and of the maiden (a wedding dress the lake has washed out)
+r = random.Random(50); gskin = [[(0, 0, 0, 0)] * 64 for _ in range(32)]; mskin = [[(0, 0, 0, 0)] * 64 for _ in range(32)]
+blots = [(r.randrange(64), r.randrange(32), r.uniform(1.2, 3.6), r.uniform(0.4, 0.7)) for _ in range(60)]; scars = [(r.randrange(64), r.randrange(16, 30), r.randrange(3, 7), r.choice((-1, 1))) for _ in range(16)]
+stains = [(r.randrange(64), r.uniform(0.86, 1.06)) for _ in range(64)]
+for y in range(32):
+    for x in range(64):
+        p = zr[y][x]
+        if p[3] == 0: continue
+        L = (p[0] * 0.3 + p[1] * 0.59 + p[2] * 0.11) / 255
+        c = [30 + 58 * L, 38 + 58 * L, 34 + 52 * L]
+        for bx, by, br, bk in blots:
+            if (x - bx) ** 2 + (y - by) ** 2 <= br * br: c = [v * bk for v in c]
+        for sx, sy, sl, sd in scars:
+            if 0 <= y - sy < sl and x == sx + sd * (y - sy): c = [104, 92, 78]
+        if 20 <= x < 28 and y in (22, 24, 26, 28): c = [v * 1.5 for v in c]
+        if y >= 28 and 40 <= x < 56: c = [96, 84, 66] if x % 2 else [18, 18, 16]      # claws
+        gskin[y][x] = tuple(clamp(v + r.uniform(-6, 6)) for v in c) + (255,)
+        arm, legp = 40 <= x < 56, x < 16
+        k = stains[x][1] * (1 - 0.012 * max(0, y - 18)); c = [196 * k, 194 * k, 176 * k]                       # the linen, greener toward the hem
+        if y > 26: c = [c[0] * 0.86, c[1] * 0.94, c[2] * 0.86]
+        if 20 <= x < 28 and 20 <= y < 30 and x in (23, 24): c = [150, 146, 130] if y % 2 else [214, 210, 194]   # the lacing of the bodice
+        if arm and y >= 25: c = [118, 128, 120]                                                                      # bare forearms
+        if arm and y == 24: c = [220, 216, 204]                                                                      # the lace of the sleeves
+        if legp and r.random() < 0.05: c = [70, 84, 60]
+        mskin[y][x] = tuple(clamp(v + r.uniform(-6, 6)) for v in c) + (255,)
+for nm, sk in (("hunt_ghoul", gskin), ("hunt_maiden", mskin)):
+    for lay in ("humanoid", "humanoid_leggings"): wpng(os.path.join(RP, f"textures/entity/equipment/{lay}/{nm}.png"), sk)
+    wjson(os.path.join(RP, f"equipment/{nm}.json"), {"layers": {"humanoid": [{"texture": "last_ember:" + nm}], "humanoid_leggings": [{"texture": "last_ember:" + nm}]}})
 
 # ---------------------------------------------------------------- 2. warg: its own wolf variant (never spawns by itself: no spawn conditions)
 w, h, wr = vanilla("entity/wolf/wolf_black_angry.png")

@@ -20,6 +20,12 @@ KINDS = {  # the monsters (function/contract/k/<kind>/): lab sample, the head on
     "heath_wolf": {"head": "last_ember:lab/heath_head", "hs": 0.55, "lair": "last_ember:creature.wild_dog.growl"},
     "grove_leshy": {"head": "last_ember:lab/leshy_head", "hs": 0.45, "lair": "last_ember:creature.leshen.mv_wood_stress"},
     "bog_womb": {"head": "last_ember:lab/womb", "hs": 0.35, "lair": "last_ember:creature.rotfiend.vo_breath"},
+    # T-050. dawn: at daybreak function k/<kind>/dawn (every second, as it) takes it to its lair whole, however near the players are; warnfx: the
+    # warning is its function k/<kind>/warn (at the first `from` point, #warn le.ct = the seconds left); hitby: k/<kind>/hitby as every player who
+    # hurts it; quiet: no sound of the lair from here (the kind makes its own)
+    "harbor_ghoul": {"own": 1, "head": "last_ember:lab/ghoul_head", "hs": 0.36, "hy": 0.36, "ht": 180, "lair": "last_ember:creature.alghoul.calm_growl", "dawn": 1, "warnfx": 1},
+    "cave_centipede": {"own": 1, "head": "last_ember:lab/cent_head", "hs": 0.7, "ht": 180, "lair": "last_ember:creature.scolopendromorph.combat_underground_mouvement", "hitby": 1, "quiet": 1},
+    "lake_maiden": {"own": 1, "head": "last_ember:lab/maiden_head", "hs": 0.36, "hy": 0.36, "ht": 180, "lair": "last_ember:creature.water_hag.vo_mumble_high", "dawn": 1, "warnfx": 1},
 }
 STRENGTH = {"r0": (120, 6, 4), "r1": (120, 6, 4), "r2": (160, 8, 6), "r3": (200, 9, 8), "r4": (240, 10, 10), "r5": (300, 12, 12), "r6": (360, 14, 14)}   # contracts.md: health, blow, armour
 VALUE = {"r0": 8, "r1": 8, "r2": 10, "r3": 11, "r4": 12, "r5": 14, "r6": 15}
@@ -104,6 +110,7 @@ for r, v in VALUE.items():
         {"type": "minecraft:set_name", "entity": "this", "target": "custom_name", "name": tx(TROPHY[r], "gold", italic=False)}]}]}]))
 for k, i in items.items():   # quest items (the bait of the second branch, the thing of the cursed one's past life): never lost on death (le_keep)
     comp = {"minecraft:custom_data": {"le_keep": 1, "le_citem": k}, "minecraft:item_name": tx(i["name"], "gold", italic=False), "minecraft:max_stack_size": 1}
+    if i.get("model"): comp["minecraft:item_model"] = i["model"]
     if i["lore"]: comp["minecraft:lore"] = [tx(i["lore"], italic=False)]
     dump(os.path.join(LOOT, "item_%s.json" % k), tbl([{"rolls": 1, "entries": [{"type": "minecraft:item", "name": i["id"], "modifier": [{"type": "minecraft:set_components", "components": comp}]}]}]))
 
@@ -261,7 +268,7 @@ for c in contracts.values():
             w("cv_" + fn, vis)
             out.append("execute if score #half le.ct matches 0 if score %s matches %d if score #ch le.ct matches 1 positioned %d %d %d if entity @s[distance=..12] run function last_ember:contract/gen/cv_%s" % (idx, j, kx, ky, kz, fn))
             out.append("execute if score #half le.ct matches 0 if score %s matches %d if score #ch le.ct matches 2 positioned %d %d %d if entity @s[distance=..20] run function last_ember:contract/gen/cv_%s" % (idx, j, kx, ky, kz, fn))
-            out.append("execute if score %s matches %d if score #ch le.ct matches 1.. positioned %d %d %d if entity @s[distance=..3] run function last_ember:contract/gen/cr_%s" % (idx, j, kx, ky, kz, fn))
+            out.append("execute if score %s matches %d if score #ch le.ct matches 1.. positioned %d %d %d if entity @s[distance=..3%s] run function last_ember:contract/gen/cr_%s" % (idx, j, kx, ky, kz, ",tag=!%s" % k["deaf"] if "deaf" in k else "", fn))
             rd = ["# generated: the clue %s %d of %s is read" % (tag, j, i), "scoreboard players add %s 1" % idx,
                   "title @s actionbar %s" % J(tx(k["text"], "gold")), "playsound minecraft:block.sculk_sensor.clicking player @s ~ ~ ~ 0.6 1.6"]
             if j == len(lst): rd.append("function last_ember:contract/gen/tend_%s_%s" % (i, tag))
@@ -319,7 +326,7 @@ for c in contracts.values():
         near.append("execute if score %s matches 4 positioned %d %d %d if entity @s[distance=..%d] run function last_ember:contract/gen/incircle_%s" % (st, R_["x"], R_["y"], R_["z"], rr, i))
         key = R_.get("item")
         w("incircle_" + i, ["# generated: a player stands in the ritual circle of %s" % i] +
-          (["execute unless items entity @s weapon.* *[minecraft:custom_data~{le_citem:\"%s\"}] run return run title @s actionbar %s" % (key, J(tx("Нужна вещь из его прошлой жизни", "gray")))] if key else []) +
+          (["execute unless items entity @s weapon.* *[minecraft:custom_data~{le_citem:\"%s\"}] run return run title @s actionbar %s" % (key, J(tx("Нужна вещь из её прошлой жизни" if R_.get("pron") == "f" else "Нужна вещь из его прошлой жизни", "gray")))] if key else []) +
           ["scoreboard players set #incircle_%s le.ct 1" % i])
     if "guard" in c:
         for (gx, gy, gz) in [(k["x"], k["y"], k["z"]) for k in c["main"] + c["br"]["a"] + c["br"]["b"]] + [c["lair"]]:   # only near its own clues and its lair
@@ -352,9 +359,11 @@ for c in contracts.values():
         fr = c["from"][0]
         w("warn_start_" + i, ["# generated: something comes to %s: a warning sound from where it will come, %d s ahead" % (i, c["warn"]),
                               "scoreboard players set %s %d" % (S(c, "w"), c["warn"] + 1), "scoreboard players set %s 0" % S(c, "wt")])
-        sound = c.get("warn_sound", {"heath_wolf": "last_ember:creature.wild_dog.howl", "bog_womb": "last_ember:creature.rotfiend.vo_breath", "grove_leshy": "last_ember:creature.leshen.crow_call_double_custom"}[kd])
+        sound = c.get("warn_sound", KINDS[kd]["lair"] if KINDS[kd].get("warnfx") else {"heath_wolf": "last_ember:creature.wild_dog.howl", "bog_womb": "last_ember:creature.rotfiend.vo_breath", "grove_leshy": "last_ember:creature.leshen.crow_call_double_custom"}[kd])
         wl = ["# generated: the warning of %s (every second)" % i, "scoreboard players remove %s 1" % S(c, "w")]
-        for fx, fy, fz in c["from"][:1]:
+        if KINDS[kd].get("warnfx"):
+            wl += ["scoreboard players operation #warn le.ct = %s" % S(c, "w"), "%spositioned %d %d %d run function last_ember:contract/k/%s/warn" % ((I,) + tuple(c["from"][0]) + (kd,))]
+        for fx, fy, fz in c["from"][:0 if KINDS[kd].get("warnfx") else 1]:
             wl.append("execute if score %s matches %d run %spositioned %d %d %d run playsound %s hostile @a[distance=..72] ~ ~ ~ 3.5 1" % (S(c, "w"), c["warn"], I, fx, fy, fz, sound))
             wl.append("execute if score %s matches %d run %spositioned %d %d %d run playsound %s hostile @a[distance=..72] ~ ~ ~ 3.5 0.9" % (S(c, "w"), max(1, c["warn"] // 2), I, fx, fy, fz, sound))
             if kd == "bog_womb":
@@ -366,6 +375,8 @@ for c in contracts.values():
         if c.get("rise") == "1":                         # T-037: it lives in the water there: it rises in sight, by the players
             fx, fy, fz = c["from"][0]
             ar.append("%spositioned %d %d %d run return run function last_ember:contract/gen/spawn_%s" % (I, fx, fy, fz, i))
+        for fx, fy, fz in c["from"] if c.get("rise") == "2" else []:      # T-050: the same, but not nearer than 16 to anybody
+            ar.append("%spositioned %d %d %d unless entity @a[gamemode=!spectator,distance=..16] run return run function last_ember:contract/gen/spawn_%s" % (I, fx, fy, fz, i))
         for fx, fy, fz in c["from"]:
             ar.append("%spositioned %d %d %d unless entity @a[gamemode=!spectator,distance=..16] unless function last_ember:contract/seen run return run function last_ember:contract/gen/spawn_%s" % (I, fx, fy, fz, i))
         if "alt" in c:
@@ -379,12 +390,17 @@ for c in contracts.values():
           "execute if score @s le.ls matches 2 as @a[gamemode=!spectator,gamemode=!creative,distance=..24] run function last_ember:contract/gen/part_%s" % i,
           "execute if score @s le.ls matches 2 if score %s matches 2..3 run function last_ember:contract/gen/fight_%s" % (st, i),
           "%spositioned %s unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run return run function last_ember:contract/gen/return_%s" % (I, L, i)]
-    if when == "night": al.append("execute unless predicate last_ember:night unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..24] run return run function last_ember:contract/gen/return_%s" % i)
+    if KINDS[kd].get("dawn"):   # T-050: by day it does not stay: into the water and home, whole; a ritual breaks off
+        al.append("execute unless predicate last_ember:night run return run function last_ember:contract/gen/dawn_%s" % i)
+        w("dawn_" + i, ["# generated: as the monster of %s by day, every second: it leaves (k/%s/dawn: 1 = it is gone from sight), then it is back in its lair" % (i, kd),
+                        "scoreboard players set %s 0" % S(c, "rs"), "scoreboard players set %s 0" % S(c, "rt"),
+                        "execute if function last_ember:contract/k/%s/dawn run function last_ember:contract/gen/return_%s" % (kd, i)])
+    elif when == "night": al.append("execute unless predicate last_ember:night unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..24] run return run function last_ember:contract/gen/return_%s" % i)
     if c["duo"]: al.append("execute if score #online le.ct matches ..1 unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..24] run return run function last_ember:contract/gen/return_%s" % i)
     al.append("execute if score @s le.ls matches 2 if score %s matches 1.. run function last_ember:contract/gen/rit_%s" % (S(c, "rs"), i) if c["rit"] else "# (no ritual)")
     al.append("execute if score %s matches 0 run function last_ember:contract/gen/rit_try_%s" % (S(c, "rs"), i) if c["rit"] else "# -")
     al.append("execute if entity @s[tag=le.cweak] run function last_ember:contract/gen/weak_tick_%s" % i if c["tw"] else "# -")
-    al.append("execute if score @s le.ls matches 0 if entity @a[gamemode=!spectator,gamemode=!creative,distance=..40] if predicate last_ember:chance_30 run playsound %s hostile @a[distance=..40] ~ ~ ~ 1.2 0.8" % KINDS[kd]["lair"])
+    al.append("# (its own sounds)" if KINDS[kd].get("quiet") else "execute if score @s le.ls matches 0 if entity @a[gamemode=!spectator,gamemode=!creative,distance=..40] if predicate last_ember:chance_30 run playsound %s hostile @a[distance=..40] ~ ~ ~ 1.2 0.8" % KINDS[kd]["lair"])
     w("alive_" + i, al)
     w("fight_" + i, ["# generated: the fight with the monster of %s has begun" % i] + setst(4))
     sec.append("execute if score %s matches 2..4 run scoreboard players add #active le.ct 1" % st)
@@ -420,8 +436,24 @@ for c in contracts.values():
     m.append("execute if score #t10 le.ct matches 0 unless score #noleash le.ct matches 1 %spositioned %s unless entity @s[distance=..%d] facing %s run tp @s ^ ^ ^1.5" % (I.replace("execute ", ""), L, int(c.get("leash", 32)), L))
     m.append("execute if score #t10 le.ct matches 0 run function last_ember:contract/k/%s/tick10" % kd)
     m.append("return 0")
+    if KINDS[kd].get("own"):
+        # T-050: a monster with its own body (no lab/body after it): it lives every second tick (contract/r2/tick), its health is read after a blow (the NBT of a monster is the dearest
+        # thing of its tick); k/<kind>/hurt after a blow, k/<kind>/still while le.ls is not 2, k/<kind>/pre in the fight, contract/r2/rest the clocks of the sample
+        k_ = "last_ember:contract/k/%s/" % kd
+        w("mtt_" + i, ["# generated: mt_%s in the tick of ten: is it still here, the health, the leash, the slow clocks" % i,
+                       "execute if function last_ember:contract/r2/gap run return run function last_ember:contract/gen/return_%s" % i, "execute unless score @s le.ls matches 2 run return run function %sstill" % k_,
+                       "scoreboard players operation #t20 le.ct = #gt le.l", "scoreboard players operation #t20 le.ct %= #20 le.hun",
+                       "execute if score #hunt_hit le.hun matches 1.. run scoreboard players set #t20 le.ct 0", "execute if score #t20 le.ct matches 0 if function last_ember:contract/gen/mh_%s run return 1" % i, "function %spre" % k_] + [l.replace("execute if score #t10 le.ct matches 0 run ", "").replace("if score #t10 le.ct matches 0 ", "") for l in m if l.startswith("execute if score #t10")] +
+          ["function last_ember:contract/r2/rest", "function last_ember:contract/r2/rest10"])
+        m = ["# generated: as the main monster of %s at itself, every second tick (from contract/r2/tick; #t10 = the tick of ten)" % i,
+             "execute if score #t10 le.ct matches 0 run return run function last_ember:contract/gen/mtt_%s" % i, "execute unless score @s le.ls matches 2 run return run function %sstill" % k_,
+             "execute if score #hunt_hit le.hun matches 1.. if function last_ember:contract/gen/mh_%s run return 1" % i, "function %spre" % k_, "function last_ember:contract/r2/rest"]
+        w("mh_" + i, ["# generated: the health of the monster of %s: after a blow of a player (#hunt_hit), else every second" % i, "scoreboard players set #hurt le.ct 0", "execute store result score #h le.ct run data get entity @s Health 10",
+                      "execute if score #h le.ct < @s le.chp run function last_ember:contract/gen/hurt_%s" % i, "execute if score #hurt le.ct matches 1 run function last_ember:contract/k/%s/hurt" % kd, "scoreboard players operation @s le.chp = #h le.ct",
+                      "execute if score #hurt le.ct matches 1 run function last_ember:lab/pain", "execute if score #h le.ct matches ..5000 run tag @s add le.hodd", "execute if score #h le.ct matches ..5000 run function last_ember:lab/die", "execute if score #h le.ct matches ..5000 run return 1",
+                      "execute if score %s matches 0 if score #h le.ct matches ..%d run function last_ember:contract/gen/half_%s" % (S(c, "hf"), (500 + hp // 2) * 10, i), "return 0"])
     w("mt_" + i, m)
-    mt.append("execute if entity @s[tag=le.ct_%s,tag=le.cmain] run return run function last_ember:contract/gen/mt_%s" % (i, i))
+    if not KINDS[kd].get("own"): mt.append("execute if entity @s[tag=le.ct_%s,tag=le.cmain] run return run function last_ember:contract/gen/mt_%s" % (i, i))
     hu = ["# generated: the monster of %s lost health (#h < le.chp, x10)" % i, "scoreboard players set #hurt le.ct 1", "scoreboard players operation #d le.ct = @s le.chp", "scoreboard players operation #d le.ct -= #h le.ct",
           "tag @s add le.cme", "execute on attacker if entity @s[type=minecraft:player] run function last_ember:contract/gen/hitby_%s" % i]
     if "back" in c["coop"]:
@@ -431,7 +463,8 @@ for c in contracts.values():
     hu += ["execute store result entity @s Health float 0.1 run scoreboard players get #h le.ct", "tag @s remove le.cme", "tag @a remove le.catk"]
     w("hurt_" + i, hu)
     w("hitby_" + i, ["# generated: as the player who hurt the monster of %s: a participant, the last hitter" % i, "tag @s add le.catk", "scoreboard players set #atk le.ct 1",
-                     "function last_ember:contract/gen/part_%s" % i, "data modify storage last_ember:contracts c.%s.last set from entity @s UUID" % i])
+                     "function last_ember:contract/gen/part_%s" % i, "data modify storage last_ember:contracts c.%s.last set from entity @s UUID" % i]
+      + (["function last_ember:contract/k/%s/hitby" % kd] if KINDS[kd].get("hitby") else []))
     w("half_" + i, ["# generated: the monster of %s is at half health" % i, "scoreboard players set %s 1" % S(c, "hf"), "function last_ember:contract/k/%s/half %s" % (kd, kp)])
     # --- the death, the reward, the head on the shelf
     b = boards[c["board"]]
@@ -444,8 +477,8 @@ for c in contracts.values():
     hx = ["# generated: the head of the monster of %s on the trophy shelf of the board %s (the next free place)" % (i, b["id"]), "scoreboard players add #b_%s_hd le.ct 1" % b["id"]]
     for h, (x, y, z) in enumerate(b["heads"], 1):
         fn_, fx_, fz_, yaw = FACE[b.get("facing", "n")]
-        hx.append("execute if score #b_%s_hd le.ct matches %d run execute in minecraft:%s run summon minecraft:item_display %.1f %.2f %.1f {Tags:[\"le.chead\"],Rotation:[%df,0f],item_display:\"none\",item:{id:\"minecraft:stick\",count:1,components:{\"minecraft:item_model\":\"%s\"}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[%sf,%sf,%sf],right_rotation:[0f,0f,0f,1f]}}"
-                  % (b["id"], h, b["dim"], x + 0.5, y + 0.05, z + 0.5, yaw + 180, KINDS[kd]["head"], KINDS[kd]["hs"], KINDS[kd]["hs"], KINDS[kd]["hs"]))
+        hx.append("execute if score #b_%s_hd le.ct matches %d run execute in minecraft:%s run summon minecraft:item_display %.1f %.2f %.1f {Tags:[\"le.chead\"],Rotation:[%df,0f],item_display:\"none\",item:{id:\"minecraft:stick\",count:1,components:{\"minecraft:item_model\":\"%s\"}},transformation:{translation:[0f,%sf,0f],left_rotation:[0f,0f,0f,1f],scale:[%sf,%sf,%sf],right_rotation:[0f,0f,0f,1f]}}"
+                  % (b["id"], h, b["dim"], x + 0.5, y + 0.05, z + 0.5, yaw + 180 - KINDS[kd].get("ht", 0), KINDS[kd]["head"], KINDS[kd].get("hy", 0), KINDS[kd]["hs"], KINDS[kd]["hs"], KINDS[kd]["hs"]))
     w("head_" + i, hx)
     reg = c["region"]
     rw = ["# generated: as a participant of %s at a board: his own full reward, the trophy to the last hitter" % i, "tag @s add le.cr_%s" % i]
@@ -465,20 +498,31 @@ for c in contracts.values():
     if c["rit"]:
         R_ = c["rit"]; rx, ry, rz = R_["x"], R_["y"], R_["z"]; hold = int(R_.get("hold", 12)); secs = int(R_.get("secs", 40))
         tm = {"midnight": "if predicate last_ember:contract/midnight ", "night": "if predicate last_ember:night ", "any": ""}[R_.get("time", "midnight")]
+        she = R_.get("pron") == "f"
+        # T-050: lit=1: only while the monster is in light: #lit_<id> le.ct, kept by its kind every tick (the light of who stands in the circle
+        # does not count); holy=1: one vial of holy water is spent when the countdown starts, of who is in the circle, else of a participant <= 12
+        dark = "execute unless score #lit_%s le.ct matches 1 run return run title @a[tag=le.cp_%s,distance=..32] actionbar %s" % (i, i, J(tx("Ей темно. Посвети." if she else "Ему темно. Посвети.", "gold")))
+        extra = ([dark] if R_.get("lit") == "1" else []) + (["execute unless function last_ember:contract/gen/holy_%s run return run title @a[tag=le.cp_%s,distance=..32] actionbar %s" % (i, i, J(tx("Чёрная вода боится святой. Нужна склянка.", "aqua")))] if R_.get("holy") == "1" else [])
+        fresh = ["scoreboard players set #incircle_%s le.ct 0" % i] if extra else []      # who left the circle since does not count (his mark is set 4 times a second)
+        if R_.get("holy") == "1":
+            w("holy_" + i, ["# generated: the ritual of %s starts: one vial of holy water is spent (1), or nobody near has one (0)" % i, "tag @a remove le.chv",
+                            "%spositioned %d %d %d as @a[gamemode=!spectator,distance=..%d] if function last_ember:holy/has run tag @s add le.chv" % (I, rx, ry, rz, int(R_.get("r", 3))),
+                            "%spositioned %d %d %d unless entity @a[tag=le.chv] as @a[gamemode=!spectator,distance=..12,tag=le.cp_%s] if function last_ember:holy/has run tag @s add le.chv" % (I, rx, ry, rz, i),
+                            "execute as @a[tag=le.chv,limit=1] if function last_ember:holy/take_one run return run tag @a remove le.chv", "return 0"])
         w("rit_try_" + i, ["# generated: as the monster of %s: the ritual starts when all is ready" % i,
-                           "execute unless score #incircle_%s le.ct matches 1 run return 0" % i,
+                           "execute unless score #incircle_%s le.ct matches 1 run return 0" % i] + fresh + [
                            "execute unless score @s le.ls matches 2 run return 0",
-                           "%spositioned %d %d %d unless entity @s[distance=..%d] run return run title @a[tag=le.cp_%s,distance=..32] actionbar %s" % (I, rx, ry, rz, hold, i, J(tx("Приведите его к кругу", "gray"))),
-                           ("execute unless predicate last_ember:contract/midnight run return run title @a[distance=..32] actionbar %s" % J(tx("Не время. Ритуал — в полночь", "gray"))) if tm else "# any time",
+                           "%spositioned %d %d %d unless entity @s[distance=..%d] run return run title @a[tag=le.cp_%s,distance=..32] actionbar %s" % (I, rx, ry, rz, hold, i, J(tx("Приведите её к кругу" if she else "Приведите его к кругу", "gray"))),
+                           ("execute unless predicate last_ember:contract/midnight run return run title @a[distance=..32] actionbar %s" % J(tx("Не время. Ритуал — в полночь", "gray"))) if tm else "# any time"] + extra + [
                            "scoreboard players set %s 1" % S(c, "rs"), "scoreboard players set %s %d" % (S(c, "rt"), secs),
-                           "title @a[tag=le.cp_%s] title %s" % (i, J(tx("Ритуал", "gold"))), "title @a[tag=le.cp_%s] subtitle %s" % (i, J(tx("Держите его. Не убивайте и не отпускайте.", "gray"))),
+                           "title @a[tag=le.cp_%s] title %s" % (i, J(tx("Ритуал", "gold"))), "title @a[tag=le.cp_%s] subtitle %s" % (i, J(tx("Держите её. Не убивайте и не отпускайте." if she else "Держите его. Не убивайте и не отпускайте.", "gray"))),
                            "%spositioned %d %d %d run playsound minecraft:block.beacon.activate block @a[distance=..32] ~ ~ ~ 1 0.6" % (I, rx, ry, rz),
                            "scoreboard players set #incircle_%s le.ct 0" % i])
         w("rit_" + i, ["# generated: as the monster of %s, every second of the ritual" % i,
                        "effect give @s minecraft:slowness 2 1 true",
                        "%srun particle minecraft:soul_fire_flame %d %d.2 %d %d 0.05 %d 0 24 force" % (I, rx, ry, rz, int(R_.get("r", 3)), int(R_.get("r", 3))),
-                       "execute unless score #incircle_%s le.ct matches 1 run return run title @a[tag=le.cp_%s] actionbar %s" % (i, i, J(tx("Не выходи из круга", "gold"))),
-                       "%spositioned %d %d %d unless entity @s[distance=..%d] run return run title @a[tag=le.cp_%s] actionbar %s" % (I, rx, ry, rz, hold, i, J(tx("Не отпускай его", "gold"))),
+                       "execute unless score #incircle_%s le.ct matches 1 run return run title @a[tag=le.cp_%s] actionbar %s" % (i, i, J(tx("Не выходи из круга", "gold")))] + fresh + [
+                       "%spositioned %d %d %d unless entity @s[distance=..%d] run return run title @a[tag=le.cp_%s] actionbar %s" % (I, rx, ry, rz, hold, i, J(tx("Не отпускай её" if she else "Не отпускай его", "gold")))] + ([dark] if R_.get("lit") == "1" else []) + [
                        "scoreboard players remove %s 1" % S(c, "rt"),
                        "scoreboard players operation #show le.ct = %s" % S(c, "rt"),
                        "title @a[tag=le.cp_%s] actionbar [%s,{\"score\":{\"name\":\"#show\",\"objective\":\"le.ct\"},\"color\":\"gold\"}]" % (i, J(tx("Ритуал: ", "gray"))),
@@ -545,9 +589,12 @@ for c in contracts.values():
         mob, cnt = (c["guard"].split(":") + ["2"])[:2]
         gd = ["# generated: as a player reading the clues of %s: the brood comes from behind (cooldown 20 s, at most 4 alive)" % i, "scoreboard players set %s 20" % S(c, "g"),
               "execute store result score #brood le.ct if entity @e[tag=le.brood_%s]" % i, "execute if score #brood le.ct matches 4.. run return 0"]
-        for k in range(int(cnt)):
+        near_ = c.get("guard_at") == "near"
+        if near_: gd.append("scoreboard players set #wet le.ct %d" % (0 if mob in ("husk", "zombie") else 1))
+        for k in range(int(cnt) if near_ else 0): gd.append("function last_ember:contract/m/near {id:\"%s\",kind:\"%s\"}" % (i, kd))
+        for k in range(0 if near_ else int(cnt)):
             gd.append("execute rotated ~%d 0 positioned ^ ^ ^-9 positioned over motion_blocking run summon minecraft:%s ~ ~ ~ {Tags:[\"le.brood\",\"le.brood_%s\",\"le.noelite\",\"le.rolled\",\"le.eq_done\"]}" % (180 + (k * 50 - 25), mob, i))
-        gd.append("playsound minecraft:entity.spider.ambient hostile @s ~ ~ ~ 1.2 1.4")
+        if not near_: gd.append("playsound minecraft:entity.spider.ambient hostile @s ~ ~ ~ 1.2 1.4")
         w("guard_" + i, gd)
     # --- the drag: the monster takes one player to its lair, the other follows the blood
     if "drag" in c:
@@ -576,6 +623,7 @@ for c in contracts.values():
     w("reset_" + i, ["# generated: %s back to the start (the monster is removed; the participants lose their marks)" % i,
                      "execute as @e[tag=le.ct_%s] run function last_ember:contract/m/vanish" % i, "execute as @e[tag=le.ct_%s_sm] run function last_ember:contract/m/vanish" % i,
                      "kill @e[tag=le.brood_%s]" % i, "kill @e[type=minecraft:marker,tag=le.ctrail_%s]" % i]
+      + (["function " + c["wipe"]] if "wipe" in c else [])
       + ["scoreboard players set %s 0" % S(c, k) for k in ("s", "m", "w", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "dr", "sb")]
       + ["scoreboard players set %s 1" % S(c, k) for k in ("cl", "ca", "cb")]
       + (["scoreboard players set %s 1" % S(c, "da")] if c["split"] and not c["br"]["a"] else []) + (["scoreboard players set %s 1" % S(c, "db")] if c["split"] and not c["br"]["b"] else [])
@@ -595,6 +643,8 @@ for n_, (k, i_) in enumerate([(k, v) for k, v in items.items() if v.get("home")]
     hx_, hy_, hz_ = P3(i_["home"]); of = contracts[i_["of"]] if i_.get("of") in contracts else None
     comp = 'minecraft:custom_data={le_keep:1b,le_citem:"%s",gen:$(gen)},minecraft:item_name=%s,minecraft:max_stack_size=1' % (k, J(tx(i_["name"], "gold", italic=False)))
     if i_["lore"]: comp += ",minecraft:lore=[%s]" % J(tx(i_["lore"], italic=False))
+    mdl_ = ""
+    if i_.get("model"): comp += ',minecraft:item_model="%s"' % i_["model"]; mdl_ = ',components:{"minecraft:item_model":"%s"}' % i_["model"]
     init += ["execute unless score #i_%s le.ct matches 0.. run scoreboard players set #i_%s le.ct 0" % (k, k),
              "execute unless data storage last_ember:contracts gen.%s run data modify storage last_ember:contracts gen.%s set value 1" % (k, k)]
     tmp = ["data modify storage last_ember:contracts tmp set value {key:\"%s\"}" % k, "data modify storage last_ember:contracts tmp.gen set from storage last_ember:contracts gen.%s" % k]
@@ -618,7 +668,7 @@ for n_, (k, i_) in enumerate([(k, v) for k, v in items.items() if v.get("home")]
     if of: want.append("execute if score #i_%s le.ct matches 0 if score %s matches 2..4 run scoreboard players set #want le.ct 1" % (k, S(of, "s")))
     want += ["execute if score #i_%s le.ct matches 2 run scoreboard players set #want le.ct 2" % k,
              "execute store result score #dn le.ct if entity @e[type=minecraft:item_display,tag=le.cid_%s]" % k,
-             "execute if score #want le.ct matches 1.. if score #dn le.ct matches 0 run summon minecraft:item_display %s %s %s {Tags:[\"le.cid\",\"le.cid_%s\"],item_display:\"fixed\",item:{id:\"%s\",count:1},billboard:\"vertical\",transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f],right_rotation:[0f,0f,0f,1f]}}" % (i_["home"].split(",")[0], i_["home"].split(",")[1], i_["home"].split(",")[2], k, i_["id"]),
+             "execute if score #want le.ct matches 1.. if score #dn le.ct matches 0 run summon minecraft:item_display %s %s %s {Tags:[\"le.cid\",\"le.cid_%s\"],item_display:\"fixed\",item:{id:\"%s\",count:1%s},billboard:\"vertical\",transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.45f,0.45f,0.45f],right_rotation:[0f,0f,0f,1f]}}" % (i_["home"].split(",")[0], i_["home"].split(",")[1], i_["home"].split(",")[2], k, i_["id"], mdl_),
              "execute if score #want le.ct matches 0 run kill @e[type=minecraft:item_display,tag=le.cid_%s]" % k,
              "execute if score #dn le.ct matches 2.. run kill @e[type=minecraft:item_display,tag=le.cid_%s,limit=1]" % k,
              "execute store result score #dn le.ct if entity @e[type=minecraft:interaction,tag=le.cip_%s]" % k,

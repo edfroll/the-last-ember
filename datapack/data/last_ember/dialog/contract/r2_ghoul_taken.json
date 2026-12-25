@@ -1,0 +1,42 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Тот, кто под сваями",
+  "color": "gold"
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Ида, вязальщица сетей",
+    "color": "dark_gray"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Мой брат пошёл в Гавань за отцовским сундуком и обещал вернуться к утру. Я нашла его на пирсе. То, что оставили. Утопленники мёртвых не едят, я выросла у моря, я знаю. А это ест. Днём его не видно, ночью ходит под досками. Пока у меня горел фонарь, оно держалось за сваи и ждало.",
+    "color": "white"
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Заказ взят.",
+    "color": "dark_red"
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray"
+  },
+  "width": 150
+ }
+}
