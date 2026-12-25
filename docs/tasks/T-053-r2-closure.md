@@ -20,7 +20,7 @@
 2. Прочитай `docs/tasks/T-050-review.md`, `T-051-review.md`, `T-052-review.md`: незакрытые строки оттуда входят в эту задачу.
 3. Не сходится с этим файлом — верно то, что в `main`.
 
-**Параллельно идёт T-054.** Не трогать: `rebuild.sh`, `r1_mask.py`, `r1.py`, `r2_apply.sh`, `Terrain.java`, `gates.txt`, `bonfires.txt`, `biomes/registry.json`, `gen_biomes.py`, `mobs/elite_names.txt`, `death/*`. Нужна правка в них — вопрос Штабу. Общие циклы датапака (`load`, `char/*`, `zones/*`, `mob_eq/*`, `altar/*`) меняет только эта задача.
+**Параллельно идёт T-054.** Не трогать: `rebuild.sh`, `r1_mask.py`, `r1.py`, `r2_apply.sh`, `Terrain.java`, `gates.txt`, `bonfires.txt`, `biomes/registry.json`, `gen_biomes.py`, `mobs/elite_names.txt`, `death/*`. Нужна правка в них — вопрос Штабу. Общие циклы датапака (`load`, `char/*`, `zones/*`, `mob_eq/*`, `altar/*`) меняет только эта задача. Из `function/region/*` и тегов `r2/*` эта задача может облегчать `r2_second` и `r2_quick`; T-054 добавляет рядом только свои файлы `r3_*` и теги `r3/*`.
 
 ## 1. Все боты Р2
 
@@ -46,8 +46,8 @@
 
 Одна таблица в отчёте: тест, разделы, итог, что исправлено.
 
-- Места Р2: `test_valley`, `test_valley_places`, `test_black_water`, `test_eyrie`, `test_harbor`, `test_chalice`, `test_isle`, `test_passes`, `test_ebb`, `test_hunt`, `test_thorns`, `test_wayside`.
-- Сквозные: `test_death`, `test_bonfires`, `test_gates`, `test_swords`, `test_vaults`, `test_loot`, `test_traders`, `test_traps`, `test_treasury`, `test_contracts`, `test_contracts_r1`, `test_class`, `test_seer`, `test_ring`, `test_elite`, `test_sleep`, `test_zones`, `test_zones_mp`.
+- Места Р2: `test_valley`, `test_valley_places`, `test_black_water`, `test_eyrie`, `test_harbor`, `test_chalice`, `test_isle`, `test_passes`, `test_ebb`, `test_hunt`, `test_thorns`, `test_wayside`; каркас — `tools/build/r2_test.py`; Советчик на точках Р2 — `test_grove`.
+- Сквозные: `test_death`, `test_bonfires`, `test_gates`, `test_swords`, `test_vaults`, `test_loot`, `test_traders`, `test_traps`, `test_treasury`, `test_contracts`, `test_contracts_r1`, `test_class`, `test_seer`, `test_ring`, `test_elite`, `test_sleep`, `test_zones`, `test_zones_mp`, `test_char`, `test_char_flow`, `test_mobgear`, `test_altar` (сбрасывает пьедесталы, поэтому только на копии мира).
 - Места Р1 — только `test_chapter1.py` и `test_path_traps.py owner reward restart`. Если правка общих циклов (раздел 6) задела место Р1 — его тест целиком.
 - Тестовые наборы (`test_vaults`, `test_contracts`, `test_gates`) ставятся на копии мира; перед коммитом генераторы запускаются без них.
 
@@ -93,9 +93,11 @@
 
 ## 8. Перемер боёв Р2 в снаряжении региона
 
-Числа ставились на глаз или в случайном снаряжении. Замер настоящими клиентами, сложность normal (штатная, `framework.md`): железная броня с Защитой II, железный меч или трезубец, лук, щит, 8 еды, ступень 1. Вдвоём и одному, по 3 боя:
+Числа ставились на глаз или в случайном снаряжении. Замер настоящими клиентами, сложность normal (штатная, `framework.md`): железная броня с Защитой II, железный меч или трезубец, лук, щит, 8 еды, ступень 1. Вдвоём 2 боя, одному 1. Третий — только если два разошлись больше чем на треть или вышли из ориентира. Бот боя один на всех, с общей экипировкой; за основу — `thorns_fight.py` и бой из `test_chapter2.py`.
 
-Хранитель храма, хозяйка Ледяного Грота, хозяева Пещеры Отлива и «Чёрной Каракки», банда «Отлив» целиком, дракон, три чудовища заказов, Фитиль и Отшельник (T-052).
+Кого:
+
+Хранитель храма, хозяйка Ледяного Грота, хозяева Пещеры Отлива и «Чёрной Каракки», банда «Отлив» целиком, дракон, три чудовища заказов. Фитиля и Отшельника взять из отчёта T-052, если их числа с тех пор не менялись.
 
 Таблица: время, потери здоровья, смерти, съедено еды. Ориентиры Штаба: хозяин сокровищницы 1…2 мин вдвоём, Хранитель 2…3, дракон 3…5; один игрок справляется, но дольше и на грани. **Сами числа не менять**: таблица и твоё предложение по каждому выбившемуся — вопрос Штабу.
 
