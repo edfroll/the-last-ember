@@ -549,7 +549,7 @@ def lines(M):
       "ws_glint false_treasure overworld %s pos=%d,%d,%d link=ws_arrows item=minecraft:gold_nugget scale=0.45 flag=path_off   # T-052: the nugget in the niche" % (b6((n[0] - 1, n[1] - 1, n[2] - 1, n[0] + 1, n[1] + 1, n[2] + 1)), *n)]
     x1, z1, x2, z2 = rec(wo["hole"]); T.append("ws_wolf pit overworld %s cover=minecraft:rooted_dirt depth=4 dust=minecraft:rooted_dirt flag=path_off deco=%s   # T-052: the wolf pit" % (b6((x1, wo["s"], z1, x2, wo["s"] + 2, z2)), deco(wo["deco"])))
     f, p = c["fire"], c["plate"]; r = math.ceil(c["r"]); T += ["ws_smoke gas overworld %s vents=%d,%d,%d r=%s passive=1   # T-052: the smoke of the deserted camp (from its plate only)" % (b6((f[0] - r, c["y1"] - 1, f[2] - r, f[0] + r, c["y2"], f[2] + r)), *f, c["r"]), "ws_ember plate overworld %s link=ws_smoke flag=path_off   # T-052: the bare ground by its fire" % b6((*p, p[0], p[1] + 1, p[2]))]
-    in_place(os.path.join(ROOT, "traps/traps.txt"), lambda l: l.startswith("ws_"), T); Z = []
+    in_place(os.path.join(ROOT, "traps/traps.txt"), lambda l: l.startswith("ws_"), T, end=True); Z = []
     for k in "fh":
         m = M[k]; fb = m["floor_box"]; H = m["hole"] + [[q[0], q[2]] for q in m["roots"]]; e = m["exit"]; p = e["p"]; E = [[c[0], c[1]] for c in e["corridor"]] + [[e["out"][0], e["out"][2]], [e["start"][0], e["start"][2]]]; E += [[x + p[0], z + p[1]] for x, z in E]; ys = [c[2] for c in e["corridor"]] + [e["out"][1], e["start"][1]]
         for name, a in (("", (fb[0] - 1, fb[1] - 1, fb[2] - 1, fb[3] + 1, fb[4] + 1, fb[5] + 1)), ("_pit", (rec(H)[0], fb[1], rec(H)[1], rec(H)[2], m["s"] + 1, rec(H)[3])), ("_exit", (rec(E)[0], min(ys), rec(E)[1], rec(E)[2], max(ys) + 4, rec(E)[3]))):
