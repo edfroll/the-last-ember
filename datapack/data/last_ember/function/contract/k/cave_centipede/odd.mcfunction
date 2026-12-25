@@ -7,4 +7,4 @@ function last_ember:contract/k/cave_centipede/stride
 scoreboard players operation #t3 le.l = #gt le.l
 scoreboard players operation #t3 le.l %= #3 le.l
 execute unless score @s le.lan matches 1.. unless score #t3 le.l matches 0 run return 0
-execute at @s run function last_ember:lab/cent/tick
+execute at @s run function last_ember:contract/k/cave_centipede/body

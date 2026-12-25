@@ -581,6 +581,21 @@ execute as @e[type=minecraft:silverfish,tag=le.hcent,tag=!le.cbuilt] at @s run f
 execute as @e[type=minecraft:silverfish,tag=le.hcent] at @s run function %C%/own_boxes
 execute as @e[type=minecraft:silverfish,tag=le.hcent] run scoreboard players set @s le.hus 9''', "the scolopendra under its hall (macro, gen/spawn_<id>)")
 fn("k/cave_centipede/summon", body, "the body: the sample of T-018 (its head, claws, feelers), under the floor")
+fn("k/cave_centipede/body", """
+scoreboard players operation #id le.l = @s le.lnk
+tag @s add le.cme
+execute as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l at @s unless entity @e[type=minecraft:silverfish,tag=le.cme,distance=..0.25] run function last_ember:lab/cent/rec
+tag @s remove le.cme
+scoreboard players operation #t3 le.l = #gt le.l
+scoreboard players operation #t3 le.l %= #3 le.l
+execute if score #t3 le.l matches 0 if score @s le.lsp matches 2.. run function last_ember:lab/cent/step
+execute if score @s le.lan matches 1.. run return run function last_ember:lab/cent/snap_tick
+execute unless score @s le.hus matches 6 run return 0
+scoreboard players operation #t5 le.l = #gt le.l
+scoreboard players operation #t5 le.l %= #10 le.ct
+execute if score #t5 le.l matches 0 run function last_ember:lab/gen/cent_ant_l
+execute if score #t5 le.l matches 4 run function last_ember:lab/gen/cent_ant_r
+execute if score #t5 le.l matches 6 run function last_ember:lab/gen/cent_claw_chew""", "lab/cent/tick of the sample with half of its small life: a feeler every 10 ticks instead of 4, the claws every 10 instead of 5, only above the ground (every merge of a display is dear)")
 fn("k/cave_centipede/own_boxes", """
 scoreboard players operation #id le.l = @s le.lnk
 execute as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tag @s add le.hbox""", "its hit boxes are asked only after a punch (lab/cent/boxes); those of the samples every tick, as before (lab/tick)")
@@ -772,7 +787,7 @@ function last_ember:wound/quake
 ''', "as a player where it came up")
 fn("k/cave_centipede/surfacing", '''
 tp @s ~ ~0.375 ~
-execute at @s run function last_ember:lab/cent/tick
+execute at @s run function %C%/body
 execute if score @s le.hut matches 4.. run function %C%/rear_up
 ''', "le.hus 4: out of the floor")
 belly = 'data modify entity @s item.components."minecraft:item_model" set value "last_ember:lab/cent_seg_belly"'
@@ -843,7 +858,7 @@ scoreboard players set @s le.lsp 0
 execute if score #c_n@ matches 0 run function %%C%%/listen
 execute if score #c_n@ matches 1.. run function %%C%%/chase
 function last_ember:lab/turn
-execute at @s run function last_ember:lab/cent/tick
+execute at @s run function %%C%%/body
 execute if score @s le.lst matches 60.. run function last_ember:lab/fish/step
 ''' % (), "le.hus 6: above the ground")
 fn("k/cave_centipede/listen", '''
@@ -869,7 +884,7 @@ function %C%/stride
 scoreboard players operation #t3 le.l = #gt le.l
 scoreboard players operation #t3 le.l %= #3 le.l
 execute unless score @s le.lan matches 1.. unless score #t3 le.l matches 0 run return 0
-execute at @s run function last_ember:lab/cent/tick
+execute at @s run function %C%/body
 ''', "the ticks between: what it does at the full pace")
 fn("k/cave_centipede/chase", '''
 scoreboard players remove #c_slam@ 2
@@ -903,7 +918,7 @@ function last_ember:lab/s/fish_dig
 ''', "back into the floor")
 fn("k/cave_centipede/burrowing", '''
 tp @s ~ ~-0.125 ~
-execute at @s run function last_ember:lab/cent/tick
+execute at @s run function %C%/body
 particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~0.3 ~ 0.6 0.1 0.6 0.05 6
 execute if score @s le.hut matches 12.. run function %C%/burrowed
 ''', "le.hus 8")
