@@ -4,6 +4,9 @@ scoreboard players set #d.n125 le.tr 0
 execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative] at @s if dimension minecraft:overworld if entity @s[y=170,dy=200] positioned -1025.5 ~ -184.5 if entity @s[distance=..110] run scoreboard players add #d.n110 le.tr 1
 execute as @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative] at @s if dimension minecraft:overworld if entity @s[y=170,dy=200] positioned -1025.5 ~ -184.5 if entity @s[distance=..125] run scoreboard players add #d.n125 le.tr 1
 execute if score #d.on le.tr matches 0 as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] run kill @s
+execute if score #d.die le.tr matches 0.. if score #df le.tr matches 0 run return run function last_ember:treasury/gen/thorns/finish
+execute if score #d.die le.tr matches 0.. if score #d.n125 le.tr matches 0 run return run function last_ember:treasury/gen/thorns/finish
+execute if score #d.die le.tr matches 0.. unless entity 00000051-7065-6e00-0000-00000000da60 run return run function last_ember:treasury/gen/thorns/finish
 execute if score #df le.tr matches 0 if score #d.st le.tr matches ..1 if score #d.n110 le.tr matches 1.. run return run function last_ember:treasury/gen/thorns/peace
 execute if score #d.st le.tr matches 2 run return run function last_ember:treasury/gen/thorns/unlock
 execute as @e[type=minecraft:ender_dragon,tag=le.tr_dragon] unless score @s le.trg = #d.g le.tr run kill @s
@@ -20,6 +23,10 @@ execute if score #d.st le.tr matches 0 run return run function last_ember:treasu
 function last_ember:treasury/gen/thorns/roof
 execute if score #d.nr1 le.tr matches 1.. run scoreboard players set #d.nr le.tr 0
 execute if score #d.nr1 le.tr matches 0 run scoreboard players add #d.nr le.tr 1
+execute if score #d.nr1 le.tr matches 0 run scoreboard players add #d.nv le.tr 1
+execute if score #d.nr1 le.tr matches 1.. run scoreboard players set #d.nv le.tr 0
+execute if score #d.nr1 le.tr matches 1.. if score #d.inv le.tr matches 1 run function last_ember:treasury/gen/thorns/shield_off
+execute if score #d.nv le.tr matches 5.. if score #d.inv le.tr matches 0 run function last_ember:treasury/gen/thorns/shield_on
 execute if score #d.nr le.tr matches 2.. if score #d.c le.tr matches 90..93 run scoreboard players set #d.len le.tr 0
 execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1032,y=296,z=-191,dx=12,dy=7,dz=12] run return run scoreboard players set #d.empty le.tr 0
 execute if entity @e[type=minecraft:player,gamemode=!spectator,gamemode=!creative,x=-1032,y=283,z=-191,dx=4,dy=12,dz=11] run return run scoreboard players set #d.empty le.tr 0

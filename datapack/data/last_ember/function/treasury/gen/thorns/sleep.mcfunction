@@ -5,6 +5,8 @@ scoreboard players set #d.rt le.tr 0
 scoreboard players set #d.warn le.tr 0
 scoreboard players set #d.br le.tr 0
 scoreboard players set #d.die le.tr -1
+scoreboard players set #d.inv le.tr 0
+scoreboard players set #d.nv le.tr 0
 scoreboard players add #d.resets le.tr 1
 scoreboard players set #d.b_x0 le.tr 0
 scoreboard players set #d.b_x1 le.tr 0

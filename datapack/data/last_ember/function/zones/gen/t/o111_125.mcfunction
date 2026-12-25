@@ -10,3 +10,4 @@ execute if entity @s[x=-1058,y=216,z=-172,dx=22,dy=33,dz=30] run scoreboard play
 execute if entity @s[x=-1058,y=226,z=-177,dx=26,dy=28,dz=22] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-1049,y=229,z=-185,dx=21,dy=30,dz=27] run scoreboard players set #hit le.z 1
 execute if entity @s[x=-1050,y=236,z=-191,dx=22,dy=26,dz=24] run scoreboard players set #hit le.z 1
+execute if entity @s[x=-1036,y=275,z=-195,dx=24,dy=21,dz=24] run scoreboard players set #hit le.z 1

@@ -3,7 +3,7 @@ scoreboard players set #miss_her le.th 0
 scoreboard players add #gen_her le.th 1
 kill @e[type=minecraft:interaction,tag=le.the_her]
 kill @e[type=minecraft:mannequin,tag=le.the_her]
-summon minecraft:mannequin -1023.5 283 -181.0 {Tags:["le.thher","le.the_her","le.thnew","le.npc","le.keep","le.noelite"],profile:{texture:"last_ember:entity/solveig"},CustomName:{text:"Сольвейг",color:"gold"},CustomNameVisible:1b,hide_description:1b,immovable:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,8f]}
+summon minecraft:mannequin -1023.5 283 -181.0 {Tags:["le.thher","le.the_her","le.thnew","le.npc","le.keep","le.noelite"],profile:{texture:"last_ember:entity/solveig",model:"slim"},CustomName:{text:"Сольвейг",color:"gold"},CustomNameVisible:1b,hide_description:1b,immovable:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,8f]}
 summon minecraft:interaction -1023.5 283 -181.0 {Tags:["le.thtalk","le.the_her","le.thnew"],width:1f,height:2f,response:1b}
 scoreboard players operation @e[type=#last_ember:thorns_ents,tag=le.thnew] le.thgen = #gen_her le.th
 tag @e[type=#last_ember:thorns_ents,tag=le.thnew] remove le.thnew

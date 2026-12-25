@@ -129,6 +129,7 @@ execute if entity @s[x=-1055,y=219,z=-169,dx=16,dy=27,dz=24] run scoreboard play
 execute if entity @s[x=-1055,y=229,z=-174,dx=20,dy=22,dz=16] run scoreboard players set #inz le.e 1
 execute if entity @s[x=-1046,y=232,z=-182,dx=15,dy=24,dz=21] run scoreboard players set #inz le.e 1
 execute if entity @s[x=-1047,y=239,z=-188,dx=16,dy=20,dz=18] run scoreboard players set #inz le.e 1
+execute if entity @s[x=-1033,y=278,z=-192,dx=18,dy=15,dz=18] run scoreboard players set #inz le.e 1
 execute if entity @s[x=-11,y=97,z=-11,dx=22,dy=19,dz=22] run scoreboard players set #inz le.e 1
 execute if entity @s[x=107,y=184,z=437,dx=22,dy=19,dz=22] run scoreboard players set #inz le.e 1
 execute if entity @s[x=-161,y=104,z=-373,dx=22,dy=19,dz=22] run scoreboard players set #inz le.e 1

@@ -355,6 +355,7 @@ def build():
             m = s["mouth"][0]
             if any([m[0], m[2]] in r_["cells"] for r_ in q): k = s["box"]; bx = [min(bx[0], k[0] - 2), min(bx[1], k[1] - 2), min(bx[2], k[2] - 2), max(bx[3], k[3] + 2), max(bx[4], k[4] + 4), max(bx[5], k[5] + 2)]
         z.append(("thorns_trail_%d" % n, "box", [bx[0], bx[1], bx[2], bx[3], bx[4], min(bx[5], P.PADN - 1)], ""))
+    k = meta["rooms"]["box"]; z.append(("thorns_chambers", "box", list(k), "no_blink,no_chorus,no_spawn"))      # the locked room: no strangers
     meta["zones"] = z
     for q in list(b.v):
         if not S.inside(*q): raise SystemExit("out of the box: %s" % (q,))

@@ -2,6 +2,6 @@
 particle minecraft:explosion_emitter ~ ~1 ~ 2 1 2 0 6 force @a[distance=..160]
 particle minecraft:end_rod ~ ~1 ~ 1 1 1 0.5 200 force @a[distance=..160]
 playsound minecraft:entity.generic.explode hostile @a[distance=..160] ~ ~ ~ 6 0.6
-kill @s
+function last_ember:treasury/gen/thorns/remove
 scoreboard players set #d.on le.tr 0
 execute in minecraft:overworld run function last_ember:treasury/gen/thorns/won

@@ -137,3 +137,4 @@ thorns_trail_7    overworld box  -1050 224 -164  -1044 241 -150   # T-051: the T
 thorns_trail_8    overworld box  -1050 234 -169  -1040 246 -163   # T-051: the Tower of Thorns
 thorns_trail_9    overworld box  -1041 237 -177  -1036 251 -166   # T-051: the Tower of Thorns
 thorns_trail_10   overworld box  -1042 244 -183  -1036 254 -175   # T-051: the Tower of Thorns
+thorns_chambers   overworld box  -1028 283 -187  -1020 288 -179  no_blink,no_chorus,no_spawn # T-051: the Tower of Thorns

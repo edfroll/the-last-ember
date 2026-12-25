@@ -213,7 +213,7 @@ def t_pass():
     m = max(math.dist(a, q_) for q_ in ps); chk("standing: not moved at all", m < 0.05, m); chk("the dragon not less than 8 over the trail", min(y0) - max(r["feet"] for r in ST[0]["rows"]) >= 8, min(y0)); chk("once", d("passes") == n0 + 1); chk("the next one not before 35 s", 0 < d("pcd") <= 35, d("pcd"))
     # a jumping player in another strip
     warned(3); heal("Cam"); a = pos("Cam"); tc.act("Cam", "!jump_on"); q = d("hits"); wait(lambda: d("hits") > q, 8, 0.1); time.sleep(1.5); b = pos("Cam"); tc.act("Cam", "!jump_off"); chk("jumping in the strip 3: burnt, not moved", d("hits") > q and math.hypot(a[0] - b[0], a[2] - b[2]) < 0.05, (d("hits") - q, a, b))
-    chk("two more were not enough: three in a climb, then 5 minutes", True); sd("pn", 2); sd("pcd", 0); sd("pj", 0); wait(lambda: d("pf") == 0, 25); tpp("Cam", *rowp(2)); chk("   the third is ordered", wait(lambda: d("pj") == 2, 12)); chk("   then 5 minutes of peace", d("pcd") > 280 and d("pn") == 0, (d("pcd"), d("pn")))
+    chk("after the second pass: a pause of 35 s, no peace yet (the third may still come)", d("pn") == 1 and 0 < d("pcd") <= 35, (d("pn"), d("pcd"))); sd("pn", 2); sd("pcd", 0); sd("pj", 0); wait(lambda: d("pf") == 0, 25); tpp("Cam", *rowp(2)); chk("   the third is ordered", wait(lambda: d("pj") == 2, 12)); chk("   then 5 minutes of peace", d("pcd") > 280 and d("pn") == 0, (d("pcd"), d("pn")))
 
 def cells(): return [((sum(c[0] for c in r["cells"]) / len(r["cells"]) + .5), r["feet"], sum(c[1] for c in r["cells"]) / len(r["cells"]) + .5) for r in M["trail"]]
 def t_shelter():
@@ -313,21 +313,73 @@ def t_half():
     bare(*BOTH); [R(f"effect clear {p}") for p in BOTH]; free = [(sx, sz) for sx in (-1, 1) for sz in (-1, 1) if all(not (o - 2.3 < (sx if a == "z" else sz) * 5.5 + .5 < o + 3.3) for a, o in ((q[0], {0: -4, 1: 0, 2: 4}[int(q[1])]) for q in ks))]; chk("   a free corner or more", len(free) >= 1, free); sx, sz = free[0]; calm(); time.sleep(4); roof("Cam", CX + 5.5 * sx, CZ + 5.5 * sz); heal("Cam"); time.sleep(0.4); heal("Cam"); [asd("fire_" + q) for q in ks]; a = low("Cam", 4.6); chk("   who stands there: nothing", a >= 20, (a, free)); safe(*BOTH); sd("cc", 0)
     wait(lambda: 90 <= d("c") <= 93, 30, 0.05); chk("it holds the parapet 6 s", d("len") == 120, d("len"))
 
+CL = list(FY.clips().items())
+def ahead(n):
+    """where the dragon will be in n ticks (its clip is known), about 1.5 over its feet"""
+    c, tk = d("c"), d("tk")
+    if not 0 <= c < len(CL): q = dpos(); return q and (q[0], q[1] + 1.5, q[2])
+    x, y, z = CL[c][1]["pts"][min(tk + n, len(CL[c][1]["pts"]) - 1)]; return x + CX, y + 1.5, z + CZ
+def shoot(p, sec, lead=12):
+    """a real bow in the hands of p, aimed ahead of the dragon; the shots and the health it lost"""
+    n = 0; h = dh(); t0 = time.time()
+    while time.time() - t0 < sec:
+        tc.act(p, "!use_on"); time.sleep(1.15); q = ahead(lead)
+        if q: e = pos(p); r = math.dist(q, (e[0], e[1] + 1.62, e[2])); look(p, q[0], q[1] + r * r / 900, q[2])
+        time.sleep(0.06); tc.act(p, "!use_off"); n += 1; time.sleep(0.25)
+    time.sleep(1.2); return n, round(h - (dh() or 0), 2)
+def wrath():
+    """the charged bolt of a seer (his own function), aimed at the dragon from over the roof"""
+    h = dh(); R("scoreboard players set Cam le.wchg 200"); R(f"execute as Cam at @s positioned {CX} {ROOF + 3} {CZ} facing entity {D} feet run function last_ember:seer/wrath_release"); time.sleep(0.4); return round(h - dh(), 2)
+def inv(): return passed(f"execute as {D} if data entity @s {{Invulnerable:1b}}")
+STAIR = (-1031.0, 295.02, -180.5)
 def t_stairs():
-    print("[stairs]"); begin(prot=False); q = (-1030.5, 291, -184.5); [tpp(p, *q) for p in BOTH]; time.sleep(0.5); [heal(p) for p in BOTH]; [asd(f"fire_{a}{k}") for a in "xz" for k in range(3)]; a = min(low("Cam", 2.2), low("Cam2", 2.2)); chk("under the opening the fire does not reach", a >= 20, a); time.sleep(22); chk("20 s there: the fight goes on", d("st") == 1 and d("empty") == 0, (d("st"), d("empty"))); g = d("grips"); chk("   nobody on the roof itself: no attack", True); h = tc.hp(D); hold(2); time.sleep(3.6); chk("   it does not hang over an empty roof", d("c") not in range(90, 94), d("c"))
-    n = d("resets"); [tpp(p, -1029.5, 273, -185.5) for p in BOTH]; t = time.time(); r = wait(lambda: d("resets") > n, 26, 0.2); chk("nobody on the roof nor on the stairs of the tier 4 for 20 s: it is over", r and 18 <= time.time() - t <= 23 and d("st") == 0, time.time() - t); chk("   whole and invulnerable", tc.hp(D) == tc.num(R(f"attribute {D} minecraft:max_health get")) and passed(f"execute as {D} if data entity @s {{Invulnerable:1b}}"), tc.hp(D)); chk("   it comes back to its circle", wait(lambda: d("c") == 0, 25, 0.5), d("c"))
+    print("[stairs]"); begin(prot=False); q = (-1030.5, 291, -184.5); [tpp(p, *q) for p in BOTH]; time.sleep(0.5); [heal(p) for p in BOTH]; [asd(f"fire_{a}{k}") for a in "xz" for k in range(3)]; a = min(low("Cam", 2.2), low("Cam2", 2.2)); chk("under the opening the fire does not reach", a >= 20, a); g = d("grips"), d("fires"); time.sleep(2.0); g = d("grips"), d("fires"); time.sleep(20); chk("20 s there: the fight goes on", d("st") == 1 and d("empty") == 0, (d("st"), d("empty"))); chk("   nobody on the roof itself: no attack in 20 s", (d("grips"), d("fires")) == g, (g, d("grips"), d("fires"))); hold(2); time.sleep(3.6); chk("   it does not hang over an empty roof", d("c") not in range(90, 94), d("c"))
+    # the stairs are a breather, no firing post
+    safe(*BOTH); roof("Cam2", CX + 2); chk("one on the roof: vulnerable", wait(lambda: d("inv") == 0 and not inv(), 2, 0.05)); time.sleep(1); [R(f"clear {p}") for p in BOTH]; R("item replace entity Cam weapon.mainhand with minecraft:bow[unbreakable={}]"); R("item replace entity Cam container.9 with minecraft:arrow 64"); R("item replace entity Cam container.10 with minecraft:arrow 64"); tpp("Cam", *STAIR); n, a = shoot("Cam", 40); chk("one on the roof, the other shoots from the stairs, a real bow: allowed, it bleeds", a > 0, (n, a)); print("         %d shots, %.1f of health" % (n, a)); a = wrath(); chk("   the Wrath too", a > 5, a)
+    tpp("Cam2", *q); t = time.time(); r = wait(lambda: d("inv") == 1, 9, 0.05); chk("nobody on the roof itself: after 5 s invulnerable", r and 4 <= time.time() - t <= 7 and inv(), time.time() - t); h = dh(); n, a = shoot("Cam", 60); chk("60 s of a real bow from the stairs: nothing", a == 0 and n > 20, (n, a)); R(f"damage {D} 20 minecraft:arrow by Cam"); a = wrath(); chk("   the Wrath: nothing", a == 0, a); chk("   its health as it was, the fight goes on", dh() == h and d("st") == 1 and d("empty") == 0, (h, dh(), d("st"))); t = time.time(); tpp("Cam", CX - 1, ROOF, CZ); r = wait(lambda: d("inv") == 0 and not inv(), 3, 0.02); chk("out on the roof: vulnerable within a second", r and time.time() - t <= 1.0, time.time() - t); chk("   the health is not restored", dh() == h, (h, dh())); chk("   the line of its health is back within a second", wait(lambda: d("bar") > 0, 1, 0.02)); n, a = shoot("Cam", 40); chk("   the same bow bites again", a > 0, (n, a)); print("         %d shots, %.1f of health" % (n, a)); R("clear Cam")
+    # a jump over the opening is no roof; down again and up at once: no shield in between
+    tpp("Cam", *q); time.sleep(3); roof("Cam"); time.sleep(1.5); tpp("Cam", *q); time.sleep(3); chk("three seconds down at a time: no shield", d("inv") == 0); wait(lambda: d("inv") == 1, 6)
+    n = d("resets"); [tpp(p, -1029.5, 273, -185.5) for p in BOTH]; t = time.time(); r = wait(lambda: d("resets") > n, 26, 0.2); chk("nobody on the roof nor on the stairs of the tier 4 for 20 s: it is over", r and 18 <= time.time() - t <= 23 and d("st") == 0, time.time() - t); chk("   whole and invulnerable, no shield left", tc.hp(D) == tc.num(R(f"attribute {D} minecraft:max_health get")) and inv() and d("inv") == 0, tc.hp(D)); chk("   it comes back to its circle", wait(lambda: d("c") == 0, 25, 0.5), d("c"))
 def t_leash():
     print("[leash] far away in the fight"); begin(); R(f"damage {D} 60 minecraft:player_attack by Cam"); away(*BOTH); chk("everybody far: gone, the fight over", wait(lambda: d("on") == 0 and d("st") == 0 and count("@e[type=minecraft:ender_dragon]") == 0, 8), (d("on"), d("st"))); roof("Cam"); chk("back: one, whole", wait(lambda: d("on") == 1 and count("@e[type=minecraft:ender_dragon]") == 1, 8) and tc.hp(D) >= 800, tc.hp(D))
 
 def kill_dragon():
     R(f"data modify entity {D} Health set value 499f"); return wait(lambda: d("die") >= 0, 3, 0.05)
-def xp(p): q = lambda k: int(re.search(r"has (\d+)", R(f"experience query {p} {k}")).group(1)); l = q("levels"); return l * l + 6 * l + q("points")      # up to level 16
 def orbs(): return [int(v) for v in re.findall(r"Value: (\d+)", R("execute as @e[type=minecraft:experience_orb] run data get entity @s"))]
+def lv(p): m = re.search(r"has (\d+)", R(f"experience query {p} levels")); return int(m.group(1)) if m else -1
+def stored(): return tc.num(R("data get storage last_ember:treasury thorns.state"))
+def gate(): return blk(M["iron"], "minecraft:iron_door[open=true]")
+def struck(two=True, prot=True):
+    """a fight in which both took part, nothing in their bags, no levels; then the last blow"""
+    r = begin(two, prot); [R(f"clear {p}") for p in BOTH]; R("kill @e[type=minecraft:experience_orb]"); [(R(f"damage {D} 8 minecraft:player_attack by {p}"), time.sleep(0.6)) for p in BOTH]; [(R(f"xp set {p} 0 levels"), R(f"xp set {p} 0 points")) for p in BOTH]; return r and kill_dragon()
 def t_death():
-    print("[death]"); begin(); [R(f"clear {p}") for p in BOTH]; R("kill @e[type=minecraft:experience_orb]"); [(R(f"damage {D} 8 minecraft:player_attack by {p}"), time.sleep(0.6)) for p in BOTH]; x = [xp(p) for p in BOTH]; chk("its true health is 0: it dies its own death", kill_dragon()); t = time.time(); top = 0; seen_ = []
+    print("[death] the usual course"); chk("its true health is 0: it dies its own death", struck()); t = time.time(); chk("the storage says so at once", stored() == 2, stored()); chk("   but no trophy and no door before the end", [have(p, TRO) for p in BOTH] == [0, 0] and not gate() and d("st") == 1); seen_ = []; o = 0
     while time.time() - t < 14 and d("on") == 1:
-        v = R(f"data get entity {D} Pos"); m = re.findall(r"(-?\d+\.\d+)d", v); seen_.append(tuple(map(float, m))) if len(m) == 3 else None; time.sleep(0.1)
-    e = time.time() - t; q = seen_[-1]; chk("gone before the 150th tick of its death (the flash)", 9.0 <= e <= 11.5 and count("@e[type=minecraft:ender_dragon]") == 0, e); chk("aside of the tower, over the roof", math.hypot(q[0] - CX, q[2] - CZ) > 20 and q[1] > ROOF + 10, q); time.sleep(0.5); o = orbs(); chk("no experience of vanilla: ours only", sum(o) <= 15, o); chk("2 Trophies to each", wait(lambda: [have(p, TRO) for p in BOTH] == [2, 2], 5), [have(p, TRO) for p in BOTH]); time.sleep(2); gained = [xp(p) - a for p, a in zip(BOTH, x)]; chk("   nobody got the 500", 0 <= sum(gained) <= 15, gained); print("         experience gained", gained); chk("the door of the chambers is open", blk(M["iron"], "minecraft:iron_door[open=true]") and d("st") == 2); [tpp(p, *FAR) for p in BOTH]; time.sleep(4); roof("Cam"); time.sleep(5); chk("for ever: it does not come back", d("on") == 0 and count("@e[type=minecraft:ender_dragon]") == 0 and d("st") == 2)
+        v = R(f"data get entity {D} Pos"); m = re.findall(r"(-?\d+\.\d+)d", v); seen_.append(tuple(map(float, m))) if len(m) == 3 else None; o = max(o, sum(orbs())); time.sleep(0.1)
+    e = time.time() - t; q = seen_[-1]; chk("gone before the 150th tick of its death (the flash)", 9.0 <= e <= 11.5 and count("@e[type=minecraft:ender_dragon]") == 0, e); chk("aside of the tower, over the roof", math.hypot(q[0] - CX, q[2] - CZ) > 20 and q[1] > ROOF + 10, q); time.sleep(0.5); o = max(o, sum(orbs())); chk("no experience of vanilla", o == 0, o); chk("2 Trophies to each", wait(lambda: [have(p, TRO) for p in BOTH] == [2, 2], 5), [have(p, TRO) for p in BOTH]); time.sleep(2); chk("   7 levels to each", [lv(p) for p in BOTH] == [7, 7], [lv(p) for p in BOTH]); chk("the door of the chambers is open", gate() and d("st") == 2); [tpp(p, *FAR) for p in BOTH]; time.sleep(4); roof("Cam"); time.sleep(5); chk("for ever: it does not come back", d("on") == 0 and count("@e[type=minecraft:ender_dragon]") == 0 and d("st") == 2)
+
+def after(nm, who=BOTH, back=True):
+    """a death that was broken off: the victory, the reward once, nothing left of the body, no other dragon"""
+    chk(f"{nm}: won at once, no sleep", wait(lambda: d("st") == 2 and d("die") == -1 and d("on") == 0, 4, 0.05) and stored() == 2, (d("st"), d("die"), d("on"), stored())); n = d("resets")
+    if back: [(R(f"gamemode survival {p}"), safe(p), roof(p, CX + 1 - 2 * i)) for i, p in enumerate(who)]
+    chk("   2 Trophies and 7 levels to each", wait(lambda: [(have(p, TRO), lv(p)) for p in who] == [(2, 7)] * len(who), 10), [(have(p, TRO), lv(p)) for p in who]); o = 0; t0 = time.time(); e = 0
+    while time.time() - t0 < 14: o = max(o, sum(orbs())); e = max(e, count("@e[type=minecraft:ender_dragon]") + passed(f"execute if entity {D}")) if time.time() - t0 > 2 else 0; time.sleep(0.2)
+    chk("   14 s on the roof: no body, no new dragon, no orb of vanilla", e == 0 and o == 0 and d("on") == 0 and d("st") == 2 and d("resets") == n, (e, o, d("on"), d("st"))); chk("   the door is open", wait(gate, 3)); chk("   the reward came once", [(have(p, TRO), lv(p)) for p in who] == [(2, 7)] * len(who), [(have(p, TRO), lv(p)) for p in who])
+def t_dying():
+    print("[dying] the death is broken off"); r = struck(); time.sleep(1.0); away(*BOTH); chk("the last blow", r); after("both farther than 125, while it glides"); r = struck(); wait(lambda: d("die") >= 100, 8, 0.05); away(*BOTH); chk("the last blow", r); after("both farther than 125, in its rays")
+    r = struck(); bare(*BOTH); [R(f"effect clear {p}") for p in BOTH]; [R(f"scoreboard players set {p} le.ash 0") for p in BOTH]; time.sleep(1.5); p0 = d("paid"); [R(f"kill {p}") for p in BOTH]; v = []; t0 = time.time()
+    while time.time() - t0 < 12:
+        q = [(hp(p) or 0, have(p, TRO)) for p in BOTH]; v += q
+        if all(h > 0 and n == 2 for h, n in q): break
+        time.sleep(0.05)
+    chk("the last blow", r); chk("both dead: nothing is given on the screen of death", not [q for q in v if q[0] <= 0 and q[1] > 0] and any(q[0] <= 0 for q in v), v[:6]); after("both dead"); chk("   paid twice, not more", d("paid") == p0 + 2, d("paid") - p0); R("execute as @e[tag=le.ashclick] run kill @s"); R("kill @e[tag=le.ash_disp]")
+    r = struck(); away("Cam2"); time.sleep(1); R("kill Cam"); chk("the last blow", r); after("one far away, the other dead"); R("execute as @e[tag=le.ashclick] run kill @s"); R("kill @e[tag=le.ash_disp]")
+    r = struck(); time.sleep(1.5); [R(f"kick {p}") for p in BOTH]; chk("the last blow", r); chk("the last one leaves the game: won with nobody there", wait(lambda: d("st") == 2 and d("on") == 0, 4, 0.05) and stored() == 2, (d("st"), d("on"))); time.sleep(2); subprocess.run("pkill -f net.minecraft.client.main.Main", shell=True); time.sleep(3); [(tv.relaunch(p), tv.join(p), time.sleep(6)) for p in BOTH]; time.sleep(8); [tc.act(p, "!sneak_off") for p in BOTH]; after("they come back")
+    r = struck(); time.sleep(1.0); n = d("g"); R("reload"); chk("the last blow", r); time.sleep(1.5); after("`reload`")
+    r = struck(); wait(lambda: d("die") >= 80, 8, 0.05); R(f"kill {D}"); chk("the last blow", r); after("the dragon is lost")
+    r = struck(); time.sleep(1.5); R("difficulty peaceful"); chk("the last blow", r); after("peaceful"); R("difficulty easy"); time.sleep(4); chk("   easy again: it stays dead", d("st") == 2 and d("on") == 0 and count("@e[type=minecraft:ender_dragon]") == 0)
+    r = struck(); wait(lambda: d("die") >= 90, 8, 0.05); R("save-all flush"); tv.restart(); [tc.act(p, "!sneak_off") for p in BOTH]; chk("the last blow", r); after("a restart in its rays")
+    begin(); [R(f"clear {p}") for p in BOTH]; [(R(f"damage {D} 8 minecraft:player_attack by {p}"), time.sleep(0.6)) for p in BOTH]; n = d("resets"); away(*BOTH); chk("the control, a dragon alive and everybody gone: no victory", wait(lambda: d("on") == 0, 6) and d("st") == 0 and stored() == 0 and d("resets") == n + 1 and not have("Cam", TRO), (d("st"), stored())); roof("Cam"); chk("   it is there again, whole", wait(lambda: d("on") == 1 and count("@e[type=minecraft:ender_dragon]") == 1, 8) and tc.hp(D) >= 800); F("reset")
 def t_absent():
     print("[absent] one far away, one dead at that time"); begin(); [R(f"clear {p}") for p in BOTH]; [(R(f"damage {D} 8 minecraft:player_attack by {p}"), time.sleep(0.6)) for p in BOTH]; tpp("Cam2", 200.5, 200, 1500.5); R("gamemode spectator Cam2"); kill_dragon(); chk("dead", wait(lambda: d("st") == 2, 14)); time.sleep(1.5); a = [have(p, TRO) for p in BOTH]; R("gamemode survival Cam2"); roof("Cam2"); chk("2 to who was there, 2 to who comes back", a[0] == 2 and wait(lambda: have("Cam2", TRO) == 2, 6), (a, have("Cam2", TRO))); time.sleep(3); chk("   once", [have(p, TRO) for p in BOTH] == [2, 2]); print("         right after:", a)
 def t_both():
@@ -339,7 +391,10 @@ def t_restart():
 def t_zones():
     print("[zones]"); stage(); quiet(); away("Cam2")
     for nm, q in (("the tower", (-1025.5, 283, -185)), ("the roof", (CX, ROOF, CZ)), ("the walk", (-1034.5, 248, -184.5)), ("the trail", rowp(1)), ("a shelter", shelter(0))): tpp("Cam", *q); chk(f"{nm}: adventure", wait(lambda: passed("execute if entity @a[name=Cam,gamemode=adventure]"), 3))
-    tpp("Cam", CX, ROOF, CZ); time.sleep(0.6); chk("no staffs of the Blink, no chorus", passed("execute if entity @a[name=Cam,tag=le.zf.no_blink,tag=le.zf.no_chorus]")); tpp("Cam", *FIRE); chk("the bonfire 19 keeps its own zone", True)
+    tpp("Cam", CX, ROOF, CZ); time.sleep(0.6); chk("no staffs of the Blink, no chorus", passed("execute if entity @a[name=Cam,tag=le.zf.no_blink,tag=le.zf.no_chorus]")); tpp("Cam", *FIRE); chk("the bonfire 19 keeps its own zone: adventure, but no marks of the tower", wait(lambda: passed("execute if entity @a[name=Cam,gamemode=adventure,tag=!le.zf.no_blink,tag=!le.zf.no_chorus]"), 3))
+    Z = {q[0]: q[2:] for q in (l.split() for l in open(os.path.join(ROOT, "zones/zones.txt"), encoding="utf-8")) if len(q) > 3 and not q[0].startswith("#")}; chk("   its line in the list of the zones", any(l.split()[:1] == ["bonfire_r2_thorns"] for l in open(os.path.join(ROOT, "zones/bonfires.gen.txt"), encoding="utf-8")))
+    # the chambers: a stranger that gets in is gone within 2 s, the suitors (le.keep) and Solveig stay; on the tier 4 under them nothing changes
+    b = M["rooms"]["box"]; tpp("Cam", -1025.5, 283, -185); time.sleep(1.5); mob = lambda t, x, y, z, k="": R('summon minecraft:%s %.1f %d %.1f {Tags:["tst","le.noelite","le.eq_done","le.rolled"%s],NoAI:1b,PersistenceRequired:1b}' % (t, x, y, z, k)); mob("zombie", -1022.5, 283, -186.5); mob("zombie", -1026.5, 283, -186.5, ',"le.keep"'); mob("zombie", CX, 272, CZ); chk("the chambers: a stranger is gone, who has le.keep stays", wait(lambda: count("@e[type=minecraft:zombie,tag=tst,tag=!le.keep,y=283,dy=6,x=-1032,dx=14,z=-192,dz=14]") == 0, 3) and count("@e[type=minecraft:zombie,tag=tst,tag=le.keep]") == 1); chk("   Solveig stays", count("@e[type=minecraft:mannequin,tag=le.thher]") == 1); chk("   the tiers below have no such rule", count("@e[type=minecraft:zombie,tag=tst,tag=!le.keep,y=260,dy=20,x=-1032,dx=14,z=-192,dz=14]") == 1); chk("   the zone is exactly the room", Z.get("thorns_chambers", [])[:6] == [str(v) for v in b], (Z.get("thorns_chambers"), b)); R("kill @e[tag=tst]"); R("kill @e[type=minecraft:item,distance=0..,x=-1025,y=280,z=-185]")
 
 def profile(own):
     import glob, zipfile
@@ -357,7 +412,7 @@ def t_perf():
     ridge(); tpp("Cam", *shelter(1)); tpp("Cam2", *shelter(2)); time.sleep(4); m("on the ridge under it, two players", 0.25, lambda: d("on") == 1 and d("st") == 0); begin(); m("the fight, two players", 0.4, lambda: d("st") == 1); stage(); quiet(); tpp("Cam", -1023.5, 283, -185); won(); tpp("Cam2", -1025.5, 283, -185); time.sleep(4); m("in the chambers, two players", 0.15); [tpp(p, 0.5 + 8 * i, 103, 12.5) for i, p in enumerate(BOTH)]; time.sleep(8); v = profile("(?:thorns/.*|treasury/gen/thorns/(?:drive|ring))"); chk("nobody in Р2: 0.00", max(v) <= 0.005, v); print("        ", v); F("reset")
 
 TOWER = "build door traps grooms cap grate chest petals buy keep feather window".split()
-DRAGON = "sky pass shelter snow phantoms fight stripes cling pin half stairs leash death absent both peace".split()
+DRAGON = "sky pass shelter snow phantoms fight stripes cling pin half stairs leash death dying absent both peace".split()
 REST = "zones restart perf".split()
 ALL = TOWER + DRAGON + REST
 if __name__ == "__main__":

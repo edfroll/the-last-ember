@@ -25,6 +25,8 @@ scoreboard players set #d.t le.tr 0
 scoreboard players set #d.rt le.tr 0
 scoreboard players set #d.empty le.tr 0
 scoreboard players set #d.nr le.tr 0
+scoreboard players set #d.nv le.tr 0
+scoreboard players set #d.inv le.tr 0
 scoreboard players set #d.pc le.tr 0
 scoreboard players set #d.pin le.tr 0
 scoreboard players set #d.br le.tr 0

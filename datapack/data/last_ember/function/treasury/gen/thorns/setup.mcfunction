@@ -31,6 +31,8 @@ scoreboard players set #d.bar le.tr 0
 scoreboard players set #d.say le.tr 0
 scoreboard players set #d.sr le.tr 0
 scoreboard players set #d.nr le.tr 0
+scoreboard players set #d.nv le.tr 0
+scoreboard players set #d.inv le.tr 0
 scoreboard players set #d.w_x0 le.tr 0
 scoreboard players set #d.w_x1 le.tr 0
 scoreboard players set #d.w_x2 le.tr 0
@@ -40,6 +42,7 @@ scoreboard players set #d.w_z2 le.tr 0
 scoreboard players add #d.won le.tr 0
 scoreboard players add #d.off le.tr 0
 scoreboard players add #d.fight le.tr 0
+scoreboard players add #d.rest le.tr 0
 scoreboard players set #d.die le.tr -1
 schedule clear last_ember:treasury/gen/thorns/ring
 kill @e[type=minecraft:block_display,tag=le.tr_spike]
