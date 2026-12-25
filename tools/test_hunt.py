@@ -75,10 +75,11 @@ def frail(*ps):
     """so many hearts that blows are counted and nobody dies"""
     for p in ps or BOTH: R(f"effect clear {p} minecraft:resistance")
 def stage(night=True):
+    for p in BOTH: passed(f"execute if entity @a[name={p},tag=le.class.knight]") and tc.setc(1, 2, 0, p)      # a knight takes a fifth less: the tests count the blows
     away(*BOTH); R("scoreboard objectives add le.thd minecraft.custom:minecraft.damage_taken")
     for p in BOTH:
         if passed(f"execute if entity @a[name={p},gamemode=spectator]") or passed(f"execute if entity @a[name={p},gamemode=creative]"): R(f"gamemode survival {p}")
-        if not passed(f"execute if entity @a[name={p},tag=le.cinit]"): tc.setc(1, 1, 0, p)
+        if not passed(f"execute if entity @a[name={p},tag=le.cinit]"): tc.setc(1, 2, 0, p)
         R(f"clear {p}"); R(f"attribute {p} minecraft:max_health base set 200"); R(f"attribute {p} minecraft:knockback_resistance base set 1"); R(f"attribute {p} minecraft:armor base set 0"); R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}")
         for a in ("!sneak_off", "!fwd_off"): tc.act(p, a)
     safe(); R("weather clear 100000"); R("tick rate 20")

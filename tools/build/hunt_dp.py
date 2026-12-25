@@ -578,8 +578,12 @@ body = body.replace("Health:570f", "Health:$(max)f").replace('{id:"minecraft:max
 assert "$(max)f" in body and "$(arm)" in body and "le.hcent" in body
 fn("k/cave_centipede/spawn", SPAWN % "%C%" + '''
 execute as @e[type=minecraft:silverfish,tag=le.hcent,tag=!le.cbuilt] at @s run function last_ember:lab/cent/build
+execute as @e[type=minecraft:silverfish,tag=le.hcent] at @s run function %C%/own_boxes
 execute as @e[type=minecraft:silverfish,tag=le.hcent] run scoreboard players set @s le.hus 9''', "the scolopendra under its hall (macro, gen/spawn_<id>)")
 fn("k/cave_centipede/summon", body, "the body: the sample of T-018 (its head, claws, feelers), under the floor")
+fn("k/cave_centipede/own_boxes", """
+scoreboard players operation #id le.l = @s le.lnk
+execute as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tag @s add le.hbox""", "its hit boxes are asked only after a punch (lab/cent/boxes); those of the samples every tick, as before (lab/tick)")
 fn("k/cave_centipede/still", "execute if score @s le.ls matches 1 run scoreboard players set @s le.ls 0\nfunction %C%/asleep", "le.ls 0 = under the ground until the fight: 1, nothing else happens")
 fn("k/cave_centipede/pre", '''
 function %C%/hear

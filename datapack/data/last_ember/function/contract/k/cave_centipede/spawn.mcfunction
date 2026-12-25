@@ -4,4 +4,5 @@ function last_ember:contract/k/cave_centipede/summon with storage last_ember:con
 execute as @e[tag=le.cnewm] run function last_ember:contract/k/new with storage last_ember:contracts sp
 
 execute as @e[type=minecraft:silverfish,tag=le.hcent,tag=!le.cbuilt] at @s run function last_ember:lab/cent/build
+execute as @e[type=minecraft:silverfish,tag=le.hcent] at @s run function last_ember:contract/k/cave_centipede/own_boxes
 execute as @e[type=minecraft:silverfish,tag=le.hcent] run scoreboard players set @s le.hus 9

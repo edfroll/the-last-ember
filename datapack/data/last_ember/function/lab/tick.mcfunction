@@ -15,7 +15,8 @@ execute if score #t2 le.ct matches 1 as @e[type=minecraft:drowned,tag=le.hodd] a
 # the carrier hit through a segment stays marked for one tick: the oils (potion/oil_hit, an advancement reward) find it
 execute if score #chitv le.l matches 1 run tag @e[tag=le.chitv] remove le.chitv
 scoreboard players set #chitv le.l 0
-# T-050: the hit boxes of a scolopendra are asked only after a punch (advancement lab/box_hit)
+execute as @e[type=minecraft:interaction,tag=le.cbox,tag=!le.hbox] if data entity @s attack run function last_ember:lab/cent/box_hit
+# T-050: the hit boxes of the scolopendra of the contract are asked only after a punch (advancement lab/box_hit)
 execute if score #boxhit le.l matches 1 run function last_ember:lab/cent/boxes
 execute as @a[tag=le.wound] at @s run function last_ember:wound/tick
 scoreboard players add #sec le.l 1
