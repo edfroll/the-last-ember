@@ -33,9 +33,15 @@ def low(p, t):
 def away(*who): [tpp(p, *FAR) for p in who]
 def safe(*who): [R(f"effect give {p} minecraft:resistance infinite 4 true") for p in who]; [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in who]
 def bare(*who): [R(f"effect clear {p} minecraft:resistance") for p in who]; [R(f"effect clear {p} minecraft:regeneration") for p in who]
+def loaded_reset():
+    """the reset sets blocks (the doors): the tower has to be loaded, wherever the clients stand"""
+    at = "%d %d" % (CX, CZ); R("forceload add " + at); wait(lambda: passed("execute if loaded %d 283 %d" % (CX, CZ)), 10); F("reset"); R("forceload remove " + at)
 def stage(dragon=False):
+    for _ in range(10):      # the Ember of an earlier test would come back into the empty hand; the audit (every 10 ticks) adopts whoever still holds it
+        if not passed("execute if entity @a[tag=le.carrier]"): break
+        [(R(f"tag {p} remove le.carrier"), R(f"clear {p} minecraft:trial_key")) for p in BOTH]; time.sleep(0.8)
     th.stage(); [(tc.setc(1, 4, 0, p), R(f"clear {p}"), R(f"effect clear {p} minecraft:resistance")) for p in BOTH]      # healers: a knight has Resistance I of his own
-    [R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}") for p in BOTH]; safe(*BOTH); [R(f"effect give {p} minecraft:night_vision infinite 0 true") for p in BOTH]; F("reset"); sd("off", 0 if dragon else 1)
+    [R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}") for p in BOTH]; safe(*BOTH); [R(f"effect give {p} minecraft:night_vision infinite 0 true") for p in BOTH]; loaded_reset(); sd("off", 0 if dragon else 1)
 def quiet(on=True):
     """the suitors gone for this part (they count as dead) or all alive again"""
     for i in range(1, 8): st("#g%d.st" % i, 1 if on else 0); st("#g%d.w" % i, 0)
