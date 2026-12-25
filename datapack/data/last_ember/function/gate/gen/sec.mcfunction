@@ -22,6 +22,10 @@ execute if score #sc_r2 le.gate matches 0 if score #scb_r2 le.gate matches 1 in 
 execute if score #sc_r3 le.gate matches 1 unless score #scvh_r3 le.gate matches 1 in minecraft:overworld if loaded 0 103 -36 run function last_ember:gate/gen/hub_open_r3
 execute if score #sc_r3 le.gate matches 0 unless score #scvh_r3 le.gate matches 0 in minecraft:overworld if loaded 0 103 -36 run function last_ember:gate/gen/hub_close_r3
 execute if score #sc_r3 le.gate matches 0 if score #schb_r3 le.gate matches 0 in minecraft:overworld if loaded 0 103 -36 run function last_ember:gate/gen/hub_close_r3
+execute if score #scb_r3 le.gate matches 0 in minecraft:overworld if loaded -574 79 -889 run function last_ember:gate/gen/door_build_r3
+execute if score #sc_r3 le.gate matches 1 if score #scb_r3 le.gate matches 1 unless score #scvd_r3 le.gate matches 1 in minecraft:overworld if loaded -574 79 -889 run function last_ember:gate/gen/door_open_r3
+execute if score #sc_r3 le.gate matches 0 if score #scb_r3 le.gate matches 1 unless score #scvd_r3 le.gate matches 0 in minecraft:overworld if loaded -574 79 -889 run function last_ember:gate/gen/door_close_r3
+execute if score #sc_r3 le.gate matches 0 if score #scb_r3 le.gate matches 1 in minecraft:overworld positioned -574 79 -889 if entity @a[distance=..24,gamemode=!spectator] run function last_ember:gate/gen/sc_open_r3
 execute if score #sc_r4 le.gate matches 1 unless score #scvh_r4 le.gate matches 1 in minecraft:overworld if loaded 13 103 35 run function last_ember:gate/gen/hub_open_r4
 execute if score #sc_r4 le.gate matches 0 unless score #scvh_r4 le.gate matches 0 in minecraft:overworld if loaded 13 103 35 run function last_ember:gate/gen/hub_close_r4
 execute if score #sc_r4 le.gate matches 0 if score #schb_r4 le.gate matches 0 in minecraft:overworld if loaded 13 103 35 run function last_ember:gate/gen/hub_close_r4

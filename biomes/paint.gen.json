@@ -341,6 +341,125 @@
         36,
         76
       ]
+    },
+    {
+      "biome": "last_ember:white_silence",
+      "shape": "rect",
+      "v": [
+        -1600,
+        -1600,
+        1600,
+        -872
+      ],
+      "trans": 16,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:rime_town",
+      "shape": "circle",
+      "v": [
+        -250,
+        -1080,
+        80
+      ],
+      "trans": 16,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:dead_path",
+      "shape": "rect",
+      "v": [
+        224,
+        -1020,
+        288,
+        -960
+      ],
+      "trans": 8,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:dead_path",
+      "shape": "rect",
+      "v": [
+        240,
+        -1080,
+        304,
+        -1020
+      ],
+      "trans": 8,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:dead_path",
+      "shape": "rect",
+      "v": [
+        252,
+        -1140,
+        320,
+        -1080
+      ],
+      "trans": 8,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:dead_path",
+      "shape": "rect",
+      "v": [
+        268,
+        -1200,
+        332,
+        -1140
+      ],
+      "trans": 8,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:dead_path",
+      "shape": "rect",
+      "v": [
+        280,
+        -1252,
+        348,
+        -1200
+      ],
+      "trans": 8,
+      "y": [
+        -64,
+        319
+      ]
+    },
+    {
+      "biome": "last_ember:ice_crown",
+      "shape": "rect",
+      "v": [
+        -160,
+        -1480,
+        40,
+        -1360
+      ],
+      "trans": 24,
+      "y": [
+        -64,
+        319
+      ]
     }
   ]
 }

@@ -18,7 +18,7 @@ CLIENT=1; MODE=scratch
 for a in "$@"; do case "$a" in --no-client) CLIENT=0 ;; --cache) MODE=cache ;; --start-only) MODE=start ;; *) echo "unknown option $a"; exit 1 ;; esac; done
 pkill -f "net.minecraft.client.main.Main" || true; tools/server.sh stop >/dev/null 2>&1 || true
 for i in $(seq 1 30); do pgrep -f server-26.3.jar >/dev/null || break; sleep 1; done
-[ $MODE = start ] || { rm -rf server/world server/build/r1/nat.bin server/build/r1/base.bin server/build/r2; mkdir -p server/build/r1 server/build/refuge; }
+[ $MODE = start ] || { rm -rf server/world server/build/r1/nat.bin server/build/r1/base.bin server/build/r2 server/build/r3; mkdir -p server/build/r1 server/build/refuge; }
 grep -q '^level-seed=10845' server/server.properties || { echo "server.properties: level-seed must be 10845"; exit 1; }
 start_server() {
   (tools/server.sh start > server/console.out 2>&1 &)

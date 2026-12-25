@@ -17,3 +17,9 @@ r2 cave_spider Пещерная мать
 r2 witch Горная травница
 r2 phantom Небесный падальщик
 r2 slime Студень отстойника
+r3 zombie Вмёрзший разведчик
+r3 stray Безмолвный лучник
+r3 skeleton Стрелок Дозора
+r3 enderman Тень на снегу
+r3 phantom Ледяной падальщик
+r3 spider Белая паучиха

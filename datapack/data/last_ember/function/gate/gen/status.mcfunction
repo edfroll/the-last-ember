@@ -17,7 +17,7 @@ execute if score #sc_r1 le.gate matches 0 run tellraw @s [{"text": " шортк�
 execute if score #sc_r2 le.gate matches 1 run tellraw @s [{"text": " шорткат r2: ", "color": "gray"}, {"text": "открыт", "color": "green"}]
 execute if score #sc_r2 le.gate matches 0 run tellraw @s [{"text": " шорткат r2: ", "color": "gray"}, {"text": "заперт", "color": "red"}]
 execute if score #sc_r3 le.gate matches 1 run tellraw @s [{"text": " шорткат r3: ", "color": "gray"}, {"text": "открыт", "color": "green"}]
-execute if score #sc_r3 le.gate matches 0 run tellraw @s [{"text": " шорткат r3: ", "color": "gray"}, {"text": "заперт (двери в регионе нет)", "color": "red"}]
+execute if score #sc_r3 le.gate matches 0 run tellraw @s [{"text": " шорткат r3: ", "color": "gray"}, {"text": "заперт", "color": "red"}]
 execute if score #sc_r4 le.gate matches 1 run tellraw @s [{"text": " шорткат r4: ", "color": "gray"}, {"text": "открыт", "color": "green"}]
 execute if score #sc_r4 le.gate matches 0 run tellraw @s [{"text": " шорткат r4: ", "color": "gray"}, {"text": "заперт (двери в регионе нет)", "color": "red"}]
 execute if score #sc_r5 le.gate matches 1 run tellraw @s [{"text": " шорткат r5: ", "color": "gray"}, {"text": "открыт", "color": "green"}]
