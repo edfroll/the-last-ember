@@ -52,6 +52,13 @@ for (d, cx, cz), ts in cells.items():
     init.append("data modify storage last_ember:traps cells.%s%d_%d set value 1b" % (d, cx, cz))
     w("%s%d_%d" % (d, cx, cz), ["# generated: the traps whose area reaches this cell (as a player)"] + ["execute if entity @s[%s] run function last_ember:trap/gen/in_%s" % (t["sel"], t["id"]) for t in ts], "p")
 w("init", init)
+def loaded(*boxes):
+    """every chunk of the boxes [x1, y1, z1, x2, y2, z2] is loaded (a point per chunk): a fill or setblock into an unloaded one does nothing (T-051)"""
+    q = {}
+    for a, b, c, d, e, f in boxes:
+        for x in {min(a, d), max(a, d), *range((min(a, d) // 16 + 1) * 16, max(a, d) + 1, 16)}:
+            for z in {min(c, f), max(c, f), *range((min(c, f) // 16 + 1) * 16, max(c, f) + 1, 16)}: q.setdefault((x // 16, z // 16), (x, b, z))
+    return "".join("if loaded %d %d %d " % q[k] for k in sorted(q))
 def plus(t, dx=0, dy=0, dz=0): return (t["x1"] + dx, t["y1"] + dy, t["z1"] + dz)
 build_p = ["# generated: traps whose chunk is loaded are built once (every second)"]; slow = ["# generated: every second, per trap: the things that need no player"]; hints = ["# generated: every second: the hints of every trap that has a player within 24 blocks"]
 tick = ["# generated: every tick: the traps that are running"]
@@ -79,7 +86,7 @@ for t in traps:
                "execute if score %s matches 10 %spositioned %s run playsound minecraft:block.moss.break block @a[distance=..16] ~ ~ ~ 1.2 0.6" % (tt, IN, cxyz),
                "execute if score %s matches 10 if score %s matches 0 run function last_ember:trap/gen/owner_%s" % (tt, ow, i),
                "execute if score %s matches 10 run scoreboard players set %s 3" % (tt, st), "execute if score %s matches 10 run scoreboard players set %s 11" % (tt, tt),
-               "execute if score %s matches 1210.. if score %s matches 3 %sunless entity @a[%s] run function last_ember:trap/gen/restore_%s" % (tt, st, IN, below, i)]
+               "execute if score %s matches 1210.. if score %s matches 3 %s%sunless entity @a[%s] run function last_ember:trap/gen/restore_%s" % (tt, st, IN, loaded(A, *(C(",".join(d[:3])) * 2 for d in deco)), below, i)]
         # (st 3: tt counts from 11 up; 1200 ticks of waiting = 60 s)
         reset += ["%sfill %d %d %d %d %d %d %s replace minecraft:air" % ((IN,) + A + (cover,))] + deco_on
         w("restore_" + i, ["%sfill %d %d %d %d %d %d %s replace minecraft:air" % ((IN,) + A + (cover,))] + deco_on + ["scoreboard players set %s 0" % st, "scoreboard players set %s 0" % tt, "%spositioned %s run playsound minecraft:block.moss.place block @a[distance=..16] ~ ~ ~ 1 0.8" % (IN, cxyz)])
@@ -129,7 +136,7 @@ for t in traps:
                "execute if score %s matches 20 run function last_ember:trap/gen/drop_%s" % (tt, i),
                "execute if score %s matches 45 run %skill @e[type=minecraft:falling_block,tag=le.trap_fb]" % (tt, IN),
                "execute if score %s matches 46.. if score %s matches 1 run scoreboard players set %s 3" % (tt, st, st), "execute if score %s matches 46.. if score %s matches 3 run scoreboard players set %s 1000" % (tt, st, tt) if False else "# (the waiting state counts the ticks)",
-               "execute if score %s matches 1250.. if score %s matches 3 %sunless entity @a[%s] run function last_ember:trap/gen/restore_%s" % (tt, st, IN, boxsel(t["x1"] - 1, t["y1"] - 1, t["z1"] - 1, t["x2"] + 1, t["y2"] + 2, t["z2"] + 1), i)]
+               "execute if score %s matches 1250.. if score %s matches 3 %s%sunless entity @a[%s] run function last_ember:trap/gen/restore_%s" % (tt, st, IN, loaded(A), boxsel(t["x1"] - 1, t["y1"] - 1, t["z1"] - 1, t["x2"] + 1, t["y2"] + 2, t["z2"] + 1), i)]
         d = ["# the floor of %s falls" % i, "%splaysound minecraft:block.gravel.break block @a[x=%d,y=%d,z=%d,distance=..20] ~ ~ ~ 1.5 0.5" % (IN, t["cx"], t["cy"], t["cz"]) if False else "%spositioned %s run playsound minecraft:entity.generic.explode block @a[distance=..20] ~ ~ ~ 0.8 0.6" % (IN, cxyz)]
         for x in range(t["x1"], t["x2"] + 1):
             # 26.3: BlockState is a state string (a compound {Name} gave falling sand); CancelDrop: it does not land as a block (T-027)
@@ -162,8 +169,8 @@ for t in traps:
         tk += ["execute if score %s matches 20 run function last_ember:trap/gen/rise_%s" % (tt, i)]
         w("rise_" + i, fl + ["%sfill %d %d %d %d %d %d minecraft:lava replace minecraft:air" % ((IN,) + tuple(B))])
         clear = ["%sfill %d %d %d %d %d %d minecraft:air replace minecraft:lava" % ((IN,) + tuple(c)) for c in CH + [B]]
-        w("clear_" + i, clear)
-        tk += ["execute if score %s matches 430 run function last_ember:trap/gen/clear_%s" % (tt, i), "execute if score %s matches 431.. run scoreboard players set %s 0" % (tt, st)]
+        w("clear_" + i, clear + ["scoreboard players set %s 0" % st])
+        tk += ["execute if score %s matches 430.. %s%srun function last_ember:trap/gen/clear_%s" % (tt, IN, loaded(*CH, B), i)]
         reset += clear
         hint += ["%sparticle minecraft:smoke %d %d %d 1 0.2 1 0.01 1 normal" % (IN, c[0], c[1] + 1, c[2]) for c in CH]
     elif T == "cursed_chest":

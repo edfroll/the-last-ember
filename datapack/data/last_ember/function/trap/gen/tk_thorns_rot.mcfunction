@@ -9,4 +9,4 @@ execute if score #thorns_rot_t le.tr matches 20 run function last_ember:trap/gen
 execute if score #thorns_rot_t le.tr matches 45 run execute in minecraft:overworld run kill @e[type=minecraft:falling_block,tag=le.trap_fb]
 execute if score #thorns_rot_t le.tr matches 46.. if score #thorns_rot_st le.tr matches 1 run scoreboard players set #thorns_rot_st le.tr 3
 # (the waiting state counts the ticks)
-execute if score #thorns_rot_t le.tr matches 1250.. if score #thorns_rot_st le.tr matches 3 in minecraft:overworld unless entity @a[x=-1028,y=263,z=-187,dx=4,dy=5,dz=4] run function last_ember:trap/gen/restore_thorns_rot
+execute if score #thorns_rot_t le.tr matches 1250.. if score #thorns_rot_st le.tr matches 3 in minecraft:overworld if loaded -1027 264 -184 unless entity @a[x=-1028,y=263,z=-187,dx=4,dy=5,dz=4] run function last_ember:trap/gen/restore_thorns_rot
