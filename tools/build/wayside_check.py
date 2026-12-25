@@ -34,6 +34,7 @@ for n, b in B.items():
         for y in (0, 1):
             t = get(q[0], q[1] + y, q[2]); v = get(q[0], q[1] + y - 1, q[2])
             if nm(t) in ("gravel", "sand", "red_sand") and (empty(v) or plant(v) or low(v)): grav.append((q[0], q[1] + y, q[2]))
+fall = [(k, x, y + 1, z) for k in "fh" for x, y, z in M[k]["roots_air"] if [x, y + 1, z] not in M[k]["roots_air"] and nm(get(x, y + 1, z)) in ("gravel", "sand", "red_sand")]; rep(not fall, "what the stair of roots undermines does not fall (%s)" % fall)
 rep(not loose, "nothing hangs loose, outside and in the cavities (%d %s)" % (len(loose), loose[:5])); rep(not grav, "gravel and sand lie on something (%d %s)" % (len(grav), sorted(set(grav))[:5]))
 LIT = ("lantern", "torch", "shroomlight", "froglight", "glowstone", "lit=true", "candle", "magma", "end_rod", ":fire"); lit = [q for q, s in Q.items() if any(k in s for k in LIT)]; rep(not lit, "no light of ours (%d)" % len(lit))
 box = sorted((nm(s), q) for q, s in Q.items() if nm(s) in ("barrel", "chest")); rep(len([1 for n, _ in box if n == "chest"]) == 2 and len(box) == 3 + len(M["f"]["barrels"]), "containers: two chests, the barrel of the camp, %d empty barrels of the powder store" % len(M["f"]["barrels"]))

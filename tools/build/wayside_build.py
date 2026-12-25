@@ -126,6 +126,8 @@ def lair(b, k, p):
     side = [(L.c[0] + i, L.c[1] + j) for i, j in ((2, -2), (-2, 2), (3, 1), (-3, 0), (2, 2), (-2, -2)) if abs(gh(L.c[0] + i, L.c[1] + j) - s) <= 1][:2]
     # ---- the stair of roots the death of the owner builds: 12 steps from the road to the floor; what it cuts, what stands there now
     st = [[x, s - q, z] for q, (x, z) in enumerate(pt["stair"])]; cuts = [[x, y + e, z] for x, y, z in st for e in (1, 2, 3) if y + e <= s and (x, y + e, z) not in L.air and not ((x, z) in hole and y + e == s)]
+    for x, y, z in cuts:                                                    # what the stair undermines must not fall
+        if [x, y + 1, z] not in cuts and nm(b.now(x, y + 1, z)) in ("gravel", "sand", "red_sand"): b.p(x, y + 1, z, "coarse_dirt")
     cuts += [[x, s + 1, z] for x, y, z in st if s - y == 3]; was = lambda q: (b.now(*q)).split("{")[0]
     e = L.meta["exit"]; I = [list(q) for q in L.cells]
     return dict(k=k, name=NAME[k], rect=list(R), s=s, floor=fy, top=max(L.top.values()), hole=[list(q) for q in L.hole], centre=list(L.c), reach=pt["reach"], cells=I, pillars=[list(q) for q in pt["pillars"]], pillar_cells=sorted(map(list, PC)),
