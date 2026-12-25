@@ -4,8 +4,9 @@
 #   the Ring Mountain and the Wall map (forceload) -> natural ground scan -> Refuge (T-008) -> Ring Mountain (T-003 tool)
 #   -> R1 frame (tools/build/r1.py: border relief, the Wall, the rift and the bridge, the gorge, bonfire pads, trails, forests)
 #   -> the places of R1 -> the R2 frame (tools/build/r2_apply.sh: the coast and the sea, the massif, the Watch ridge, the fjord, trails)
+#   -> the places of R2 -> the R3 frame (tools/build/r3_apply.sh: the foot of the Wall, the massifs, the river, the snow, trails)
 #   -> biomes -> barriers on the border axes -> start + dev client Cam.
-# Usage: tools/build/rebuild.sh [--no-client] [--cache | --start-only]      (Linux cloud or Mac; ~17 min from scratch)
+# Usage: tools/build/rebuild.sh [--no-client] [--cache | --start-only]      (Linux cloud or Mac; ~30 min from scratch)
 #   --cache       take the generated chunks from the world cache (tools/world_cache.py, branch world-cache) when its key matches (~12 min)
 #   --start-only  only the first start + client, after `tools/world_cache.py restore final` or `redo` (the world is already built)
 # Snapshots for the cache are written on the way (server/cache/gen.tar.gz, final.tar.gz); upload with tools/world_cache.py push.
@@ -35,6 +36,8 @@ tools/server.sh rcon "tick freeze" >/dev/null
 python3 tools/build/pregen.py -736 -1024 751 751  -1232 -400 -737 239  -1504 -1024 -737 -592 | tail -1
 # T-041: the area of R2 in a second pass: the chunks of R1 are generated in the same order as before it
 python3 tools/build/pregen.py -1600 -672 -737 751 | tail -1
+# T-054: the area of R3 in a third pass (the older chunks come first, so they stay what they were)
+python3 tools/build/pregen.py -1600 -1600 1599 -1025  752 -1024 1599 -641  -1600 -1024 -1505 -673 | tail -1
 stop_server
 say "natural ground"; tools/terrain.sh scan -1504 -1024 751 751 server/build/r1/nat.bin | grep -v JAVA_TOOL
 python3 tools/build/r1_mask.py server/build/r1/nat.bin      # T-041: the frame of Р1 sees only the area it was built on
@@ -52,6 +55,8 @@ python3 tools/build/r1_mask.py server/build/r1/base.bin
 say "R1 frame (T-022)"; rm -rf server/cache/snap; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r1_apply.sh
 say "R2 frame (T-041)"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r2_apply.sh
 say "places of R2 (T-042...)"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r2_places.sh
+say "R3 frame (T-054)"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r3_apply.sh
+[ ! -f tools/build/r3_places.sh ] || { say "places of R3"; LE_SNAPDIR="$PWD/server/cache/snap" tools/build/r3_places.sh; }
 python3 tools/world_cache.py save final
 fi
 say "start"; start_server

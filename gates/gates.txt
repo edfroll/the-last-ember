@@ -39,3 +39,4 @@ gate ash_summit    final chapter=6 text="Вершина Пепельной го�
 shortcut r1 door=-380,111,-196 yaw=270 open=near:24 build=1      # T-022: у Круга Плакальщиц, лицом на восток, в скальном выступе
 # shortcut r2 door=-918,?,20 ...   r3 door=-560,?,-905 ...   r4 (Застава)   r5 door=150,16,-120 ...   r6 door=760,?,0 ...
 shortcut r2 door=-918,84,20 yaw=180 open=near:24 build=1      # T-041: подножие южной стены кольца, лицом в долину
+shortcut r3 door=-574,79,-889 yaw=180 open=near:24 build=1      # T-054: северное подножие Стены западнее будущего спуска, лицом к костру 24

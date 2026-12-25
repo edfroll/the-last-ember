@@ -21,6 +21,7 @@ import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
  *   (index (z-z0)*w + (x-x0); -32768 = none / chunk missing; flags 1 log above ground, 2 leaves, 4 water, 8 lava, 16 chunk missing)
  * grid file: "LETA" + int x0 z0 w h, then int16 H[w*h] (-32768 = keep), int16 floor[w*h] (columns are rewritten from floor up),
  *   int16 water[w*h] (water fill H+1..water; -32768 none), uint8 surf[w*h], uint8 rock[w*h], uint8 aux[w*h]
+ *   Terrain snow <world> <mask.bin>                       T-054: the northern winter over the columns of the mask, see snow()
  * Columns are rewritten from floor to the build limit: rock style below, surface style on top, air above (or water). Only the touched
  * columns lose block entities, block ticks and entities (from floor up): what stands next to them stays. Light and heightmaps are
  * dropped for touched chunks, the server rebuilds them.
@@ -89,6 +90,7 @@ public class Terrain {
         switch (a[0]) {
             case "scan" -> scan(Paths.get(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), Paths.get(a[6]));
             case "apply" -> apply(Paths.get(a[1]), Paths.get(a[2]));
+            case "snow" -> snow(Paths.get(a[1]), Paths.get(a[2]));
             default -> throw new IllegalArgumentException(a[0]);
         }
     }
@@ -173,6 +175,9 @@ public class Terrain {
             case 5: return switch (b) { case 0, 3 -> T("stone"); case 1 -> T("andesite"); case 2 -> T("tuff"); case 4 -> T("calcite"); default -> T("stone"); };
             case 8: return pick(x, y, z, 8, 5, "deepslate[axis=y]", 2, "tuff", 2, "cobbled_deepslate");
             case 9: return castleRock(x, y, z, 1000);   // T-028 castle rock (card palette), see castleRock
+            case 10: return T(vnoise3(x, y * 1.6, z, 5.0, 111) > 0.62 ? "blue_ice" : "packed_ice");      // T-054 glacier ice
+            case 11: return northRock(x, y, z);                                                        // T-054 rock of the White Silence
+            case 12: { double q = vnoise3(x, y * 0.7, z, 5.5, 112); return q > 0.66 ? T("packed_ice") : q > 0.62 ? T("blue_ice") : northRock(x, y, z); }   // T-054 the same rock with ice in its cracks
             default: return y < 0 - (int) (hash(x >> 1, 0, z >> 1, 7) * 6) ? T("deepslate[axis=y]") : T("stone");
         }
     }
@@ -209,6 +214,12 @@ public class Terrain {
         if (depth == 1) return top.startsWith("grass") ? T("dirt") : top.equals("moss_block") ? T("moss_block") : null;
         return null;
     }
+    /** T-054: stone with patches of andesite, tuff and calcite (3-D noise, patches 4..9 across, flattened into broken strata) */
+    static Tag northRock(int x, int y, int z) {
+        double a = vnoise3(x, y * 1.8, z, 8.0, 113) * 0.7 + vnoise3(x, y, z, 3.0, 114) * 0.3, b = vnoise3(x + 57, y * 2.2, z - 91, 9.0, 115) * 0.7 + vnoise3(x, y, z, 2.6, 116) * 0.3;
+        if (y < 0) return T("deepslate[axis=y]");
+        return T(a > 0.60 ? "andesite" : a < 0.36 ? "tuff" : b > 0.66 ? "calcite" : "stone");
+    }
     /** surface styles (top `depth` blocks): returns null = keep rock */
     static Tag surf(int style, int x, int y, int z, int depth, int H) {
         switch (style) {
@@ -227,6 +238,12 @@ public class Terrain {
             case 13: { double q = vnoise(x / 9.0, z / 9.0, 41) * 0.7 + vnoise(x / 3.0, z / 3.0, 42) * 0.3;   // T-041 sea bed: patches of gravel, sand, clay and bare stone
                 String t = q < 0.42 ? "gravel" : q < 0.62 ? "sand" : q < 0.70 ? "clay" : q < 0.8 ? "gravel" : "stone";
                 return depth == 0 ? T(t) : depth < 3 ? T(t.equals("sand") ? "sandstone" : t) : null; }
+            case 14: { double q = vnoise(x / 11.0, z / 11.0, 121) * 0.65 + vnoise(x / 4.0, z / 4.0, 122) * 0.35;   // T-054 glacier top: patches of snow on the ice (layers of snow do not hold on it)
+                return depth == 0 && q > 0.55 ? T("snow_block") : null; }
+            case 15: { double q = vnoise(x / 8.0, z / 8.0, 123) * 0.65 + vnoise(x / 3.0, z / 3.0, 124) * 0.35;     // T-054 earth under the snow: dirt with patches of coarse dirt and gravel
+                return depth == 0 ? T(q > 0.68 ? "gravel" : q > 0.55 ? "coarse_dirt" : "dirt") : depth < 4 ? T("dirt") : null; }
+            case 16: return null;                                                                            // T-054 bare rock of a steep slope: the rock style itself
+            case 17: return depth < 2 ? T("snow_block") : null;                                              // T-054 gentle ground above 120
             default: return null;
         }
     }
@@ -314,5 +331,107 @@ public class Terrain {
         }
         System.out.printf("apply: %d columns in %d chunks (%d missing/unfinished), removed %d block entities and %d entities, %.1fs%n", cols, chunks, missing, bes, ents, (System.currentTimeMillis() - t0) / 1000.0);
         if (missing > 0) { System.out.println("ERROR: chunks missing (generate them first)"); System.exit(2); }
+    }
+
+    // ---------- T-054: the northern winter (server STOPPED) ----------
+    // The biome is painted after the generation, so vanilla has not frozen or snowed anything. Mask file: "LETM" + int x0 z0 w h, then
+    // uint8 code[w*h]: 0 = leave the column alone; 1 = winter; +2 = no layer of snow is put or changed here (trails with half steps, places of
+    // bonfires); +4 = the surface ice is packed_ice; +8 = drifts of 2..3 layers may lie here. In a winter column, from the sky down to the ground:
+    //   plants, logs and leaves go, except spruces that stand on the ground (a spruce whose trunk was cut away goes with its crown);
+    //   the top of open water becomes ice, flowing water and lava above ground go, powder_snow becomes snow_block;
+    //   a layer of snow lies on every surface that can carry it (under the crowns of the spruces too), grass under it is snowy.
+    // Besides: water at y >= 60 under a roof with air above it freezes as well; springs above the sea level that could pour out become packed_ice.
+    // A second run changes nothing.
+    static final Set<String> GRASSY = new HashSet<>(Arrays.asList("grass_block", "podzol", "mycelium"));
+    static final Map<String, Boolean> CARRY = new HashMap<>();
+    /** can a layer of snow lie on the block: a full upper face, not ice, packed_ice, barrier (tag cannot_support_snow_layer) */
+    static boolean carries(Tag t) {
+        return CARRY.computeIfAbsent(t.toString(), k -> {
+            String n = nameOf(t); if (n.equals("ice") || n.equals("packed_ice") || n.equals("barrier") || n.equals("frosted_ice")) return false;
+            var st = net.minecraft.world.level.block.state.BlockState.CODEC.parse(NbtOps.INSTANCE, t).getOrThrow();
+            return net.minecraft.world.level.block.Block.isFaceFull(st.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, net.minecraft.core.BlockPos.ZERO), net.minecraft.core.Direction.UP); });
+    }
+    static boolean spruce(String n) { return n.equals("spruce_leaves") || n.equals("spruce_log") || n.equals("spruce_wood"); }
+    static boolean airy(String n) { return n.equals("air") || n.equals("cave_air") || n.equals("void_air"); }
+    static long key(int x, int y, int z) { return ((long) (x + 4096) << 26) | ((long) (z + 4096) << 10) | (y - MINY); }
+    static void snow(Path world, Path mask) throws Exception {
+        ByteBuffer bb = ByteBuffer.wrap(Files.readAllBytes(mask)).order(ByteOrder.LITTLE_ENDIAN); byte[] mg = new byte[4]; bb.get(mg); if (!new String(mg).equals("LETM")) throw new IOException("not a mask file");
+        int x0 = bb.getInt(), z0 = bb.getInt(), w = bb.getInt(), h = bb.getInt(); byte[] M = new byte[w * h]; bb.get(M);
+        long t0 = System.currentTimeMillis(); HashMap<Long, Boolean> logs = new HashMap<>(), leaves = new HashMap<>(); ArrayDeque<Long> q = new ArrayDeque<>(); int cx1 = Math.floorDiv(x0, 16), cz1 = Math.floorDiv(z0, 16), cx2 = Math.floorDiv(x0 + w - 1, 16), cz2 = Math.floorDiv(z0 + h - 1, 16);
+        long[] n = new long[12]; int chunks = 0;                     // 0 snow, 1 ice, 2 plants, 3 trees, 4 springs, 5 powder, 6 columns changed, 7 grass, 8 lava
+        boolean[] any = new boolean[(cx2 - cx1 + 1) * (cz2 - cz1 + 1)];
+        for (int i = 0; i < M.length; i++) if (M[i] != 0) any[(Math.floorDiv(z0 + i / w, 16) - cz1) * (cx2 - cx1 + 1) + Math.floorDiv(x0 + i % w, 16) - cx1] = true;
+        try (RegionFileStorage st = open(world, "chunk")) {
+            // 1. every spruce of the area and of the chunks round it: what stands on the ground stays
+            for (int cz = cz1 - 1; cz <= cz2 + 1; cz++) for (int cx = cx1 - 1; cx <= cx2 + 1; cx++) {
+                boolean near = false; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (cz + a >= cz1 && cz + a <= cz2 && cx + b >= cx1 && cx + b <= cx2 && any[(cz + a - cz1) * (cx2 - cx1 + 1) + cx + b - cx1]) near = true;
+                if (!near) continue;
+                CompoundTag ch = st.read(new ChunkPos(cx, cz)); if (ch == null) continue;
+                ListTag secs = ch.getListOrEmpty("sections"); boolean has = false;
+                for (int i = 0; i < secs.size() && !has; i++) for (Tag p : secs.getCompoundOrEmpty(i).getCompoundOrEmpty("block_states").getListOrEmpty("palette")) if (spruce(nameOf(p))) { has = true; break; }
+                if (!has) continue;
+                Tag[][] b = sections(ch, new HashMap<>());
+                for (int s = 0; s < 24; s++) for (int i = 0; i < 4096; i++) { String nm = nameOf(b[s][i]); if (!spruce(nm)) continue;
+                    int y = MINY + s * 16 + (i >> 8), lz = (i >> 4) & 15, lx = i & 15; long k = key(cx * 16 + lx, y, cz * 16 + lz);
+                    if (nm.equals("spruce_leaves")) { leaves.put(k, false); continue; }
+                    boolean base = false; if (y > MINY) { String u = nameOf(at(b, lx, y - 1, lz)); base = kind(u) == 0 && !u.equals("snow"); }
+                    logs.put(k, base); if (base) q.add(k); }
+            }
+            while (!q.isEmpty()) { long k = q.poll(); int y = (int) (k & 1023), z = (int) ((k >> 10) & 0xffff), x = (int) (k >> 26);
+                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) for (int c = -1; c <= 1; c++) { long k2 = ((long) (x + a) << 26) | ((long) (z + b) << 10) | (y + c); if (Boolean.FALSE.equals(logs.get(k2))) { logs.put(k2, true); q.add(k2); } } }
+            ArrayDeque<long[]> ql = new ArrayDeque<>(); for (var e : logs.entrySet()) if (e.getValue()) ql.add(new long[]{e.getKey(), 0});
+            long[] D6 = {1, -1, 1L << 10, -(1L << 10), 1L << 26, -(1L << 26)};
+            while (!ql.isEmpty()) { long[] e = ql.poll(); if (e[1] >= 6) continue; for (long d : D6) { long k2 = e[0] + d; if (Boolean.FALSE.equals(leaves.get(k2))) { leaves.put(k2, true); ql.add(new long[]{k2, e[1] + 1}); } } }
+            // 2. the winter
+            for (int cz = cz1; cz <= cz2; cz++) for (int cx = cx1; cx <= cx2; cx++) {
+                if (!any[(cz - cz1) * (cx2 - cx1 + 1) + cx - cx1]) continue;
+                ChunkPos cp = new ChunkPos(cx, cz); CompoundTag ch = st.read(cp); if (ch == null || !ch.getStringOr("Status", "").endsWith("full")) { System.out.println("ERROR: chunk missing " + cx + " " + cz); System.exit(2); }
+                Map<Integer, Integer> yToIdx = new HashMap<>(); Tag[][] b = sections(ch, yToIdx); boolean[] dirty = new boolean[24]; boolean chunkChanged = false;
+                for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
+                    int x = cx * 16 + lx, z = cz * 16 + lz; if (x < x0 || z < z0 || x >= x0 + w || z >= z0 + h) continue; int code = M[(z - z0) * w + (x - x0)]; if (code == 0) continue;
+                    Tag[] col = new Tag[MAXY - MINY + 1]; for (int y = MINY; y <= MAXY; y++) col[y - MINY] = at(b, lx, y, lz);
+                    int g = NONE; boolean lay = (code & 2) == 0; Tag above = AIR;
+                    for (int y = MAXY; y > MINY; y--) { int i = y - MINY; Tag t = col[i]; String nm = nameOf(t); if (airy(nm) || nm.equals("barrier")) { if (nm.equals("barrier") && wetBarrier(t)) break; continue; }
+                        if (nm.equals("snow")) { if (lay) col[i] = AIR; continue; }
+                        if (nm.equals("water") || nm.equals("bubble_column") || nm.contains("kelp") || nm.contains("seagrass")) {
+                            if (flowing(t)) { col[i] = AIR; n[4]++; continue; }
+                            col[i] = T((code & 4) != 0 ? "packed_ice" : "ice"); n[1]++; if (nameOf(col[i - 1]).equals("tall_seagrass")) col[i - 1] = T("water[level=0]"); break; }
+                        if (nm.equals("ice") || nm.equals("packed_ice") && (code & 4) != 0) { col[i] = T((code & 4) != 0 ? "packed_ice" : "ice"); break; }
+                        if (nm.equals("lava")) { if (flowing(t)) { col[i] = AIR; continue; } col[i] = T("stone"); n[8]++; g = y; break; }
+                        if (nm.equals("powder_snow")) { col[i] = T("snow_block"); n[5]++; g = y; break; }
+                        int k = kind(nm);
+                        if (k == 2 || k == 3) { Boolean keep = nm.equals("spruce_leaves") ? leaves.get(key(x, y, z)) : logs.get(key(x, y, z)); if (Boolean.TRUE.equals(keep)) { if (lay && carries(t) && y < MAXY && airy(nameOf(col[i + 1]))) col[i + 1] = T("snow[layers=1]"); continue; } col[i] = AIR; n[3]++; continue; }
+                        if (k == 1 && !nm.equals("glow_lichen")) { col[i] = AIR; n[2]++; continue; }
+                        if (nm.equals("glow_lichen")) { col[i] = AIR; n[2]++; continue; }
+                        if (nm.endsWith("banner") || nm.endsWith("_fence")) break;
+                        g = y; break; }
+                    if (g != NONE) { int i = g - MINY; Tag t = col[i]; String nm = nameOf(t);
+                        while (nm.equals("powder_snow")) { col[i] = T("snow_block"); nm = "snow_block"; }
+                        for (int j = i - 1; j > i - 8 && j > 0; j--) if (nameOf(col[j]).equals("powder_snow")) { col[j] = T("snow_block"); n[5]++; }
+                        if (lay && g < MAXY && airy(nameOf(col[i + 1])) && carries(col[i])) { double q3 = vnoise(x / 13.0, z / 13.0, 131) * 0.7 + vnoise(x / 5.0, z / 5.0, 132) * 0.3; int layers = (code & 8) == 0 ? 1 : q3 > 0.68 ? 3 : q3 > 0.57 ? 2 : 1; col[i + 1] = T("snow[layers=" + layers + "]"); }
+                        if (GRASSY.contains(nm)) col[i] = T(nm + "[snowy=" + (nameOf(col[i + 1]).equals("snow") || nameOf(col[i + 1]).equals("snow_block")) + "]");
+                    }
+                    for (int y = 60; y < MAXY; y++) { int i = y - MINY; String nm = nameOf(col[i]); if (!nm.equals("water")) continue; boolean fl = flowing(col[i]); String up = nameOf(col[i + 1]);
+                        if (fl) { if (y >= 63 || airy(up)) { col[i] = AIR; n[4]++; } continue; }
+                        if (airy(up)) { col[i] = T((code & 4) != 0 ? "packed_ice" : "ice"); n[1]++; continue; }
+                        if (y >= 63 && !up.equals("water") && !up.equals("ice") && !up.equals("packed_ice")) { boolean open = lx == 0 || lx == 15 || lz == 0 || lz == 15; String dn = nameOf(col[i - 1]); if (airy(dn) || flowing(col[i - 1])) open = true;
+                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int a = lx + d[0], c = lz + d[1]; if (a < 0 || c < 0 || a > 15 || c > 15) continue; Tag t = at(b, a, y, c); if (airy(nameOf(t)) || flowing(t)) open = true; }
+                            if (open) { col[i] = T("packed_ice"); n[4]++; } } }
+                    boolean ch1 = false;
+                    for (int y = MINY; y <= MAXY; y++) { Tag o = at(b, lx, y, lz); Tag t = col[y - MINY]; if (o != t && !o.toString().equals(t.toString())) { put(b, lx, y, lz, t); dirty[(y - MINY) >> 4] = true; ch1 = true; String a = nameOf(t); if (a.equals("snow")) n[0]++; } }
+                    if (ch1) { n[6]++; chunkChanged = true; }
+                }
+                if (!chunkChanged) continue;
+                ListTag secs = ch.getListOrEmpty("sections");
+                for (int s = 0; s < 24; s++) { if (!dirty[s]) continue; Integer i = yToIdx.get(s - 4); CompoundTag sec;
+                    if (i == null) { sec = new CompoundTag(); sec.putByte("Y", (byte) (s - 4)); secs.add(sec); yToIdx.put(s - 4, secs.size() - 1);
+                        for (int p = s - 1; p >= 0; p--) { Integer j = yToIdx.get(p - 4); if (j == null) continue; CompoundTag bio = secs.getCompoundOrEmpty(j).getCompoundOrEmpty("biomes"); if (!bio.getListOrEmpty("palette").isEmpty()) { sec.put("biomes", bio.copy()); break; } }
+                    } else sec = secs.getCompoundOrEmpty(i);
+                    encode(sec, b[s]); }
+                for (String tk : new String[]{"block_ticks", "fluid_ticks"}) { ListTag kt = new ListTag(); for (Tag t : ch.getListOrEmpty(tk)) if (((CompoundTag) t).getIntOr("y", 0) < 40) kt.add(t); ch.put(tk, kt); }
+                ch.putBoolean("isLightOn", false); ch.remove("Heightmaps"); st.write(cp, ch); chunks++;
+            }
+        }
+        System.out.printf("snow: %d columns changed in %d chunks: layers %d, ice %d, plants %d, blocks of trees %d, springs and flows %d, powder snow %d, lava %d, %.1fs%n", n[6], chunks, n[0], n[1], n[2], n[3], n[4], n[5], n[8], (System.currentTimeMillis() - t0) / 1000.0);
     }
 }

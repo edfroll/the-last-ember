@@ -2,6 +2,7 @@
 # T-022 terrain backend (server STOPPED; world = server/world or LE_WORLD). See tools/seedmap/Terrain.java.
 #   tools/terrain.sh scan x1 z1 x2 z2 <out.bin>     ground/top/water per column
 #   tools/terrain.sh apply <grid.bin>               rewrite the grid's columns (tools/build/r1.py writes the grid)
+#   tools/terrain.sh snow <mask.bin>                T-054: the northern winter over the columns of the mask
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SRV="$ROOT/server"; WORLD="${LE_WORLD:-$SRV/world}"
 . "$ROOT/tools/env.sh"; JAVA_HOME="$(le_java_home)"; export JAVA_HOME
