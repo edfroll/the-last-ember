@@ -268,7 +268,7 @@ for c in contracts.values():
             w("cv_" + fn, vis)
             out.append("execute if score #half le.ct matches 0 if score %s matches %d if score #ch le.ct matches 1 positioned %d %d %d if entity @s[distance=..12] run function last_ember:contract/gen/cv_%s" % (idx, j, kx, ky, kz, fn))
             out.append("execute if score #half le.ct matches 0 if score %s matches %d if score #ch le.ct matches 2 positioned %d %d %d if entity @s[distance=..20] run function last_ember:contract/gen/cv_%s" % (idx, j, kx, ky, kz, fn))
-            out.append("execute if score %s matches %d if score #ch le.ct matches 1.. positioned %d %d %d if entity @s[distance=..3] run function last_ember:contract/gen/cr_%s" % (idx, j, kx, ky, kz, fn))
+            out.append("execute if score %s matches %d if score #ch le.ct matches 1.. positioned %d %d %d if entity @s[distance=..3%s] run function last_ember:contract/gen/cr_%s" % (idx, j, kx, ky, kz, ",tag=!%s" % k["deaf"] if "deaf" in k else "", fn))
             rd = ["# generated: the clue %s %d of %s is read" % (tag, j, i), "scoreboard players add %s 1" % idx,
                   "title @s actionbar %s" % J(tx(k["text"], "gold")), "playsound minecraft:block.sculk_sensor.clicking player @s ~ ~ ~ 0.6 1.6"]
             if j == len(lst): rd.append("function last_ember:contract/gen/tend_%s_%s" % (i, tag))
@@ -623,6 +623,7 @@ for c in contracts.values():
     w("reset_" + i, ["# generated: %s back to the start (the monster is removed; the participants lose their marks)" % i,
                      "execute as @e[tag=le.ct_%s] run function last_ember:contract/m/vanish" % i, "execute as @e[tag=le.ct_%s_sm] run function last_ember:contract/m/vanish" % i,
                      "kill @e[tag=le.brood_%s]" % i, "kill @e[type=minecraft:marker,tag=le.ctrail_%s]" % i]
+      + (["function " + c["wipe"]] if "wipe" in c else [])
       + ["scoreboard players set %s 0" % S(c, k) for k in ("s", "m", "w", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "dr", "sb")]
       + ["scoreboard players set %s 1" % S(c, k) for k in ("cl", "ca", "cb")]
       + (["scoreboard players set %s 1" % S(c, "da")] if c["split"] and not c["br"]["a"] else []) + (["scoreboard players set %s 1" % S(c, "db")] if c["split"] and not c["br"]["b"] else [])

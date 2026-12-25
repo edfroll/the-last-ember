@@ -4,10 +4,7 @@ execute if entity @a[tag=le.hhd,distance=..8] run rotate @s facing entity @p[tag
 execute rotated as @s run rotate @s ~ 0
 function last_ember:lab/turn
 function last_ember:lab/gen/cent_rear_slam
-execute at @s rotated ~ 0 positioned ^ ^ ^0.4 as @e[type=minecraft:item_display,tag=le.cs0] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ ~ 8
-execute at @s rotated ~ 0 positioned ^ ^ ^-0.7 as @e[type=minecraft:item_display,tag=le.cs1] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ ~ 0
-execute at @s rotated ~ 0 positioned ^ ^ ^-1.8 as @e[type=minecraft:item_display,tag=le.cs2] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ ~ 0
-execute at @s rotated ~ 0 positioned ^ ^ ^-2.9 as @e[type=minecraft:item_display,tag=le.cs3] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ ~ 0
+function last_ember:contract/k/cave_centipede/lie
 function last_ember:lab/cent/step
 function last_ember:lab/s/fish_emerge
 playsound last_ember:creature.scolopendromorph.combat_hit hostile @a[distance=..48] ~ ~ ~ 1.8 0.8

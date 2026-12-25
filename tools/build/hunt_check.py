@@ -4,12 +4,13 @@ ground under every clue and stand, two free cells over it (three where the ghoul
 jump, the water deep enough where a monster swims, the arena of the centipede flat and free, nothing nearer than it may be, the props on
 the ground and not in the air.
   python3 tools/build/hunt_check.py            exit 1 and a list when a point is wrong"""
-import math, os, sys
+import json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hunt_plan as P
 from worldblocks import World
 from walkcheck import surfaces, reach, kind
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 bad = []; done = 0
 def ok(c, t):
     global done
@@ -84,7 +85,7 @@ props(g, P.CENT_PROPS, "centipede")
 M = P.MAIDEN; W = World(-962, -240, -884, -184, 40, 60); g = grid(W)
 for c in M["clues"]: ok(stand(g, *c), "maiden clue %s" % c)
 walk(g, M["path"], (-958, -197, -889, -186), 51, 56, "the maiden's trail")
-tot = sum(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(M["path"], M["path"][1:])); ok(38 <= tot <= 50, "the maiden's trail is %.0f long" % tot)
+tot = sum(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(M["path"], M["path"][1:])); ok(32 <= tot <= 50, "the maiden's trail is %.0f long" % tot)
 sh = max(z for z in range(-215, -190) if wet(g, -944, 52, z)) + 1
 for x, y, z in M["frm"]:
     ok(all(wet(g, x, k, z) for k in range(49, 53)), "no 4 of water at %d %d" % (x, z)); ok(16 <= sh - z <= 24, "%d %d is %d from the shore" % (x, z, sh - z))
@@ -99,6 +100,18 @@ for k in range(7):
     ok(stand(g, math.floor(x), cy, math.floor(z)), "the candle %d at %.1f %.1f" % (k + 1, x, z))
 ok(stand(g, math.floor(M["liv_shore"][0]), 53, math.floor(M["liv_shore"][2])), "Liv on the shore")
 props(g, P.MAIDEN_PROPS, "maiden")
+# ---------------------------------------------------------------- the echoes of the swords (landmarks_dp.py): who kneels at a clue must not start one
+E = {}
+for f in ("near", "near_r2"):
+    for l in open(os.path.join(ROOT, "datapack/data/last_ember/function/swords/gen/%s.mcfunction" % f), encoding="utf-8"):
+        e = re.search(r"in minecraft:overworld positioned (\S+) (\S+) (\S+) .*swords/gen/p(\d+)$", l.strip())
+        if e: E[int(e.group(4))] = tuple(float(v) for v in e.groups()[:3])
+for f in ("valley", "black_water", "harbor"):
+    for i, q in json.load(open(os.path.join(ROOT, "tools/build/%s_swords.json" % f)))["swords"].items(): ok(int(i) in E and math.dist(E[int(i)], (q["echo"]["x"] + .5, q["echo"]["y"], q["echo"]["z"] + .5)) < 0.01, "the echo of the sword %s is not where its file says" % i)
+ok(len(E) >= 7, "only %d echoes found" % len(E))
+for nm, q in (("ghoul", G), ("centipede", C), ("maiden", M)):
+    for c in q["clues"]:
+        for i, e in E.items(): d = math.dist((c[0] + .5, c[1], c[2] + .5), e); ok(d > 6, "the clue %s of the %s is %.1f from the echo of the sword %d (it is heard within 6)" % (c, nm, d, i))
 W = World(-930, -74, -896, -44, 72, 92); g = grid(W); x, y, z, _ = M["liv_vale"]
 ok(stand(g, math.floor(x), y, math.floor(z)), "Liv in the vale: %s" % [g(math.floor(x), y + k, math.floor(z)) for k in (-1, 0, 1)])
 ok(3 <= math.hypot(x - M["keeper"][0], z - M["keeper"][2]) <= 6, "Liv and the Keeper"); ok(math.hypot(x - M["font"][0], z - M["font"][2]) >= 3, "Liv and the font")

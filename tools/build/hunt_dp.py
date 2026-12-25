@@ -578,8 +578,9 @@ src = [l for l in open(os.path.join(DP, "function/lab/fish/spawn.mcfunction"), e
 body = re.sub(r'^summon minecraft:silverfish ~ ~-1\.5 ~ \{Tags:\[[^\]]*\]', '$summon minecraft:silverfish ~ ~-1.5 ~ {Tags:[%s,"le.cent","le.hcent"],CustomName:{text:"Пещерная сколопендра",color:"dark_red"}' % TAGS, src)
 body = body.replace("Health:570f", "Health:$(max)f").replace('{id:"minecraft:max_health",base:570}', '{id:"minecraft:max_health",base:$(max)},{id:"minecraft:armor",base:$(arm)}').replace('{id:"minecraft:attack_damage",base:5}', '{id:"minecraft:attack_damage",base:0}').replace('{id:"minecraft:knockback_resistance",base:0.6}', '{id:"minecraft:knockback_resistance",base:1}')
 assert "$(max)f" in body and "$(arm)" in body and "le.hcent" in body
-fn("k/cave_centipede/spawn", SPAWN % "%C%" + '''
+fn("k/cave_centipede/spawn", "function %C%/wipe\n" + SPAWN % "%C%" + '''
 execute as @e[type=minecraft:silverfish,tag=le.hcent,tag=!le.cbuilt] at @s run function last_ember:lab/cent/build
+scoreboard players set #c_box@ 0
 execute as @e[type=minecraft:silverfish,tag=le.hcent] at @s run function %C%/own_boxes
 execute as @e[type=minecraft:silverfish,tag=le.hcent] run scoreboard players set @s le.hus 9''', "the scolopendra under its hall (macro, gen/spawn_<id>)")
 fn("k/cave_centipede/summon", body, "the body: the sample of T-018 (its head, claws, feelers), under the floor")
@@ -600,7 +601,30 @@ execute if score #t5 le.l matches 4 run function last_ember:lab/gen/cent_ant_r
 execute if score #t5 le.l matches 6 run function last_ember:lab/gen/cent_claw_chew""", "lab/cent/tick of the sample with half of its small life: a feeler every 10 ticks instead of 4, the claws every 10 instead of 5, only above the ground (every merge of a display is dear)")
 fn("k/cave_centipede/own_boxes", """
 scoreboard players operation #id le.l = @s le.lnk
-execute as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tag @s add le.hbox""", "its hit boxes are asked only after a punch (lab/cent/boxes); those of the samples every tick, as before (lab/tick)")
+execute as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tag @s add le.hbox
+execute as @e[type=minecraft:interaction,tag=le.hbox] run tag @s add le.hbody
+execute as @e[type=minecraft:item_display,tag=le.cseg] if score @s le.lnk = #id le.l run tag @s add le.hbody
+execute as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run tag @s add le.hbody""", "le.hbody = every part of its body that is no passenger (wipe); its hit boxes are asked only after a punch (lab/cent/boxes); those of the samples every tick, as before (lab/tick)")
+# ---- the hit boxes of the body on end: they stand where its belly and its head are seen (one box over the other from the floor to the head)
+# and go back to the segments with it; moved and sized only when it rears and when it comes down (#c_box 1 = up), never every tick
+SEG = [(1.35, 0.75), (1.35, 0.75), (1.3, 0.72), (1.26, 0.7)]                      # width, height of cb0..cb3 (lab/gen/cent_build)
+UPB = [(2.2, -1.2, 2.0, 2.0), (1.1, -1.2, 2.0, 1.15), (0, -1.25, 2.0, 1.15), (0, -2.7, 1.7, 1.1)]     # up, forward, width, height
+LIE = ((0, 0.4, 8), (1, -0.7, 0), (2, -1.8, 0), (3, -2.9, 0))                     # segment, forward, pitch: the front of the body thrown on the floor
+fn("k/cave_centipede/boxes_up", "scoreboard players set #c_box@ 1\n" + "\n".join("execute at @s rotated ~ 0 positioned ^ ^%s ^%s as @e[type=minecraft:interaction,tag=le.hbox,tag=le.cb%d] run function %%C%%/box_up_%d" % (n(u), n(f), k, k) for k, (u, f, w, h) in enumerate(UPB)), "as it on end: the boxes of its first four segments stand where they and the head are seen")
+for k, (u, f, w, h) in enumerate(UPB): fn("k/cave_centipede/box_up_%d" % k, "tp @s ~ ~ ~\ndata merge entity @s {width:%sf,height:%sf}" % (w, h), "as the box %d, at its place" % k)
+fn("k/cave_centipede/boxes_back", "scoreboard players set #c_box@ 0\n" + "\n".join("data merge entity @e[type=minecraft:interaction,tag=le.hbox,tag=le.cb%d,limit=1] {width:%sf,height:%sf}" % (k, w, h) for k, (w, h) in enumerate(SEG)), "it is not on end any more: the boxes have the size of their segments again")
+fn("k/cave_centipede/lie", "scoreboard players operation #id le.l = @s le.lnk\n" + "\n".join("execute at @s rotated ~ 0 positioned ^ ^ ^%s as @e[type=minecraft:item_display,tag=le.cs%d] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ ~ %d\nexecute at @s rotated ~ 0 positioned ^ ^ ^%s run tp @e[type=minecraft:interaction,tag=le.hbox,tag=le.cb%d,limit=1] ~ ~ ~" % (n(z), k, p, n(z), k) for k, z, p in LIE) + "\nexecute if score #c_box@ matches 1 run function %C%/boxes_back", "the front of its body lies on the floor before it, its boxes too")
+fn("k/cave_centipede/wipe", "kill @e[tag=le.hbody]\nkill @e[type=minecraft:marker,tag=le.hcp]\nscoreboard players set #c_orp@ 0", "no part of a body without its carrier (before a new one comes, at contract/reset, r2/sec); the samples of the lab have no tag le.hbody")
+ALL4 = " ".join("if loaded %d %d %d" % (x, FL, z) for x in (X1, X2) for z in (Z1, Z2))
+fn("k/cave_centipede/orphan", """
+execute as @e[type=minecraft:silverfish,tag=le.hcent,limit=1] run return run function %C%/strange
+execute unless entity @e[tag=le.hbody,limit=1] run return run scoreboard players set #c_orp@ 0
+scoreboard players add #c_orp@ 1
+execute if score #c_orp@ matches 5.. run function %C%/wipe""", "every second while its hall is loaded (r2/sec): a body without its carrier (peaceful took it) for 5 s: gone")
+fn("k/cave_centipede/strange", """
+scoreboard players set #c_orp@ 0
+scoreboard players operation #id le.l = @s le.lnk
+execute as @e[tag=le.hbody] unless score @s le.lnk = #id le.l run kill @s""", "as the carrier, every second: parts of an older body (their chunk was loaded after contract/reset) go")
 fn("k/cave_centipede/still", "execute if score @s le.ls matches 1 run scoreboard players set @s le.ls 0\nfunction %C%/asleep", "le.ls 0 = under the ground until the fight: 1, nothing else happens")
 fn("k/cave_centipede/pre", '''
 function %C%/hear
@@ -680,6 +704,7 @@ return 1
 ''' % (), "le.ls 0: under the ground until somebody is heard in its hall")
 fn("k/cave_centipede/coil", '''
 scoreboard players operation #id le.l = @s le.lnk
+execute if score #c_box@ matches 1 run function %C%/boxes_back
 execute at @s as @e[type=minecraft:item_display,tag=le.cseg] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ 0 0
 execute at @s as @e[type=minecraft:interaction,tag=le.cbox] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
 execute at @s as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run tp @s ~ ~ ~
@@ -804,6 +829,7 @@ function last_ember:lab/turn
 scoreboard players operation #id le.l = @s le.lnk
 function last_ember:lab/gen/cent_rear_up
 execute at @s run function last_ember:lab/cent/rear_body_up
+function %C%/boxes_up
 ''' + "\n".join("execute as @e[type=minecraft:item_display,tag=le.cs%d] if score @s le.lnk = #id le.l run %s" % (k, belly) for k in range(3)) + '''
 function last_ember:lab/s/fish_taunt
 ''', "reared up, the pale belly open: the four seconds of the ambush")
@@ -831,7 +857,7 @@ execute if entity @a[tag=le.hhd,distance=..8] run rotate @s facing entity @p[tag
 execute rotated as @s run rotate @s ~ 0
 function last_ember:lab/turn
 function last_ember:lab/gen/cent_rear_slam
-''' + "\n".join("execute at @s rotated ~ 0 positioned ^ ^ ^%s as @e[type=minecraft:item_display,tag=le.cs%d] if score @s le.lnk = #id le.l run tp @s ~ ~ ~ ~ %d" % (z, k, p) for k, z, p in ((0, 0.4, 8), (1, -0.7, 0), (2, -1.8, 0), (3, -2.9, 0))) + '''
+function %C%/lie
 function last_ember:lab/cent/step
 function last_ember:lab/s/fish_emerge
 playsound last_ember:creature.scolopendromorph.combat_hit hostile @a[distance=..48] ~ ~ ~ 1.8 0.8
@@ -848,6 +874,7 @@ tag @s remove le.noven
 fn("k/cave_centipede/down", '''
 scoreboard players set @s le.hus 6
 scoreboard players set @s le.hut 0
+execute if score #c_box@ matches 1 run function %C%/boxes_back
 scoreboard players operation #id le.l = @s le.lnk
 function last_ember:lab/gen/cent_rear_back
 execute as @e[type=minecraft:marker,tag=le.cmark] if score @s le.lnk = #id le.l run function last_ember:lab/cent/replace
@@ -905,6 +932,7 @@ scoreboard players operation #id le.l = @s le.lnk
 function last_ember:lab/turn
 function last_ember:lab/gen/cent_rear_up
 execute at @s run function last_ember:lab/cent/rear_body_up
+function %C%/boxes_up
 function last_ember:lab/s/fish_taunt
 ''', "it rears up for a blow of the whole body")
 fn("k/cave_centipede/slam", '''
@@ -939,9 +967,10 @@ fn("k/cave_centipede/idle", "execute if score @s le.hus matches 6 run function l
 fn("k/cave_centipede/dying", '''
 execute if score @s le.lt matches 1 run function last_ember:lab/gen/cent_rear_back
 execute if score @s le.lt matches 1 run kill @e[type=minecraft:marker,tag=le.hcp]
+execute if score @s le.lt matches 1 if score #c_box@ matches 1 run function %C%/lie
 function last_ember:lab/fish/dying
 ''', "le.ls 3 (lab/dying)")
-fn("k/cave_centipede/gone", "kill @e[type=minecraft:marker,tag=le.hcp]\nfunction last_ember:lab/cent/kill_body", "contract/m/vanish: its body goes with it")
+fn("k/cave_centipede/gone", "function %C%/wipe\nfunction last_ember:lab/cent/kill_body", "contract/m/vanish: its body goes with it")
 
 # ================================================================== 3. the maiden of the Black Lake
 m = MAIDEN; mx1, mz1, mx2, mz2 = m["lake"]; sx1, sz1, sx2, sz2 = m["shore"]; ci = m["circle"]
@@ -1202,7 +1231,7 @@ cand = [disp("block", "m", px, ci[1], pz, i * 50 % 360, bstate("minecraft:candle
 SITES["m"] = ("r2_maiden", props("m", MAIDEN_PROPS) + cand, m["clues"])
 S = ["execute if score #active le.ct matches 1.. run function %T%/deco_all", "execute if score #active le.ct matches 0 if score #dc_any le.ct matches 1 run function %T%/deco_all",
      "execute if score #r2_ghoul_s le.ct matches 2.. as @e[type=minecraft:husk,tag=le.brood_r2_ghoul] at @s run function %T%/brood_sec",
-     "execute if score #r2_maiden_cu le.ct matches 1 run function %T%/liv_sec"]
+     "execute if score #r2_maiden_cu le.ct matches 1 run function %T%/liv_sec", "execute %s run function last_ember:contract/k/cave_centipede/orphan" % ALL4]
 fn("r2/sec", "\n".join(S), "every second from contract/second")
 D = ["scoreboard players set #dc_any le.ct 0"]
 for s_, (cid, lst, cl) in SITES.items():
@@ -1333,10 +1362,10 @@ def lines():
          'item r2_ribbon minecraft:stick "Лента Лив" "Она вышила её к свадьбе. В полночь у воды, где причалила его лодка." home=%s of=r2_maiden model=last_ember:lab/ribbon' % q(m["ribbon"]),
          'contract r2_ghoul region=r2 board=r0 slot=4 monster=harbor_ghoul lair=%s spawn=night warn=15 rise=1 duo=1 coop=guard guard=husk:2 guard_at=near title="Тот, кто под сваями" giver="Ида, вязальщица сетей" text="%s"' % (q(g["lair"]), T1)]
     L += ['clue r2_ghoul %d %s "%s" p=%s' % (i, P(p), t, k) for i, (p, (t, k)) in enumerate(zip(g["clues"], C1), 1)]
-    L += ['contract r2_centipede region=r2 board=r0 slot=5 monster=cave_centipede lair=%s spawn=lair duo=1 coop=bait title="Не топай" giver="Фритьоф, грибник" text="%s"' % (q(c["lair"]), T2)]
+    L += ['contract r2_centipede region=r2 board=r0 slot=5 monster=cave_centipede lair=%s spawn=lair duo=1 coop=bait wipe=last_ember:contract/k/cave_centipede/wipe title="Не топай" giver="Фритьоф, грибник" text="%s"' % (q(c["lair"]), T2)]
     L += ['clue r2_centipede %d %s "%s" p=%s' % (i, P(p), t, k) for i, (p, (t, k)) in enumerate(zip(c["clues"], C2), 1)]
     L += ['contract r2_maiden region=r2 board=r0 slot=6 monster=lake_maiden lair=%s from=%s spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="%s"' % (q(m["lair"]), ";".join(q(p) for p in m["frm"]), T3)]
-    L += ['clue r2_maiden %d %s "%s" p=%s' % (i, P(p), t, k) for i, (p, (t, k)) in enumerate(zip(m["clues"], C3), 1)]
+    L += ['clue r2_maiden %d %s "%s" p=%s%s' % (i, P(p), t, k, " deaf=le.el7" if i == 1 else "") for i, (p, (t, k)) in enumerate(zip(m["clues"], C3), 1)]
     L += ["ritual r2_maiden %s r=%d item=r2_ribbon time=midnight secs=40 hold=12 holy=1 lit=1 pron=f human=\"Лив\" on_cure=last_ember:contract/r2/cured" % (P(ci), m["r"])]
     p = os.path.join(ROOT, "contracts/contracts.txt"); keep = [l for l in open(p, encoding="utf-8").read().rstrip("\n").split("\n") if not l.startswith(("# T-050 (generated", "item r2_", "contract r2_", "clue r2_", "ritual r2_"))]
     open(p, "w", encoding="utf-8").write("\n".join(keep + L) + "\n")

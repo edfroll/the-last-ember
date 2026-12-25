@@ -3,6 +3,7 @@ execute as @e[tag=le.ct_r2_centipede] run function last_ember:contract/m/vanish
 execute as @e[tag=le.ct_r2_centipede_sm] run function last_ember:contract/m/vanish
 kill @e[tag=le.brood_r2_centipede]
 kill @e[type=minecraft:marker,tag=le.ctrail_r2_centipede]
+function last_ember:contract/k/cave_centipede/wipe
 scoreboard players set #r2_centipede_s le.ct 0
 scoreboard players set #r2_centipede_m le.ct 0
 scoreboard players set #r2_centipede_w le.ct 0

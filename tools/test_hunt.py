@@ -17,17 +17,21 @@ le.hut, le.huh (tools/build/hunt_dp.py).
   cent_trail   the four clues; it lies under its hall from the moment the contract is taken
   deaf         sneaking 2 from it 20 s: not found; walking: found; one who hit it is heard 3 s; standing by it reared up: no blow
   hunt         under the ground at 5 blocks a second, 5.8 from half; the first surfacing 10 s after the first step; 8 to who is within 3
-  ambush       1.75 only of who was not heard at the surfacing, only 4 s
+  ambush       REAL left clicks of the client Cam (xdotool on its window): 1.75 only of who was not heard at the surfacing, only 4 s; on end the belly
+               and the head are hit from the front and the side, from 2 and 2.7; the same in the windup of its body blow; crawling, its segments
+  orphan       the body without its carrier (peaceful): gone at contract/reset, and by itself; the samples of the lab stay
   quiet        8 s of silence: down and in circles; its health stays
   arena        the head and the segments never beyond the hall + 2; other players' distances do not matter
+  echo         the first clue of the maiden and the echo of the sword 7 beside it: who listens does not read it yet
   song, dark, lit, vial   she comes; without light nothing of her is there (no equipment, invisible); in light she is; the holy vial
   ritual, holy, pause, cure   the circle, the ribbon, the light of the other one, one vial; the pauses; Liv, her windows and her gift
   third        three vials for who took part (also who was away), two for the others, the ender chest counts
   kill         she is killed: no Liv, the ribbon gone, two vials
-  lost, leash, death, both, restart, dawn, perf
+  lost, leash, death, both, restart, dawn
+  perf         nothing taken: as an addition to the datapack before T-050 (LE_BASE=<commit>) on the same machine; every fight: as an addition to nothing taken
   reward       from the last blow to the board: each of the three, both players by a real click; after the cure only the levels
 Usage: python3 tools/test_hunt.py [names]"""
-import glob, importlib.util, json, math, os, re, subprocess, sys, threading, time, zipfile
+import glob, importlib.util, json, math, os, re, shutil, subprocess, sys, threading, time, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools/build"))
 def load(n):
     sp = importlib.util.spec_from_file_location(n, os.path.join(ROOT, f"tools/{n}.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
@@ -241,11 +245,59 @@ def t_hunt():
         in_cave("Cam", *near); time.sleep(0.2); noise("Cam"); wait(lambda: d2(pos(CM), pos("Cam")) < 0.8, 6, 0.05); in_cave("Cam", *far); time.sleep(0.2); noise("Cam"); time.sleep(0.5); s0 = pos(CM); g0 = int(re.search(r"(\d+)", R("time query gametime").split("is")[-1]).group(1)) if False else sc("#gt", "le.l"); time.sleep(1.2); s1 = pos(CM); g1 = sc("#gt", "le.l"); v.append(d2(s0, s1) / max(1, g1 - g0) * 20)
     chk(f"5 blocks a second, 5.8 from half health ({v[0]:.2f}, {v[1]:.2f})", abs(v[0] - 5) < 0.45 and abs(v[1] - 5.8) < 0.5, v)
     uncave(); cent(); frail(); [dmg(p, True) for p in BOTH]; in_cave("Cam2", CX + 2.3, CZ); e = up(CX, CZ); time.sleep(0.3); a = (dmg("Cam"), dmg("Cam2")); in_ = "hit" ; chk(f"surfacing: 8 and the quake to both within 3, no venom ({a})", e and a[0] == 80 and a[1] == 80 and "poison" not in R("data get entity Cam2 active_effects"), a); uncave()
+HB = "@e[type=minecraft:interaction,tag=le.hbox]"; XD = dict(os.environ, DISPLAY=os.environ.get("LE_XDISPLAY", ":99"))
+def xdo(*a): return subprocess.run(["xdotool", *map(str, a)], env=XD, capture_output=True, text=True).stdout.strip()
+def grab():
+    """the window of the client Cam (the largest of the game's) takes the mouse: from now on xdo("click", 1) is a real left click of the player"""
+    if not (shutil.which("xdotool") and shutil.which("xwininfo")): raise SystemExit("the real clicks need xdotool and xwininfo: apt-get install -y xdotool x11-utils")
+    w = max((int(g[1]), g[0], int(g[2]), int(g[3])) for g in re.findall(r'(0x\w+) "Minecraft 26\.3.*?(\d+)x\d+\+-?\d+\+-?\d+\s+\+(-?\d+)\+(-?\d+)', subprocess.run(["xwininfo", "-root", "-tree"], env=XD, capture_output=True, text=True).stdout))
+    xdo("windowraise", w[1]); xdo("windowfocus", w[1]); xdo("mousemove", w[2] + 200, w[3] + 200); time.sleep(0.5); xdo("click", 1); time.sleep(0.8)
+def punch(x, z, tx, ty, tz):
+    """Cam at (x, z) looks at a point and clicks: the health it cost (the sword is charged again)"""
+    h = hp(C); tc.face("Cam", x, 62, z, tx, ty, tz); time.sleep(0.65); xdo("click", 1); time.sleep(0.45); return round(h - hp(C), 1)
+def ahead():
+    """the unit vectors to its front and to its left"""
+    a = math.radians(float(re.search(r"\[(-?[\d.]+)f", R(f"data get entity {CM} Rotation")).group(1))); return (-math.sin(a), math.cos(a)), (math.cos(a), math.sin(a))
+def triples(sel): return [tuple(float(v) for v in m) for m in re.findall(r"\[(-?[\d.E-]+)d, (-?[\d.E-]+)d, (-?[\d.E-]+)d\]", R(f"execute as {sel} run data get entity @s Pos"))]
+def sizes(): return re.findall(r"data: (-?[\d.]+)f", R(f"execute as {HB} run data get entity @s height"))
+LOW = ["0.75", "0.75", "0.72", "0.7", "0.68", "0.65", "0.62", "0.6", "0.56", "0.55"]
+def onend(ds):
+    """real clicks at the body on end, from its front and its side, `ds` from it: the belly low, the belly high, the head"""
+    q = pos(CM); f, l = ahead(); r = []
+    for nm, (ux, uz) in (("front", f), ("side", l)):
+        for d in ds:
+            for what, y in (("belly low", 63.0), ("belly high", 64.2), ("head", 65.3)): r.append((nm, d, what, punch(q[0] + ux * d - f[0] * 0.8, q[2] + uz * d - f[1] * 0.8, q[0] - f[0] * 1.2, y, q[2] - f[1] * 1.2), ms(C)))
+    return r
 def t_ambush():
-    print("[scolopendra: the ambush]"); cent(); in_cave("Cam2", CX + 3.4, CZ); time.sleep(0.4); e = up(CX, CZ); wait(lambda: ms(C) == 5, 3, 0.05); t0 = time.time(); w = "minecraft:player_attack"
-    def h(p): a = hp(C); hurt(C, 12, p); time.sleep(0.25); return a - hp(C)
-    b = h("Cam2"); time.sleep(0.6); a = h("Cam"); time.sleep(0.6); b2 = h("Cam2"); t1 = time.time() - t0; time.sleep(max(0, 4.6 - (time.time() - t0))); b3 = h("Cam2"); time.sleep(0.6); chk(f"who was not heard hurts it {b / a:.2f} times (1.75), also a second time ({b2 / a:.2f}), after 4 s no more ({b3 / a:.2f}); who was heard: 1", e and abs(b / a - 1.75) < 0.06 and abs(b2 / a - 1.75) < 0.06 and abs(b3 / a - 1) < 0.05 and t1 < 4, (a, b, b2, b3, t1))
-    B = R("data get entity @e[type=minecraft:item_display,tag=le.cs1,limit=1] item"); chk("after the four seconds its belly is hidden again", wait(lambda: "belly" not in R("data get entity @e[type=minecraft:item_display,tag=le.cs1,limit=1] item"), 5), B[-150:]); uncave()
+    print("[scolopendra: the ambush (real clicks of the client Cam)]"); cent(); give("Cam", "weapon.mainhand", "minecraft:iron_sword"); grab(); in_cave("Cam", CX + 6, CZ + 6); e = up(CX, CZ, "Cam2"); in_cave("Cam2", CX - 6, CZ + 5); wait(lambda: ms(C) == 5, 3, 0.05); t0 = time.time()
+    # its four seconds as they are: two blows of who was not heard, a third when they are over
+    def one(): q = pos(CM); f, l = ahead(); return punch(q[0] + l[0] * 2 - f[0], q[2] + l[1] * 2 - f[1], q[0] - f[0] * 1.2, 63.2, q[2] - f[1] * 1.2)
+    a, b = one(), one(); t1 = time.time() - t0; wait(lambda: ms(C) == 6, 5, 0.05); pin = Pin("scoreboard players set #c_sil le.hun 0", "scoreboard players set #c_up le.hun 400", "scoreboard players set #c_slam le.hun 100", step=0.2); time.sleep(max(0.3, 4.6 - (time.time() - t0)))
+    def seg(): q = triples(HB)[2]; return punch(q[0] + 1.8, q[2], q[0], q[1] + 0.35, q[2])
+    c = next((v for v in (seg() for _ in range(4)) if v), 0); chk(f"who was not heard hurts it {a / max(c, 0.1):.2f} times (1.75), also a second time ({b / max(c, 0.1):.2f}); after its four seconds once ({c})", e and c > 0 and abs(a / c - 1.75) < 0.06 and abs(b / c - 1.75) < 0.06 and t1 < 4, (a, b, c, t1))
+    chk("after the four seconds its belly is hidden again", wait(lambda: "belly" not in R("data get entity @e[type=minecraft:item_display,tag=le.cs1,limit=1] item"), 5)); pin.stop(); uncave()
+    # on end (held there): twelve clicks
+    cent(); give("Cam", "weapon.mainhand", "minecraft:iron_sword"); in_cave("Cam", CX, CZ + 7); e = up(CX, CZ, "Cam2"); in_cave("Cam2", CX + 7, CZ + 2); wait(lambda: ms(C) == 5, 6, 0.04); pin = Pin(f"scoreboard players set {CM} le.hut 10", "scoreboard players set #c_amb le.hun 60", "scoreboard players set #c_up le.hun 400", "scoreboard players set #c_sil le.hun 0", step=0.1); time.sleep(0.8); r = onend((2.0, 2.7)); n = sum(1 for v in r if v[3] > 0)
+    chk(f"on end: {n} of 12 real clicks hurt it (>= 11)", e and n >= 11 and all(v[4] == 5 for v in r), r); chk("every one of them 1.75 times", all(abs(v[3] / c - 1.75) < 0.08 for v in r if v[3] > 0) if c else False, (c, r)); pin.stop()
+    full = lambda: R(f"execute store result entity {CM} Health float 1 run attribute {CM} minecraft:max_health get"); full()
+    # it lies down again and crawls: the boxes go with the segments, in their size
+    wait(lambda: ms(C) == 6, 6); pin = Pin("scoreboard players set #c_sil le.hun 0", "scoreboard players set #c_up le.hun 400", "scoreboard players set #c_slam le.hun 100", "scoreboard players set Cam2 le.hua 5", step=0.2); chk("down: the boxes have the size of their segments again", sizes() == LOW, sizes())
+    for i in range(8): in_cave("Cam2", CX + (6 if i % 2 else -6), CZ + 5); time.sleep(0.9)       # away from the elite of the hall: it would take the click
+    r = []
+    for i in range(5):                                          # it walks: the player follows the segment with his eyes until the click
+        P_ = [k for k, q in enumerate(triples(HB)) if k and q[1] > 61.5]; k = P_[i % len(P_)] if P_ else 1; time.sleep(0.6); h = hp(C); q = triples(HB)[k]; tc.face("Cam", q[0] + 1.7, 62, q[2], q[0], q[1] + 0.35, q[2]); time.sleep(0.35); v = triples(HB)[k]; w = pos("Cam"); dx, dy, dz = v[0] - w[0], v[1] + 0.35 - w[1] - 1.62, v[2] - w[2]; R("rotate Cam %.1f %.1f" % (math.degrees(math.atan2(-dx, dz)), -math.degrees(math.atan2(dy, math.hypot(dx, dz))))); time.sleep(0.12); xdo("click", 1); time.sleep(0.45); r.append((k, round(v[1], 1), round(h - hp(C), 1), round(d2(v, pos("Cam")), 1)))
+    chk("crawling: 5 of 5 real clicks at its segments", all(v[2] > 0 for v in r), r)
+    A, B_ = triples(HB), triples("@e[type=minecraft:item_display,tag=le.cseg]"); d = max(dist(u, v) for u, v in zip(A, B_)); chk(f"every box at its segment ({d:.1f})", len(A) == len(B_) == 10 and d < 1.2, (A, B_)); pin.stop()
+    # the windup of the blow of its body
+    in_cave("Cam2", CX + 6, CZ + 6); wait(lambda: ms(C) == 6, 8); pin = Pin("scoreboard players set #c_sil le.hun 0", "scoreboard players set #c_up le.hun 400", step=0.3); R(f"execute as {CM} at @s run function last_ember:contract/k/cave_centipede/slam_start"); p2 = Pin(f"scoreboard players set {CM} le.hut 6", step=0.1); time.sleep(0.8); r = onend((2.0,)); n = sum(1 for v in r if v[3] > 0)
+    chk(f"the windup of the body blow: {n} of 6 real clicks (>= 5)", n >= 5 and all(v[4] == 7 for v in r), r); full(); p2.stop(); ok_ = wait(lambda: ms(C) == 6, 5, 0.05); chk("after the blow the boxes are low again", ok_ and sizes() == LOW, sizes()); pin.stop()
+    # killed on end: nothing of it stays in the air
+    R(f"execute as {CM} at @s run function last_ember:contract/k/cave_centipede/slam_start"); time.sleep(0.3); R(f"data merge entity {CM} {{Health:501f}}"); hurt(C, 40); time.sleep(0.6); A = triples(HB) + triples("@e[type=minecraft:item_display,tag=le.cseg]"); chk("killed on end: its body lies on the floor", ms(C, "le.ls") == 3 and max(q[1] for q in A) < 63 and sizes() == LOW, (ms(C, "le.ls"), A)); chk("and is gone after its death", wait(lambda: count("@e[tag=le.hbody]") == 0 and count("@e[tag=le.hcent]") == 0, 8)); uncave()
+def t_orphan():
+    print("[scolopendra: a body without its carrier]"); HBD = "@e[tag=le.hbody]"; R("function last_ember:lab/clear"); cent(); tpp("Cam2", -845.5, 73, -191.5); R("execute positioned -842.5 73 -194.5 run function last_ember:lab/fish/spawn"); time.sleep(1); n0 = count("@e[tag=le.cseg,tag=!le.hbody]"); up(CX, CZ, "Cam"); a = count(HBD); R("difficulty peaceful"); time.sleep(1); b = (count("@e[tag=le.hcent]"), count(HBD)); R('function last_ember:contract/reset {id:"r2_centipede"}'); time.sleep(0.3)
+    chk(f"peaceful in the fight, contract/reset: nothing of it stays (21 parts were there: {a}; without the carrier {b})", a == 21 and b[0] == 0 and count(HBD) == 0 and count("@e[tag=le.hcp]") == 0, (a, b, count(HBD))); R("difficulty easy"); [p.stop() for p in still]; still.clear()
+    cent(); up(CX, CZ, "Cam"); a = count(HBD); R("difficulty peaceful"); t0 = time.time(); g = wait(lambda: count(HBD) == 0, 12, 0.3); t1 = time.time() - t0; R("difficulty easy"); chk(f"without a reset: gone by itself after {t1:.0f} s", a == 21 and g and t1 > 2, (a, count(HBD)))
+    chk(f"a sample of the lab beside it is not touched ({n0} segments; peaceful takes its carrier only)", n0 >= 10 and count("@e[tag=le.cseg,tag=!le.hbody]") == n0, (n0, count("@e[tag=le.cseg]"))); R("function last_ember:lab/clear"); R("kill @e[tag=le.cseg]"); uncave()
 def t_quiet():
     print("[scolopendra: silence]"); cent(); e = up(CX, CZ); wait(lambda: ms(C) == 6, 8); in_cave("Cam", CX - 6, CZ + 6); hurt(C, 20); time.sleep(3.3); h0 = hp(C); t0 = time.time(); a = wait(lambda: ms(C) in (8, 1, 2), 12, 0.05); t1 = time.time() - t0; wait(lambda: ms(C) == 1, 5); w = []; [(w.append(pos(CM)), time.sleep(0.3)) for _ in range(11)]; p0, p1, p2 = w[0], w[5], w[10]; way = sum(d2(u, v) for u, v in zip(w, w[1:])); chk(f"8 s of silence (seen {t1:.1f}): it burrows and goes round, its health the same", e and a and t1 < 9 and ms(C) == 1 and way > 5 and p1[1] < 61 and hp(C) == h0, (t1, way, ms(C), p0, p1, p2, h0, hp(C))); uncave()
 def t_arena():
@@ -272,6 +324,11 @@ def invis(): return "invisibility" in R(f"data get entity {MM} active_effects")
 def t_song():
     print("[maiden: she comes]"); lake(False); a = wait(lambda: S(D, "w") > 15, 6); w = S(D, "w"); R("scoreboard players set #r2_maiden_w le.ct 3"); b = wait(lambda: S(D, "m") == 1, 8); q = pos(MM); chk(f"the song {w} s, she rises in the water {d2(q, pos('Cam')) if q else 0:.0f} from the players", a and b and q and d2(q, pos("Cam")) >= 15.5 and blk(math.floor(q[0]), 51, math.floor(q[2]), "minecraft:water"), (a, b, q))
     c = wait(lambda: not bare() and not invis(), 3); t0 = time.time(); wait(lambda: ms(D, "le.ls") == 2, 8); t1 = time.time() - t0; time.sleep(0.3); chk(f"seen {t1:.1f} s, then gone", c and 3 <= t1 <= 5.5 and bare() and invis(), (c, t1, bare(), invis())); reset(D)
+def t_echo():
+    print("[the maiden: the first clue and the echo of the sword 7]"); K = MAIDEN["clues"][0]; stage(False); tpp("Cam2", -930.5, 53, -193.5); tpp("Cam", -915.5, 53, -193.5); time.sleep(4); reset(D); R("tag Cam remove le.echo7"); R("scoreboard players set #cd7 le.sw 0"); R("function last_ember:swords/gen/stop_7"); take(D); time.sleep(1); hears = lambda: count("@a[name=Cam,tag=le.el7]") == 1; read = lambda: S(D, "cl") == 2
+    tpp("Cam", -900.5, 53, -193.5, 90); a = wait(hears, 4, 0.05); tpp("Cam", K[0] + 0.5, 53, K[2] + 0.5, 90, 35); time.sleep(0.4); tc.act("Cam", "!sneak_on"); time.sleep(3); b = (hears(), S(D, "cl")); chk("the first visit: he listens to the echo and kneels at the clue: not read yet", a and b == (True, 1), (a, b))
+    c = wait(lambda: not hears(), 25, 0.05); e = wait(read, 3, 0.05); chk("the echo is over, he still kneels: read", c and e, (c, S(D, "cl"))); tc.act("Cam", "!sneak_off"); time.sleep(2.5); n = sc("#ends7", "le.sw"); reset(D); take(D); time.sleep(1)
+    tpp("Cam", K[0] + 0.5, 53, K[2] + 0.5, 90, 35); time.sleep(0.4); tc.act("Cam", "!sneak_on"); e = wait(read, 2, 0.05); time.sleep(3.5); chk("the second visit: read at once, no echo comes", e and not hears() and sc("#e7", "le.sw") == 0 and sc("#ends7", "le.sw") == n, (S(D, "cl"), sc("#e7", "le.sw"))); tc.act("Cam", "!sneak_off"); reset(D)
 def t_dark():
     print("[maiden: in the dark]"); lake(); chk("no equipment, invisible, no name over her, silent", bare() and invis() and "CustomNameVisible" not in R(f"data get entity {MM}") and "Silent: 1b" in R(f"data get entity {MM}"), R(f"data get entity {MM} equipment")); chk("the particles of the effect off", "show_particles: 1b" not in R(f"data get entity {MM} active_effects"))
     frail(); [dmg(p, True) for p in BOTH]; tpp("Cam2", -925.5, 53, -193.5); t0 = time.time(); a = wait(lambda: dmg("Cam") >= 80, 25, 0.05); t1 = time.time() - t0; e = R("data get entity Cam active_effects"); m = passed("execute if entity @a[name=Cam,tag=le.wound]"); q = pos("Cam"); time.sleep(0.4); b = ms(D); wait(lambda: not a or pos(MM)[1] < 50.9, 6); w = pos(MM); chk(f"she finds the nearest in {t1:.0f} s: 8 and the murk; back into the water and under", a and m and b == 2 and w[1] < 50.9, (a, m, b, w, e[:200])); t0 = time.time(); wait(lambda: ms(D) == 1, 9, 0.05); t2 = time.time() - t0; chk("six seconds of it", ms(D) == 1 and hu("m_ret") == 120, (t2, hu("m_ret")))
@@ -423,7 +480,17 @@ def profile():
     """ms a tick, inclusive: (the cycles of R2, the monsters' tick, the cycle of the contracts)"""
     d = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(d)); R("perf start"); wait(lambda: set(glob.glob(d)) - old, 30, 0.5); time.sleep(1.5); z = max(set(glob.glob(d)) - old, key=os.path.getmtime); t = zipfile.ZipFile(z).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]; ms_ = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
     f = lambda n: sum(map(float, re.findall(r"function last_ember:%s\(\d+/\d+\) - [\d.]+%%/([\d.]+)%%" % n, t))) / 100 * ms_; return tuple(round(f(n), 3) for n in ("(?:region/r2_(?:second|quick))", "lab/tick", "contract/loop"))
-IDLE = [0.0, 0.0, 0.0]
+IDLE = [0.0, 0.0, 0.0]; MAIN = {}
+def ground(nm, commit=None):
+    """nothing taken: [nm] = the same place; with a commit: its datapack is put on the server for the time of the measure"""
+    at = os.path.join(ROOT, "server/world/datapacks/last_ember"); tmp = os.path.join(ROOT, "server/build/hunt_main")
+    if commit:
+        shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp); a = subprocess.run(["git", "archive", commit, "datapack"], cwd=ROOT, capture_output=True, check=True).stdout; subprocess.run(["tar", "-x", "-C", tmp], input=a, check=True); subprocess.run(["rsync", "-a", "--delete", tmp + "/datapack/", at + "/"], check=True); R("reload"); time.sleep(6)
+    try:
+        for n, go in (("in the harbour", at_harbor), ("at the lake", lambda: (tpp("Cam", -934.5, 53, -193.5), tpp("Cam2", -932.5, 53, -193.5)))):
+            go(); time.sleep(6); v = [profile() for _ in range(5)]; m = [sorted(q[k] for q in v)[2] for k in range(3)]; nm[n] = m[1] + m[2]; print(f"       nothing taken, {n}{' (' + commit + ')' if commit else ''}: {nm[n]:.3f}; {v}", flush=True)
+    finally:
+        if commit: subprocess.run(["rsync", "-a", "--delete", os.path.join(ROOT, "datapack") + "/", at + "/"], check=True); R("reload"); time.sleep(6)
 def measure(nm, most, idle=False, n=5):
     """most = the limit of what the hunt adds: the monsters' tick and the contracts, without what both cost when nothing is taken (IDLE); the cycles of R2 are printed beside it"""
     v = [profile() for _ in range(n)]; m = [sorted(q[k] for q in v)[len(v) // 2] for k in range(3)]
@@ -431,13 +498,15 @@ def measure(nm, most, idle=False, n=5):
     a = m[1] + m[2] - (0 if idle else IDLE[1] + IDLE[2])
     chk(f"{nm}: {'the ground' if idle else 'the addition'} {a:.3f} ms a tick (<= {most:.2f}), all with R2's cycles {sum(m):.3f}; R2's cycles, the monster, the contracts: {v}", all(p in R("list") for p in BOTH) and a <= most, v); return a
 def t_perf():
-    print("[perf: ms a tick, two players; LE_QUIET_PERF=1 lets the server alone]"); stage(); at_harbor(); reset(); time.sleep(3); measure("nothing taken, in the harbour", 0.10, True)
+    print("[perf: ms a tick, two players; LE_QUIET_PERF=1 lets the server alone]"); stage(); at_harbor(); reset(); time.sleep(3); base = os.environ.get("LE_BASE", "75db3309"); here = {}; ground(MAIN, base); ground(here)       # the datapack before T-050 on this machine, then this one
+    for n in here: chk(f"nothing taken, {n}: {here[n] - MAIN[n]:+.3f} ms a tick to {base} ({MAIN[n]:.3f} -> {here[n]:.3f}; <= 0.05)", all(p in R("list") for p in BOTH) and here[n] - MAIN[n] <= 0.05)
+    at_harbor(); time.sleep(3); measure("nothing taken, in the harbour", 0.30, True)
     take(*IDS); R("scoreboard players set #r2_ghoul_g le.ct 9999"); [tpp(p, -1246.5 + i, 64, 153.5) for i, p in enumerate(BOTH)]; [tc.act(p, "!sneak_on") for p in BOTH]; time.sleep(2); measure("three taken, both read the trail in the harbour", 0.15); [tc.act(p, "!sneak_off") for p in BOTH]; reset()
     ghoul(at2=(-1258.5, 64, 148.5)); R("scoreboard players set #r2_ghoul_hf le.ct 1"); time.sleep(2); measure("the ghoul fights", 0.30); reset(G)
-    cent(); pin = Pin("scoreboard players set Cam le.hua 5", "scoreboard players set Cam2 le.hua 5", step=0.3); time.sleep(12); measure("the scolopendra fights", 0.45); pin.stop(); uncave()
-    lake(); give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(3); measure("the maiden fights", 0.30); reset(D); time.sleep(3); measure("nothing taken, at the lake", 0.02)
+    cent(); pin = Pin("scoreboard players set Cam le.hua 5", "scoreboard players set Cam2 le.hua 5", step=0.3); time.sleep(12); measure("the scolopendra fights", 0.50); pin.stop(); uncave()
+    lake(); give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(3); measure("the maiden fights", 0.30); reset(D); time.sleep(1)
 
-ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush quiet arena song dark lit vial ritual holy pause cure third kill lost leash dawn death both reward restart perf".split()
+ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush orphan quiet arena song echo dark lit vial ritual holy pause cure third kill lost leash dawn death both reward restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     try:

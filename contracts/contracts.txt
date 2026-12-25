@@ -12,10 +12,12 @@
 #   [guard_at=near] (T-050) the brood appears in a free cell 7..12 from the reader, out of his sight, not higher than 2 over him and not deeper than 3 (without it: 9 behind him
 #   on top of whatever stands there - in a town the roofs); husks and zombies only on dry ground, others also in water; no such cell: it does not come. The kind summons
 #   it: function/contract/k/<monster>/brood {id}
+#   [wipe=<function>] (T-050) run at contract/reset: what is left of its monster without the monster itself
 #   [drag=x,y,z] where it drags its prey   [leash=32]   [duo=1] taking it needs 2 players in the game   [open=N] also needs #chapters >= N (T-021: a contract is on the board when the path to its region is open, #open_rN le.gate)
 #   [reward=<loot table>] (default last_ember:contract/reward_rN)   [give_m|give_a|give_b=<item>] a quest item at the end of the main trail / of a branch
 #   title="…" giver="…" text="…" [branch_a="…"] [branch_b="…"] [fork_text="…"] [warn_sound=<sound event>]
 # clue <contract> <n> x y z "line over the hotbar" [branch=a|b] [p=blood|fur|scratch|track|slime|bark|bone]
+#   [deaf=<tag>] (T-050) a player with this tag sees its glow but does not read it (he listens to an echo of a sword)
 #   the main trail in order of n; branches start at its last clue (the fork); branch a/b each in order of n
 # ritual <contract> x y z [r=3] [item=<item>] [time=midnight|night|any] [secs=40] [hold=12] [human="…"] [on_cure=<function>]
 #   lifting the curse: someone stands in the circle holding the item while the monster is within `hold` blocks; it is not killed meanwhile (stays at 10%)
@@ -67,13 +69,13 @@ clue r2_ghoul 2 -1247 64 153 "Борозды на камнях. Кого-то т
 clue r2_ghoul 3 -1249 64 166 "Сапог. Не пустой." p=blood
 clue r2_ghoul 4 -1255 64 148 "Мокрые следы выходят на пирс. Обратных нет." p=track
 clue r2_ghoul 5 -1274 64 148 "Доски изодраны снизу. Там, куда достаёт свет с маяка, они целые." p=scratch
-contract r2_centipede region=r2 board=r0 slot=5 monster=cave_centipede lair=-854,62,-236 spawn=lair duo=1 coop=bait title="Не топай" giver="Фритьоф, грибник" text="Мы собирали грибы в нижнем зале, втроём, в мягких сапогах. Гуннар сел переобуться и притопнул, чтобы нога вошла. Пол под ним открылся. Мы стояли в трёх шагах и не дышали. Оно прошло между нами, я мог его потрогать. Глаз у него нет. Оно ждёт, когда кто-нибудь ещё притопнет."
+contract r2_centipede region=r2 board=r0 slot=5 monster=cave_centipede lair=-854,62,-236 spawn=lair duo=1 coop=bait wipe=last_ember:contract/k/cave_centipede/wipe title="Не топай" giver="Фритьоф, грибник" text="Мы собирали грибы в нижнем зале, втроём, в мягких сапогах. Гуннар сел переобуться и притопнул, чтобы нога вошла. Пол под ним открылся. Мы стояли в трёх шагах и не дышали. Оно прошло между нами, я мог его потрогать. Глаз у него нет. Оно ждёт, когда кто-нибудь ещё притопнет."
 clue r2_centipede 1 -842 73 -194 "Раздавленный фонарь. Рядом сапог без пары." p=track
 clue r2_centipede 2 -839 62 -213 "Ходы в полу. Земля в них ещё осыпается." p=track
 clue r2_centipede 3 -843 62 -219 "Борозда огибает двоих, кто стоял на месте. Третий бежал." p=blood
 clue r2_centipede 4 -850 62 -225 "Пол вздрагивает, когда переступаешь. Замрёшь — и он замирает." p=scratch
 contract r2_maiden region=r2 board=r0 slot=6 monster=lake_maiden lair=-944,51,-213 from=-944,51,-213;-951,51,-213;-937,51,-215 spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="Жених моей дочери уплыл через чёрное озеро и не вернулся. В ночь, на которую назначили свадьбу, Лив взяла свечу и пошла его встречать. Обещала ждать у воды в полночь. Свеча до сих пор горит на камне посреди озера. А на берегу по ночам поют, и кто идёт на голос, того больше не видят. Не рубите сразу. Посветите ей."
-clue r2_maiden 1 -900 53 -194 "Следы босых ног. Вышли из воды и ушли в воду." p=track
+clue r2_maiden 1 -906 53 -194 "Следы босых ног. Вышли из воды и ушли в воду." p=track deaf=le.el7
 clue r2_maiden 2 -916 53 -194 "Лоскут белого подола на камне. Соли на нём нет: он из озера." p=fur
 clue r2_maiden 3 -934 53 -193 "Семь огарков кругом. Один ни разу не зажигали." p=bone
 clue r2_maiden 4 -941 53 -194 "Разбитая лодка. На весле лента, такие дарят жениху." p=fur

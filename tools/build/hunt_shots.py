@@ -4,8 +4,9 @@ with three contracts of R2; every clue as a crouching player sees it; the ghoul 
 scolopendra: the strip over the floor, surfacing, reared up; the maiden from one point without and with a light; the circle before and during
 the ritual; Liv on the shore and by the rotunda; the shelf with six heads. Everything is staged with the helpers of tools/test_hunt.py and
 put back afterwards. Cam2 plays, Cam looks (a spectator is nobody's prey).
-  python3 tools/build/hunt_shots.py [--out DIR] [board clues ghoul cent maiden two ritual liv shelf]"""
+  python3 tools/build/hunt_shots.py [--out DIR] [board clues clue1 ghoul cent maiden two ritual liv shelf]"""
 import math, os, sys, time
+from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import valley_shots as V
 sys.path.insert(0, os.path.join(V.ROOT, "tools")); import test_hunt as T
 a = sys.argv[1:]; V.OUT = os.path.join(V.ROOT, "docs/reports/T-050")
@@ -30,21 +31,35 @@ def bright(n):
     nv(); V.snap(n); nv(False); time.sleep(10)
 
 
+def alive(n, night=False):
+    """as the living player Cam sees it: the crosshair, the line over the hotbar"""
+    if night: nv()
+    f = os.path.join(V.ROOT, "server/client"); d = os.path.join(f, "shot-done.txt"); os.path.exists(d) and os.remove(d); open(os.path.join(f, "shot-request.txt"), "w").write(n + " 1 clean\n"); T.wait(lambda: os.path.exists(d), 30, 0.2); time.sleep(0.6); q = os.path.join(f, "screenshots", n + ".png")
+    if os.path.exists(q): Image.open(q).convert("RGB").resize((1280, 720)).save(os.path.join(V.OUT, n + ".jpg"), quality=82); os.remove(q); print("  shot", n, flush=True)
+    if night: nv(False)
+    time.sleep(10)
+
+
 def s_board():
     T.stage(False); T.reset(); R("kill @e[type=minecraft:item_display,tag=le.chead]"); R("scoreboard players set #b_r0_hd le.ct 0"); time.sleep(2.2); b = T.BOARD; V.shoot("board", (b[0] - 0.2, b[1] + 1.7, b[2] - 0.6), (b[0], b[1] + 1.6, b[2] + 4)); snap("board")
 
 
-def s_clues():
+def s_clue1(): s_clues([(D, 1)])                       # only the first of the maiden
+def s_clues(only=None):
     T.stage(False)
     for cid, P, tm in ((G, T.GHOUL, 6000), (C, T.CENT, 6000), (D, T.MAIDEN, 6000)):
+        if only and cid not in [q for q, _ in only]: continue
         T.reset(cid); T.take(cid); T.away("Cam2")
         for k, (x, y, z) in enumerate(P["clues"], 1):
-            T.state(cid, 2); R(f"scoreboard players set #{cid}_cl le.ct {k}"); R(f"scoreboard players set #{cid}_g le.ct 9999"); best = None
+            if only and (cid, k) not in only: continue
+            T.state(cid, 2); R(f"scoreboard players set #{cid}_cl le.ct {k}"); R(f"scoreboard players set #{cid}_g le.ct 9999"); best = None; T.wait(lambda: T.passed(f"execute if loaded {x} {y} {z}"), 1) or (R("gamemode survival Cam"), T.tpp("Cam", x + 0.5, y, z + 0.5), T.wait(lambda: T.passed(f"execute if loaded {x} {y} {z}"), 15), time.sleep(2))
             for dx, dz in ((0, 2), (0, -2), (2, 0), (-2, 0), (1, 2), (-1, 2), (1, -2), (-1, -2), (2, 1), (-2, 1), (2, -1), (-2, -1)):       # a free place two blocks away
                 if T.blk(x + dx, y, z + dz, "#last_ember:blink_pass") and T.blk(x + dx, y + 1, z + dz, "#last_ember:blink_pass") and not T.blk(x + dx, y - 1, z + dz, "#last_ember:blink_pass") and not T.blk(x + dx, y - 1, z + dz, "minecraft:water"): best = (dx, dz); break
             dx, dz = best or (0, 0); e = (x + dx + 0.5, y + 1.27, z + dz + 0.5); t = (x + 0.5, y + 0.1, z + 0.5); yaw = math.degrees(math.atan2(e[0] - t[0], t[2] - e[2])); pit = math.degrees(math.atan2(e[1] - t[1], math.hypot(e[0] - t[0], e[2] - t[2]) or 0.1))
-            R("gamemode survival Cam"); T.tpp("Cam", e[0], y, e[2], round(yaw, 1), round(pit, 1)); time.sleep(7 if k == 1 else 3); T.tc.act("Cam", "!sneak_on"); time.sleep(1.2)
-            R(f"scoreboard players set #{cid}_cl le.ct {k}"); time.sleep(0.6); (bright if cid == C and k > 1 or cid == D and k < 3 else snap)(f"clue_{cid[3:]}_{k}"); T.tc.act("Cam", "!sneak_off"); print("   ", cid, k, best, T.S(cid, "cl"))
+            R("gamemode survival Cam"); T.tpp("Cam", e[0], y, e[2], round(yaw, 1), round(pit, 1)); first = cid == D and k == 1
+            if first: R("attribute Cam minecraft:max_health base set 20"); R("tag Cam add le.echo7")           # with its line over the hotbar (ten hearts: more would lie on it)
+            time.sleep(14 if first else 7 if k == 1 else 3); T.tc.act("Cam", "!sneak_on"); time.sleep(1.2)
+            R(f"scoreboard players set #{cid}_cl le.ct {k}"); time.sleep(0.6); (alive(f"clue_{cid[3:]}_{k}", True) if first else (bright if cid == C and k > 1 or cid == D and k < 3 else snap)(f"clue_{cid[3:]}_{k}")); first and R("attribute Cam minecraft:max_health base set 200"); T.tc.act("Cam", "!sneak_off"); print("   ", cid, k, best, T.S(cid, "cl"))
         T.reset(cid)
 
 
@@ -67,12 +82,13 @@ def s_cent():
         T.tpp("Cam2", *((T.CX + 4, 62, T.CZ + 4) if T.d2(a, (T.CX + 4, 0, T.CZ + 4)) > T.d2(a, (T.CX - 4, 0, T.CZ - 4)) else (T.CX - 4, 62, T.CZ - 4))); R("scoreboard players set Cam2 le.hua 5"); time.sleep(0.3)
     a, b = T.pos(T.ME(C)), T.pos("Cam2"); d = T.d2(a, b) or 1; ux, uz = (b[0] - a[0]) / d, (b[2] - a[2]) / d; R("tick freeze"); look((a[0] - uz * 3 - ux, 64.6, a[2] + ux * 3 - uz), (a[0] + ux, 62.0, a[2] + uz), 0.8); print("    the strip: she is %.1f from him, state %s" % (d, T.ms(C))); bright("cent_strip"); R("tick unfreeze")
     R("scoreboard players set #c_first le.hun 0"); T.wait(lambda: T.ms(C) == 4, 14, 0.03); time.sleep(0.1); p = T.pos(T.ME(C)); R("tick freeze"); look((p[0] - 3.4, 64.3, p[2] - 3.4), (p[0], 62.6, p[2]), 0.8); bright("cent_surfacing"); R("tick unfreeze")
-    T.wait(lambda: T.ms(C) == 5, 4, 0.03); time.sleep(0.7); R("tick freeze"); p = T.pos(T.ME(C)); q = T.pos("Cam2"); d = T.d2(p, q) or 1; look((p[0] + (q[0] - p[0]) / d * 4.2, 63.9, p[2] + (q[2] - p[2]) / d * 4.2), (p[0], 63.3, p[2]), 0.8); bright("cent_reared"); R("tick unfreeze")
-    T.wait(lambda: T.ms(C) == 6, 8, 0.03); time.sleep(1.4); R("tick freeze"); p = T.pos(T.ME(C)); look((p[0] - 3, 64.8, p[2] + 3), (p[0], 62.6, p[2]), 0.8); bright("cent_above"); R("tick unfreeze"); k.stop(); T.uncave(); T.reset(C)
+    T.wait(lambda: T.ms(C) == 5, 4, 0.03); k.stop(); T.tpp("Cam2", T.CX + 6, 62, T.CZ - 6); R("gamemode survival Cam"); T.safe("Cam"); R("attribute Cam minecraft:max_health base set 20"); T.give("Cam", "weapon.mainhand", "minecraft:iron_sword"); nv(); p = T.pos(T.ME(C)); f, l = T.ahead(); h = T.hp(C); hold = T.Pin(f"scoreboard players set {T.ME(C)} le.hut 10", step=0.1); T.grab(); time.sleep(8)
+    lost = T.punch(p[0] + f[0] * 1.6 + l[0] * 0.5, p[2] + f[1] * 1.6 + l[1] * 0.5, p[0] - f[0] * 1.2, 63.9, p[2] - f[1] * 1.2); time.sleep(0.9); T.xdo("click", 1); time.sleep(0.15); R("tick freeze"); time.sleep(0.3); alive("cent_reared", True); print("    reared: the blows of Cam took %.1f" % (h - T.hp(C)), lost); R("tick unfreeze"); hold.stop(); R("attribute Cam minecraft:max_health base set 200"); T.safe("Cam"); cam()
+    T.wait(lambda: T.ms(C) == 6, 8, 0.03); time.sleep(1.4); R("tick freeze"); p = T.pos(T.ME(C)); look((p[0] - 3, 64.8, p[2] + 3), (p[0], 62.6, p[2]), 0.8); bright("cent_above"); R("tick unfreeze"); T.uncave(); T.reset(C)
 
 
 def s_maiden():
-    T.lake(); T.tpp("Cam2", -944.5, 53, -193.5); pin = T.holdm(-942.0, -193.6); cam(); e, t = (-938.6, 54.7, -192.6), (-942, 54, -193.6); look(e, t, 7); print("   hidden:", T.bare(), T.invis()); snap("maiden_dark")
+    T.lake(); T.tpp("Cam2", -944.5, 53, -193.5); pin = T.holdm(-942.0, -193.6); e, t = (-938.6, 54.62, -192.6), (-942, 54, -193.6); R("gamemode survival Cam"); T.safe("Cam"); R("attribute Cam minecraft:max_health base set 20"); look(e, t, 14); look(e, t, 0.6); print("   hidden:", T.bare(), T.invis()); snap("maiden_dark"); R("attribute Cam minecraft:max_health base set 200"); cam(); look(e, t, 0.8)     # a living player (a spectator sees the ghost of who is invisible)
     T.give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(2.0); print("   shown:", not T.bare(), T.ms(D)); snap("maiden_light"); look((-944.4, 54.7, -192.2), (-942, 54.0, -193.6), 0.8); snap("maiden_near"); pin.stop(); T.reset(D); T.give("Cam2", "weapon.mainhand", "minecraft:air")
 
 
@@ -113,8 +129,8 @@ def s_shelf():
 def main():
     for c in ("gamerule locator_bar false", "gamerule advance_time false", "weather clear", "scoreboard players set #r2_hold le.reg 1"): R(c)
     try:
-        for n in "board clues ghoul cent maiden two ritual liv shelf".split():
-            if a and n not in a: continue
+        for n in "board clues clue1 ghoul cent maiden two ritual liv shelf".split():
+            if n not in (a or "board clues ghoul cent maiden two ritual liv shelf".split()): continue
             print("[%s]" % n, flush=True); globals()["s_" + n]()
     finally:
         for c in ("tick unfreeze", "gamemode survival Cam", "scoreboard players set #r2_hold le.reg 0", "gamerule locator_bar true"): R(c)
