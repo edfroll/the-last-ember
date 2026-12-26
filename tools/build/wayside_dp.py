@@ -490,7 +490,7 @@ def places(M):
     x, y, z = g["niche"]; d = g["side"]; face = x + (0 if d > 0 else 1); A = []
     # old arrows across the wall round the niche, shot from the other side: the head (0.24 of a block) in the stone, about 0.6 of the shaft with the feathers out, askew
     # by 11..14 degrees each its own way. The sprite of `arrow` lies on the diagonal of its square, the head at (+x, +y): -45 about z points it at +x; `roll` turns it about the shaft
-    for dy, dz, pitch, yaw, roll in ((.95, 1.25, 9, -9, 40), (-.45, -1.1, -10, 6, -50), (1.7, -.35, 5, 11, 50), (.2, 2.1, -7, -11, -40), (1.35, -1.75, 11, 4, 45)):
+    for dy, dz, pitch, yaw, roll in ((1.45, 1.25, 9, -9, 40), (-.45, -1.1, -10, 6, -50), (1.7, -.35, 5, 11, 50), (.2, 2.1, -7, -11, -40), (1.35, -1.75, 11, 4, 45)):
         q = qmul(qmul(quat((0, 1, 0), yaw + (180 if d < 0 else 0)), quat((0, 0, 1), pitch - 45)), quat((math.sqrt(.5), math.sqrt(.5), 0), roll))
         A.append('summon minecraft:item_display %s %s %s {Tags:["le.wsdeco","le.wsd_glint","le.wsv2"],item:{id:"minecraft:arrow",count:1},item_display:"fixed",transformation:{left_rotation:[%.4ff,%.4ff,%.4ff,%.4ff],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]},view_range:0.7f}' % (f2(face - d * .22), f2(y + dy), f2(z + dz), *q))
     s = g["skull"]; G["glint"] = A + ['summon minecraft:item_display %s %s %s {Tags:["le.wsdeco","le.wsd_glint","le.wsv2"],item:{id:"minecraft:skeleton_skull",count:1},item_display:"none",transformation:{left_rotation:[0f,0.38f,0f,0.92f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.5f,0f],scale:[1f,1f,1f]},view_range:0.7f}' % (f2(s[0]), f2(s[1]), f2(s[2]))]
