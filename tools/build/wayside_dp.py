@@ -478,16 +478,22 @@ def disp(tag, x, y, z, item, scale, yaw, pitch=None):
 THINGS = [('{id:"minecraft:leather_helmet",count:1,components:{"minecraft:dyed_color":5913114}}', .6), ('{id:"minecraft:stone_sword",count:1,components:{"minecraft:damage":120}}', .7), ('{id:"minecraft:shield",count:1,components:{"minecraft:damage":300}}', .7), ('{id:"minecraft:bow",count:1,components:{"minecraft:damage":380}}', .75), ('{id:"minecraft:bone",count:1}', .55)]
 
 
+def quat(axis, deg): h = math.radians(deg) / 2; return [axis[0] * math.sin(h), axis[1] * math.sin(h), axis[2] * math.sin(h), math.cos(h)]
+def qmul(a, b): return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]]
+
+
 def places(M):
     G = {}; f, h, g, wo, c = (M[k] for k in ("f", "h", "glint", "wolf", "camp"))
     for n, (k, m) in enumerate((("f", f), ("h", h))):
         G["cave_" + k] = [disp("le.wsd_cave_" + k, x, y + .02, z, *THINGS[(i + 2 * n) % 4], (i * 67 + 23) % 360) for i, (x, y, z) in enumerate(m["remains"])] + [disp("le.wsd_cave_" + k, x + .45, y + .02, z - .35, *THINGS[4], (i * 41 + 70) % 360) for i, (x, y, z) in enumerate(m["remains"]) if i % 2 == 0]
         G["pit_" + k] = [disp("le.wsd_pit_" + k, x, y + .01, z, '{id:"minecraft:%s",count:1}' % ("charcoal" if k == "f" else "nautilus_shell"), .55, (i * 97 + 15) % 360) for i, (x, y, z) in enumerate(m["pit_things"])]
     x, y, z = g["niche"]; d = g["side"]; face = x + (0 if d > 0 else 1); A = []
-    for i, (dy, dz) in enumerate(((.95, 1.25), (-.45, -1.1), (1.7, -.35), (.2, 2.1), (1.35, -1.75))):      # old arrows that stick in the wall round the niche: the item lies along x, a little askew
-        a = math.radians(45 + (i * 23) % 30 - 15); q = [0.0, 0.0, math.sin(a / 2), math.cos(a / 2)]; r = [0.0, math.sin(math.radians(180 * (d < 0)) / 2), 0.0, math.cos(math.radians(180 * (d < 0)) / 2)]; q = [r[3] * q[0] + r[1] * q[2], r[1] * q[3], r[3] * q[2], r[3] * q[3]]
-        A.append('summon minecraft:item_display %s %s %s {Tags:["le.wsdeco","le.wsd_glint"],item:{id:"minecraft:arrow",count:1},item_display:"fixed",transformation:{left_rotation:[%.4ff,%.4ff,%.4ff,%.4ff],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.8f,0.8f,0.8f]},view_range:0.7f}' % (f2(face - d * .22), f2(y + dy), f2(z + dz), *q))
-    s = g["skull"]; G["glint"] = A + ['summon minecraft:item_display %s %s %s {Tags:["le.wsdeco","le.wsd_glint"],item:{id:"minecraft:skeleton_skull",count:1},item_display:"none",transformation:{left_rotation:[0f,0.38f,0f,0.92f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.5f,0f],scale:[1f,1f,1f]},view_range:0.7f}' % (f2(s[0]), f2(s[1]), f2(s[2]))]
+    # old arrows across the wall round the niche, shot from the other side: the head (0.24 of a block) in the stone, about 0.6 of the shaft with the feathers out, askew
+    # by 11..14 degrees each its own way. The sprite of `arrow` lies on the diagonal of its square, the head at (+x, +y): -45 about z points it at +x; `roll` turns it about the shaft
+    for dy, dz, pitch, yaw, roll in ((.95, 1.25, 9, -9, 40), (-.45, -1.1, -10, 6, -50), (1.7, -.35, 5, 11, 50), (.2, 2.1, -7, -11, -40), (1.35, -1.75, 11, 4, 45)):
+        q = qmul(qmul(quat((0, 1, 0), yaw + (180 if d < 0 else 0)), quat((0, 0, 1), pitch - 45)), quat((math.sqrt(.5), math.sqrt(.5), 0), roll))
+        A.append('summon minecraft:item_display %s %s %s {Tags:["le.wsdeco","le.wsd_glint","le.wsv2"],item:{id:"minecraft:arrow",count:1},item_display:"fixed",transformation:{left_rotation:[%.4ff,%.4ff,%.4ff,%.4ff],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.9f,0.9f,0.9f]},view_range:0.7f}' % (f2(face - d * .22), f2(y + dy), f2(z + dz), *q))
+    s = g["skull"]; G["glint"] = A + ['summon minecraft:item_display %s %s %s {Tags:["le.wsdeco","le.wsd_glint","le.wsv2"],item:{id:"minecraft:skeleton_skull",count:1},item_display:"none",transformation:{left_rotation:[0f,0.38f,0f,0.92f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.5f,0f],scale:[1f,1f,1f]},view_range:0.7f}' % (f2(s[0]), f2(s[1]), f2(s[2]))]
     G["camp"] = [disp("le.wsd_camp", x + a, y + .01, z + b, '{id:"minecraft:feather",count:1}', sc, yw) for i, (x, y, z) in enumerate(c["birds"]) for a, b, sc, yw in ((0., 0., .7, 30 + 80 * i),)]
     return G
 
@@ -525,7 +531,7 @@ def around(M):
         w("near_" + k, "every second with a player within 40 of the pit: the things of the pit and the cavity, the notes, the hints", keep("pit_" + k) + keep("cave_" + k) + L + [
           AT(k) + quiet + ("run particle minecraft:smoke ~0.8 ~0.05 ~-0.6 0.08 0.05 0.08 0.004 3 force @a[distance=..24]" if k == "f" else "if predicate last_ember:chance_30 run particle minecraft:dripping_water ~ ~0.12 ~ 0.9 0.02 0.9 0 1 force @a[distance=..24]"),
           AT(k) + "as @a[distance=..8,gamemode=!spectator] run function last_ember:wayside/gen/voice_" + k])
-    w("near_glint", "every second with a player within 40 of the niche", keep("glint") + [AT("glint") + "as @a[distance=..6,gamemode=!spectator] run function last_ember:wayside/gen/creak"])
+    w("near_glint", "every second with a player within 40 of the niche (without le.wsv2: the arrows of the first version, along the wall - put anew)", ["execute if entity @e[type=minecraft:item_display,tag=le.wsd_glint,tag=!le.wsv2] run function last_ember:wayside/gen/put_glint"] + keep("glint") + [AT("glint") + "as @a[distance=..6,gamemode=!spectator] run function last_ember:wayside/gen/creak"])
     w("near_wolf", "every second with a player within 40 of the wolf pit", [AT("wolf") + "if score #ws_wolf_st le.tr matches 0 as @a[distance=..6,gamemode=!spectator] run function last_ember:wayside/gen/flies"])
     w("near_camp", "every second with a player within 40 of the deserted camp: the birds, now and then green smoke over the coals, the crackle", keep("camp") + [
       AT("camp") + 'unless score #path_off le.tr matches 1 if predicate last_ember:chance_30 run particle minecraft:dust{color:[0.35,0.62,0.25],scale:1.1} ~ ~0.7 ~ 0.12 0.25 0.12 0 5 force @a[distance=..24]', AT("camp") + "as @a[distance=..8,gamemode=!spectator] run function last_ember:wayside/gen/crackle"])

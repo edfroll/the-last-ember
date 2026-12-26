@@ -15,7 +15,7 @@ Branch `world-cache` = one orphan commit (overwritten on every push): manifest.j
                                                  then the tail (biomepaint, borders, sync). A place new since the cache is just run.
                                                  Without places: the ones `status` names. Places that depend on a named one
                                                  (DEPENDS: fens -> grotto; T-040: every later place whose snapshot box shares a
-                                                 chunk with a redone one) are redone too; snapshots go back latest first, steps
+                                                 chunk with a redone one) are redone too (counted after the restore); snapshots go back latest first, steps
                                                  run in the order of r1_apply.sh.
   python3 tools/world_cache.py save gen|final    (rebuild.sh) pack the current world into server/cache/<name>.tar.gz + manifest
   python3 tools/world_cache.py rekey             (T-043) an archive made with the old composition of the generation key (our biomes in it): put the
@@ -473,17 +473,33 @@ def status():
     print("changed world inputs since the cache: %s" % (", ".join(changed) if changed else "none"))
     print("mode: %s%s" % (mode, (" " + " ".join(places)) if places else ""))
     print({"final": "  -> python3 tools/world_cache.py restore final && tools/build/rebuild.sh --start-only   (nothing to rebuild)",
-           "redo": "  -> python3 tools/world_cache.py redo " + " ".join(places),
+           "redo": "  -> python3 tools/world_cache.py redo " + " ".join(places) + "   (redo itself adds the neighbours it would hurt)",
            "gen": "  -> tools/build/rebuild.sh --cache   (everything after the generation of chunks)",
            "scratch": "  -> tools/build/rebuild.sh            (from scratch)"}[mode])
 
 
+def archive_boxes():
+    """T-052: {snapshot: box} out of final.tar.gz itself, for a clone where nothing was restored yet (kept in server/cache/boxes.json by the archive's sha256)"""
+    sha = load_manifest().get("final", {}).get("sha256"); arc = os.path.join(CACHE, "final.tar.gz"); f = os.path.join(CACHE, "boxes.json")
+    if not sha or not os.path.exists(arc): return {}
+    if os.path.exists(f):
+        b = json.load(open(f))
+        if b["sha256"] == sha: return b["boxes"]
+    boxes = {}
+    with tarfile.open(arc) as t:
+        for mem in t:
+            q = re.fullmatch(r"snap/([^/]+)/box\.json", mem.name)
+            if q: boxes[q.group(1)] = json.load(t.extractfile(mem))["box"]
+    json.dump({"sha256": sha, "boxes": boxes}, open(f, "w")); return boxes
+
+
 def snap_chunks(secs, p):
-    """the chunks a redo of place p puts back: those of the boxes of its snapshots (server/cache/snap/<name>/box.json)"""
+    """the chunks a redo of place p puts back: those of the boxes of its snapshots (server/cache/snap/<name>/box.json, or the archive's)"""
     out = set()
     for sn in snaps(secs[p]) or [p]:
         f = os.path.join(CACHE, "snap", sn, "box.json")
-        if os.path.exists(f): out.update(chunks_of_box(*json.load(open(f))["box"]))
+        box = json.load(open(f))["box"] if os.path.exists(f) else archive_boxes().get(sn)
+        if box: out.update(chunks_of_box(*box))
     return out
 
 
@@ -509,9 +525,11 @@ def redo(places):
     secs = apply_sections(); order = [k for k in secs if k not in ("head", "frame", "tail")]
     bad = [p for p in places if p not in secs]
     if bad: sys.exit("no section %s in tools/build/r1_apply.sh (have: %s)" % (" ".join(bad), ", ".join(order)))
-    places = with_deps(places, order, secs); log = os.path.join(SRV, "debug/world_cache_redo.log"); os.makedirs(os.path.dirname(log), exist_ok=True)
+    log = os.path.join(SRV, "debug/world_cache_redo.log"); os.makedirs(os.path.dirname(log), exist_ok=True)
     open(log, "w").close()
-    t0 = time.time(); restore("final")
+    t0 = time.time(); restore("final")        # before with_deps: the neighbours are counted by the snapshots just unpacked (T-052: in a clean clone there were none, `redo ebb` lost blocks of tide)
+    named = set(places); places = with_deps(places, order, secs); more = [p for p in places if p not in named]
+    print("redo: %s%s" % (" ".join(places), "  (neighbours added: %s)" % " ".join(more) if more else ""))
     os.environ["LE_SNAPDIR"] = os.path.join(CACHE, "snap")
     # the snapshots go back latest first: where boxes overlap (fens and grotto) the chunks end as they were before the earliest step
     for p in reversed(places):
