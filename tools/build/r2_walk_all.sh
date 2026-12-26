@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # T-053: every walk of Р2 on one world, in a row, two bots at once where the switches allow it. Routes: --routes writes them anew first
-# (after save-all flush). A route that fails twice stays a PROBLEM.
+# (every fire built, save-all flush). A route that fails twice stays a PROBLEM.
 #   lanes 1 (Cam, Cam2)  the trails of the frame, then the places: peaceful, traps, wind and grates off, both gates open
 #   lanes 2              thorns (Cam), ebb (Cam2)
 #   alone                hunt, wayside (Cam; the traps of the roads are on there, the edge must not fire them)
@@ -8,7 +8,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 D=server/build/walk; mkdir -p $D; R() { python3 tools/rcon.py "$1" >/dev/null; }
-if [ "${1:-}" = --routes ]; then shift; R "save-all flush"; sleep 3; for f in r1 r2 valley black_water eyrie harbor chalice watch isle passes ebb hunt thorns wayside; do python3 tools/build/${f}_routes.py >/dev/null || { echo "routes: $f"; exit 1; }; done; fi
+# a fire is built when its chunk is first loaded: its stela stands in the way of a route written before that (p_halls_b, T-053): all of them first
+fires() { grep -E '^[0-9]+ +r2_' bonfires/bonfires.txt | awk '{print $4, $6}'; }
+if [ "${1:-}" = --routes ]; then shift; fires | while read -r x z; do R "forceload add $x $z"; done; sleep 12; fires | while read -r x z; do R "forceload remove $x $z"; done; R "save-all flush"; sleep 3; for f in r1 r2 valley black_water eyrie harbor chalice watch isle passes ebb hunt thorns wayside; do python3 tools/build/${f}_routes.py >/dev/null || { echo "routes: $f"; exit 1; }; done; fi
 lane() { local P=$1 L=$2; shift 2; : > "$D/all_$L.log"; for s in "$@"; do BOTH=1 PLAYER=$P KEEP=1 tools/build/${s%%:*}_walk.sh "${s#*:}" >> "$D/all_$L.log" 2>&1; done; }
 if [ "${1:-1}" = 1 ]; then
   for p in Cam Cam2; do R "gamemode survival $p"; R "effect give $p minecraft:resistance infinite 4 true"; done
