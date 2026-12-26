@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-051: the whole fight on the roof by real clients (walking, blows, bows: only their own keys), timed. The commands of the server only
 turn their heads (instead of a mouse), change what they hold (instead of the wheel) and read what a player sees; no damage, no healing, no tp after the start.
-Gear: iron armour and sword, a bow with 64 arrows, 16 beef; a class without fighting bonuses, normal difficulty.
+Gear (T-053: that of tools/fight_r2.py): iron armour with Protection II, an iron sword, a bow with 64 arrows, 8 beef; a class without fighting bonuses, tier 1, normal difficulty.
 Usage: python3 tools/build/thorns_fight.py [1|2] [sword]       how many players; sword = no bows; LE_LOG=1 prints what they do"""
 import math, os, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]
@@ -41,7 +41,7 @@ def safe_spot(p, x, z):
 
 
 class Player(threading.Thread):
-    def __init__(s, p, stone, bow, solo): super().__init__(daemon=True); s.p, s.stone, s.bow, s.solo = p, stone, bow, solo; s.fwd = s.use = False; s.low = 20; s.blows = s.shots = 0; s.beef = 16; s.dead = 0
+    def __init__(s, p, stone, bow, solo): super().__init__(daemon=True); s.p, s.stone, s.bow, s.solo = p, stone, bow, solo; s.fwd = s.use = False; s.low = 20; s.blows = s.shots = 0; s.beef = 8; s.dead = 0
     def key(s, k, on):
         if getattr(s, k) != on: act(s.p, f"!{k}_{'on' if on else 'off'}"); setattr(s, k, on)
     def turn(s, x, y, z, q): R("execute as %s at @s run rotate @s %.1f %.1f" % (s.p, math.degrees(math.atan2(-(x - q[0]), z - q[2])), -math.degrees(math.atan2(y - q[1] - 1.62, math.hypot(x - q[0], z - q[2])))))
@@ -89,20 +89,20 @@ class Player(threading.Thread):
 
 def main():
     n = 1 if "1" in sys.argv[1:] else 2; bow = "sword" not in sys.argv; who = T.BOTH[:n]
-    T.stage(True); T.quiet(); R("difficulty normal"); [T.away(p) for p in T.BOTH]
+    T.stage(True); T.quiet(); R("difficulty normal"); [T.tc.setc(1, 4, 1, p) for p in T.BOTH]; R("scoreboard objectives add t.dmg minecraft.custom:minecraft.damage_taken"); lost = lambda p: (T.tc.score(p, "t.dmg") or 0) / 10; [T.away(p) for p in T.BOTH]
     for p in who:
-        R(f"clear {p}"); [R(f"item replace entity {p} {s} with {i}") for s, i in (("armor.head", "iron_helmet"), ("armor.chest", "iron_chestplate"), ("armor.legs", "iron_leggings"), ("armor.feet", "iron_boots"), ("weapon.mainhand", "iron_sword"), ("container.20", "arrow 64"))]
+        R(f"clear {p}"); [R(f"item replace entity {p} {s} with {i}") for s, i in (("armor.head", "iron_helmet[enchantments={protection:2}]"), ("armor.chest", "iron_chestplate[enchantments={protection:2}]"), ("armor.legs", "iron_leggings[enchantments={protection:2}]"), ("armor.feet", "iron_boots[enchantments={protection:2}]"), ("weapon.mainhand", "iron_sword"), ("container.20", "arrow 64"))]
         bow and R(f"item replace entity {p} weapon.offhand with bow"); R(f"gamemode adventure {p}")
     for i, p in enumerate(who): T.roof(p, CX - 1 + 2 * i, CZ)
     R("effect clear @a"); [T.heal(p) for p in who]; R("effect clear @a"); assert T.wait(lambda: d("st") == 1, 15, 0.05), "no fight"
-    T0[0] = time.time(); full = d("max") / 100; a = {k: d(k) for k in ("fires", "grips", "bites", "pins")}; w = threading.Thread(target=watch, daemon=True); w.start()
+    T0[0] = time.time(); d0 = {p: lost(p) for p in who}; full = d("max") / 100; a = {k: d(k) for k in ("fires", "grips", "bites", "pins")}; w = threading.Thread(target=watch, daemon=True); w.start()
     while "p" not in S or "c" not in S: time.sleep(0.05)
     P = [Player(p, k, bow, n == 1) for p, k in zip(who, ("north", "south"))]; [p.start() for p in P]; h0 = full; tick = 0
     while not END.is_set() and time.time() - T0[0] < 600:
         time.sleep(1); tick += 1
         if tick % 10 == 0: h = T.dh(); log("dragon", h, "of", full, *[(p.p, T.hp(p.p), "blows", p.blows, "shots", p.shots) for p in P])
     t = time.time() - T0[0]; END.set(); [p.join(5) for p in P]; won = d("st") == 2 or d("die") > 0
-    print(f"{n} player(s), {'sword and bow' if bow else 'sword only'}: {'WON' if won else 'not won'} in {t:.0f} s = {t / 60:.1f} min; health {full:.0f};", {k: d(k) - v for k, v in a.items()}, *[f"{p.p}: the lowest {p.low:.1f}, blows {p.blows}, shots {p.shots}, eaten {16 - p.beef}, died {bool(p.dead)}" for p in P], sep="\n  ")
+    print(f"{n} player(s), {'sword and bow' if bow else 'sword only'}: {'WON' if won else 'not won'} in {t:.0f} s = {t / 60:.1f} min; health {full:.0f};", {k: d(k) - v for k, v in a.items()}, *[f"{p.p}: lost {lost(p.p) - d0[p.p]:.0f} in all, the lowest {p.low:.1f}, blows {p.blows}, shots {p.shots}, eaten {8 - p.beef}, died {bool(p.dead)}" for p in P], sep="\n  ")
     R("difficulty easy")
 
 
