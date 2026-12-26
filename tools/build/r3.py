@@ -108,15 +108,15 @@ def forests(W, P, bonf, marks):
 def hsh_grid(W, salt):
     rng = np.random.default_rng(salt); return rng.random(W.H.shape)
 def spruce(W, P, x, y, z, hgt, lv):
-    """a slender northern spruce: tiers of a cross and a ring in turn, bare foot; no leaf goes into the ground of a slope"""
+    """a slender northern spruce: every other layer is a tier (a full diamond at the trunk), between them only twigs at the trunk; bare foot; no leaf goes
+    into the ground of a slope. About as many leaves as a spruce of the game: the leaves are what the frames cost (r3_perf.py)"""
     for k in range(1, hgt + 1): P.set(x, y + k, z, "spruce_log[axis=y]")
-    foot = 2 + int(hsh(x, 1, z, 5711) * 2); R = min(3, 1 + hgt // 5)
+    foot = 2 + int(hsh(x, 1, z, 5711) * 2); low = foot + (hgt - foot) % 2
     for k in range(foot, hgt + 1):
-        r = min(R, (hgt + 2 - k) // 3 + 1) if (hgt - k) % 2 == 0 else max(1, min(R, (hgt + 2 - k) // 3 + 1) - 1)
-        if k == hgt: r = 1
+        tier = (hgt - k) % 2 == 0; r = (1 if k == hgt else 3 if k == low and hgt > 9 else 2) if tier else 1
         for dx in range(-r, r + 1):
             for dz in range(-r, r + 1):
-                if (dx or dz) and (abs(dx) + abs(dz) <= r + (1 if r > 1 else 0)) and (abs(dx) + abs(dz) <= r or hsh(x + dx, k, z + dz, 5712) < 0.6):
+                if (dx or dz) and abs(dx) + abs(dz) <= r and (tier or hsh(x + dx, k, z + dz, 5712) < 0.5):
                     zi, xi = z + dz - W.z0, x + dx - W.x0
                     if 0 <= zi < W.h and 0 <= xi < W.w and y + k > W.H[zi, xi] + 1 and (x + dx, y + k, z + dz) not in P.v and not W.nocrown[zi, xi]: P.set(x + dx, y + k, z + dz, lv)
     P.set(x, y + hgt + 1, z, lv)
