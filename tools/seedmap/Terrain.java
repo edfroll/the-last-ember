@@ -413,7 +413,7 @@ public class Terrain {
                         if (lay && g < MAXY && airy(nameOf(col[i + 1])) && carries(col[i])) { double q3 = vnoise(x / 13.0, z / 13.0, 131) * 0.7 + vnoise(x / 5.0, z / 5.0, 132) * 0.3; int layers = (code & 8) == 0 ? 1 : q3 > 0.68 ? 3 : q3 > 0.57 ? 2 : 1; col[i + 1] = T("snow[layers=" + layers + "]"); }
                         if (GRASSY.contains(nm) && !nameOf(col[i + 1]).equals("barrier")) col[i] = T(nm + "[snowy=" + (nameOf(col[i + 1]).equals("snow") || nameOf(col[i + 1]).equals("snow_block")) + "]");
                     }
-                    for (int y = 40; y <= MAXY; y++) { int i = y - MINY; String nm = nameOf(col[i]); if (spruce(nm) && !Boolean.TRUE.equals(nm.equals("spruce_leaves") ? leaves.get(key(x, y, z)) : logs.get(key(x, y, z)))) { col[i] = AIR; n[3]++; } }      // crowns cut off under an overhang
+                    for (int y = 40; y <= MAXY; y++) { int i = y - MINY; String nm = nameOf(col[i]); if (spruce(nm) && !Boolean.TRUE.equals(nm.equals("spruce_leaves") ? leaves.get(key(x, y, z)) : logs.get(key(x, y, z)))) { col[i] = AIR; n[3]++; } if (nm.equals("snow") && airy(nameOf(col[i - 1]))) col[i] = AIR; }      // (and the snow that lay on them) crowns cut off under an overhang
                     for (int y = MAXY - 1; y >= 60; y--) { int i = y - MINY; String nm = nameOf(col[i]); if (!nm.equals("water")) continue; boolean fl = flowing(col[i]); String up = nameOf(col[i + 1]);
                         if (fl) { if (y >= 63 || airy(up)) { col[i] = AIR; n[4]++; } continue; }
                         if (airy(up)) { col[i] = T((code & 4) != 0 ? "packed_ice" : "ice"); n[1]++; continue; }

@@ -90,6 +90,7 @@ def forests(W, P, bonf, marks):
     wet = np.where(W.touch, W.Wset, W.Wn) != NONE; road = RL.edt(np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)) | W.post, 12)
     south = -1046 + 26 * N(73, 5701) + 10 * N(21, 5702); wood = RL.smooth((Z - south) / 26) * RL.smooth((N(57, 5703) + 0.42) / 0.35) * (Z > -1090)
     bank = RL.smooth((34 - W.rd) / 22) * RL.smooth((N(31, 5704) + 0.1) / 0.4); taiga = RL.smooth((N(120, 5705) - 0.08) / 0.3) * RL.smooth((N(41, 5706) + 0.2) / 0.3)
+    wood = wood * (1 - 0.65 * RL.smooth((36 - W.rd) / 14))                     # along the river the wood is thin
     dens = 0.027 * wood + 0.007 * bank + 0.009 * taiga * (Z < -1040) + 0.0007
     ok = (W.Z <= LINE - 8) & (np.abs(W.X) < 1590) & (W.Z > -1590) & ~wet & (road > 4) & (W.slope < 1.3) & (W.H < 170) & (W.R != RL.R_ICE) & (W.R != RL.R_ICY) & (W.rd > 3)
     dens = np.where(np.isin(W.form, (RL.F_PATH, RL.F_CIRCLE, RL.F_FORT)), dens * 0.25, dens)
@@ -105,6 +106,17 @@ def forests(W, P, bonf, marks):
         if near or any(abs(x - a) + abs(z - b) < 5 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in cell.get((x // 6 + i, z // 6 + j), ())): continue
         cell.setdefault((x // 6, z // 6), []).append((x, z)); hgt = 6 + int(hsh(x, 6, z, 5709) * 4.6 + 0.8 * wood[zi, xi]); spruce(W, P, x, W.at(x, z), z, hgt, LV); n += 1
     return n
+def cut_edge(W, P, lg):
+    """a spruce of the seed right at the edge of the new ground loses the part of its crown that hangs over it: such a trunk goes too (the winter takes
+    the rest of the crown with it), else it stands bare"""
+    t = W.touch.astype(int); near = sum(np.roll(np.roll(t, a, 0), b, 1) for a in range(-2, 3) for b in range(-2, 3)); bad = lg & ~W.touch & (near >= 7) & (W.Z <= LINE)
+    for p in W.plots:
+        if p["mark"] == "keep" and not p["under"]: bad &= p["dist"] > 0
+    for zi, xi in np.argwhere(bad):
+        x, z, y = int(xi) + W.x0, int(zi) + W.z0, int(W.G[zi, xi])
+        for k in range(1, 25):
+            if (x, y + k, z) not in P.v: P.set(x, y + k, z, "air")
+    return int(bad.sum())
 def hsh_grid(W, salt):
     rng = np.random.default_rng(salt); return rng.random(W.H.shape)
 def spruce(W, P, x, y, z, hgt, lv):
@@ -222,6 +234,7 @@ def build():
     for (x, y, z), b in P.v.items():
         if "_slab" in b: W.slab[z - W.z0, x - W.x0] = True
     lg = (W.base.flags & 1) > 0; W.sp_natural = RL.edt(lg & ~W.touch, 4) < 3; W.nocrown = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)); n = forests(W, P, bonf, marks); print(f"spruces: {n}; blocks {len(P.v)}")
+    print("spruces of the seed cut at the edge of the new ground:", cut_edge(W, P, lg))
     W.holes = holes(W); ux, uz = TR.URN; urn = (ux, W.pads[24][2] + 1, uz); C = snow_mask(W, bonf, urn, door_y); H = np.round(W.H).astype(np.int32); lo = H.copy()
     for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): lo = np.minimum(lo, np.roll(np.roll(H, dz, 0), dx, 1))
     F = np.minimum(np.minimum(np.minimum(H, W.G.astype(np.int32)), lo) - 4, W.Fdeep); F = np.maximum(F, -60)
