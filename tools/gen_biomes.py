@@ -44,6 +44,8 @@ def biome(bid, b):
     if b.get("no_sleep"):
         a["minecraft:gameplay/bed_rule"] = {"can_set_spawn": "never", "can_sleep": "never", "error_message": {"translate": "block.minecraft.bed.no_sleep"}}
         a["minecraft:gameplay/straw_bed_rule"] = {"can_set_spawn": "never", "can_sleep": "never", "destroy_on_leave": True, "error_message": {"translate": "block.minecraft.bed.no_sleep"}}
+    if b.get("no_bed"):                          # T-054: only the ordinary bed is refused, the straw bed works (its rule stays the default one)
+        a["minecraft:gameplay/bed_rule"] = {"can_set_spawn": "never", "can_sleep": "never", "error_message": {"translate": "block.minecraft.bed.no_sleep"}}
     if b.get("surface_slime"): a["minecraft:gameplay/surface_slime_spawn_chance"] = 0.5
     cold = b.get("temp", 0.6) < 0.15
     return {"attributes": a, "carvers": [], "features": [], "downfall": 0.8, "temperature": b.get("temp", 0.6), "has_precipitation": True,

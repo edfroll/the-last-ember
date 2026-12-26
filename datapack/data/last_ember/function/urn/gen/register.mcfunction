@@ -3,3 +3,5 @@ execute if data storage last_ember:ash urns.r0.pos unless data storage last_embe
 execute unless data storage last_ember:ash urns.r0.built in minecraft:overworld if loaded 0 103 -9 positioned 0 103 -9 run function last_ember:urn/build {n:1,urn:"r0",variant:"r0",x:0,y:103,z:-9,dim:"minecraft:overworld",bz:3,pz:-3.3}
 execute if data storage last_ember:ash urns.r2.pos unless data storage last_ember:ash urns.r2.pos.bz run data modify storage last_ember:ash urns.r2.pos.bz set value -3
 execute unless data storage last_ember:ash urns.r2.built in minecraft:overworld if loaded -927 80 -33 positioned -927 80 -33 run function last_ember:urn/build {n:2,urn:"r2",variant:"r2n",x:-927,y:80,z:-33,dim:"minecraft:overworld",bz:-3,pz:3.3}
+execute if data storage last_ember:ash urns.r3.pos unless data storage last_ember:ash urns.r3.pos.bz run data modify storage last_ember:ash urns.r3.pos.bz set value -3
+execute unless data storage last_ember:ash urns.r3.built in minecraft:overworld if loaded -551 79 -899 positioned -551 79 -899 run function last_ember:urn/build {n:3,urn:"r3",variant:"r3n",x:-551,y:79,z:-899,dim:"minecraft:overworld",bz:-3,pz:3.3}

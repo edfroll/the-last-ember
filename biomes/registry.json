@@ -1,11 +1,16 @@
 {
-  "_doc": "Реестр биомов Р0/Р1/Р2 (источник: docs/design/biomes/registry.md v1.4 + ответы Штаба). Генератор: python3 tools/gen_biomes.py. Цвета #RRGGBB.",
+  "_doc": "Реестр биомов Р0…Р3 (источник: docs/design/biomes/registry.md v1.4 + ответы Штаба). Генератор: python3 tools/gen_biomes.py. Цвета #RRGGBB.",
   "slots": ["refuge", "grove", "healing", "r1_vale", "r2_ring", "r3_silence", "lair_castle", "lair_temple", "lair_crown"],
   "_sounds_doc": "Свои события звука для биомов (T-041): имя -> список записей sounds.json. type event = ванильное событие с нашей громкостью (в биоме громкость не задаётся).",
   "sounds": {
     "ambient.isle_guardian": [{"name": "minecraft:entity.elder_guardian.ambient", "type": "event", "volume": 0.25}],
     "ambient.harbor_splash": [{"name": "minecraft:ambient.underwater.loop.additions", "type": "event", "volume": 0.35}],
-    "ambient.vale_drops": [{"name": "minecraft:block.pointed_dripstone.drip_water", "type": "event", "volume": 0.6}]
+    "ambient.vale_drops": [{"name": "minecraft:block.pointed_dripstone.drip_water", "type": "event", "volume": 0.6}],
+    "ambient.silence_wind": [{"name": "minecraft:item.elytra.flying", "type": "event", "volume": 0.14, "pitch": 0.55, "weight": 5}, {"name": "minecraft:item.elytra.flying", "type": "event", "volume": 0.1, "pitch": 0.7, "weight": 3},
+      {"name": "minecraft:block.glass.hit", "type": "event", "volume": 0.35, "pitch": 0.5, "weight": 1}, {"name": "minecraft:block.copper_chest_weathered.open", "type": "event", "volume": 0.18, "pitch": 0.5, "weight": 1}],
+    "ambient.rime_chime": [{"name": "minecraft:item.elytra.flying", "type": "event", "volume": 0.1, "pitch": 0.6, "weight": 3}, {"name": "minecraft:block.amethyst_block.chime", "type": "event", "volume": 0.3, "pitch": 1.4, "weight": 1}],
+    "ambient.crown_ice": [{"name": "minecraft:item.elytra.flying", "type": "event", "volume": 0.18, "pitch": 0.5, "weight": 3}, {"name": "minecraft:block.glass.break", "type": "event", "volume": 0.2, "pitch": 0.5, "weight": 1},
+      {"name": "minecraft:block.glass.hit", "type": "event", "volume": 0.4, "pitch": 0.5, "weight": 2}]
   },
   "biomes": {
     "twilight_refuge": {"sky": "#4E5872", "fog": "#9A7F62", "water": "#1F2D4A", "water_fog": "#121A2E", "grass": "#7C7B4E", "foliage": "#6E6E44",
@@ -73,7 +78,19 @@
       "additions": ["minecraft:ambient.cave", 0.0003], "spawns": {"monster": [["drowned", 100, 1]]}},
     "black_lake_healed": {"sky": "#3A4A48", "fog": "#3A4A48", "water": "#5FC8C0", "water_fog": "#2E8A86", "grass": "#4A5446", "foliage": "#4A5446",
       "fog_start": 8, "fog_end": 50, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["firefly", 0.0003]],
-      "additions": ["minecraft:ambient.cave", 0.0003], "spawns": "none"}
+      "additions": ["minecraft:ambient.cave", 0.0003], "spawns": "none"},
+    "white_silence": {"sky": "#CDD5DD", "fog": "#E6EAEE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
+      "fog_start": 24, "fog_end": 96, "music": "r3_silence", "temp": 0.0, "no_bed": true, "particles": [["snowflake", 0.01]], "additions": ["last_ember:ambient.silence_wind", 0.0012],
+      "spawns": {"monster": [["stray", 100, 3], ["zombie", 95, 4], ["enderman", 5, 1]], "creature": [["rabbit", 8, 3], ["wolf", 5, 3], ["fox", 4, 2], ["polar_bear", 2, 1]]}},
+    "rime_town": {"sky": "#A8B4C2", "fog": "#D6E2EE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
+      "fog_start": 32, "fog_end": 128, "music": "r3_silence", "temp": 0.0, "no_bed": true, "particles": [["snowflake", 0.004], ["end_rod", 0.0008]], "additions": ["last_ember:ambient.rime_chime", 0.0012],
+      "spawns": {"monster": [["zombie", 95, 4], ["stray", 100, 3]]}},
+    "dead_path": {"sky": "#2E3644", "fog": "#4A5A70", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#7A8490", "foliage": "#5E6874",
+      "fog_start": 16, "fog_end": 80, "music": "r3_silence", "temp": 0.0, "no_sleep": true, "light_tint": "#8fb0ff", "particles": [["soul", 0.001]], "mood": "minecraft:ambient.soul_sand_valley.mood",
+      "spawns": {"monster": [["stray", 100, 3]]}},
+    "ice_crown": {"sky": "#0E1218", "fog": "#A9D4EA", "water": "#1A2A44", "water_fog": "#0A121E", "grass": "#9AA39A", "foliage": "#7E8A7A",
+      "fog_start": 16, "fog_end": 64, "music": "lair_crown", "temp": 0.0, "no_sleep": true, "particles": [["snowflake", 0.012], ["end_rod", 0.001]], "additions": ["last_ember:ambient.crown_ice", 0.0015],
+      "spawns": {"monster": [["stray", 100, 2]]}}
   },
   "_paint_doc": "Порядок = порядок заливки (последний перекрывает). shape: rect [x1,z1,x2,z2] | circle [cx,cz,r]; y [мин,макс] (по умолчанию -64..319); trans = ширина смешанной полосы ВНУТРИ контура у границы, блоков (0 = резкая граница). Биом: свой (last_ember:id) или minecraft:pale_garden.",
   "paint": [
@@ -97,7 +114,15 @@
     {"id": "healing_vale", "shape": "rect", "v": [-972, -200, -948, -176], "trans": 0, "y": [104, 140]},
     {"id": "minecraft:lush_caves", "shape": "rect", "v": [-870, -212, -820, -170], "trans": 0, "y": [72, 84]},
     {"id": "poison_caves", "shape": "rect", "v": [-868, -268, -812, -208], "trans": 4, "y": [48, 71]}, {"id": "poison_caves", "shape": "rect", "v": [-848, -212, -832, -200], "trans": 0, "y": [60, 71]},
-    {"id": "black_lake", "shape": "rect", "v": [-960, -272, -880, -188], "trans": 4, "y": [36, 76]}
+    {"id": "black_lake", "shape": "rect", "v": [-960, -272, -880, -188], "trans": 4, "y": [36, 76]},
+    {"id": "white_silence", "shape": "rect", "v": [-1600, -1600, 1600, -872], "trans": 16, "_": "T-054: Р3 (дописано в конец: зерно смешения слоя = его номер)"},
+    {"id": "rime_town", "shape": "circle", "v": [-250, -1080, 80], "trans": 16},
+    {"id": "dead_path", "shape": "rect", "v": [224, -1020, 288, -960], "trans": 8},
+    {"id": "dead_path", "shape": "rect", "v": [240, -1080, 304, -1020], "trans": 8},
+    {"id": "dead_path", "shape": "rect", "v": [252, -1140, 320, -1080], "trans": 8},
+    {"id": "dead_path", "shape": "rect", "v": [268, -1200, 332, -1140], "trans": 8},
+    {"id": "dead_path", "shape": "rect", "v": [280, -1252, 348, -1200], "trans": 8},
+    {"id": "ice_crown", "shape": "rect", "v": [-160, -1480, 40, -1360], "trans": 24}
   ],
   "_fade_doc": "Угасшие версии (событие главы): заменяют биом from → to в контуре. 'replace' сохраняет смешанные границы.",
   "fade": {

@@ -21,3 +21,11 @@ function last_ember:bonfire/place {i:17,id:"r2_harbor",dim:"minecraft:overworld"
 function last_ember:bonfire/place {i:22,id:"r2_watch",dim:"minecraft:overworld",d:0,x:-877,y:85,z:-585,rx:-877,ry:85,rz:-580,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:18,id:"r2_isle",dim:"minecraft:overworld",d:0,x:-1366,y:64,z:-40,rx:-1366,ry:64,rz:-35,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:19,id:"r2_thorns",dim:"minecraft:overworld",d:0,x:-1069,y:188,z:-91,rx:-1069,ry:188,rz:-86,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
+function last_ember:bonfire/place {i:24,id:"r3_descent",dim:"minecraft:overworld",d:0,x:-560,y:79,z:-905,rx:-560,ry:79,rz:-899,kind:"main",region:"r3",eternal:1,lit:1,variant:"snow",r:4}
+function last_ember:bonfire/place {i:25,id:"r3_scouts",dim:"minecraft:overworld",d:0,x:-410,y:67,z:-966,rx:-410,ry:67,rz:-961,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:26,id:"r3_rime",dim:"minecraft:overworld",d:0,x:-255,y:65,z:-991,rx:-255,ry:65,rz:-986,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:27,id:"r3_river",dim:"minecraft:overworld",d:0,x:-80,y:65,z:-1010,rx:-80,ry:65,rz:-1005,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:28,id:"r3_path",dim:"minecraft:overworld",d:0,x:240,y:81,z:-950,rx:240,ry:81,rz:-945,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:30,id:"r3_circle",dim:"minecraft:overworld",d:0,x:580,y:151,z:-1290,rx:580,ry:151,rz:-1285,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:31,id:"r3_glacier",dim:"minecraft:overworld",d:0,x:-60,y:65,z:-1345,rx:-60,ry:65,rz:-1340,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:32,id:"r3_tower",dim:"minecraft:overworld",d:0,x:-790,y:66,z:-1210,rx:-790,ry:66,rz:-1205,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}

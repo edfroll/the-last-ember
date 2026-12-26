@@ -1,0 +1,108 @@
+{
+  "attributes": {
+    "minecraft:visual/sky_color": "#CDD5DD",
+    "minecraft:visual/fog_color": "#E6EAEE",
+    "minecraft:visual/water_fog_color": "#0E1626",
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "minecraft:stray",
+              "weight": 100,
+              "count": 3
+            },
+            {
+              "type": "minecraft:zombie",
+              "weight": 95,
+              "count": 4
+            },
+            {
+              "type": "minecraft:enderman",
+              "weight": 5,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "minecraft:rabbit",
+              "weight": 8,
+              "count": 3
+            },
+            {
+              "type": "minecraft:wolf",
+              "weight": 5,
+              "count": 3
+            },
+            {
+              "type": "minecraft:fox",
+              "weight": 4,
+              "count": 2
+            },
+            {
+              "type": "minecraft:polar_bear",
+              "weight": 2,
+              "count": 1
+            }
+          ],
+          "ambient": [],
+          "axolotls": [],
+          "underground_water_creature": [],
+          "water_creature": [],
+          "water_ambient": [],
+          "misc": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": {
+          "sound_id": "last_ember:music.r3_silence"
+        },
+        "min_delay": 6000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:visual/fog_start_distance": 24.0,
+    "minecraft:visual/fog_end_distance": 96.0,
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:snowflake"
+          },
+          "probability": 0.01
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": {
+          "sound_id": "last_ember:ambient.silence_wind"
+        },
+        "tick_chance": 0.0012
+      }
+    },
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "error_message": {
+        "translate": "block.minecraft.bed.no_sleep"
+      }
+    }
+  },
+  "carvers": [],
+  "features": [],
+  "downfall": 0.8,
+  "temperature": 0.0,
+  "has_precipitation": true,
+  "effects": {
+    "grass_color": "#9AA39A",
+    "foliage_color": "#7E8A7A",
+    "dry_foliage_color": "#7E8A7A",
+    "water_color": "#1E2E4A"
+  }
+}
