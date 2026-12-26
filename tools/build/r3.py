@@ -90,7 +90,7 @@ def forests(W, P, bonf, marks):
     wet = np.where(W.touch, W.Wset, W.Wn) != NONE; road = RL.edt(np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)) | W.post, 12)
     south = -1046 + 26 * N(73, 5701) + 10 * N(21, 5702); wood = RL.smooth((Z - south) / 26) * RL.smooth((N(57, 5703) + 0.42) / 0.35) * (Z > -1090)
     bank = RL.smooth((34 - W.rd) / 22) * RL.smooth((N(31, 5704) + 0.1) / 0.4); taiga = RL.smooth((N(120, 5705) - 0.08) / 0.3) * RL.smooth((N(41, 5706) + 0.2) / 0.3)
-    dens = 0.030 * wood + 0.007 * bank + 0.009 * taiga * (Z < -1040) + 0.0007
+    dens = 0.027 * wood + 0.007 * bank + 0.009 * taiga * (Z < -1040) + 0.0007
     ok = (W.Z <= LINE - 8) & (np.abs(W.X) < 1590) & (W.Z > -1590) & ~wet & (road > 4) & (W.slope < 1.3) & (W.H < 170) & (W.R != RL.R_ICE) & (W.R != RL.R_ICY) & (W.rd > 3)
     dens = np.where(np.isin(W.form, (RL.F_PATH, RL.F_CIRCLE, RL.F_FORT)), dens * 0.25, dens)
     for p in W.plots:
@@ -103,7 +103,7 @@ def forests(W, P, bonf, marks):
     for zi, xi in cand[order]:
         x, z = int(xi) + W.x0, int(zi) + W.z0; near = W.sp_natural[zi, xi]
         if near or any(abs(x - a) + abs(z - b) < 5 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b in cell.get((x // 6 + i, z // 6 + j), ())): continue
-        cell.setdefault((x // 6, z // 6), []).append((x, z)); hgt = 7 + int(hsh(x, 6, z, 5709) * 8 + 3 * wood[zi, xi]); spruce(W, P, x, W.at(x, z), z, hgt, LV); n += 1
+        cell.setdefault((x // 6, z // 6), []).append((x, z)); hgt = 6 + int(hsh(x, 6, z, 5709) * 4.6 + 0.8 * wood[zi, xi]); spruce(W, P, x, W.at(x, z), z, hgt, LV); n += 1
     return n
 def hsh_grid(W, salt):
     rng = np.random.default_rng(salt); return rng.random(W.H.shape)
@@ -113,7 +113,7 @@ def spruce(W, P, x, y, z, hgt, lv):
     for k in range(1, hgt + 1): P.set(x, y + k, z, "spruce_log[axis=y]")
     foot = 2 + int(hsh(x, 1, z, 5711) * 2); low = foot + (hgt - foot) % 2
     for k in range(foot, hgt + 1):
-        tier = (hgt - k) % 2 == 0; r = (1 if k == hgt else 3 if k == low and hgt > 9 else 2) if tier else 1
+        tier = (hgt - k) % 2 == 0; r = (1 if k == hgt else 3 if k == low and hgt > 10 else 2) if tier else 1
         for dx in range(-r, r + 1):
             for dz in range(-r, r + 1):
                 if (dx or dz) and abs(dx) + abs(dz) <= r and (tier or hsh(x + dx, k, z + dz, 5712) < 0.5):
