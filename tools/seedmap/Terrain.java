@@ -421,6 +421,7 @@ public class Terrain {
                             for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int a = lx + d[0], c = lz + d[1]; if (a < 0 || c < 0 || a > 15 || c > 15) continue; Tag t = at(b, a, y, c); int kk = kind(nameOf(t)); if (airy(nameOf(t)) || flowing(t) || kk > 0 && kk < 4) open = true; }     // a plant or a tree next to it goes in this pass
                             if (open) { col[i] = T("packed_ice"); n[4]++; } } }
                     for (int y = 56; y <= MAXY; y++) if (nameOf(col[y - MINY]).equals("lava")) { col[y - MINY] = T("stone"); n[8]++; }     // a pocket of lava in a hillside runs out over the snow
+                    for (int y = 56; y <= MAXY; y++) { String nm = nameOf(col[y - MINY]), dn = nameOf(col[y - MINY - 1]); if ((nm.equals("sand") || nm.equals("gravel")) && (dn.equals("water") || airy(dn))) { col[y - MINY] = T("dirt"); n[9]++; } }     // it would fall at the first step and leave a hole in the ice
                     boolean ch1 = false;
                     for (int y = MINY; y <= MAXY; y++) { Tag o = at(b, lx, y, lz); Tag t = col[y - MINY]; if (o != t && !o.toString().equals(t.toString())) { put(b, lx, y, lz, t); dirty[(y - MINY) >> 4] = true; ch1 = true; String a = nameOf(t); if (a.equals("snow")) n[0]++; } }
                     if (ch1) { n[6]++; chunkChanged = true; }
@@ -439,7 +440,7 @@ public class Terrain {
                 ch.putBoolean("isLightOn", false); ch.remove("Heightmaps"); st.write(cp, ch); chunks++;
             }
         }
-        System.out.printf("snow: %d columns changed in %d chunks: layers %d, ice %d, plants %d, blocks of trees %d, springs and flows %d, powder snow %d, lava %d, %.1fs%n", n[6], chunks, n[0], n[1], n[2], n[3], n[4], n[5], n[8], (System.currentTimeMillis() - t0) / 1000.0);
+        System.out.printf("snow: %d columns changed in %d chunks: layers %d, ice %d, plants %d, blocks of trees %d, springs and flows %d, powder snow %d, lava %d, hanging sand %d, %.1fs%n", n[6], chunks, n[0], n[1], n[2], n[3], n[4], n[5], n[8], n[9], (System.currentTimeMillis() - t0) / 1000.0);
     }
 
     // T-054: tools/build/r3_check.py snow, trees, ore. Looks at the finished blocks only (none of the decisions of snow()): one line per finding,
@@ -449,7 +450,7 @@ public class Terrain {
         ByteBuffer bb = ByteBuffer.wrap(Files.readAllBytes(mask)).order(ByteOrder.LITTLE_ENDIAN); bb.position(4); int x0 = bb.getInt(), z0 = bb.getInt(), w = bb.getInt(), h = bb.getInt(); byte[] M = new byte[w * h]; bb.get(M);
         TreeMap<String, Integer> n = new TreeMap<>(); Map<String, StringBuilder> eg = new HashMap<>();
         for (String s : new String[]{"open_water", "flowing_above_62", "flowing_under_sky", "lava_under_sky", "lava_above_55", "powder_snow", "bare", "snow_on_nothing", "plants", "alien_trees", "floating_logs", "floating_leaves", "ore", "structure_starts", "block_entities", "grass_not_snowy", "columns", "covered", "ice_top"}) n.put(s, 0);
-        class R { void hit(String k, int x, int y, int z, String b) { if (n.merge(k, 1, Integer::sum) <= 8) eg.computeIfAbsent(k, q -> new StringBuilder()).append(' ').append(x).append(',').append(y).append(',').append(z).append('=').append(b); } } R r = new R();
+        class R { void hit(String k, int x, int y, int z, String b) { if (n.merge(k, 1, Integer::sum) <= Integer.getInteger("le.eg", 8)) eg.computeIfAbsent(k, q -> new StringBuilder()).append(' ').append(x).append(',').append(y).append(',').append(z).append('=').append(b); } } R r = new R();
         HashSet<Long> logs = new HashSet<>(), good = new HashSet<>(), leaves = new HashSet<>(); ArrayDeque<long[]> q = new ArrayDeque<>();
         int cx1 = Math.floorDiv(x0, 16), cz1 = Math.floorDiv(z0, 16), cx2 = Math.floorDiv(x0 + w - 1, 16), cz2 = Math.floorDiv(z0 + h - 1, 16);
         try (RegionFileStorage st = open(world, "chunk")) {
