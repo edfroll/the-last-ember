@@ -1,0 +1,66 @@
+{
+ "gen": {
+  "commit": "f98d9732ba9d4974a6b92011d3bf8bf405e3af4c",
+  "dirty": false,
+  "made": "2026-12-22 17:33:57",
+  "sha256": "5dd58797bdbdbee4945bcadab6b2430789a711fa2aa8fbc3dd3178bfe4e83e3e",
+  "size": 123459125,
+  "key": "fff7ec1a1df7a683a24573a50e8ee79b3db55efd",
+  "parts": [
+   "gen.tar.gz.00",
+   "gen.tar.gz.01"
+  ]
+ },
+ "final": {
+  "commit": "729f2ffdc86e003dc024644afb887d78d5ceb399",
+  "dirty": false,
+  "made": "2026-12-26 20:05:13",
+  "sha256": "2ef2cee5692e62db292783b2b6db69d126386d226caa8562c5c0e73fbe2ee619",
+  "size": 211454442,
+  "gen_key": "fff7ec1a1df7a683a24573a50e8ee79b3db55efd",
+  "sections": {
+   "head": "2d8bec7a1fefb2a3f5728fcac0de94f94a231f74",
+   "frame": "66b28f8d9c3a6a2e2aef5c01457fc1ca7744e9ce",
+   "weepers": "ac221e30489d307fcffb1f8f924a73f6264949cc",
+   "maze": "36847df8dafd3119d050cece3d59e6ff54cd552e",
+   "garden": "9b7ef585ee31bf171c760d4552789c729ba69911",
+   "fens": "e873adc50f2f04920b1cb5dc53aaf149f6193aa3",
+   "grotto": "2461be41bfc8005341b611202c5851a52ee0f166",
+   "cemetery": "b712001f3f69035b909af16017d7af555596dc12",
+   "castle": "9dbb62ad51a0de04cb768a449d96f4b646413b5c",
+   "grove": "86cad5c0a4bab16a11df03e4b67974436e2bcb13",
+   "heather": "11b5261add4a953db7cacb4a8d30fc47ec78fd02",
+   "spiders": "fb24494417824e128ca6fbcd17d90dd9c14fdcab",
+   "mines": "eb4f2a9f71493dc8c418ac367766da206fe0228f",
+   "ogre": "5199f10dc4faace89f6464f23bf7451ec0076ae3",
+   "landmarks": "76eaef36a3d969ac23182e2aceb045e10c4e6f83",
+   "bands": "5b1c23caec72a546a0693e3a11850f671a16ff99",
+   "contracts": "a71444e479415cacf3ee1af67b018c2a6bae4542",
+   "hollow_oak": "4e5da9e05ad1bb60854a1459395c5a7f7b01971f",
+   "path_traps": "18d76a5c6b12c5dbb4ff68899514e31061dce499",
+   "r2": "3e8c217487683523caafd4e2a97eb0232afce410",
+   "valley": "7cfd8ed4d4a13433e2d18f4d58731e2eb71d9bad",
+   "eyrie": "ae6c7a0af8df5d36e9bf926d6d74be4fa30c3686",
+   "black_water": "996059d7b6745aa079fafad8dbc8008977c44d36",
+   "harbor": "e2d999abbf608479efd14028bc04cc19ef502ddd",
+   "chalice": "191be83b712ae2384bc97ecbf3d5c59daf10f70d",
+   "watch": "e60ab914d7317456a5bcde3e5645d9f98500934b",
+   "isle": "4d6efb362d07e7819369526e73d1b4f5472002a7",
+   "tunnel": "87923f096faf82245478a4782ac762cf7966f8e0",
+   "climb": "a11a2b68d948e3c283227bc43f32e83895d6ec3f",
+   "ice": "891017576154399a108eea72c0bc00b01aac8ff1",
+   "ebb": "1e441b940550519d2ce7ad4122090313afcaaa18",
+   "tide": "43b29358222973e50bffc680dce67bc2bacf1fc8",
+   "carrack": "5e77af84eb2b9111a8cc25b67122623e49885265",
+   "thorns": "c7e8c5077d36ba6554907fc86e38b59705de7157",
+   "wayside": "f3dadea1d3f2083c0cfe9849478eaad0ea6e2e23",
+   "tail": "6fb9186dd35f5ba8e3c55efbed63ac2c6116d97c"
+  },
+  "r1_hash": "6d1bf92941c80b59a2115b1cd2e7c00b47cbe4a6f244cdc370545ded86f77c30",
+  "parts": [
+   "final.tar.gz.00",
+   "final.tar.gz.01",
+   "final.tar.gz.02"
+  ]
+ }
+}
