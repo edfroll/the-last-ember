@@ -22,7 +22,8 @@ import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
  * grid file: "LETA" + int x0 z0 w h, then int16 H[w*h] (-32768 = keep), int16 floor[w*h] (columns are rewritten from floor up),
  *   int16 water[w*h] (water fill H+1..water; -32768 none), uint8 surf[w*h], uint8 rock[w*h], uint8 aux[w*h]
  *   Terrain wintercheck <world> <mask.bin>                T-054: what the winter must have left, counted (tools/build/r3_check.py), writes nothing
- *   Terrain snow <world> <mask.bin>                       T-054: the northern winter over the columns of the mask, see snow()
+ *   Terrain snow <world> <mask.bin> [seal.txt]            T-054: the northern winter over the columns of the mask, see snow()
+ *   Terrain look <world> <rays.txt>                       T-054: a line "x y z x y z" a ray; answers "L <number> <the first block in the way or ->"
  * Columns are rewritten from floor to the build limit: rock style below, surface style on top, air above (or water). Only the touched
  * columns lose block entities, block ticks and entities (from floor up): what stands next to them stays. Light and heightmaps are
  * dropped for touched chunks, the server rebuilds them.
@@ -91,8 +92,9 @@ public class Terrain {
         switch (a[0]) {
             case "scan" -> scan(Paths.get(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4]), Integer.parseInt(a[5]), Paths.get(a[6]));
             case "apply" -> apply(Paths.get(a[1]), Paths.get(a[2]));
-            case "snow" -> snow(Paths.get(a[1]), Paths.get(a[2]));
+            case "snow" -> snow(Paths.get(a[1]), Paths.get(a[2]), a.length > 3 ? Paths.get(a[3]) : null);
             case "wintercheck" -> winterCheck(Paths.get(a[1]), Paths.get(a[2]));
+            case "look" -> look(Paths.get(a[1]), Paths.get(a[2]));
             default -> throw new IllegalArgumentException(a[0]);
         }
     }
@@ -338,11 +340,12 @@ public class Terrain {
     // ---------- T-054: the northern winter (server STOPPED) ----------
     // The biome is painted after the generation, so vanilla has not frozen or snowed anything. Mask file: "LETM" + int x0 z0 w h, then
     // uint8 code[w*h]: 0 = leave the column alone; 1 = winter; +2 = no layer of snow is put or changed here (trails with half steps, places of
-    // bonfires); +4 = the surface ice is packed_ice; +8 = drifts of 2..3 layers may lie here. In a winter column, from the sky down to the ground:
+    // bonfires); +4 = the surface ice is packed_ice; +8 = drifts of 2..3 layers may lie here; +16 = the water is the frame's (wintercheck). In a winter column, from the sky down to the ground:
     //   plants, logs and leaves go, except spruces that stand on the ground (a spruce whose trunk was cut away goes with its crown);
     //   the top of open water becomes ice, flowing water and lava above ground go, powder_snow becomes snow_block;
     //   a layer of snow lies on every surface that can carry it (under the crowns of the spruces too), grass under it is snowy.
     // Besides: water at y >= 60 under a roof with air above it freezes as well; springs above the sea level that could pour out become packed_ice.
+    // seal.txt ("x z y1 y2" a line): where still water of the frame has a cave beside it or under it, the open cells y1..y2 of the column become stone.
     // A second run changes nothing.
     static final Set<String> GRASSY = new HashSet<>(Arrays.asList("grass_block", "podzol", "mycelium"));
     static final Map<String, Boolean> CARRY = new HashMap<>();
@@ -356,7 +359,11 @@ public class Terrain {
     static boolean spruce(String n) { return n.equals("spruce_leaves") || n.equals("spruce_log") || n.equals("spruce_wood"); }
     static boolean airy(String n) { return n.equals("air") || n.equals("cave_air") || n.equals("void_air"); }
     static long key(int x, int y, int z) { return ((long) (x + 4096) << 26) | ((long) (z + 4096) << 10) | (y - MINY); }
-    static void snow(Path world, Path mask) throws Exception {
+    /** a cell that water would run into */
+    static boolean open(Tag t) { String n = nameOf(t); return airy(n) || (n.equals("water") || n.equals("lava")) && flowing(t) || kind(n) == 1 && !n.equals("water") && !n.equals("lava") && !n.equals("barrier") && !n.contains("kelp") && !n.contains("seagrass"); }
+    static void snow(Path world, Path mask, Path seal) throws Exception {
+        HashMap<Long, int[]> sealed = new HashMap<>(); int nseal = 0;
+        if (seal != null) for (String l : Files.readAllLines(seal)) { String[] f = l.split(" "); sealed.put(key(Integer.parseInt(f[0]), 0, Integer.parseInt(f[1])), new int[]{Integer.parseInt(f[2]), Integer.parseInt(f[3])}); }
         ByteBuffer bb = ByteBuffer.wrap(Files.readAllBytes(mask)).order(ByteOrder.LITTLE_ENDIAN); byte[] mg = new byte[4]; bb.get(mg); if (!new String(mg).equals("LETM")) throw new IOException("not a mask file");
         int x0 = bb.getInt(), z0 = bb.getInt(), w = bb.getInt(), h = bb.getInt(); byte[] M = new byte[w * h]; bb.get(M);
         long t0 = System.currentTimeMillis(); HashMap<Long, Boolean> logs = new HashMap<>(), leaves = new HashMap<>(); ArrayDeque<Long> q = new ArrayDeque<>(); int cx1 = Math.floorDiv(x0, 16), cz1 = Math.floorDiv(z0, 16), cx2 = Math.floorDiv(x0 + w - 1, 16), cz2 = Math.floorDiv(z0 + h - 1, 16);
@@ -422,6 +429,7 @@ public class Terrain {
                             if (open) { col[i] = T("packed_ice"); n[4]++; } } }
                     for (int y = 56; y <= MAXY; y++) if (nameOf(col[y - MINY]).equals("lava")) { col[y - MINY] = T("stone"); n[8]++; }     // a pocket of lava in a hillside runs out over the snow
                     for (int y = 56; y <= MAXY; y++) { String nm = nameOf(col[y - MINY]), dn = nameOf(col[y - MINY - 1]); if ((nm.equals("sand") || nm.equals("gravel")) && (dn.equals("water") || airy(dn))) { col[y - MINY] = T("dirt"); n[9]++; } }     // it would fall at the first step and leave a hole in the ice
+                    int[] sr = sealed.get(key(x, 0, z)); if (sr != null) for (int y = sr[0]; y <= sr[1]; y++) if (open(col[y - MINY])) { col[y - MINY] = T("stone"); nseal++; }
                     boolean ch1 = false;
                     for (int y = MINY; y <= MAXY; y++) { Tag o = at(b, lx, y, lz); Tag t = col[y - MINY]; if (o != t && !o.toString().equals(t.toString())) { put(b, lx, y, lz, t); dirty[(y - MINY) >> 4] = true; ch1 = true; String a = nameOf(t); if (a.equals("snow")) n[0]++; } }
                     if (ch1) { n[6]++; chunkChanged = true; }
@@ -440,33 +448,50 @@ public class Terrain {
                 ch.putBoolean("isLightOn", false); ch.remove("Heightmaps"); st.write(cp, ch); chunks++;
             }
         }
-        System.out.printf("snow: %d columns changed in %d chunks: layers %d, ice %d, plants %d, blocks of trees %d, springs and flows %d, powder snow %d, lava %d, hanging sand %d, %.1fs%n", n[6], chunks, n[0], n[1], n[2], n[3], n[4], n[5], n[8], n[9], (System.currentTimeMillis() - t0) / 1000.0);
+        System.out.printf("snow: %d columns changed in %d chunks: layers %d, ice %d, plants %d, blocks of trees %d, springs and flows %d, powder snow %d, lava %d, hanging sand %d, caves shut off from the water %d, %.1fs%n", n[6], chunks, n[0], n[1], n[2], n[3], n[4], n[5], n[8], n[9], nseal, (System.currentTimeMillis() - t0) / 1000.0);
+    }
+
+    static void look(Path world, Path rays) throws Exception {
+        Map<Long, Tag[][]> cache = new HashMap<>(); int n = 0;
+        try (RegionFileStorage st = open(world, "chunk")) {
+            for (String l : Files.readAllLines(rays)) { String[] f = l.split(" "); double[] p = new double[6]; for (int i = 0; i < 6; i++) p[i] = Double.parseDouble(f[i]);
+                double L = Math.sqrt((p[3] - p[0]) * (p[3] - p[0]) + (p[4] - p[1]) * (p[4] - p[1]) + (p[5] - p[2]) * (p[5] - p[2])); String hit = "-";
+                for (double t = 0.3; t < L - 0.1 && hit.equals("-"); t += 0.05) { int x = (int) Math.floor(p[0] + (p[3] - p[0]) * t / L), y = (int) Math.floor(p[1] + (p[4] - p[1]) * t / L), z = (int) Math.floor(p[2] + (p[5] - p[2]) * t / L);
+                    long c = ((long) (x >> 4) << 32) ^ ((z >> 4) & 0xffffffffL); Tag[][] b = cache.get(c); if (b == null) { b = sections(st.read(new ChunkPos(x >> 4, z >> 4)), new HashMap<>()); cache.put(c, b); }
+                    String nm = nameOf(at(b, x & 15, y, z & 15)); if (!airy(nm) && !nm.equals("snow") && !nm.equals("barrier") && !nm.endsWith("banner") && !nm.endsWith("_fence")) hit = nm + "@" + x + "," + y + "," + z; }
+                System.out.println("L " + n++ + " " + hit); } }
     }
 
     // T-054: tools/build/r3_check.py snow, trees, ore. Looks at the finished blocks only (none of the decisions of snow()): one line per finding,
     // "<name> <count> <up to 8 places x,y,z=block>". Columns of the mask with code 0 or +2 are left out of `bare` only.
+    static boolean inside(long k, int x0, int z0, int w, int h) { int x = (int) (k >> 26) - 4096, z = (int) ((k >> 10) & 0xffff) - 4096; return x >= x0 && z >= z0 && x < x0 + w && z < z0 + h; }
     static final Set<String> SEEN_ICE = new HashSet<>(Arrays.asList("ice", "packed_ice", "blue_ice", "frosted_ice"));
     static void winterCheck(Path world, Path mask) throws Exception {
         ByteBuffer bb = ByteBuffer.wrap(Files.readAllBytes(mask)).order(ByteOrder.LITTLE_ENDIAN); bb.position(4); int x0 = bb.getInt(), z0 = bb.getInt(), w = bb.getInt(), h = bb.getInt(); byte[] M = new byte[w * h]; bb.get(M);
         TreeMap<String, Integer> n = new TreeMap<>(); Map<String, StringBuilder> eg = new HashMap<>();
-        for (String s : new String[]{"open_water", "flowing_above_62", "flowing_under_sky", "lava_under_sky", "lava_above_55", "powder_snow", "bare", "snow_on_nothing", "plants", "alien_trees", "floating_logs", "floating_leaves", "ore", "structure_starts", "block_entities", "grass_not_snowy", "columns", "covered", "ice_top"}) n.put(s, 0);
+        for (String s : new String[]{"open_water", "flowing_above_62", "flowing_under_sky", "lava_under_sky", "lava_above_55", "powder_snow", "bare", "snow_on_nothing", "plants", "alien_trees", "floating_logs", "floating_leaves", "ore", "structure_starts", "block_entities", "water_open", "grass_not_snowy", "columns", "covered", "ice_top"}) n.put(s, 0);
         class R { void hit(String k, int x, int y, int z, String b) { if (n.merge(k, 1, Integer::sum) <= Integer.getInteger("le.eg", 8)) eg.computeIfAbsent(k, q -> new StringBuilder()).append(' ').append(x).append(',').append(y).append(',').append(z).append('=').append(b); } } R r = new R();
-        HashSet<Long> logs = new HashSet<>(), good = new HashSet<>(), leaves = new HashSet<>(); ArrayDeque<long[]> q = new ArrayDeque<>();
+        HashSet<Long> wet = new HashSet<>(), hollow = new HashSet<>(), logs = new HashSet<>(), good = new HashSet<>(), leaves = new HashSet<>(); ArrayDeque<long[]> q = new ArrayDeque<>();
         int cx1 = Math.floorDiv(x0, 16), cz1 = Math.floorDiv(z0, 16), cx2 = Math.floorDiv(x0 + w - 1, 16), cz2 = Math.floorDiv(z0 + h - 1, 16);
         try (RegionFileStorage st = open(world, "chunk")) {
-            for (int cz = cz1; cz <= cz2; cz++) for (int cx = cx1; cx <= cx2; cx++) {
-                CompoundTag ch = st.read(new ChunkPos(cx, cz)); if (ch == null) { r.hit("missing", cx * 16, 0, cz * 16, "chunk"); continue; } Tag[][] b = sections(ch, new HashMap<>());
-                CompoundTag starts = ch.getCompoundOrEmpty("structures").getCompoundOrEmpty("starts"); for (String k : starts.keySet()) r.hit("structure_starts", cx * 16, 0, cz * 16, k);
-                for (Tag t : ch.getListOrEmpty("block_entities")) { CompoundTag c = (CompoundTag) t; r.hit("block_entities", c.getIntOr("x", 0), c.getIntOr("y", 0), c.getIntOr("z", 0), c.getStringOr("id", "?").replace("minecraft:", "")); }
+            // the chunks of the area and one row round them, as in snow(): what stands out there may hold a crown in here, it is not looked at itself
+            for (int cz = cz1 - 1; cz <= cz2 + 1; cz++) for (int cx = cx1 - 1; cx <= cx2 + 1; cx++) { boolean in = cz >= cz1 && cz <= cz2 && cx >= cx1 && cx <= cx2;
+                CompoundTag ch = st.read(new ChunkPos(cx, cz)); if (ch == null) { if (in) r.hit("missing", cx * 16, 0, cz * 16, "chunk"); continue; } Tag[][] b = sections(ch, new HashMap<>());
+                if (in) { CompoundTag starts = ch.getCompoundOrEmpty("structures").getCompoundOrEmpty("starts"); for (String k : starts.keySet()) r.hit("structure_starts", cx * 16, 0, cz * 16, k);
+                for (Tag t : ch.getListOrEmpty("block_entities")) { CompoundTag c = (CompoundTag) t; r.hit("block_entities", c.getIntOr("x", 0), c.getIntOr("y", 0), c.getIntOr("z", 0), c.getStringOr("id", "?").replace("minecraft:", "")); } }
                 for (int s = 0; s < 24; s++) { boolean look = false; Tag last = null; String nm = "";
                     for (int i = 0; i < 4096; i++) { Tag t = b[s][i]; if (t != last) { last = t; nm = nameOf(t); look = nm.endsWith("_ore") || nm.equals("ancient_debris") || nm.startsWith("raw_") || nm.equals("powder_snow") || nm.endsWith("spruce_log") || nm.equals("spruce_leaves") || nm.equals("spawner"); }
-                        if (!look) continue; int y = MINY + s * 16 + (i >> 8), z = cz * 16 + ((i >> 4) & 15), x = cx * 16 + (i & 15); if (z >= z0 + h) continue;
-                        if (nm.equals("powder_snow")) r.hit("powder_snow", x, y, z, nm);
+                        if (!look) continue; int y = MINY + s * 16 + (i >> 8), z = cz * 16 + ((i >> 4) & 15), x = cx * 16 + (i & 15); boolean mine = in && z < z0 + h;
+                        if (nm.equals("powder_snow")) { if (mine) r.hit("powder_snow", x, y, z, nm); }
                         else if (nm.equals("spruce_leaves")) leaves.add(key(x, y, z));
                         else if (nm.endsWith("spruce_log")) { long k = key(x, y, z); logs.add(k); String u = y > MINY ? nameOf(at(b, x & 15, y - 1, z & 15)) : "stone"; if (kind(u) == 0 && !airy(u)) { good.add(k); q.add(new long[]{k}); } }
-                        else r.hit("ore", x, y, z, nm); } }
+                        else if (mine) r.hit("ore", x, y, z, nm); } }
+                if (!in) continue;
                 for (int lz = 0; lz < 16; lz++) for (int lx = 0; lx < 16; lx++) {
                     int x = cx * 16 + lx, z = cz * 16 + lz; if (x < x0 || z < z0 || x >= x0 + w || z >= z0 + h) continue; int code = M[(z - z0) * w + (x - x0)]; n.merge("columns", 1, Integer::sum);
+                    boolean lake = false; for (int[] d : new int[][]{{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int i = x - x0 + d[0], j = z - z0 + d[1]; if (i >= 0 && j >= 0 && i < w && j < h && (M[j * w + i] & 16) != 0) lake = true; }
+                    if (lake) for (int yy = 0; yy <= 62; yy++) { Tag v = at(b, lx, yy, lz); if (open(v)) hollow.add(key(x, yy, z)); }
+                    if ((code & 16) != 0) for (int yy = 62; yy > 0; yy--) { String v = nameOf(at(b, lx, yy, lz)); if (kind(v) == 0 && !SEEN_ICE.contains(v)) break; wet.add(key(x, yy, z)); }      // from the ice down to the bed; a lake of the seed deeper under it is not ours
                     int y = MAXY; String nm = "air"; Tag t = AIR; for (; y > MINY; y--) { t = at(b, lx, y, lz); nm = nameOf(t); if (!airy(nm) && !nm.equals("barrier")) break; if (wetBarrier(t)) break; }
                     if (wetBarrier(t)) continue;
                     if (nm.equals("water")) r.hit(flowing(t) ? "flowing_under_sky" : "open_water", x, y, z, nm); else if (nm.equals("lava")) r.hit("lava_under_sky", x, y, z, nm);
@@ -480,11 +505,12 @@ public class Terrain {
             }
         }
         while (!q.isEmpty()) { long k = q.poll()[0]; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) for (int c = -1; c <= 1; c++) { long k2 = k + ((long) a << 26) + ((long) b << 10) + c; if (logs.contains(k2) && good.add(k2)) q.add(new long[]{k2}); } }
-        for (long k : logs) if (!good.contains(k)) r.hit("floating_logs", (int) (k >> 26) - 4096, (int) (k & 1023) + MINY, (int) ((k >> 10) & 0xffff) - 4096, "log");
+        for (long k : wet) for (long d : new long[]{-1, 1L << 10, -(1L << 10), 1L << 26, -(1L << 26)}) if (hollow.contains(k + d)) { r.hit("water_open", (int) (k >> 26) - 4096, (int) (k & 1023) + MINY, (int) ((k >> 10) & 0xffff) - 4096, "water"); break; }
+        for (long k : logs) if (!good.contains(k) && inside(k, x0, z0, w, h)) r.hit("floating_logs", (int) (k >> 26) - 4096, (int) (k & 1023) + MINY, (int) ((k >> 10) & 0xffff) - 4096, "log");
         HashSet<Long> held = new HashSet<>(); for (long k : good) q.add(new long[]{k, 0}); long[] D6 = {1, -1, 1L << 10, -(1L << 10), 1L << 26, -(1L << 26)};
         while (!q.isEmpty()) { long[] e = q.poll(); if (e[1] >= 6) continue; for (long d : D6) { long k2 = e[0] + d; if (leaves.contains(k2) && held.add(k2)) q.add(new long[]{k2, e[1] + 1}); } }
-        for (long k : leaves) if (!held.contains(k)) r.hit("floating_leaves", (int) (k >> 26) - 4096, (int) (k & 1023) + MINY, (int) ((k >> 10) & 0xffff) - 4096, "leaves");
-        n.put("spruce_logs", logs.size()); n.put("spruce_leaves", leaves.size());
+        for (long k : leaves) if (!held.contains(k) && inside(k, x0, z0, w, h)) r.hit("floating_leaves", (int) (k >> 26) - 4096, (int) (k & 1023) + MINY, (int) ((k >> 10) & 0xffff) - 4096, "leaves");
+        n.put("spruce_logs", (int) logs.stream().filter(k -> inside(k, x0, z0, w, h)).count()); n.put("spruce_leaves", (int) leaves.stream().filter(k -> inside(k, x0, z0, w, h)).count());
         for (var e : n.entrySet()) System.out.println("W " + e.getKey() + " " + e.getValue() + (eg.containsKey(e.getKey()) ? eg.get(e.getKey()) : ""));
     }
 }

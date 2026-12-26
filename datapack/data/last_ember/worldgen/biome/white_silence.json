@@ -1,6 +1,6 @@
 {
   "attributes": {
-    "minecraft:visual/sky_color": "#7D8794",
+    "minecraft:visual/sky_color": "#CDD5DD",
     "minecraft:visual/fog_color": "#E6EAEE",
     "minecraft:visual/water_fog_color": "#0E1626",
     "minecraft:gameplay/natural_mob_spawns": {

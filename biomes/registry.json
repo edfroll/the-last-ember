@@ -79,7 +79,7 @@
     "black_lake_healed": {"sky": "#3A4A48", "fog": "#3A4A48", "water": "#5FC8C0", "water_fog": "#2E8A86", "grass": "#4A5446", "foliage": "#4A5446",
       "fog_start": 8, "fog_end": 50, "music": "r2_ring", "temp": 0.6, "no_sleep": true, "particles": [["firefly", 0.0003]],
       "additions": ["minecraft:ambient.cave", 0.0003], "spawns": "none"},
-    "white_silence": {"sky": "#7D8794", "fog": "#E6EAEE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
+    "white_silence": {"sky": "#CDD5DD", "fog": "#E6EAEE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
       "fog_start": 24, "fog_end": 96, "music": "r3_silence", "temp": 0.0, "no_bed": true, "particles": [["snowflake", 0.01]], "additions": ["last_ember:ambient.silence_wind", 0.0012],
       "spawns": {"monster": [["stray", 100, 3], ["zombie", 95, 4], ["enderman", 5, 1]], "creature": [["rabbit", 8, 3], ["wolf", 5, 3], ["fox", 4, 2], ["polar_bear", 2, 1]]}},
     "rime_town": {"sky": "#A8B4C2", "fog": "#D6E2EE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",

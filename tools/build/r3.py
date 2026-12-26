@@ -98,8 +98,8 @@ def forests(W, P, bonf, marks):
         if p["under"] or p["id"] == "ice_spikes": continue
         lim = dict(rime=2, field=2, glacier=4, frost_tower=6, hermit=2, circle=2).get(p["id"], 2); ok &= p["dist"] > lim
     ok &= ~((X > 500) & (X < 900) & (Z > -1150) & (Z < -950)) | (hsh_grid(W, 5708) < 0.15)
-    for a, b in zip(marks, marks[1:]):                                       # from a marker the next one is seen: the wood leaves a gap along the line
-        if a["trail"] == b["trail"] and math.hypot(a["x"] - b["x"], a["z"] - b["z"]) < 60: ok &= RL.line_dist(W, [(a["x"], a["z"]), (b["x"], b["z"])], (min(a["x"], b["x"]) - 8, min(a["z"], b["z"]) - 8, max(a["x"], b["x"]) + 8, max(a["z"], b["z"]) + 8))[0] > 5.5
+    for p, q in [(a, b) for ch in W.chains.values() for a, b in zip(ch, ch[1:])]:           # from a marker the next one is seen: the wood leaves a gap along the look
+        for (x, z), (u, _, v) in ((p[0], q[2]), (q[0], p[2])): ok &= RL.line_dist(W, [(x, z), (u, v)], (min(x, u) - 8, min(z, v) - 8, max(x, u) + 8, max(z, v) + 8))[0] > 4.5
     r = hsh_grid(W, 5707); cand = np.argwhere(ok & (r < dens)); order = np.argsort(r[cand[:, 0], cand[:, 1]] / dens[cand[:, 0], cand[:, 1]]); cell = {}; n = 0; LV = "spruce_leaves[persistent=true,distance=1,waterlogged=false]"
     for zi, xi in cand[order]:
         x, z = int(xi) + W.x0, int(zi) + W.z0; near = W.sp_natural[zi, xi]
@@ -112,11 +112,7 @@ def cut_edge(W, P, lg):
     t = W.touch.astype(int); near = sum(np.roll(np.roll(t, a, 0), b, 1) for a in range(-2, 3) for b in range(-2, 3)); bad = lg & ~W.touch & (near >= 7) & (W.Z <= LINE)
     for p in W.plots:
         if p["mark"] == "keep" and not p["under"]: bad &= p["dist"] > 0
-    for zi, xi in np.argwhere(bad):
-        x, z, y = int(xi) + W.x0, int(zi) + W.z0, int(W.G[zi, xi])
-        for k in range(1, 25):
-            if (x, y + k, z) not in P.v: P.set(x, y + k, z, "air")
-    return int(bad.sum())
+    TR.fell(W, P, bad); return int(bad.sum())
 def hsh_grid(W, salt):
     rng = np.random.default_rng(salt); return rng.random(W.H.shape)
 def spruce(W, P, x, y, z, hgt, lv):
@@ -189,19 +185,25 @@ def heal(W):
 # ------------------------------------------------------------------ main
 def frame(W):
     P = Placer(); W.stop = []; W.half = np.zeros(W.H.shape, np.uint8); W.post = np.zeros(W.H.shape, bool); RL.relief(W); W.kind[W.touch] = 1
-    bonf = TR.pads(W); door_y = TR.niche(W); tr = TR.trails(W, P); marks = TR.markers(W, P, tr); heal(W); heal(W); checks(W, tr, bonf); return P, bonf, door_y, tr, marks
+    dig(W); bonf = TR.pads(W); door_y = TR.niche(W); tr = TR.trails(W, P); marks = TR.markers(W, P, tr); heal(W); heal(W); checks(W, tr, bonf); return P, bonf, door_y, tr, marks
 def report_stops(W):
     print("stop conditions: " + ("none" if not W.stop else "")); [print("   !! " + s) for s in W.stop]
 
+def dig(W):
+    """the foot of the massif of the Circle has filled the lower river to 2 under the ice: under P7 a pit of the depth the task asks for (4x4 of the
+    polynya and 2 round it at 5, a rim at 4)"""
+    x, z = RL.HOLES["P7"]; s = W.sl(x - 5, z - 5, x + 4, z + 4); r = np.maximum(np.maximum(x - 4 - W.X[s], W.X[s] - x - 3), np.maximum(z - 4 - W.Z[s], W.Z[s] - z - 3)); wet = np.where(W.touch, W.Wset, W.Wn)[s] == RL.ICE
+    W.H[s] = np.where(wet & W.touch[s], np.minimum(W.H[s], np.where(r <= 0, RL.ICE - 5, RL.ICE - 4)), W.H[s])
 def holes(W):
-    """the future polynyas P1..P7: the point of the card moved with the bed of the river to its open ice (at most 14), 8 from the crossings of the trails"""
-    ice = np.where(W.touch, W.Wset, W.Wn) == RL.ICE; inner = RL.edt(~ice, 8); cross = RL.edt(W.kind == TR.K_ICE, 14); out = {}
+    """the future polynyas P1..P7: the point of the card moved with the bed of the river to its open ice (at most 12), where 4x4 of the water is 4..6 deep, 8 from the crossings of the trails"""
+    ice = np.where(W.touch, W.Wset, W.Wn) == RL.ICE; inner = RL.edt(~ice, 8); cross = RL.edt(W.kind == TR.K_ICE, 14); out = {}; dp = RL.ICE - W.H; deep = ice & (dp >= 4) & (dp <= 6)
+    for ax in (0, 1): deep = deep & np.roll(deep, 1, ax) & np.roll(deep, 2, ax) & np.roll(deep, -1, ax)      # x-2..x+1, z-2..z+1: 4x4 with 4..6 from the ice to the bed
     for n, (x, z) in RL.HOLES.items():
-        d = np.hypot(W.X - x, W.Z - z); s = np.where(ice & (d <= 14) & (cross >= 11), np.minimum(inner, 5) - 0.15 * d, -99); zi, xi = np.unravel_index(np.argmax(s), s.shape); out[n] = (int(W.X[zi, xi]), int(W.Z[zi, xi]))
-        if s[zi, xi] < 1: W.stop.append(f"{n}: no open ice within 14 of ({x}, {z})")
+        d = np.hypot(W.X - x, W.Z - z); s = np.where(deep & (d <= 12) & (cross >= 11), np.minimum(inner, 5) - 0.15 * d, -99); zi, xi = np.unravel_index(np.argmax(s), s.shape); out[n] = (int(W.X[zi, xi]), int(W.Z[zi, xi]))
+        if s[zi, xi] < 1: W.stop.append(f"{n}: no water 4..6 deep within 12 of ({x}, {z})")
     print("polynyas: " + ", ".join(f"{n} {q}" for n, q in out.items())); return out
 def snow_mask(W, bonf, urn, door_y):
-    """codes of tools/seedmap/Terrain.java snow(): 1 winter, +2 no layer here, +4 packed_ice, +8 drifts; 0 = built by the datapack (bonfires,
+    """codes of tools/seedmap/Terrain.java snow(): 1 winter, +2 no layer here, +4 packed_ice, +8 drifts, +16 water of the frame; 0 = built by the datapack (bonfires,
     the Urn, the door)"""
     X, Z = W.X.astype(float), W.Z.astype(float); C = np.where(W.Z <= LINE, 1, 0).astype(np.uint8); wt = np.where(W.touch, W.Wset, W.Wn)
     on = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE)); C[(W.half > 0) | W.post | W.slab] |= 2
@@ -213,7 +215,13 @@ def snow_mask(W, bonf, urn, door_y):
     for b in bonf: C[np.hypot(X - b[2], Z - b[4]) <= (5.5 if b[5] == "main" else 4.5)] = 0
     C[(abs(W.X - urn[0]) <= 4) & (abs(W.Z - urn[2]) <= 5)] = 0; C[(abs(W.X - TR.DOOR[0]) <= 4) & (W.Z >= -890)] = 0
     C[W.touch & (W.Z > LINE)] = 0
-    return C
+    C[W.touch & (W.Wset != NONE) & (C > 0)] |= 16; return C
+def seal(W, C):
+    """the caves of the seed beside and under the still water of the frame: in every column next to it, from the bed of that water to the ice, not over
+    the own ground: the cells that stand open there become stone (Terrain.java snow)"""
+    H = np.round(W.H).astype(int); wet = C & 16 > 0; bed = np.where(wet, H, 999); lo = bed.copy(); hi = np.where(wet, H, -999)      # itself: the block of the bed
+    for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)): q = np.roll(bed, sh, ax) + 1; lo = np.minimum(lo, np.where(q < 999, q, 999)); hi = np.maximum(hi, np.where(q < 999, np.minimum(RL.ICE, H), -999))
+    return [(int(x) + W.x0, int(z) + W.z0, int(lo[z, x]), int(hi[z, x])) for z, x in np.argwhere((lo <= hi) & (C > 0))]
 def void_boxes(W):
     """water deeper than 3 under the ice: a trail of ash cannot be reached there (death/voids.txt); cells of 8 merged into boxes"""
     wt = np.where(W.touch, W.Wset, W.Wn); deep = (wt == RL.ICE) & (W.H <= RL.ICE - 5) & (np.abs(W.X) <= 1500) & (W.Z >= -1500) & (W.Z <= LINE)
@@ -233,7 +241,8 @@ def build():
     W.slab = np.zeros(W.H.shape, bool)
     for (x, y, z), b in P.v.items():
         if "_slab" in b: W.slab[z - W.z0, x - W.x0] = True
-    lg = (W.base.flags & 1) > 0; W.sp_natural = RL.edt(lg & ~W.touch, 4) < 3; W.nocrown = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)); n = forests(W, P, bonf, marks); print(f"spruces: {n}; blocks {len(P.v)}")
+    lg = (W.base.flags & 1) > 0; W.sp_natural = RL.edt(lg & ~W.touch, 4) < 3; W.nocrown = np.isin(W.kind, (TR.K_TRAIL, TR.K_PAD, TR.K_NICHE, TR.K_ICE)); n = forests(W, P, bonf, marks); print(f"spruces: {n}; blocks {len(P.v)}"); bad = TR.hidden(W, P)
+    if bad: sys.exit("markers out of sight:\n  " + "\n  ".join(bad))
     print("spruces of the seed cut at the edge of the new ground:", cut_edge(W, P, lg))
     W.holes = holes(W); ux, uz = TR.URN; urn = (ux, W.pads[24][2] + 1, uz); C = snow_mask(W, bonf, urn, door_y); H = np.round(W.H).astype(np.int32); lo = H.copy()
     for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)): lo = np.minimum(lo, np.roll(np.roll(H, dz, 0), dx, 1))
@@ -251,12 +260,13 @@ def build():
     write_grid(os.path.join(OUT, "terrain.bin"), W.x0, W.z0, np.where(todo, H, NONE).astype(np.int32), F, W.Wset, W.S, W.R, W.A)
     with open(os.path.join(OUT, "snow.bin"), "wb") as f:
         k = LINE - W.z0 + 1; f.write(b"LETM" + np.array([W.x0, W.z0, W.w, k], "<i4").tobytes() + C[:k].tobytes())
+    with open(os.path.join(OUT, "seal.txt"), "w") as f: f.write("".join("%d %d %d %d\n" % q for q in seal(W, C)))
     with open(os.path.join(OUT, "r3.txt"), "w") as f:
         for (x, y, z), s in sorted(P.v.items(), key=lambda kv: (kv[0][1], kv[0][0], kv[0][2])): f.write(f"{x} {y} {z} {s}\n")
     np.savez_compressed(os.path.join(OUT, "ground.npz"), H=np.where(W.kind == TR.K_ICE, RL.ICE, H).astype(np.int16), W=np.where(W.kind == TR.K_ICE, NONE, np.where(W.touch, W.Wset, W.Wn)).astype(np.int16), kind=W.kind, touch=W.touch, x0=W.x0, z0=W.z0,
                         half=W.half, form=W.form, solid=W.pack, code=C)
     vb = void_boxes(W); ribs = dict(x=TR.RIBS[0], y=W.at(*TR.RIBS) + 1, z=TR.RIBS[1])
-    json.dump(dict(bonfires=bonf, door=[TR.DOOR[0], door_y, TR.DOOR[1]], urn=list(urn), trails=tr, markers=marks, ribs=ribs, polynyas={k: [x, RL.ICE, z] for k, (x, z) in W.holes.items()},
+    json.dump(dict(bonfires=bonf, door=[TR.DOOR[0], door_y, TR.DOOR[1]], urn=list(urn), trails=tr, markers=marks, looks={k: [[list(a[0]), a[1], list(a[2])] for a in ch] for k, ch in W.chains.items()}, ribs=ribs, polynyas={k: [x, RL.ICE, z] for k, (x, z) in W.holes.items()},
                    false_chain=false_chain(W), band_2=[W.pid["band_2"]["cx"], W.pid["band_2"]["y"], W.pid["band_2"]["cz"]], scouts_4=[W.pid["scouts_4"]["cx"], W.pid["scouts_4"]["y"], W.pid["scouts_4"]["cz"]],
                    gorge=[[round(a, 1), round(b, 1)] for a, b in W.gorge], causeway=[[round(v, 1) for v in p] for p in W.causeway], river=[[[round(a, 1), round(b, 1)] for a, b in l] for l in W.lines], columns=int(W.touch.sum()), spruces=n), open(os.path.join(OUT, "r3.json"), "w"))
     files(bonf, door_y, urn, vb); os.makedirs(DOC, exist_ok=True); plan(W, tr, bonf, marks, os.path.join(DOC, "r3_plan.png"))

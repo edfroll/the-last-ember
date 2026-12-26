@@ -404,6 +404,7 @@ execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le
 execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches -984..-977 if score #y le.e matches 30..58 if score #z le.e matches -1176..-1169 run scoreboard players set #void le.e 1
 execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches -960..-953 if score #y le.e matches 30..58 if score #z le.e matches -1176..-1169 run scoreboard players set #void le.e 1
 execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches -888..-881 if score #y le.e matches 30..58 if score #z le.e matches -1176..-1153 run scoreboard players set #void le.e 1
+execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches 472..487 if score #y le.e matches 30..58 if score #z le.e matches -1176..-1169 run scoreboard players set #void le.e 1
 execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches 1216..1223 if score #y le.e matches 30..58 if score #z le.e matches -1176..-1097 run scoreboard players set #void le.e 1
 execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches -1416..-1401 if score #y le.e matches 30..58 if score #z le.e matches -1168..-1145 run scoreboard players set #void le.e 1
 execute if data storage last_ember:dt {dim:"minecraft:overworld"} if score #x le.e matches -1360..-1345 if score #y le.e matches 30..58 if score #z le.e matches -1168..-1161 run scoreboard players set #void le.e 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""T-054 the load. fps: Cam (a spectator, 12 chunks) at six points of Р3 by day, by night and in a snowfall, against the wall of the Refuge and Р2 (the same
+"""T-054 the load. fps: Cam (a spectator, 12 chunks) at seven points of Р3 by day, by night and in a snowfall, against the wall of the Refuge and Р2 (the same
 points as r2_perf.py); load: the functions of the datapack by the profiler of the game (`perf start`), the players in the Refuge, in Р2, on a trail of Р3:
 the whole datapack and the share of the task (region/r3_*). LE_QUIET_PERF=1: the drawing clients are stopped while `load` is measured.
 Usage: python3 tools/build/r3_perf.py [fps load]"""
@@ -23,7 +23,7 @@ def fps():
 g = min(M["gorge"], key=lambda q: abs(q[1] + 1100))
 def at(x, z, up, yaw, p): return (x + 0.5, top(x, z) + up, z + 0.5, yaw, p)
 OLD = [("the Refuge, the wall", 120.5, 125, 120.5, -45, 10), ("Р2, the valley", -915.5, 83, -30.5, 180, 0), ("Р2, the coast at the Harbour", -1198.5, 76, 160.5, 90, 5), ("Р2, the gorge at the Eyrie", -1010.5, 143, -430.5, 180, 20)]
-NEW = [("Р3, the main bonfire", *at(-556, -912, 1, 180, 0)), ("Р3, the forest", *at(-300, -930, 1, 150, 0)), ("Р3, the river", *at(-255, -976, 1, -90, 5)), ("Р3, the gorge", *at(int(g[0]), int(g[1]), 1, 190, -5)), ("Р3, the edge of the glacier", *at(-60, -1330, 1, 180, -5)), ("Р3, the view from the plateau", *at(574, -1282, 2, 60, 15))]
+NEW = [("Р3, the main bonfire", *at(-556, -912, 1, 180, 0)), ("Р3, the forest", *at(-300, -930, 1, 150, 0)), ("Р3, the river", *at(-255, -976, 1, -90, 5)), ("Р3, the way 24 to 32", *at(-730, -1030, 1, -175, 0)), ("Р3, the gorge", *at(int(g[0]), int(g[1]), 1, 190, -5)), ("Р3, the edge of the glacier", *at(-60, -1330, 1, 180, -5)), ("Р3, the view from the plateau", *at(574, -1282, 2, 60, 15))]
 if "fps" in what:
     if 'inactivityFpsLimit:"minimized"' not in open(os.path.join(CL, "options.txt")).read(): sys.exit("server/client/options.txt: set inactivityFpsLimit:\"minimized\" and start Cam again: 10 minutes without a key and the game keeps 10 frames a second")
     R("gamemode spectator Cam"); R("gamerule advance_time false"); res = {}

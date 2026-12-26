@@ -134,7 +134,12 @@ def t_burn():      # Cam in survival: the zones keep no cell of a creative playe
     # out of the region: put over the axis
     gx, gz = -559, -858; go(gx + .5, NW - 6.5); ny = top(gx, NW - 3) + 1; R(f"summon minecraft:zombie {gx}.5 {ny} {NW - 3}.5 {{Tags:[\"r3b\",\"r3b_zombie\",\"le.noelite\"],NoAI:1b,PersistenceRequired:1b}}"); time.sleep(2); a = 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); f0 = fire("zombie")
     R(f"tp @e[tag=r3b] {gx}.5 {top(gx, gz) + 1.2} {gz}.5"); wait(lambda: 'le_hat' not in R("data get entity @e[tag=r3b,limit=1] equipment.head"), 6); b = 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); burn = wait(lambda: (fire("zombie") or 0) > 0, 15, 0.5); a = a and f0 == 0
-    chk(f"put south of the axis: the hat {a} -> {b}, it burns: {bool(burn)}", a and not b and burn); R("kill @e[tag=r3b]"); R("gamerule spawn_mobs true"); R("difficulty peaceful"); safe("Cam")
+    chk(f"put south of the axis: the hat {a} -> {b}, it burns: {bool(burn)}", a and not b and burn); R("kill @e[tag=r3b]")
+    # the same with nobody left in Р3: the last player goes over the axis first, the mob after him
+    hatted = lambda: 'le_hat: 1b' in R("data get entity @e[tag=r3b,limit=1] equipment.head"); flag = lambda: "has 1 " in R("scoreboard players get #r3 le.reg")
+    go(gx + .5, NW - 6.5); R(f"summon minecraft:zombie {gx}.5 {ny} {NW - 3}.5 {{Tags:[\"r3b\",\"r3b_zombie\",\"le.noelite\"],NoAI:1b,PersistenceRequired:1b}}"); a = bool(wait(hatted, 6)); on = flag()
+    R(f"tp Cam {gx + 4}.5 {top(gx + 4, gz + 6) + 1.2} {gz + 6}.5"); off = bool(wait(lambda: not flag(), 6)); R(f"tp @e[tag=r3b] {gx}.5 {top(gx, gz) + 1.2} {gz}.5"); wait(lambda: not hatted(), 6); b = hatted(); burn = wait(lambda: (fire("zombie") or 0) > 0, 15, 0.5)
+    chk(f"the last player has left Р3 (flag {int(on)} -> {int(not off)}), the mob after him: the hat {a} -> {b}, it burns: {bool(burn)}", a and on and off and not b and burn); R("kill @e[tag=r3b]"); R("gamerule spawn_mobs true"); R("difficulty peaceful"); safe("Cam")
 
 def t_snowfall():
     print("[snowfall]"); safe("Cam"); R("weather rain"); time.sleep(6)

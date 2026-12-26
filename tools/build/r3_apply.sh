@@ -17,9 +17,9 @@ for g in gen_bonfires gen_death gen_gates gen_zones gen_seer gen_elites gen_biom
 tools/terrain.sh apply server/build/r3/terrain.bin
 python3 tools/build/validate.py server/build/r3/r3.txt | tail -1
 tools/blockwriter.sh apply server/build/r3/r3.txt | grep -v JAVA_TOOL | tail -1
-tools/terrain.sh snow server/build/r3/snow.bin
+tools/terrain.sh snow server/build/r3/snow.bin server/build/r3/seal.txt
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
 tools/terrain.sh scan $RB server/build/r3/after.bin
-python3 tools/build/r3_check.py ground keep water snow trees profiles
+python3 tools/build/r3_check.py ground keep water snow trees profiles markers

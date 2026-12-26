@@ -8,7 +8,7 @@ from scanio import NONE
 from lib import Mix, h as hsh
 from r1 import cells_of, simplify, R_STONE
 import r3_relief as RL
-from r3_relief import S_NORTH, S_CRAG, ICE
+from r3_relief import S_NORTH, S_CRAG, ICE, line_dist
 K_RELIEF, K_TRAIL, K_TSLOPE, K_PAD, K_PSLOPE, K_NICHE, K_ICE = 1, 2, 3, 4, 5, 6, 7
 # number in bonfires.txt, id, x, z, kind — card, party 3, section 7 and the task, 4.1 (23 r3_post and 29 r3_ribs: tasks of their places)
 BONFIRES = [(24, "r3_descent", -560, -905, "main"), (25, "r3_scouts", -410, -966, "normal"), (26, "r3_rime", -255, -991, "normal"), (27, "r3_river", -80, -1010, "normal"),
@@ -197,40 +197,80 @@ def trails(W, P):
     return out
 
 # ------------------------------------------------------------------ markers
+EYE, CLOTH = 1.62, 4.6           # the eyes over the feet; the lower half of the banner over the ground block of a post (the cloth hangs at +4.2..+5.9)
+def skyline(W):
+    """what stands in the way of a look: the ground with its snow, the ice; a spruce of the seed counts from the ground to its top"""
+    wt = np.where(W.touch, W.Wset, W.Wn); a = np.maximum(W.H, np.where(wt == NONE, -99, wt)) + 1.4; return np.where((W.base.flags & 3 > 0) & ~W.touch & ~W.glade, np.maximum(a, W.base.top + 1.0), a)
+def ray(a, b, step=0.2):
+    n = max(2, int(math.dist(a, b) / step)); t = np.arange(1, n)[:, None] / n; q = np.array(a)[None] + (np.array(b) - np.array(a))[None] * t; return q[np.hypot(q[:, 0] - b[0], q[:, 2] - b[2]) > 0.9]
+def look(W, sky, a, b, wood=()):
+    """a walker at the marker a = (cell of the trail, feet, post) sees the banner of b; wood: blocks (x, y, z) of our spruces"""
+    q = ray((a[0][0] + 0.5, a[1] + EYE, a[0][1] + 0.5), (b[2][0] + 0.5, b[2][1] + CLOTH, b[2][2] + 0.5)); c = np.floor(q).astype(int)
+    return bool((q[:, 1] > sky[c[:, 2] - W.z0, c[:, 0] - W.x0]).all()) and not any(tuple(p) in wood for p in c.tolist())
+def fell(W, P, trunks):
+    """the winter (Terrain.java snow) takes the crown of a trunk that is gone"""
+    for zi, xi in np.argwhere(trunks):
+        x, z, y = int(xi) + W.x0, int(zi) + W.z0, int(W.G[zi, xi])
+        for k in range(1, 25):
+            if (x, y + k, z) not in P.v: P.set(x, y + k, z, "air")
 def markers(W, P, tr):
-    """posts of 3 spruce_fence with a red banner on top, at most 40 apart along the trail, closer where a turn or a hill hides the next one"""
-    out = []; taken = []; old = RL.edt((W.base.flags & 1 > 0) & ~W.touch, 4) < 2.5      # the spruces of the seed stay: none on the line of sight
-    def sees(a, b):
-        n = int(max(abs(a[0] - b[0]), abs(a[2] - b[2]))) or 1
-        if any(old[int(round(a[2] + (b[2] - a[2]) * i / n)) - W.z0, int(round(a[0] + (b[0] - a[0]) * i / n)) - W.x0] for i in range(n + 1)): return False
-        return all(W.H[int(round(a[2] + (b[2] - a[2]) * i / n)) - W.z0, int(round(a[0] + (b[0] - a[0]) * i / n)) - W.x0] < a[1] + (b[1] - a[1]) * i / n for i in range(2, n - 1))
-    def spot(c, d):
+    """posts of 3 spruce_fence with a red banner on top. From the trail at a marker a walker sees the banner of the next one and of the one before
+    (the ground, every spruce), at most 40 off; the farthest such place is taken, with steps back when a chain comes to a dead end. The cloth hangs
+    across the way: across the mean of the lines to its neighbours. Where the spruces of the seed press the trail so close that no post is seen,
+    those that stand on the looks are felled (W.glade: the columns they free)"""
+    W.glade = np.zeros(W.H.shape, bool); thick = skyline(W); sky = thick; posts = []; W.chains = {}; keep = np.zeros(W.H.shape, bool); trunks = (W.base.flags & 1 > 0) & ~W.touch; cut = np.zeros(W.H.shape, bool)
+    for p in W.plots: keep |= (p["mark"] == "keep") & (not p["under"]) & (p["dist"] <= 0)
+    def spots(cs, j):
+        c = cs[j]; a, b = cs[max(j - 3, 0)], cs[min(j + 3, len(cs) - 1)]; along = abs(b[0] - a[0]) >= abs(b[1] - a[1])
         for off in (3, -3, 4, -4, 5, -5):
-            x, z = (c[0], c[1] + off) if abs(d[0]) >= abs(d[1]) else (c[0] + off, c[1]); zi, xi = z - W.z0, x - W.x0
-            if any((x + a, z + b) in W.laid for a in (-1, 0, 1) for b in (-1, 0, 1)) or W.wl(x, z) != NONE or W.kind[zi, xi] == K_PAD: continue
+            x, z = (c[0], c[1] + off) if along else (c[0] + off, c[1]); zi, xi = z - W.z0, x - W.x0; near = [o for o in posts if math.hypot(x - o[0], z - o[2]) < 9]
+            if near:                                                                         # a post of another trail stands here already
+                for o in near:
+                    if math.hypot(c[0] - o[0], c[1] - o[2]) <= 6: yield o
+                continue
+            if any((x + a, z + b) in W.laid for a in (-1, 0, 1) for b in (-1, 0, 1)) or W.wl(x, z) != NONE or W.kind[zi, xi] == K_PAD or sky[zi, xi] > W.at(x, z) + 1.5: continue
             if abs(W.at(x, z) - W.at(*c)) > 2 or any(p["dist"][zi, xi] <= 1 for p in W.plots if p["mark"] in ("keep", "foot", "flat")): continue
-            return x, W.at(x, z), z
-        return None
+            yield x, W.at(x, z), z
     for t in tr:
         if t["id"] not in MARKED: continue
-        cs = t["cells"]; n = len(cs); prev = None; i = 5
-        while i < n - 5:
-            pick = None
-            if prev is None: rng = range(i, min(i + 20, n - 5))
-            else: rng = [j for j in range(min(i + 56, n - 6), i + 11, -1)]
-            for strict in (True, False):
-                for j in (rng if strict else range(i + 10, min(i + 60, n - 5))):
-                    d = (cs[min(j + 3, n - 1)][0] - cs[max(j - 3, 0)][0], cs[min(j + 3, n - 1)][1] - cs[max(j - 3, 0)][1]); q = spot(cs[j], d)
-                    if q is None or prev and strict and (math.hypot(q[0] - prev[0], q[2] - prev[2]) > 40 or not sees((prev[0], prev[1] + 4, prev[2]), (q[0], q[1] + 4, q[2]))): continue
-                    pick = (j, q); break
-                if pick or prev is None: break
-            if pick is None: break
-            i, q = pick; prev = q
-            if any(math.hypot(q[0] - o[0], q[2] - o[2]) < 9 for o in taken): continue
-            taken.append(q); out.append(dict(trail=t["id"], x=q[0], y=q[1] + 1, z=q[2])); r = int(hsh(q[0], 0, q[2], 77) * 16)
+        cs = t["cells"]; n = len(cs); dead = set(); far = 0; free = np.zeros(W.H.shape, bool); ch = None
+        def go(j, m):                                                                        # the chain from the marker m at the cell j to the end of the trail
+            nonlocal far
+            far = max(far, j)
+            if j >= n - 16: return [m]
+            for k in range(min(j + 56, n - 6), j + 3, -1):
+                for q in spots(cs, k):
+                    if (k, q) in dead or q == m[2] or math.hypot(q[0] - m[2][0], q[2] - m[2][2]) > 40: continue
+                    v = (cs[k], W.laid[cs[k]] / 2, q)
+                    if not (look(W, sky, m, v) and look(W, sky, v, m)): continue
+                    r = go(k, v)
+                    if r: return [m] + r
+                    dead.add((k, q))
+        for _ in range(12):
+            dead.clear(); far = 0; ch = next((r for j in range(5, min(25, n - 5)) for q in spots(cs, j) for r in [go(j, (cs[j], W.laid[cs[j]] / 2, q))] if r), None)
+            if ch: break
+            for x, z in cs[max(0, far - 6):far + 28]: free |= np.hypot(W.X - x, W.Z - z) <= 6
+            W.glade |= free & ~keep; sky = skyline(W)
+        W.glade &= ~free                                                                     # of the wood round the dead end only what stands on the looks goes
+        for a, b in [(p, q) for u, v in zip(ch or [], (ch or [])[1:]) for p, q in ((u, v), (v, u))]:
+            if look(W, thick, a, b): continue
+            (x, z), (u, _, v) = a[0], b[2]; d = line_dist(W, [(x, z), (u, v)], (min(x, u) - 9, min(z, v) - 9, max(x, u) + 9, max(z, v) + 9))[0]; W.glade |= (d <= 1.5) & ~keep; cut |= trunks & (d <= 4.5) & ~keep
+        sky = skyline(W)
+        if ch is None: W.stop.append(f"trail {t['id']}: no marker is seen from the last one near {cs[far]}"); continue
+        W.chains[t["id"]] = ch; posts += [m[2] for m in ch if m[2] not in posts]
+    turn = {q: [] for q in posts}; out = []; worst = 1; fell(W, P, cut)
+    for ch in W.chains.values():
+        for a, b in zip(ch, ch[1:]): turn[b[2]].append((b[2][0] - a[0][0], b[2][2] - a[0][1])); turn[a[2]].append((a[2][0] - b[0][0], a[2][2] - b[0][1]))
+    for tid, ch in W.chains.items():
+        for _, _, q in ch:
+            if q not in turn: continue
+            an = [2 * math.atan2(-x, z) for x, z in turn.pop(q)]; th = math.atan2(sum(map(math.sin, an)), sum(map(math.cos, an))) / 2      # lines, not arrows: the mean of the doubled angles
+            r = round(math.degrees(th) / 22.5) % 16; worst = min([worst] + [abs(math.cos(a / 2 - math.radians(22.5 * r))) for a in an])
             for k in (1, 2, 3): P.set(q[0], q[1] + k, q[2], "spruce_fence")
-            P.set(q[0], q[1] + 4, q[2], "red_banner[rotation=%d]" % r); W.post[q[2] - W.z0, q[0] - W.x0] = True
-    gaps = []
-    for t in tr:
-        m = [(o["x"], o["z"]) for o in out if o["trail"] == t["id"]]; gaps += [math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(m, m[1:])]
-    print(f"markers: {len(out)}, the longest gap {max(gaps):.0f}"); return out
+            P.set(q[0], q[1] + 4, q[2], f"red_banner[rotation={r}]"); W.post[q[2] - W.z0, q[0] - W.x0] = True; out.append(dict(trail=tid, x=q[0], y=q[1] + 1, z=q[2]))
+    gaps = [math.dist(a[2][::2], b[2][::2]) for ch in W.chains.values() for a, b in zip(ch, ch[1:])]
+    print(f"markers: {len(out)}, the longest gap {max(gaps, default=0):.0f}, the shortest {min(gaps, default=0):.0f}, spruces of the seed felled {int(cut.sum())}, a cloth is turned from a look by {math.degrees(math.acos(worst)):.0f} at most"); return out
+def hidden(W, P):
+    """the pairs of markers that do not see one another over the finished ground and through the finished wood: must be none"""
+    sky = skyline(W); wood = {q for q, b in P.v.items() if b.startswith("spruce_l")}
+    return [f"trail {tid}: from {a[0]} the banner at {b[2]} is not seen" for tid, ch in W.chains.items() for p, q in zip(ch, ch[1:]) for a, b in ((p, q), (q, p)) if not look(W, sky, a, b, wood)]
