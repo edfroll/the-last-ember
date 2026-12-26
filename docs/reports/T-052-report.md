@@ -163,5 +163,5 @@
 | Чистый клон: `fetch`, `status` | `redo ebb tide wayside`; раньше `tide` не называлась |
 | Там же `redo ebb wayside`, намеренно без `tide` | `tide` добавилась сама; против мира после `redo ebb tide wayside` поблочно 0 отличий, по биомам и блочным сущностям тоже |
 | Опечатка в имени места | ошибка со списком мест, мир до и после побайтно один |
-| `check_gen.sh` | @CG@ |
+| `check_gen.sh` | OK |
 | `world_cache.py status` в рабочем клоне | `redo ebb tide wayside`, не `gen` и не `scratch` |
