@@ -10,7 +10,7 @@ R = rc.run; CL = os.path.join(ROOT, "server/client"); what = sys.argv[1:] or ["f
 def top(x, z): i = S.ix(int(x // 1), int(z // 1)); return max(int(S.ground[i]), int(S.water[i]))
 def fps():
     v = []; d = os.path.join(CL, "shot-done.txt")
-    for _ in range(4):
+    for _ in range(8):
         if os.path.exists(d): os.remove(d)
         open(os.path.join(CL, "shot-request.txt"), "w").write("!fps\n")
         for _ in range(60):
@@ -28,8 +28,8 @@ if "fps" in what:
     R("gamemode spectator Cam"); R("gamerule advance_time false"); res = {}
     for tm, w in (("noon", "clear"), ("midnight", "clear"), ("noon", "rain")):
         R(f"time set {tm}"); R(f"weather {w}"); time.sleep(4)
-        for n, x, y, z, yaw, p in OLD + NEW: R(f"tp Cam {x} {y} {z} {yaw} {p}"); time.sleep(11); v = fps(); res[(tm, w, n)] = st.mean(v); print(f"{tm:9} {w:6} {n:30} min {min(v)} avg {st.mean(v):.0f}  {v}", flush=True)
-        a = st.mean(res[(tm, w, q[0])] for q in OLD[1:]); b = {q[0]: res[(tm, w, q[0])] / max(a, 1) for q in NEW}; print(f"   {tm} {w}: Р2 {a:.0f} on the average; Р3 to it: " + ", ".join(f"{k[4:]} {v * 100:.0f} %" for k, v in b.items()) + ("" if min(b.values()) >= 0.75 else "   <-- more than 25 % worse"), flush=True)
+        for n, x, y, z, yaw, p in OLD + NEW: R(f"tp Cam {x} {y} {z} {yaw} {p}"); time.sleep(11); v = fps(); res[(tm, w, n)] = st.mean(v); print(f"{tm:9} {w:6} {n:30} min {min(v)} avg {st.mean(v):.1f}  {v}", flush=True)
+        a = st.mean(res[(tm, w, q[0])] for q in OLD[1:]); b = {q[0]: res[(tm, w, q[0])] / max(a, 1) for q in NEW}; print(f"   {tm} {w}: Р2 {a:.1f} on the average; Р3 to it: " + ", ".join(f"{k[4:]} {v * 100:.0f} %" for k, v in b.items()) + ("" if min(b.values()) >= 0.75 else "   <-- more than 25 % worse"), flush=True)
     R("time set noon"); R("weather clear")
 if "load" in what:
     dirs = os.path.join(ROOT, "server/debug/profiling/*.zip")
@@ -54,8 +54,8 @@ if "load" in what:
     c = [q for q in M["trails"] if q["id"] == "27_28"][0]["cells"]; road = [(x + 0.5, top(x, z) + 1, z + 0.5) for x, z in (c[60], c[64])]
     pl = ("Cam", "Cam2"); R("time set noon"); R("weather clear"); R("gamerule advance_time false"); most = {"the Refuge": 0.02, "Р2, the valley": 0.02, "Р3, on the trail": 0.05, "Р3, on the trail at night": 0.05}; bad = 0
     for n, pts, tm in (("the Refuge", [(0.5, 103, 10.5), (3.5, 103, 10.5)], "noon"), ("Р2, the valley", [(-915.5, 83, -30.5), (-912.5, 83, -30.5)], "noon"), ("Р3, on the trail", road, "noon"), ("Р3, on the trail at night", road, "midnight")):
-        R(f"time set {tm}"); R("difficulty normal")
+        R(f"time set {tm}"); R("difficulty normal")      # Р3 waits longer: the monsters fill up to the cap first
         for p, q in zip(pl, pts): R(f"gamemode survival {p}"); R(f"effect give {p} minecraft:resistance infinite 255 true"); R(f"tp {p} {q[0]} {q[1]} {q[2]}")
-        time.sleep(15); v = [profile() for _ in range(3)]; a = st.median(x[0] for x in v); here = all(p in R("list") for p in pl); ok = a <= most[n] and here; bad += not ok
+        time.sleep(75 if n[:2] == "Р3" else 15); v = [profile() for _ in range(5)]; a = st.median(x[0] for x in v); here = all(p in R("list") for p in pl); ok = a <= most[n] and here; bad += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {n}: the task {a:.3f} ms a tick (<= {most[n]}), the whole datapack {st.median(x[1] for x in v):.2f}; {v}" + ("" if here else "  (a client has left)"), flush=True)
     R("time set noon"); R("difficulty peaceful"); [R(f"effect clear {p}") for p in pl]; sys.exit(1 if bad else 0)
