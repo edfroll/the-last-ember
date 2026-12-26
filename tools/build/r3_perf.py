@@ -25,6 +25,7 @@ def at(x, z, up, yaw, p): return (x + 0.5, top(x, z) + up, z + 0.5, yaw, p)
 OLD = [("the Refuge, the wall", 120.5, 125, 120.5, -45, 10), ("Р2, the valley", -915.5, 83, -30.5, 180, 0), ("Р2, the coast at the Harbour", -1198.5, 76, 160.5, 90, 5), ("Р2, the gorge at the Eyrie", -1010.5, 143, -430.5, 180, 20)]
 NEW = [("Р3, the main bonfire", *at(-556, -912, 1, 180, 0)), ("Р3, the forest", *at(-300, -930, 1, 150, 0)), ("Р3, the river", *at(-255, -976, 1, -90, 5)), ("Р3, the gorge", *at(int(g[0]), int(g[1]), 1, 190, -5)), ("Р3, the edge of the glacier", *at(-60, -1330, 1, 180, -5)), ("Р3, the view from the plateau", *at(574, -1282, 2, 60, 15))]
 if "fps" in what:
+    if 'inactivityFpsLimit:"minimized"' not in open(os.path.join(CL, "options.txt")).read(): sys.exit("server/client/options.txt: set inactivityFpsLimit:\"minimized\" and start Cam again: 10 minutes without a key and the game keeps 10 frames a second")
     R("gamemode spectator Cam"); R("gamerule advance_time false"); res = {}
     for tm, w in (("noon", "clear"), ("midnight", "clear"), ("noon", "rain")):
         R(f"time set {tm}"); R(f"weather {w}"); time.sleep(4)

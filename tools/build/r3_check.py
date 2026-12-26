@@ -55,7 +55,7 @@ if "snow" in what or "trees" in what:
     if "columns" not in w: sys.exit("no answer of Terrain wintercheck:\n" + r[-600:])
     if "snow" in what:
         print("snow: " + ", ".join(f"{k} {w[k][0]}" for k in ("columns", "covered", "ice_top")) + f", under the barrier of the axes {w.get('under_barrier', (0,))[0]}")
-        for k in ("open_water", "flowing_under_sky", "flowing_above_62", "lava_under_sky", "powder_snow", "bare", "snow_on_nothing", "grass_not_snowy", "plants"): say("snow", w[k][0] > 0, f"{k} {w[k][0]}", w[k][1])
+        for k in ("open_water", "flowing_under_sky", "flowing_above_62", "lava_under_sky", "lava_above_55", "powder_snow", "bare", "snow_on_nothing", "grass_not_snowy", "plants"): say("snow", w[k][0] > 0, f"{k} {w[k][0]}", w[k][1])
     if "trees" in what:
         print(f"trees: spruce logs {w['spruce_logs'][0]}, leaves {w['spruce_leaves'][0]}")
         for k in ("alien_trees", "floating_logs", "floating_leaves", "ore", "structure_starts"): say("trees", w[k][0] > 0, f"{k} {w[k][0]}", w[k][1])

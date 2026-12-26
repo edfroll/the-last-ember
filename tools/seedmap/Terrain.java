@@ -420,6 +420,7 @@ public class Terrain {
                         if (y >= 63 && !up.equals("water") && !up.equals("ice") && !up.equals("packed_ice")) { boolean open = lx == 0 || lx == 15 || lz == 0 || lz == 15; String dn = nameOf(col[i - 1]); int kd = kind(dn); if (airy(dn) || flowing(col[i - 1]) || kd > 0 && kd < 4) open = true;
                             for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { int a = lx + d[0], c = lz + d[1]; if (a < 0 || c < 0 || a > 15 || c > 15) continue; Tag t = at(b, a, y, c); int kk = kind(nameOf(t)); if (airy(nameOf(t)) || flowing(t) || kk > 0 && kk < 4) open = true; }     // a plant or a tree next to it goes in this pass
                             if (open) { col[i] = T("packed_ice"); n[4]++; } } }
+                    for (int y = 56; y <= MAXY; y++) if (nameOf(col[y - MINY]).equals("lava")) { col[y - MINY] = T("stone"); n[8]++; }     // a pocket of lava in a hillside runs out over the snow
                     boolean ch1 = false;
                     for (int y = MINY; y <= MAXY; y++) { Tag o = at(b, lx, y, lz); Tag t = col[y - MINY]; if (o != t && !o.toString().equals(t.toString())) { put(b, lx, y, lz, t); dirty[(y - MINY) >> 4] = true; ch1 = true; String a = nameOf(t); if (a.equals("snow")) n[0]++; } }
                     if (ch1) { n[6]++; chunkChanged = true; }
@@ -447,7 +448,7 @@ public class Terrain {
     static void winterCheck(Path world, Path mask) throws Exception {
         ByteBuffer bb = ByteBuffer.wrap(Files.readAllBytes(mask)).order(ByteOrder.LITTLE_ENDIAN); bb.position(4); int x0 = bb.getInt(), z0 = bb.getInt(), w = bb.getInt(), h = bb.getInt(); byte[] M = new byte[w * h]; bb.get(M);
         TreeMap<String, Integer> n = new TreeMap<>(); Map<String, StringBuilder> eg = new HashMap<>();
-        for (String s : new String[]{"open_water", "flowing_above_62", "flowing_under_sky", "lava_under_sky", "powder_snow", "bare", "snow_on_nothing", "plants", "alien_trees", "floating_logs", "floating_leaves", "ore", "structure_starts", "block_entities", "grass_not_snowy", "columns", "covered", "ice_top"}) n.put(s, 0);
+        for (String s : new String[]{"open_water", "flowing_above_62", "flowing_under_sky", "lava_under_sky", "lava_above_55", "powder_snow", "bare", "snow_on_nothing", "plants", "alien_trees", "floating_logs", "floating_leaves", "ore", "structure_starts", "block_entities", "grass_not_snowy", "columns", "covered", "ice_top"}) n.put(s, 0);
         class R { void hit(String k, int x, int y, int z, String b) { if (n.merge(k, 1, Integer::sum) <= 8) eg.computeIfAbsent(k, q -> new StringBuilder()).append(' ').append(x).append(',').append(y).append(',').append(z).append('=').append(b); } } R r = new R();
         HashSet<Long> logs = new HashSet<>(), good = new HashSet<>(), leaves = new HashSet<>(); ArrayDeque<long[]> q = new ArrayDeque<>();
         int cx1 = Math.floorDiv(x0, 16), cz1 = Math.floorDiv(z0, 16), cx2 = Math.floorDiv(x0 + w - 1, 16), cz2 = Math.floorDiv(z0 + h - 1, 16);
@@ -473,6 +474,7 @@ public class Terrain {
                     else if ((code & 1) != 0 && (code & 2) == 0 && carries(t)) r.hit(nameOf(at(b, lx, Math.min(MAXY, y + 1), lz)).equals("barrier") ? "under_barrier" : "bare", x, y, z, nm);
                     if (code != 0) for (int yy = y; yy > y - 40 && yy > MINY; yy--) { String v = nameOf(at(b, lx, yy, lz)); int k = kind(v); if (k == 0 && !v.equals("snow_block")) break; if ((k == 2 || k == 3) && !v.startsWith("spruce")) r.hit("alien_trees", x, yy, z, v); if (k == 1 && !airy(v) && !v.equals("snow") && !v.equals("barrier")) r.hit("plants", x, yy, z, v); if (k == 4) break; }
                     for (int yy = 63; yy < 200; yy++) { Tag v = at(b, lx, yy, lz); if (nameOf(v).equals("water") && flowing(v)) r.hit("flowing_above_62", x, yy, z, "water"); }
+                    if (code != 0) for (int yy = 56; yy < 200; yy++) if (nameOf(at(b, lx, yy, lz)).equals("lava")) r.hit("lava_above_55", x, yy, z, "lava");
                 }
             }
         }
