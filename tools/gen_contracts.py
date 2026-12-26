@@ -117,7 +117,7 @@ for k, i in items.items():   # quest items (the bait of the second branch, the t
 # ------------------------------------------------------------------ init, the cell index
 init = ["# generated: the state of every contract (kept over reloads) and the cells of the index"]
 for c in contracts.values():
-    for k in ("s", "m", "w", "cl", "ca", "cb", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "t1", "t2", "dr", "lc", "sb", "mg"):
+    for k in ("s", "m", "w", "cl", "ca", "cb", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "t1", "t2", "dr", "lc", "sb", "mg", "gn"):
         init.append("execute unless score %s matches -2147483648..2147483647 run scoreboard players set %s 0" % (S(c, k), S(c, k)))
     init.append("execute unless data storage last_ember:contracts c.%s run data modify storage last_ember:contracts c.%s set value {s:0,n:0,got:0,parts:[],title:%s}" % (c["id"], c["id"], J(c["title"])))
     init.append("execute if score %s matches 0 run scoreboard players set %s 1" % (S(c, "cl"), S(c, "cl")))
@@ -346,21 +346,21 @@ for c in contracts.values():
     alive = "if score %s matches 1 " % S(c, "m")
     wait_duo = "if score #online le.ct matches 2.. " if c["duo"] else ""
     if rule == "lair":
-        sl.append("execute if score %s matches 2..3 if score %s matches 0 %s%sif loaded %s unless entity @a[distance=..16] positioned %s run function last_ember:contract/gen/spawn_%s" % (st, S(c, "m"), I.replace("execute ", ""), wait_duo, L, L, i))
+        sl.append("execute if score %s matches 2..3 if score %s matches 0 unless score #peace le.ct matches 1 %s%sif loaded %s unless entity @a[distance=..16] positioned %s run function last_ember:contract/gen/spawn_%s" % (st, S(c, "m"), I.replace("execute ", ""), wait_duo, L, L, i))
     else:
         cond = {"night": "if predicate last_ember:night ", "storm": "if predicate last_ember:thundering ", "any": ""}[when]
         trig = ""
         if rule == "bait": trig = "if score %s matches 1 " % S(c, "sb")
         elif rule == "event": trig = "if score %s matches 1 " % S(c, "sb")
         elif rule in ("night", "storm"): trig = ""
-        sl.append("execute if score %s matches 3 if score %s matches 0 if score %s matches 0 %s%s%s%sif entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run function last_ember:contract/gen/warn_start_%s"
+        sl.append("execute if score %s matches 3 if score %s matches 0 if score %s matches 0 unless score #peace le.ct matches 1 %s%s%s%sif entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run function last_ember:contract/gen/warn_start_%s"
                   % (st, S(c, "m"), S(c, "w"), I.replace("execute ", "") + "positioned %s " % L, wait_duo, cond, trig, i))
         sl.append("execute if score %s matches 1.. run function last_ember:contract/gen/warn_%s" % (S(c, "w"), i))
         fr = c["from"][0]
         w("warn_start_" + i, ["# generated: something comes to %s: a warning sound from where it will come, %d s ahead" % (i, c["warn"]),
                               "scoreboard players set %s %d" % (S(c, "w"), c["warn"] + 1), "scoreboard players set %s 0" % S(c, "wt")])
         sound = c.get("warn_sound", KINDS[kd]["lair"] if KINDS[kd].get("warnfx") else {"heath_wolf": "last_ember:creature.wild_dog.howl", "bog_womb": "last_ember:creature.rotfiend.vo_breath", "grove_leshy": "last_ember:creature.leshen.crow_call_double_custom"}[kd])
-        wl = ["# generated: the warning of %s (every second)" % i, "scoreboard players remove %s 1" % S(c, "w")]
+        wl = ["# generated: the warning of %s (every second)" % i, "execute if score #peace le.ct matches 1 run return run scoreboard players set %s 0" % S(c, "w"), "scoreboard players remove %s 1" % S(c, "w")]
         if KINDS[kd].get("warnfx"):
             wl += ["scoreboard players operation #warn le.ct = %s" % S(c, "w"), "%spositioned %d %d %d run function last_ember:contract/k/%s/warn" % ((I,) + tuple(c["from"][0]) + (kd,))]
         for fx, fy, fz in c["from"][:0 if KINDS[kd].get("warnfx") else 1]:
@@ -385,8 +385,18 @@ for c in contracts.values():
         w("arrive_" + i, ar)
         sl.append("scoreboard players set %s 0" % S(c, "sb"))
     # the monster lives: the fighters within 24 are participants; nobody within 48 of the lair -> back to the lair with full health
+    # T-053: it is gone without having died (the peaceful difficulty takes the monsters): five seconds with the place around the lair loaded -> the trail is read, it comes again by the usual rule
+    sl.append("execute %srun scoreboard players add %s 1" % (alive, S(c, "gn")))
     sl.append("execute %sas %s at @s run function last_ember:contract/gen/alive_%s" % (alive, ME, i))
-    al = ["# generated: as the main monster of %s, every second" % i,
+    sl.append("execute %sif score %s matches 1.. run function last_ember:contract/gen/gone_%s" % (alive, S(c, "gn"), i))
+    ls_ = int(c.get("leash", 32))
+    w("gone_" + i, ["# generated (T-053): every second while the monster of %s is counted alive and is not here; #%s_gn = the seconds. A chunk that is not loaded: it may be there, nothing is counted" % (i, i)] +
+      ["%sunless loaded %d %d %d run return run scoreboard players set %s 0" % (I, lx + dx, ly, lz + dz, S(c, "gn")) for dx, dz in ((0, 0), (ls_, ls_), (ls_, -ls_), (-ls_, ls_), (-ls_, -ls_))] +
+      ["execute unless score %s matches 5.. run return 0" % S(c, "gn")] +
+      ["scoreboard players set %s 0" % S(c, k) for k in ("gn", "m", "w", "wt", "rs", "rt")] +
+      (["function " + c["wipe"]] if c.get("wipe") else []) +
+      ["execute if score %s matches 4 run scoreboard players set %s 3" % (st, st), "function last_ember:contract/gen/set_%s" % i])
+    al = ["# generated: as the main monster of %s, every second" % i, "scoreboard players set %s 0" % S(c, "gn"),
           "execute if score @s le.ls matches 2 as @a[gamemode=!spectator,gamemode=!creative,distance=..24] run function last_ember:contract/gen/part_%s" % i,
           "execute if score @s le.ls matches 2 if score %s matches 2..3 run function last_ember:contract/gen/fight_%s" % (st, i),
           "%spositioned %s unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run return run function last_ember:contract/gen/return_%s" % (I, L, i)]
@@ -412,7 +422,7 @@ for c in contracts.values():
     # --- the spawn
     kp = "{id:\"%s\",n:%d,hp:%d,max:%d,hpm:%d,dmg:%d,arm:%d}" % (i, n, hp, 500 + hp, 500 + hp - 8, dmg, arm)
     w("spawn_" + i, ["# generated: the monster of %s at this place (lair: it waits dormant; others: it appears)" % i,
-                     "scoreboard players set %s 1" % S(c, "m"), "scoreboard players set %s 0" % S(c, "w"), "scoreboard players set %s 0" % S(c, "hf"),
+                     "scoreboard players set %s 1" % S(c, "m"), "scoreboard players set %s 0" % S(c, "w"), "scoreboard players set %s 0" % S(c, "hf"), "scoreboard players set %s 0" % S(c, "gn"),
                      "scoreboard players add %s 1" % S(c, "mg"),
                      "function last_ember:contract/k/%s/spawn %s" % (kd, kp),
                      "scoreboard players operation @e[tag=le.ct_%s,tag=le.cmain,tag=!le.cmgs] le.cmg = %s" % (i, S(c, "mg")),
@@ -624,7 +634,7 @@ for c in contracts.values():
                      "execute as @e[tag=le.ct_%s] run function last_ember:contract/m/vanish" % i, "execute as @e[tag=le.ct_%s_sm] run function last_ember:contract/m/vanish" % i,
                      "kill @e[tag=le.brood_%s]" % i, "kill @e[type=minecraft:marker,tag=le.ctrail_%s]" % i]
       + (["function " + c["wipe"]] if "wipe" in c else [])
-      + ["scoreboard players set %s 0" % S(c, k) for k in ("s", "m", "w", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "dr", "sb")]
+      + ["scoreboard players set %s 0" % S(c, k) for k in ("s", "m", "w", "oa", "ob", "da", "db", "hf", "rs", "rt", "wk", "g", "cu", "wt", "dr", "sb", "gn")]
       + ["scoreboard players set %s 1" % S(c, k) for k in ("cl", "ca", "cb")]
       + (["scoreboard players set %s 1" % S(c, "da")] if c["split"] and not c["br"]["a"] else []) + (["scoreboard players set %s 1" % S(c, "db")] if c["split"] and not c["br"]["b"] else [])
       + ["tag @a remove le.cp_%s" % i, "tag @a remove le.cr_%s" % i, "tag @a remove le.drag_%s" % i,

@@ -99,18 +99,33 @@ class Report:
     def end(self): print("%s_check: %s" % (self.name, "OK" if not self.bad else "%d FAILED" % self.bad)); sys.exit(self.bad > 0)
 
 
-def written(rep, name, parts, get, out):
-    """the world against the list of the step: nothing changed outside its cells (the scans before and after), every listed block is there"""
+def fire_blocks(x, y, z, variant, r=3):
+    """T-053: {cell: [names]}: what the datapack builds of a bonfire at its hearth (bonfire/gen/build_<variant>_r<r>, then lit_ or unlit_): a world that has lived has it over the blocks of the step"""
+    F, O = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "datapack/data/last_ember/function/bonfire/gen"), {}
+    v = lambda t, o: o + int(t[1:] or 0)
+    for f in ("build_%s_r%d" % (variant, r), "lit_r%d" % r, "unlit_r%d" % r):
+        for l in open(os.path.join(F, f + ".mcfunction"), encoding="utf-8"):
+            a = l.split()
+            if a and a[0] == "setblock": O.setdefault((v(a[1], x), v(a[2], y), v(a[3], z)), []).append(a[4].split("[")[0].split("{")[0])
+            elif a and a[0] == "fill": [O.setdefault((X, Y, Z), []).append(a[7].split("[")[0].split("{")[0]) for X in range(v(a[1], x), v(a[4], x) + 1) for Y in range(v(a[2], y), v(a[5], y) + 1) for Z in range(v(a[3], z), v(a[6], z) + 1)]
+    return O
+def written(rep, name, parts, get, out, fire=None):
+    """the world against the list of the step: nothing changed outside its cells (the scans before and after), every listed block is there.
+    fire = (x, y, z, variant): a bonfire on the place: the blocks the datapack has built of it are right too"""
     import numpy as np
     from scanio import Scan
     Q = {}
+    if not os.path.exists(os.path.join(out, name + ".txt")):        # T-053: the archive of the world keeps no list
+        print("  --   the listed blocks are not compared: no server/build/r2/%s.txt (tools/build/%s_build.py writes it, the world stays as it is)" % (name, name)); return Q
     for l in open(os.path.join(out, name + ".txt"), encoding="utf-8"):
         a = l.split(None, 3)
         if len(a) == 4: Q[(int(a[0]), int(a[1]), int(a[2]))] = a[3].strip()
     cols = {(x, z) for x, y, z in Q}; n = far = 0
+    if not all(os.path.exists(os.path.join(out, p + e)) for p in parts for e in ("_pre.bin", "_post.bin")): print("  --   no scans before and after the step here: the columns outside are not compared"); parts = []
     for p in parts:
         A, C = Scan(os.path.join(out, p + "_pre.bin")), Scan(os.path.join(out, p + "_post.bin")); D = (A.ground != C.ground) | (A.top != C.top) | (A.water != C.water); n += int(D.sum())
         far += sum((int(x) + A.x0, int(z) + A.z0) not in cols for z, x in zip(*np.nonzero(D)))
-    rep(far == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (n, far))
-    nm = lambda s: (s or "minecraft:air").split("[")[0].split("{")[0]; w = [(q, s, get(*q)) for q, s in Q.items() if nm(get(*q)) != nm(s) and (nm(s), nm(get(*q))) != ("minecraft:air", "minecraft:vine")]      # (vines grow in the running world)
+    if parts: rep(far == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (n, far))
+    nm = lambda s: (s or "minecraft:air").split("[")[0].split("{")[0]; fb = fire_blocks(*fire) if fire else {}
+    w = [(q, s, get(*q)) for q, s in Q.items() if nm(get(*q)) != nm(s) and nm(get(*q)) not in fb.get(q, ()) and (nm(s), nm(get(*q))) != ("minecraft:air", "minecraft:vine")]      # (vines grow in the running world)
     rep(not w, "the world holds the %d listed blocks (%d differ %s)" % (len(Q), len(w), w[:3])); return Q

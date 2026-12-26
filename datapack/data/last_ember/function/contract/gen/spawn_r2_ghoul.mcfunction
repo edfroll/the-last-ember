@@ -2,6 +2,7 @@
 scoreboard players set #r2_ghoul_m le.ct 1
 scoreboard players set #r2_ghoul_w le.ct 0
 scoreboard players set #r2_ghoul_hf le.ct 0
+scoreboard players set #r2_ghoul_gn le.ct 0
 scoreboard players add #r2_ghoul_mg le.ct 1
 function last_ember:contract/k/harbor_ghoul/spawn {id:"r2_ghoul",n:4,hp:160,max:660,hpm:652,dmg:8,arm:6}
 scoreboard players operation @e[tag=le.ct_r2_ghoul,tag=le.cmain,tag=!le.cmgs] le.cmg = #r2_ghoul_mg le.ct

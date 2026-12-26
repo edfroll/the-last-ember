@@ -1,6 +1,9 @@
 scoreboard players set #sec le.ct 0
 execute store result score #online le.ct if entity @a[gamemode=!spectator,gamemode=!creative]
 function last_ember:contract/gen/bp
+# T-053: #peace 1 = the peaceful difficulty (the number of the difficulty is 0): the monsters of the contracts wait
+scoreboard players set #peace le.ct 0
+execute if score #active le.ct matches 1.. unless function last_ember:contract/diff run scoreboard players set #peace le.ct 1
 function last_ember:contract/gen/sec
 function last_ember:contract/r1/gen/sec
 # T-050: the props of the trails of R2, the brood, Liv, the third vial

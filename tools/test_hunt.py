@@ -438,6 +438,17 @@ def t_death():
             if got: break
         chk(f"{nm}: the trail lies {dist(v, q) if v else 99:.1f} away and is taken back", v and dist(v, q) < 9 and got == 20, (v, got))
     R("difficulty normal"); R("clear @a")
+def t_peace():
+    """T-053: peaceful in the middle of a fight takes the monster without a kill: nothing is stuck, it comes again by its own rule when the game is no longer peaceful"""
+    print("[peace: the difficulty in the middle of the fight]")
+    def one(k, start, again_, end):
+        a = start() and wait(lambda: S(k, "s") == 4 and S(k, "m") == 1, 8); hurt(k, 20); time.sleep(0.6); R("difficulty peaceful"); b = wait(lambda: S(k, "m") == 0, 15); t = S(k, "s"); time.sleep(4)
+        chk(f"{k}: gone without a kill: state 3, nothing comes while it is peaceful, nothing of it is left", a and b and t == 3 and S(k, "s") == 3 and S(k, "m") == 0 and S(k, "w") == 0 and count(f"@e[tag=le.ct_{k}]") == 0, (a, b, t, S(k, "s"), S(k, "m"), S(k, "w"), count(f"@e[tag=le.ct_{k}]")))
+        R("difficulty normal"); again_(); c = wait(lambda: S(k, "m") == 1 and hp(k), 30, 0.3); chk(f"{k}: normal again: it comes, whole, one", c and count(f"@e[tag=le.ct_{k},tag=le.cmain]") == 1, (c, S(k, "s"), S(k, "w"), hp(k))); end()
+    one(G, ghoul, lambda: (at_harbor(), wait(lambda: S(G, "w") > 3, 8), R("scoreboard players set #r2_ghoul_w le.ct 2")), lambda: reset(G))
+    one(C, lambda: cent() and up(), lambda: None, uncave)
+    one(D, lake, lambda: (wait(lambda: S(D, "w") > 3, 8), R("scoreboard players set #r2_maiden_w le.ct 2")), lambda: reset(D))
+    pin, a = ritual(); time.sleep(2); R("difficulty peaceful"); b = wait(lambda: S(D, "m") == 0, 15); pin.stop(); time.sleep(1); chk("the maiden in the middle of the ritual: the ritual over, state 3", a and b and S(D, "s") == 3 and S(D, "rs") == 0 and S(D, "rt") == 0, (a, b, S(D, "s"), S(D, "rs"), S(D, "rt"))); R("difficulty normal"); reset(D)
 def t_both():
     print("[both: one at the lake, the other in the cave]"); lake(); pin = holdm(-934.5, -200.5); R("scoreboard players set #r2_centipede_s le.ct 1"); take(C); in_cave("Cam2", CX, CZ + 2); time.sleep(1); a = wait(lambda: S(C, "m") == 1 and pos(CM), 8); pin.stop(); frail(); [dmg(p, True) for p in BOTH]; p2 = Pin("scoreboard players set Cam2 le.hua 5", step=0.15); t0 = time.time(); b = wait(lambda: dmg("Cam") >= 80 and dmg("Cam2") >= 80, 40, 0.3); p2.stop(); chk(f"both fight ({time.time() - t0:.0f} s): the maiden strikes the one, the scolopendra the other", a and b and S(C, "s") == 4 and S(D, "s") == 4 and S(C, "m") == 1 == S(D, "m"), (a, b, dmg("Cam"), dmg("Cam2"), S(C, "s"), S(D, "s")))
     p2 = Pin("scoreboard players set Cam2 le.hua 5", step=0.15); wait(lambda: ms(C) == 6, 25, 0.05); p2.stop(); h = hp(C); m = hp(D); hurt(C, 14, "Cam2"); time.sleep(0.4); hurt(D, 14, "Cam"); time.sleep(0.4); chk("each blow to its own", hp(C) < h and hp(D) < m, (h, hp(C), m, hp(D))); safe()
@@ -506,7 +517,7 @@ def t_perf():
     cent(); pin = Pin("scoreboard players set Cam le.hua 5", "scoreboard players set Cam2 le.hua 5", step=0.3); time.sleep(12); measure("the scolopendra fights", 0.50); pin.stop(); uncave()
     lake(); give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(3); measure("the maiden fights", 0.30); reset(D); time.sleep(1)
 
-ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush orphan quiet arena song echo dark lit vial ritual holy pause cure third kill lost leash dawn death both reward restart perf".split()
+ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush orphan quiet arena song echo dark lit vial ritual holy pause cure third kill lost leash dawn peace death both reward restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     try:

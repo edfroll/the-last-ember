@@ -21,6 +21,17 @@ def stage():
     rc.run("forceload add 380 380 440 420"); rc.run("tp Cam %d %d %d" % (BX, BY, BZ)); time.sleep(1.5)
     rc.run(f"fill {BX-20} {BY-1} {BZ-20} {BX+30} {BY+9} {BZ+20} air"); rc.run(f"fill {BX-20} {BY+10} {BZ-20} {BX+30} {BY+20} {BZ+20} air"); rc.run(f"fill {BX-20} {BY-1} {BZ-20} {BX+30} {BY-1} {BZ+20} stone")
     rc.run("kill @e[type=!player,distance=..60]"); rc.run("difficulty normal"); rc.run("weather clear 100000")
+def fresh():
+    """T-053: whatever ran before (also a test cut short): the buttons of both clients up, no window, no other bearer, their own bodies, the platform empty (stage's kill is counted from 0 0 0)"""
+    for p in ("Cam", "Cam2"):
+        rc.run(f"dialog clear {p}"); rc.run(f"gamemode survival {p}"); rc.run(f"effect clear {p}"); rc.run(f"attribute {p} minecraft:max_health base set 20"); rc.run(f"attribute {p} minecraft:knockback_resistance base set 0")
+        for a in ("!use_off", "!attack_off", "!sneak_off", "!fwd_off"): tc.act(p, a)
+        rc.run(f"scoreboard players set {p} le.wchg -1")
+    rc.run(f"execute positioned {BX} {BY} {BZ} run kill @e[type=!player,distance=..60]")
+def in_hand(p):
+    """the only thing of the bag into the selected slot (another test may have left another slot selected)"""
+    k = num(rc.run(f"data get entity {p} SelectedItemSlot")) or 0
+    if k: rc.run(f"item replace entity {p} weapon.mainhand from entity {p} hotbar.0"); rc.run(f"item replace entity {p} hotbar.0 with minecraft:air")
 def seer(tier, race=1, p="Cam"):
     setc(race, 3, tier, p); rc.run(f"tp {p} {BX}.5 {BY} {BZ}.5 -90 0"); rc.run(f"gamemode survival {p}"); time.sleep(0.5)
     for k in range(1, 8): rc.run(f"scoreboard players set {p} le.cd{k} 0")
@@ -161,7 +172,7 @@ def t_banish():
     rc.run("kill @e[tag=le.test]"); rc.run("gamemode survival Cam")
 def t_wrath():
     global AI
-    print("[wrath]"); stage(); AI = False
+    print("[wrath]"); stage(); fresh(); AI = False
     big = 'attributes:[{id:"minecraft:max_health",base:300.0d}],Health:300f,'
     rc.run(f"fill {BX+10} {BY-1} {BZ-5} {BX+10} {BY+8} {BZ+10} stone")
     for tier, nc, fu in ((0, 6, 30), (6, 12, 60)):
@@ -193,7 +204,7 @@ def t_wrath():
     rc.run(f"fill {BX+3} {BY-1} {BZ-5} {BX+3} {BY+8} {BZ+10} air"); rc.run(f"fill {BX+10} {BY-1} {BZ-5} {BX+10} {BY+8} {BZ+10} stone")
     # the real charge: weather darkens, the bar, release, weather back; two seers at once
     for who, tier, z in (("Cam", 6, 0), ("Cam2", 0, 6)):
-        setc(1, 3, tier, who); rc.run(f"clear {who}"); rc.run(f"execute as {who} run function last_ember:seer/give {{staff:\"wrath\"}}"); rc.run(f"tp {who} {BX}.5 {BY} {BZ+z}.5 -90 0"); rc.run(f"gamemode survival {who}")
+        setc(1, 3, tier, who); rc.run(f"clear {who}"); rc.run(f"execute as {who} run function last_ember:seer/give {{staff:\"wrath\"}}"); in_hand(who); rc.run(f"tp {who} {BX}.5 {BY} {BZ+z}.5 -90 0"); rc.run(f"gamemode survival {who}")
         rc.run(f"scoreboard players set {who} le.cd7 0")
     rc.run(f'summon minecraft:husk {BX+9.5} {BY} {BZ+0.5} {{{big}NoAI:1b,Tags:["le.test","le.keep","t_a"],PersistenceRequired:1b}}'); rc.run(f'summon minecraft:husk {BX+9.5} {BY} {BZ+6.5} {{{big}NoAI:1b,Tags:["le.test","le.keep","t_b"],PersistenceRequired:1b}}')
     rc.run("weather clear"); time.sleep(1.0); tc.act("Cam", "!select 1") if False else None

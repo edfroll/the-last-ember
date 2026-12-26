@@ -12,7 +12,7 @@ if MODEL:
     import climb_build as B; b, M = B.build(); get = b.now
 else:
     from worldblocks import World
-    M = json.load(open(os.path.join(P.OUT, "climb.json"), encoding="utf-8")); W = World(*P.BOX[:4]); get = W.get; written(rep, "climb", ["climb"], get, P.OUT)
+    M = json.load(open(os.path.join(P.OUT, "climb.json"), encoding="utf-8")); W = World(*P.BOX[:4]); get = W.get; written(rep, "climb", ["climb"], get, P.OUT, fire=(*M["hearth"], "dol"))      # T-053: the bonfire 19 may stand already
 N = Nav(get, (P.BOX[0] + 1, P.BOX[1] + 1, P.BOX[2] - 1, P.BOX[3] - 1), 66, 215); A = {a["k"]: a for a in M["west"]}; h = M["hearth"]
 start = N.near(P.START[0], P.START[2] + 1, P.START[1]); top = N.near(h[0] - 3, h[1], h[2]); mouth = N.near(*M["mouth"])
 mids = {(x, z) for a in A.values() if "mid" in a for x in range(a["mid"][0], a["mid"][2] + 1) for z in range(a["mid"][1], a["mid"][3] + 1)}
