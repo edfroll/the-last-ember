@@ -266,7 +266,10 @@ def false_chain(W):
     x, y, z = W.pads[27][0], 0, W.pads[27][1]; px, pz = W.holes["P4"]; return [[round(x + 10 + (px - x - 14) * i / 2), round(z - 4 + (pz - z + 6) * i / 2)] for i in range(3)]
 def files(bonf, door_y, urn, vb):
     R = lambda f, keys, new: r1.replace_lines(os.path.join(ROOT, f), keys, new)
-    R("bonfires/bonfires.txt", ["# Р3: "] + [f"{n} r3_" for n in range(24, 33)], ["# Р3: номера 23 r3_post (двор Чёрного Поста) и 29 r3_ribs (конец Тропы) заняты местами Р3 (строки добавят их задачи, T-054)."]
+    own = ["# Р3: "] + [f"{n} r3_" for n in range(24, 33)]    # always at the end: r2.py drops the rows of its places and the places append them again
+    f = os.path.join(ROOT, "bonfires/bonfires.txt"); rest = [l for l in open(f, encoding="utf-8").read().split("\n") if not any(l.startswith(k) for k in own)]
+    open(f, "w", encoding="utf-8").write("\n".join(rest))
+    R("bonfires/bonfires.txt", own, ["# Р3: номера 23 r3_post (двор Чёрного Поста) и 29 r3_ribs (конец Тропы) заняты местами Р3 (строки добавят их задачи, T-054)."]
       + [f"{n:<2} {bid:<13} overworld  {x} {y} {z}  {k}  r3  variant=snow" for n, bid, x, y, z, k in bonf])
     R("death/urns.txt", ["3  r3 "], [f"3  r3  overworld  {urn[0]} {urn[1]} {urn[2]}  front=n"])
     R("death/voids.txt", ["# T-054:", "r3_ice_"], ["# T-054: вода Р3 глубже 3 подо льдом (море, озёра, река): след оттуда не достать"] + [f"r3_ice_{i + 1}  overworld  {a} 30 {b}  {c} 58 {d}" for i, (a, b, c, d) in enumerate(vb)])
