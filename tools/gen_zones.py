@@ -49,11 +49,12 @@ def test(z, m):
     return f"if entity @s[y={y1 - m},dy={y2 - y1 + 2 * m}] positioned {cx + 0.5} ~ {cz + 0.5} if entity @s[distance=..{r + m}]"
 
 def main():
-    zones = parse(os.path.join(ROOT, "zones/zones.txt"))
-    if os.path.exists(os.path.join(ROOT, "zones/bonfires.gen.txt")): zones += parse(os.path.join(ROOT, "zones/bonfires.gen.txt"))
-    if os.path.exists(os.path.join(ROOT, "zones/traders.gen.txt")): zones += parse(os.path.join(ROOT, "zones/traders.gen.txt"))
-    if os.path.exists(os.path.join(ROOT, "zones/gates.gen.txt")): zones += parse(os.path.join(ROOT, "zones/gates.gen.txt"))
-    for extra in sys.argv[1:]: zones += parse(extra)
+    args = sys.argv[1:]; only = "--only" in args   # --only: a blank test world, the zones of the map lie over the coordinates of the test ones
+    if only: args.remove("--only")
+    zones = []
+    for f in ("bonfires.gen.txt",) if only else ("zones.txt", "bonfires.gen.txt", "traders.gen.txt", "gates.gen.txt"):
+        if f == "zones.txt" or os.path.exists(os.path.join(ROOT, "zones", f)): zones += parse(os.path.join(ROOT, "zones", f))
+    for extra in args: zones += parse(extra)
     ids = [z["id"] for z in zones]
     if len(ids) != len(set(ids)): raise SystemExit("duplicate zone ids")
     cells = {}

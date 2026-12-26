@@ -56,6 +56,7 @@ ok("no_spawn: zombie inside A removed", "failed" in R("execute if entity @e[tag=
 ok("no_spawn: zombie in B (no flag) stays", "passed" in R("execute if entity @e[tag=le.t2]")); R("kill @e[tag=le.t2]")
 # death inside a zone, respawn outside
 tp(16, 80, 16); wait_mode("adventure")
+R(f"scoreboard players reset {P} le.sb")   # a bound player respawns at the bonfire, inside its zone
 R(f"spawnpoint {P} 300 120 300"); R(f"effect clear {P} minecraft:resistance"); R(f"kill {P}"); time.sleep(2.5)
 t = wait_mode("survival", 3); ok("death in zone -> respawn outside -> survival", t is not None, f"mode={mode()}")
 R(f"effect give {P} minecraft:resistance infinite 255 true")
