@@ -36,6 +36,12 @@ execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1352,y=35,z=-270,dx=43,dy=19,dz=19] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1330,y=55,z=-272,dx=4,dy=5,dz=14] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1028,y=283,z=-187,dx=8,dy=5,dz=8] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-766,y=58,z=-244,dx=31,dy=9,dz=31] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-763,y=59,z=-241,dx=11,dy=13,dz=2] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-757,y=59,z=-255,dx=1,dy=15,dz=12] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1120,y=59,z=157,dx=31,dy=9,dz=31] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1117,y=60,z=160,dx=11,dy=13,dz=2] run function last_ember:zones/remove_mob
+execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-1131,y=60,z=166,dx=12,dy=15,dz=1] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=42,y=93,z=11,dx=32,dy=16,dz=32] at @s positioned 58.5 ~ 27.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-417,y=131,z=323,dx=32,dy=16,dz=32] at @s positioned -400.5 ~ 339.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob
 execute in minecraft:overworld as @e[type=#last_ember:monsters,tag=!le.keep,x=-396,y=131,z=315,dx=32,dy=16,dz=32] at @s positioned -379.5 ~ 331.5 if entity @s[distance=..16] run function last_ember:zones/remove_mob

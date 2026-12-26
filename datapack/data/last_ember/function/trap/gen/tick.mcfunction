@@ -21,3 +21,10 @@ execute if score #climb_ledge_12_st le.tr matches 1..3 run function last_ember:t
 execute if score #thorns_slits_st le.tr matches 1 run function last_ember:trap/gen/tk_thorns_slits
 execute if score #thorns_plate_st le.tr matches 1 run function last_ember:trap/gen/tk_thorns_plate
 execute if score #thorns_rot_st le.tr matches 1..3 run function last_ember:trap/gen/tk_thorns_rot
+execute if score #ws_pit_f_st le.tr matches 1..3 run function last_ember:trap/gen/tk_ws_pit_f
+execute if score #ws_pit_h_st le.tr matches 1..3 run function last_ember:trap/gen/tk_ws_pit_h
+execute if score #ws_arrows_st le.tr matches 1 run function last_ember:trap/gen/tk_ws_arrows
+execute if score #ws_glint_st le.tr matches 1 run function last_ember:trap/gen/tk_ws_glint
+execute if score #ws_wolf_st le.tr matches 1..3 run function last_ember:trap/gen/tk_ws_wolf
+execute if score #ws_smoke_st le.tr matches 1 run function last_ember:trap/gen/tk_ws_smoke
+execute if score #ws_ember_st le.tr matches 1 run function last_ember:trap/gen/tk_ws_ember

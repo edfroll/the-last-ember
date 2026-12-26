@@ -40,7 +40,8 @@ def road_dist(rect, T):
 
 _N = None
 def neighbours(r):
-    """the nearest hearth of a bonfire and the nearest zone of another place (the strips of the regions' borders and the traders are no places)"""
+    """the nearest hearth of a bonfire and the nearest zone of another place (the strips of the regions' borders and the traders are no places;
+    tide, carrack, lair_f and lair_h came after the band and were found by its ground)"""
     global _N
     if _N is None:
         import glob
@@ -51,7 +52,7 @@ def neighbours(r):
         for f in ["zones/zones.txt"] + sorted(glob.glob(os.path.join(ROOT, "zones/*.gen.txt"))):
             for l in open(os.path.join(ROOT, f), encoding="utf-8"):
                 a = l.split("#")[0].split()
-                if len(a) < 7 or a[1] != "overworld" or a[0].startswith(("tide", "carrack", "bonfire", "border", "trader")): continue
+                if len(a) < 7 or a[1] != "overworld" or a[0].startswith(("tide", "carrack", "lair_f", "lair_h", "bonfire", "border", "trader")): continue
                 if a[2] == "box": Z.append((a[0], *(int(a[i]) for i in (3, 5, 6, 8))))
                 else: c, d, q = int(a[3]), int(a[4]), int(a[5]); Z.append((a[0], c - q, d - q, c + q, d + q))
         _N = H, Z

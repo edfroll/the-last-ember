@@ -35,6 +35,8 @@ tools/build/tide_step.sh
 tools/build/carrack_step.sh
 # T-051: the Tower of Thorns (the trail over the ridge from the bonfire 19, the plinth, the tower of six tiers)
 tools/build/thorns_step.sh
+# T-052: the traps and the lairs on the roads (two lairs, the niche in the gorge, the wolf pit, the deserted camp)
+tools/build/wayside_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync
