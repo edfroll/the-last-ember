@@ -122,7 +122,8 @@ class tm:
 
 def stage(diff="easy", prot=True, mode="survival"):
     for p in ("Cam", "Cam2"):
-        if not passed(f"execute if entity @a[name={p},tag=le.cinit]"): tc.setc(1, 1, 0, p)
+        if any(not passed(f"execute if entity @a[name={p},{q}]") for q in ("tag=le.cinit", "scores={le.race=1,le.class=1}")): tc.setc(1, 1, 0, p)      # T-053: another test leaves its race and class: the blows and the throws are counted for these
+        for a, v in (("max_health", 20), ("knockback_resistance", 0), ("armor", 0), ("jump_strength", 0.42)): R(f"attribute {p} minecraft:{a} base set {v}")
         R(f"gamemode {mode} {p}"); R(f"effect clear {p}"); R(f"clear {p}")
         if prot: R(f"effect give {p} minecraft:resistance infinite 4 true"); R(f"effect give {p} minecraft:regeneration infinite 4 true")
         R(f"effect give {p} minecraft:saturation infinite 1 true"); R(f"effect give {p} minecraft:night_vision infinite 0 true")
