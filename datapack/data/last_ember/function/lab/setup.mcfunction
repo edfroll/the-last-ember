@@ -53,3 +53,4 @@ function last_ember:lab/gen/warg_parts
 function last_ember:lab/gen/heath_parts
 function last_ember:lab/gen/grove_parts
 schedule function last_ember:lab/tick 1t replace
+schedule function last_ember:lab/second 5t replace

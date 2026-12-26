@@ -1,4 +1,6 @@
 # generated: one tick of pt_scree
+execute if score #pt_scree_st le.tr matches 3 in minecraft:overworld unless loaded 30 87 -224 run return run scoreboard players add #pt_scree_t le.tr 20
+scoreboard players set #any le.tr 1
 scoreboard players add #pt_scree_t le.tr 1
 execute if score #pt_scree_t le.tr matches 1 in minecraft:overworld positioned 30 87 -224 run playsound minecraft:block.gravel.break block @a[distance=..16] ~ ~ ~ 1.2 0.5
 execute if score #pt_scree_t le.tr matches 1 in minecraft:overworld positioned 30 87 -224 run particle minecraft:block{block_state:"minecraft:coarse_dirt"} ~ ~1.1 ~ 1.0 0.1 1.5 0.05 12 force

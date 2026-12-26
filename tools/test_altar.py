@@ -134,7 +134,7 @@ def t_keys():
     rc.run("item replace entity Cam enderchest.0 with minecraft:air")
     rc.run("scoreboard players set Cam2 le.tier 0"); rc.run("item replace entity Cam2 weapon.mainhand with minecraft:air")
     # a loss while the holder is offline: he gets it when he comes back (here: the holder is somebody else until the UUID matches)
-    rc.run("clear Cam"); rc.run("data modify storage last_ember:keys k.test_b.h set value [I;1,2,3,4]"); rc.run("data modify storage last_ember:keys k.test_b.pend set value 1b"); time.sleep(1.6)
+    rc.run("clear Cam"); rc.run("data modify storage last_ember:keys k.test_b.h set value [I;1,2,3,4]"); rc.run("data modify storage last_ember:keys k.test_b.pend set value 1b"); rc.run("scoreboard players set #kpend le.alt 1"); time.sleep(1.6)
     chk("a key owed to a player who is not here: nobody gets it", not has_key("Cam", "test_b") and not has_key("Cam2", "test_b"))
     rc.run("data modify storage last_ember:keys k.test_b.h set from entity Cam UUID"); time.sleep(1.6)
     chk("the owner comes back (online): the key is given, the line is shown once", has_key("Cam", "test_b") and "pend: 0b" in sto("keys k.test_b"))

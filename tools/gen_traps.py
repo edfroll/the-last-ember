@@ -51,6 +51,7 @@ for t in traps:
 for (d, cx, cz), ts in cells.items():
     init.append("data modify storage last_ember:traps cells.%s%d_%d set value 1b" % (d, cx, cz))
     w("%s%d_%d" % (d, cx, cz), ["# generated: the traps whose area reaches this cell (as a player)"] + ["execute if entity @s[%s] run function last_ember:trap/gen/in_%s" % (t["sel"], t["id"]) for t in ts], "p")
+w("none", ["# generated: a cell no trap reaches (T-053: zones/run calls this file by the name of the cell)"], "p")
 w("init", init)
 def loaded(*boxes):
     """every chunk of the boxes [x1, y1, z1, x2, y2, z2] is loaded (a point per chunk): a fill or setblock into an unloaded one does nothing (T-051)"""
@@ -60,8 +61,8 @@ def loaded(*boxes):
             for z in {min(c, f), max(c, f), *range((min(c, f) // 16 + 1) * 16, max(c, f) + 1, 16)}: q.setdefault((x // 16, z // 16), (x, b, z))
     return "".join("if loaded %d %d %d " % q[k] for k in sorted(q))
 def plus(t, dx=0, dy=0, dz=0): return (t["x1"] + dx, t["y1"] + dy, t["z1"] + dz)
-build_p = ["# generated: traps whose chunk is loaded are built once (every second)"]; slow = ["# generated: every second, per trap: the things that need no player"]; hints = ["# generated: every second: the hints of every trap that has a player within 24 blocks"]
-tick = ["# generated: every tick: the traps that are running"]
+near = ["# generated: every second: the traps whose chunk is loaded (the build, the hints)"]; slow = ["# generated: every second, per trap: the things that need no player"];
+tick = ["# generated: every tick while #any le.tr is 1: the traps that are running", "scoreboard players set #any le.tr 0"]
 for t in traps:
     i, n, T, IN = t["id"], t["n"], t["type"], t["IN"]; P = t["P"]
     st, tt, cd, bl, ow = (S(t, k) for k in ("st", "t", "cd", "bl", "ow"))
@@ -203,16 +204,24 @@ for t in traps:
         reset += ["scoreboard players set %s 0" % st, "%skill @e[type=minecraft:interaction,tag=le.ft,scores={le.tid=%d}]" % (IN, n), "%skill @e[type=minecraft:item_display,tag=le.ftd,scores={le.tid=%d}]" % (IN, n), "scoreboard players set %s 0" % bl]
         hint += ["%sparticle minecraft:wax_off %.1f %.1f %.1f 0.12 0.1 0.12 0.0 1 normal" % (IN, px + 0.5, py + 0.6, pz + 0.5)]
         t["ft"] = True
+    # T-053: #any = some trap runs (trap/tick asks gen/tick only then): every start sets it, every running trap keeps it; a pit or a floor that waits with
+    # its chunk unloaded does not (st 3: its ticks count on once a second then, trap/second)
+    ANY = "scoreboard players set #any le.tr 1"; go = "scoreboard players set %s 1" % st
+    inn = [y for x in inn for y in ((x, ANY) if x == go else (x,))]; fire = [y for x in fire for y in ((x, ANY) if x == go else (x,))]
+    tk.insert(1, ANY if T not in ("pit", "collapse") else "execute if score %s matches 3 %sunless loaded %s run return run scoreboard players add %s 20" % (st, IN, cxyz, tt))
+    if T in ("pit", "collapse"): tk.insert(2, ANY)
     w("in_" + i, inn); w("tk_" + i, tk); w("hint_" + i, hint); w("fire_" + i, fire if len(fire) > 1 else fire + ["# nothing"]); w("build_" + i, build); w("reset_" + i, reset)
-    build_p.append("execute if score %s matches 0 %sif loaded %s run function last_ember:trap/gen/build_%s" % (bl, IN, cxyz, i))
+    # T-053: one question a trap and second (is its chunk loaded); the build and the hints behind it
+    near.append("execute %sif loaded %s positioned %s run function last_ember:trap/gen/nr_%s" % (IN, cxyz, cxyz, i))
+    w("nr_" + i, ["# generated: every second, at %s, its chunk loaded: built once, the hints while a player is within 24 blocks" % i, "execute if score %s matches 0 run function last_ember:trap/gen/build_%s" % (bl, i),
+                  "execute if entity @a[distance=..24] run function last_ember:trap/gen/hint_%s" % i])
     tick.append("execute if score %s matches 1..3 run function last_ember:trap/gen/tk_%s" % (st, i) if T in ("pit", "collapse") else "execute if score %s matches 1 run function last_ember:trap/gen/tk_%s" % (st, i))
-    hints.append("execute %spositioned %s if entity @a[distance=..24] run function last_ember:trap/gen/hint_%s" % (IN, cxyz, i))
-w("build_pending", build_p); w("slow", slow); w("hints", hints); w("tick", tick)
+w("near", near); w("slow", slow); w("tick", tick)
 # the cursed chests: who opened a chest (the statistic) and looks at it
-scan = ["# generated: every 5 ticks: a player whose 'chests opened' grew and who looks at a cursed chest within 6 blocks opens its curse"]
+scan = ["# generated: as/at a player whose 'chests opened' has just grown (trap/fifth, T-053): if he looks at a cursed chest within 6 blocks he opens its curse", "scoreboard players operation @s le.chopl = @s le.chop"]
 for t in traps:
     if t["type"] == "cursed_chest":
-        scan.append("execute %spositioned %d %d %d as @a[distance=..7] if score @s le.chop > @s le.chopl run function last_ember:trap/ray_chest {n:%d,i:\"%s\"}" % (t["IN"], *t["chest"], t["n"], t["id"]))
+        scan.append("execute %spositioned %d %d %d if entity @s[distance=..7] run function last_ember:trap/ray_chest {n:%d,i:\"%s\"}" % (t["IN"], *t["chest"], t["n"], t["id"]))
 w("chest_scan", scan)
 # firing by id (admin / links) and reset by id
 w("fire", ["# macro id"]); open(os.path.join(GEN, "fire.mcfunction"), "w").write("# generated\n$function last_ember:trap/gen/fire_$(id)\n")

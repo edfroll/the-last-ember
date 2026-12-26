@@ -13,3 +13,4 @@ scoreboard objectives add le.cpz dummy
 scoreboard players set #5 le.gate 5
 scoreboard players set #4 le.gate 4
 schedule function last_ember:gate/loop 1t replace
+schedule function last_ember:gate/five 2t replace

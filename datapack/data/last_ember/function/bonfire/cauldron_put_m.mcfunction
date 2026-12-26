@@ -5,3 +5,4 @@ $scoreboard players set #i le.e $(i)
 execute as @e[type=minecraft:interaction,tag=le.potnew] run scoreboard players operation @s le.bidx = #i le.e
 execute if score #old le.e matches 1 run tag @e[type=minecraft:interaction,tag=le.potnew] add le.pot_old
 tag @e[type=minecraft:interaction,tag=le.potnew] remove le.potnew
+scoreboard players set #pot le.e 1

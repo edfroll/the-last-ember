@@ -1,4 +1,5 @@
 # generated: one tick of cem_arrows
+scoreboard players set #any le.tr 1
 scoreboard players add #cem_arrows_t le.tr 1
 execute if score #cem_arrows_t le.tr matches 10 in minecraft:overworld positioned 239.5 90.5 443.5 if entity @p[x=239,y=88,z=431,dx=2,dy=3,dz=14] facing entity @p[x=239,y=88,z=431,dx=2,dy=3,dz=14] eyes run function last_ember:trap/arrow_fire
 execute if score #cem_arrows_t le.tr matches 10 in minecraft:overworld positioned 241.5 90.5 443.5 if entity @p[x=239,y=88,z=431,dx=2,dy=3,dz=14] facing entity @p[x=239,y=88,z=431,dx=2,dy=3,dz=14] eyes run function last_ember:trap/arrow_fire

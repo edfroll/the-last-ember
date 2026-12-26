@@ -1,4 +1,6 @@
 # generated: one tick of cem_pit_15
+execute if score #cem_pit_15_st le.tr matches 3 in minecraft:overworld unless loaded 263 93 464 run return run scoreboard players add #cem_pit_15_t le.tr 20
+scoreboard players set #any le.tr 1
 scoreboard players add #cem_pit_15_t le.tr 1
 execute if score #cem_pit_15_t le.tr matches 1 in minecraft:overworld positioned 263 93 464 run playsound minecraft:block.gravel.break block @a[distance=..16] ~ ~ ~ 1.2 0.5
 execute if score #cem_pit_15_t le.tr matches 1 in minecraft:overworld positioned 263 93 464 run particle minecraft:block{block_state:"minecraft:soul_soil"} ~ ~1.1 ~ 0.5 0.1 1.0 0.05 12 force

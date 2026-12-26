@@ -144,6 +144,7 @@ for (d, cx, cz), cs in cells.items():
     init.append("data modify storage last_ember:contracts cells.%s%d_%d set value 1b" % (d, cx, cz))
     w("p/%s%d_%d" % (d, cx, cz), ["# generated: the contracts with clues, baits, twins or a ritual circle in this cell (as a player at himself)"] +
       ["execute if score %s matches 2..4 run function last_ember:contract/gen/near_%s" % (S(c, "s"), c["id"]) for c in cs])
+w("p/none", ["# generated: a cell without contracts (T-053: contract/cell calls this file by the name of the cell)"])
 w("init", init)
 
 # ------------------------------------------------------------------ boards: signs, interactions, the trophy shelf

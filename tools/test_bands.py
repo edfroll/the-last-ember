@@ -539,7 +539,7 @@ def t_perf():
     mill_reset(); sx, sy, sz, _ = MP["seat"]; tpp("Cam", sx - 4, sy, sz); tpp("Cam2", sx - 5, sy, sz + 1); time.sleep(1)
     R(f"damage {ONE} 85 minecraft:player_attack by Cam"); time.sleep(1)
     p = tm.prof(10)
-    m = sum(v for k, v in p.items() if k in ("last_ember:treasury/gen/mill/tick", "last_ember:treasury/loop", "last_ember:treasury/second", "last_ember:bands/loop", "last_ember:bands/second"))
+    m = sum(v for k, v in p.items() if k in ("last_ember:treasury/gen/mill/tick", "last_ember:treasury/loop", "last_ember:treasury/loop_r1", "last_ember:treasury/second", "last_ember:bands/loop", "last_ember:bands/second"))
     nm = count("@e[tag=le.tr_mstuff,type=!minecraft:armor_stand,type=!minecraft:marker]")
     print("     tick %.2f ms, the mill %.3f ms, %d mobs" % (p.get("tick", 0), m, nm))
     # the cloud server runs at ~50 ms a tick beside two software-GL clients: every function is several times slower than on the Mac

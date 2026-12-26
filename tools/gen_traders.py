@@ -69,7 +69,7 @@ for t in traders:
                      "execute %spositioned %s if block ~ ~-1 ~ #last_ember:trader_nofloor run say TRADER WARNING: %s has no solid block under it" % (IN, pos, i)])
     w("reset_" + i, ["# generated: a new trader %s with the deals from the file (the old one is removed)" % i, "execute %sas @e[tag=le.tr_%s] run kill @s" % (IN, i), "scoreboard players set #trader_%s_bl le.tr 0" % i])
     build_p.append("execute if score #trader_%s_bl le.tr matches 0 %sif loaded %s run function last_ember:trader/gen/build_%s" % (i, IN, pos, i))
-    hold.append("execute %spositioned %.1f %d %.1f as @e[tag=le.tr_%s] run function last_ember:trader/hold {x:%.1f,y:%d,z:%.1f,yaw:%.1f}" % (IN, t["x"] + 0.5, t["y"], t["z"] + 0.5, i, t["x"] + 0.5, t["y"], t["z"] + 0.5, t["yaw"]))
+    hold.append("execute %sif loaded %d %d %d positioned %.1f %d %.1f as @e[tag=le.tr_%s] run function last_ember:trader/hold {x:%.1f,y:%d,z:%.1f,yaw:%.1f}" % (IN, t["x"], t["y"], t["z"], t["x"] + 0.5, t["y"], t["z"] + 0.5, i, t["x"] + 0.5, t["y"], t["z"] + 0.5, t["yaw"]))
     zones.append("trader_%s %s cyl %d %d 16 %d %d no_spawn" % (i, t["dim"], t["x"], t["z"], t["y"] - 8, t["y"] + 8))
     hello.append("execute if score @s le.tid matches %d run function last_ember:trader/gen/hello_%s" % (1000 + t["n"], i))
     if P.get("hello", ""):

@@ -1,63 +1,23 @@
-# generated: registered but not yet built bonfires are built once their chunk is loaded (checked every second)
-execute if data storage last_ember:bonfires by.b1{built:0b} in minecraft:overworld if loaded 0 105 0 positioned 0 105 0 run function last_ember:bonfire/build_now {i:1}
-execute if data storage last_ember:bonfires by.b2{built:0b} in minecraft:overworld if loaded 118 192 448 positioned 118 192 448 run function last_ember:bonfire/build_now {i:2}
-execute if data storage last_ember:bonfires by.b2{built:1b,state:0,lv:1b} in minecraft:overworld if loaded 118 192 448 positioned 118 192 448 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b2
-execute if data storage last_ember:bonfires by.b2{built:1b,state:1,lv:0b} in minecraft:overworld if loaded 118 192 448 positioned 118 192 448 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b2
-execute if data storage last_ember:bonfires by.b3{built:0b} in minecraft:overworld if loaded -150 112 -362 positioned -150 112 -362 run function last_ember:bonfire/build_now {i:3}
-execute if data storage last_ember:bonfires by.b3{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -150 112 -362 positioned -150 112 -362 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b3
-execute if data storage last_ember:bonfires by.b3{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -150 112 -362 positioned -150 112 -362 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b3
-execute if data storage last_ember:bonfires by.b4{built:0b} in minecraft:overworld if loaded 238 121 -258 positioned 238 121 -258 run function last_ember:bonfire/build_now {i:4}
-execute if data storage last_ember:bonfires by.b4{built:1b,state:0,lv:1b} in minecraft:overworld if loaded 238 121 -258 positioned 238 121 -258 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b4
-execute if data storage last_ember:bonfires by.b4{built:1b,state:1,lv:0b} in minecraft:overworld if loaded 238 121 -258 positioned 238 121 -258 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b4
-execute if data storage last_ember:bonfires by.b5{built:0b} in minecraft:overworld if loaded -276 90 250 positioned -276 90 250 run function last_ember:bonfire/build_now {i:5}
-execute if data storage last_ember:bonfires by.b5{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -276 90 250 positioned -276 90 250 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b5
-execute if data storage last_ember:bonfires by.b5{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -276 90 250 positioned -276 90 250 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b5
-execute if data storage last_ember:bonfires by.b6{built:0b} in minecraft:overworld if loaded -392 111 -180 positioned -392 111 -180 run function last_ember:bonfire/build_now {i:6}
-execute if data storage last_ember:bonfires by.b6{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -392 111 -180 positioned -392 111 -180 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b6
-execute if data storage last_ember:bonfires by.b6{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -392 111 -180 positioned -392 111 -180 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b6
-execute if data storage last_ember:bonfires by.b7{built:0b} in minecraft:overworld if loaded 356 168 -40 positioned 356 168 -40 run function last_ember:bonfire/build_now {i:7}
-execute if data storage last_ember:bonfires by.b7{built:1b,state:0,lv:1b} in minecraft:overworld if loaded 356 168 -40 positioned 356 168 -40 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b7
-execute if data storage last_ember:bonfires by.b7{built:1b,state:1,lv:0b} in minecraft:overworld if loaded 356 168 -40 positioned 356 168 -40 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b7
-execute if data storage last_ember:bonfires by.b8{built:0b} in minecraft:overworld if loaded 440 163 -10 positioned 440 163 -10 run function last_ember:bonfire/build_now {i:8}
-execute if data storage last_ember:bonfires by.b8{built:1b,state:0,lv:1b} in minecraft:overworld if loaded 440 163 -10 positioned 440 163 -10 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b8
-execute if data storage last_ember:bonfires by.b8{built:1b,state:1,lv:0b} in minecraft:overworld if loaded 440 163 -10 positioned 440 163 -10 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b8
-execute if data storage last_ember:bonfires by.b9{built:0b} in minecraft:overworld if loaded 70 64 -420 positioned 70 64 -420 run function last_ember:bonfire/build_now {i:9}
-execute if data storage last_ember:bonfires by.b9{built:1b,state:0,lv:1b} in minecraft:overworld if loaded 70 64 -420 positioned 70 64 -420 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b9
-execute if data storage last_ember:bonfires by.b9{built:1b,state:1,lv:0b} in minecraft:overworld if loaded 70 64 -420 positioned 70 64 -420 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b9
-execute if data storage last_ember:bonfires by.b10{built:0b} in minecraft:overworld if loaded -404 137 72 positioned -404 137 72 run function last_ember:bonfire/build_now {i:10}
-execute if data storage last_ember:bonfires by.b10{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -404 137 72 positioned -404 137 72 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b10
-execute if data storage last_ember:bonfires by.b10{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -404 137 72 positioned -404 137 72 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b10
-execute if data storage last_ember:bonfires by.b11{built:0b} in minecraft:overworld if loaded 446 167 67 positioned 446 167 67 run function last_ember:bonfire/build_now {i:11}
-execute if data storage last_ember:bonfires by.b11{built:1b,state:0,lv:1b} in minecraft:overworld if loaded 446 167 67 positioned 446 167 67 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b11
-execute if data storage last_ember:bonfires by.b11{built:1b,state:1,lv:0b} in minecraft:overworld if loaded 446 167 67 positioned 446 167 67 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b11
-execute if data storage last_ember:bonfires by.b12{built:0b} in minecraft:overworld if loaded -700 74 -120 positioned -700 74 -120 run function last_ember:bonfire/build_now {i:12}
-execute if data storage last_ember:bonfires by.b12{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -700 74 -120 positioned -700 74 -120 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b12
-execute if data storage last_ember:bonfires by.b12{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -700 74 -120 positioned -700 74 -120 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b12
-execute if data storage last_ember:bonfires by.b13{built:0b} in minecraft:overworld if loaded -915 81 -40 positioned -915 81 -40 run function last_ember:bonfire/build_now {i:13}
-execute if data storage last_ember:bonfires by.b16{built:0b} in minecraft:overworld if loaded -900 73 150 positioned -900 73 150 run function last_ember:bonfire/build_now {i:16}
-execute if data storage last_ember:bonfires by.b16{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -900 73 150 positioned -900 73 150 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b16
-execute if data storage last_ember:bonfires by.b16{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -900 73 150 positioned -900 73 150 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b16
-execute if data storage last_ember:bonfires by.b20{built:0b} in minecraft:overworld if loaded -925 73 -325 positioned -925 73 -325 run function last_ember:bonfire/build_now {i:20}
-execute if data storage last_ember:bonfires by.b20{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -925 73 -325 positioned -925 73 -325 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b20
-execute if data storage last_ember:bonfires by.b20{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -925 73 -325 positioned -925 73 -325 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b20
-execute if data storage last_ember:bonfires by.b21{built:0b} in minecraft:overworld if loaded -1010 141 -432 positioned -1010 141 -432 run function last_ember:bonfire/build_now {i:21}
-execute if data storage last_ember:bonfires by.b21{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -1010 141 -432 positioned -1010 141 -432 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b21
-execute if data storage last_ember:bonfires by.b21{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -1010 141 -432 positioned -1010 141 -432 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b21
-execute if data storage last_ember:bonfires by.b14{built:0b} in minecraft:overworld if loaded -845 73 -190 positioned -845 73 -190 run function last_ember:bonfire/build_now {i:14}
-execute if data storage last_ember:bonfires by.b14{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -845 73 -190 positioned -845 73 -190 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b14
-execute if data storage last_ember:bonfires by.b14{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -845 73 -190 positioned -845 73 -190 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b14
-execute if data storage last_ember:bonfires by.b15{built:0b} in minecraft:overworld if loaded -930 53 -195 positioned -930 53 -195 run function last_ember:bonfire/build_now {i:15}
-execute if data storage last_ember:bonfires by.b15{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -930 53 -195 positioned -930 53 -195 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b15
-execute if data storage last_ember:bonfires by.b15{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -930 53 -195 positioned -930 53 -195 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b15
-execute if data storage last_ember:bonfires by.b17{built:0b} in minecraft:overworld if loaded -1217 84 194 positioned -1217 84 194 run function last_ember:bonfire/build_now {i:17}
-execute if data storage last_ember:bonfires by.b17{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -1217 84 194 positioned -1217 84 194 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b17
-execute if data storage last_ember:bonfires by.b17{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -1217 84 194 positioned -1217 84 194 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b17
-execute if data storage last_ember:bonfires by.b22{built:0b} in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/build_now {i:22}
-execute if data storage last_ember:bonfires by.b22{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b22
-execute if data storage last_ember:bonfires by.b22{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b22
-execute if data storage last_ember:bonfires by.b18{built:0b} in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/build_now {i:18}
-execute if data storage last_ember:bonfires by.b18{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b18
-execute if data storage last_ember:bonfires by.b18{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b18
-execute if data storage last_ember:bonfires by.b19{built:0b} in minecraft:overworld if loaded -1069 188 -91 positioned -1069 188 -91 run function last_ember:bonfire/build_now {i:19}
-execute if data storage last_ember:bonfires by.b19{built:1b,state:0,lv:1b} in minecraft:overworld if loaded -1069 188 -91 positioned -1069 188 -91 run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b19
-execute if data storage last_ember:bonfires by.b19{built:1b,state:1,lv:0b} in minecraft:overworld if loaded -1069 188 -91 positioned -1069 188 -91 run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b19
+# generated: every second: the bonfires whose chunk is loaded (built once, the look follows the state)
+execute in minecraft:overworld if loaded 0 105 0 positioned 0 105 0 run function last_ember:bonfire/gen/bf_1
+execute in minecraft:overworld if loaded 118 192 448 positioned 118 192 448 run function last_ember:bonfire/gen/bf_2
+execute in minecraft:overworld if loaded -150 112 -362 positioned -150 112 -362 run function last_ember:bonfire/gen/bf_3
+execute in minecraft:overworld if loaded 238 121 -258 positioned 238 121 -258 run function last_ember:bonfire/gen/bf_4
+execute in minecraft:overworld if loaded -276 90 250 positioned -276 90 250 run function last_ember:bonfire/gen/bf_5
+execute in minecraft:overworld if loaded -392 111 -180 positioned -392 111 -180 run function last_ember:bonfire/gen/bf_6
+execute in minecraft:overworld if loaded 356 168 -40 positioned 356 168 -40 run function last_ember:bonfire/gen/bf_7
+execute in minecraft:overworld if loaded 440 163 -10 positioned 440 163 -10 run function last_ember:bonfire/gen/bf_8
+execute in minecraft:overworld if loaded 70 64 -420 positioned 70 64 -420 run function last_ember:bonfire/gen/bf_9
+execute in minecraft:overworld if loaded -404 137 72 positioned -404 137 72 run function last_ember:bonfire/gen/bf_10
+execute in minecraft:overworld if loaded 446 167 67 positioned 446 167 67 run function last_ember:bonfire/gen/bf_11
+execute in minecraft:overworld if loaded -700 74 -120 positioned -700 74 -120 run function last_ember:bonfire/gen/bf_12
+execute in minecraft:overworld if loaded -915 81 -40 positioned -915 81 -40 run function last_ember:bonfire/gen/bf_13
+execute in minecraft:overworld if loaded -900 73 150 positioned -900 73 150 run function last_ember:bonfire/gen/bf_16
+execute in minecraft:overworld if loaded -925 73 -325 positioned -925 73 -325 run function last_ember:bonfire/gen/bf_20
+execute in minecraft:overworld if loaded -1010 141 -432 positioned -1010 141 -432 run function last_ember:bonfire/gen/bf_21
+execute in minecraft:overworld if loaded -845 73 -190 positioned -845 73 -190 run function last_ember:bonfire/gen/bf_14
+execute in minecraft:overworld if loaded -930 53 -195 positioned -930 53 -195 run function last_ember:bonfire/gen/bf_15
+execute in minecraft:overworld if loaded -1217 84 194 positioned -1217 84 194 run function last_ember:bonfire/gen/bf_17
+execute in minecraft:overworld if loaded -877 85 -585 positioned -877 85 -585 run function last_ember:bonfire/gen/bf_22
+execute in minecraft:overworld if loaded -1366 64 -40 positioned -1366 64 -40 run function last_ember:bonfire/gen/bf_18
+execute in minecraft:overworld if loaded -1069 188 -91 positioned -1069 188 -91 run function last_ember:bonfire/gen/bf_19

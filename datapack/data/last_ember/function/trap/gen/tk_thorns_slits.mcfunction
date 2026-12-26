@@ -1,4 +1,5 @@
 # generated: one tick of thorns_slits
+scoreboard players set #any le.tr 1
 scoreboard players add #thorns_slits_t le.tr 1
 execute if score #thorns_slits_t le.tr matches 10 in minecraft:overworld positioned -1028.5 259.5 -181.5 if entity @p[x=-1030,y=256,z=-187,dx=8,dy=2,dz=3] facing entity @p[x=-1030,y=256,z=-187,dx=8,dy=2,dz=3] eyes run function last_ember:trap/arrow_fire
 execute if score #thorns_slits_t le.tr matches 10 in minecraft:overworld positioned -1027.5 259.5 -181.5 if entity @p[x=-1030,y=256,z=-187,dx=8,dy=2,dz=3] facing entity @p[x=-1030,y=256,z=-187,dx=8,dy=2,dz=3] eyes run function last_ember:trap/arrow_fire

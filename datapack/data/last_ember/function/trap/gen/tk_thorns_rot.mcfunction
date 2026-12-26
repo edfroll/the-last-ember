@@ -1,4 +1,6 @@
 # generated: one tick of thorns_rot
+execute if score #thorns_rot_st le.tr matches 3 in minecraft:overworld unless loaded -1026 264 -185 run return run scoreboard players add #thorns_rot_t le.tr 20
+scoreboard players set #any le.tr 1
 scoreboard players add #thorns_rot_t le.tr 1
 execute if score #thorns_rot_t le.tr matches 1 in minecraft:overworld positioned -1026 264 -185 run playsound minecraft:block.gravel.break block @a[distance=..16] ~ ~ ~ 1.2 0.5
 execute if score #thorns_rot_t le.tr matches 1 in minecraft:overworld positioned -1026 264 -185 run particle minecraft:block{block_state:"minecraft:cracked_polished_blackstone_bricks"} ~ ~1.1 ~ 1.5 0.1 1.5 0.05 12 force

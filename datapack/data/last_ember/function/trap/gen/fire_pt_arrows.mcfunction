@@ -2,6 +2,7 @@
 execute unless score #pt_arrows_st le.tr matches 0 run return 0
 execute if score #gt le.e < #pt_arrows_cd le.tr run return 0
 scoreboard players set #pt_arrows_st le.tr 1
+scoreboard players set #any le.tr 1
 scoreboard players set #pt_arrows_t le.tr 0
 scoreboard players operation #pt_arrows_cd le.tr = #gt le.e
 scoreboard players add #pt_arrows_cd le.tr 200

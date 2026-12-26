@@ -9,3 +9,4 @@ execute as @a[tag=le.class.knight,gamemode=!spectator] at @s run function last_e
 execute as @a[tag=le.sated] run function last_ember:knight/sated_second
 execute as @a[tag=le.class.healer,gamemode=!spectator] run function last_ember:potion/scan
 execute as @a[tag=le.race.halfling,gamemode=!spectator] at @s run function last_ember:ring/guard
+execute store success score #pot le.e if entity @e[type=minecraft:interaction,tag=le.pot,limit=1]

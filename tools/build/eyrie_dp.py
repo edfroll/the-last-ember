@@ -109,12 +109,12 @@ def run(meta):
     pick = lambda q: 'item:{id:"minecraft:iron_pickaxe",count:1},item_display:"fixed",transformation:{left_rotation:[0.7071f,0f,0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.03f,0f],scale:[0.8f,0.8f,0.8f]},Rotation:[%df,0f]' % q
     picks = [("item_display", "le.eypick", q[:3], pick(q[3])) for q in meta["mine"]["picks"]]; E = []
     for k, G, cond in (("npc", npc, ""), ("grate", grate, "execute if score #grate le.ey matches 1 run return 0"), ("picks", picks, "")):
-        l = ld(*[q for _, _, q, _ in G]); E.append("function last_ember:eyrie/gen/ents_" + k); S = {}
+        l = ld(*[q for _, _, q, _ in G]); E.append("execute %s run function last_ember:eyrie/gen/ents_%s" % (l, k)); S = {}
         for t, tag, q, x in G: S.setdefault((t, tag), []).append(q)
         w("ents_" + k, [cond] * bool(cond) + ["execute as @e[type=#last_ember:eyrie_ents,tag=le.eye_%s] unless score @s le.eygen = #gen_%s le.ey run kill @s" % (k, k), "scoreboard players set #here le.ey 1"] +
-          ["execute %s positioned %s unless entity @e[type=minecraft:%s,tag=%s,distance=..1.2] run scoreboard players set #here le.ey 0" % (l, P(q), t, tag) for t, tag, q, _ in G] +
+          ["execute positioned %s unless entity @e[type=minecraft:%s,tag=%s,distance=..1.2] run scoreboard players set #here le.ey 0" % (P(q), t, tag) for t, tag, q, _ in G] +
           ["execute if score #here le.ey matches 1 run scoreboard players set #miss_%s le.ey 0" % k, "execute if score #here le.ey matches 0 run scoreboard players add #miss_%s le.ey 1" % k,
-           "execute if score #miss_%s le.ey matches 2.. %s run function last_ember:eyrie/gen/put_%s" % (k, l, k)], "every second: the entities `%s` are there once; missing for 2 s: anew" % k)
+           "execute if score #miss_%s le.ey matches 2.. run function last_ember:eyrie/gen/put_%s" % (k, k)], "every second: the entities `%s` are there once; missing for 2 s: anew" % k)
         w("put_" + k, ["scoreboard players set #miss_%s le.ey 0" % k, "scoreboard players add #gen_%s le.ey 1" % k, "kill @e[type=#last_ember:eyrie_ents,tag=le.eye_%s]" % k] +
           ['summon minecraft:%s %s {Tags:["%s","le.eye_%s","le.eynew"%s],%s}' % (t, P(q), tag, k, ',"le.npc","le.keep","le.noelite"' if t == "mannequin" else "", x) for t, tag, q, x in G] +
           (["ride @e[type=minecraft:mannequin,tag=le.eynew,limit=1] mount @e[type=minecraft:armor_stand,tag=le.eynew,limit=1]"] if k == "npc" else []) +

@@ -4,12 +4,13 @@ tag @e[type=minecraft:item,tag=!le.kchk] add le.kchk
 scoreboard players add #kphase le.alt 1
 execute if score #kphase le.alt matches 4.. run scoreboard players set #kphase le.alt 0
 tag @a[tag=le.khas] remove le.khas
-execute as @a[tag=!le.khas] if items entity @s container.* minecraft:ominous_trial_key run tag @s add le.khas
-execute as @a[tag=!le.khas] if items entity @s weapon.offhand minecraft:ominous_trial_key run tag @s add le.khas
-execute as @a[tag=!le.khas] if items entity @s player.cursor minecraft:ominous_trial_key run tag @s add le.khas
-execute as @a[tag=!le.khas] if items entity @s armor.* minecraft:ominous_trial_key run tag @s add le.khas
+# (T-053: `clear ... 0` counts the keys of all bags at once, 1 us; `if items ... container.*` looks up 54 slots a player, 5 us; who has them is asked only when there are any)
+execute store result score #kn le.alt run clear @a minecraft:ominous_trial_key 0
+execute if score #kn le.alt matches 1.. run function last_ember:altar/gen/keys_who
 execute as @a[tag=!le.khas] if items entity @s enderchest.* minecraft:ominous_trial_key run tag @s add le.khas
-execute unless entity @a[tag=le.khas,limit=1] unless entity @e[type=minecraft:item,tag=le.kitem,limit=1] run return run function last_ember:altar/gen/keys_lost
+execute unless entity @a[tag=le.khas,limit=1] unless entity @e[type=minecraft:item,tag=le.kitem,limit=1] run return run execute if score #kfl le.alt matches 1 run function last_ember:altar/gen/keys_lost
+# #kfl (T-053): since the last loss check somebody carried a key or one lay on the floor (after a load too: altar/setup)
+scoreboard players set #kfl le.alt 1
 function last_ember:altar/gen/kw_signet_king with storage last_ember:keys k.signet_king
 function last_ember:altar/gen/kw_tear_creaker with storage last_ember:keys k.tear_creaker
 function last_ember:altar/gen/kw_crown_witches with storage last_ember:keys k.crown_witches

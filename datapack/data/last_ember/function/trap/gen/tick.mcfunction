@@ -1,4 +1,5 @@
-# generated: every tick: the traps that are running
+# generated: every tick while #any le.tr is 1: the traps that are running
+scoreboard players set #any le.tr 0
 execute if score #fens_ambush_st le.tr matches 1 run function last_ember:trap/gen/tk_fens_ambush
 execute if score #cem_pit_15_st le.tr matches 1..3 run function last_ember:trap/gen/tk_cem_pit_15
 execute if score #cem_pit_16_st le.tr matches 1..3 run function last_ember:trap/gen/tk_cem_pit_16

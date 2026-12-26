@@ -1,4 +1,6 @@
 # generated: one tick of ws_pit_h
+execute if score #ws_pit_h_st le.tr matches 3 in minecraft:overworld unless loaded -1116 72 161 run return run scoreboard players add #ws_pit_h_t le.tr 20
+scoreboard players set #any le.tr 1
 scoreboard players add #ws_pit_h_t le.tr 1
 execute if score #ws_pit_h_t le.tr matches 1 in minecraft:overworld positioned -1116 72 161 run particle minecraft:block{block_state:"minecraft:rooted_dirt"} ~ ~1 ~ 1 0.2 1 0.05 20 force
 execute if score #ws_pit_h_t le.tr matches 10 run execute in minecraft:overworld run setblock -1117 73 161 minecraft:air

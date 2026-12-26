@@ -59,7 +59,7 @@ def measure(nm, most, n=N):
     if TOP:
         for f, x in sorted(F.items(), key=lambda e: -e[1][1])[:TOP]: print(f"         {x[1]:.4f}  {f}")
 def base():
-    for c in ("weather clear 100000", "gamerule advance_time false", "time set 6000", "difficulty normal", "function last_ember:contract/gen/reset_all", "gamerule send_command_feedback true"): R(c)
+    for c in ("weather clear 100000", "gamerule advance_time false", "time set 6000", "difficulty normal", "function last_ember:contract/gen/reset_all", "gamerule send_command_feedback true", "execute as @a run function last_ember:sleep/set_awake {ticks:0}"): R(c)
 def fight():
     """the fights by their own tests: LE_FIGHT, a list"""
     print("  the fights are measured by tools/fight_r2.py perf")

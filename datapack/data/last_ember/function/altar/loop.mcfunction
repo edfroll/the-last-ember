@@ -3,5 +3,6 @@ function last_ember:altar/gen/build_pending
 function last_ember:altar/gen/ped_ids
 function last_ember:altar/gen/check
 function last_ember:altar/tier_sync
-execute as @a run function last_ember:altar/gen/keys_join
+execute if score #kpend le.alt matches 1 run function last_ember:altar/gen/keys_pend
 schedule function last_ember:altar/loop 20t replace
+execute unless entity @a[tag=le.carrier] run function last_ember:altar/light_off

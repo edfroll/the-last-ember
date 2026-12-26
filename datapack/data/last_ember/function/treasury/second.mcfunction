@@ -2,6 +2,10 @@
 # empty lair, the decor, the window of the tower), the trophies of the absent players of a won fight when they are back
 schedule function last_ember:treasury/second 20t replace
 execute store result score #df le.tr run difficulty
+# T-053: somebody is in Р1 (cells of 64, coordinate + 8192: x -704..767, z -704..767) outside the calm zone of the Refuge -> treasury/loop_r1
+execute store success score #r1t le.tr if entity @a[tag=!le.zf.calm,scores={le.pcx=117..139,le.pcz=117..139}]
+execute if score #tlr le.tr matches 0 if score #r1t le.tr matches 1 run function last_ember:treasury/loop
+execute if score #tlr le.tr matches 0 if score #r2 le.reg matches 1 run function last_ember:treasury/loop
 function last_ember:treasury/gen/ogre/sec
 function last_ember:treasury/gen/grotto/sec
 function last_ember:treasury/gen/tower/sec

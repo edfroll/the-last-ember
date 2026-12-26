@@ -248,15 +248,15 @@ def cost(ready=lambda: True, n=5):
     v = []; [R(f"attribute {p} minecraft:knockback_resistance modifier add last_ember:test_perf 1 add_value") for p in BOTH]
     for _ in range(n + 3):
         if len(v) == n: break
-        a = R("list"); q = tm.prof(10); b = R("list"); t = sum(x for f, x in q.items() if re.fullmatch(r"last_ember:(?:zones/loop|treasury/(?:loop|second)|treasury/gen/lair_[fh]/tick|region/r2_(?:second|quick)|trap/(?:gen/)?[a-z_]+)", f))
+        a = R("list"); q = tm.prof(10); b = R("list"); t = sum(x for f, x in q.items() if re.fullmatch(r"last_ember:(?:zones/loop|treasury/(?:loop|loop_r1|loop_r2|second)|treasury/gen/lair_[fh]/tick|region/r2_(?:second|quick)|trap/(?:gen/)?[a-z_]+)", f))
         if q and "2 of" in a and "2 of" in b and ready(): v.append(t)
         else: print("         not counted", t)
     [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; return (sorted(v)[len(v) // 2] if len(v) == n else 99.0), [round(x, 3) for x in v]
 def far(base):
     """far away the addition is far below what two measures of the game differ by (0.03): the very lines the task added to the common cycles, N times a tick in a function of their own"""
     F = os.path.join(ROOT, "server/world/datapacks/last_ember/data/last_ember/function"); os.makedirs(F + "/bench", exist_ok=True); N = 40; tot = 0
-    add = lambda f: [l[1:] for l in subprocess.run(["git", "diff", "-U0", base, "--", "datapack/data/last_ember/function/" + f + ".mcfunction"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if l[:1] == "+" and l[1:2] not in "+#"]
-    S = {"tick": (add("trap/gen/tick"), 1), "five": (add("treasury/loop"), 5), "sec": (add("treasury/second") + add("trap/gen/hints") + add("trap/gen/build_pending") + add("zones/gen/nospawn"), 20)}
+    add = lambda f: [l[1:] for l in subprocess.run(["git", "diff", "-U0", base, "--", "datapack/data/last_ember/function/" + f + ".mcfunction"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if l[:1] == "+" and l[1:2] not in "+#" and re.search(r"ws_|lair_|wayside", l)]     # T-053 has written the common cycles anew: only the lines of this task
+    S = {"tick": (add("trap/gen/tick"), 1), "sec": (add("treasury/second") + add("trap/gen/near") + add("trap/gen/slow"), 20)}
     for k, (ls, _) in S.items(): open(F + f"/bench/{k}.mcfunction", "w").write("\n".join([f"schedule function last_ember:bench/{k} 1t replace"] + ls * N) + "\n")
     try:
         st("lair_hold", 0); R("reload"); time.sleep(8); tpp("Cam", .5, 103, 12.5); tpp("Cam2", 8.5, 103, 12.5); [R(f"schedule function last_ember:bench/{k} 1t replace") for k in S]; time.sleep(20); Q = [q for q in (tm.prof(10) for _ in range(5)) if q]
