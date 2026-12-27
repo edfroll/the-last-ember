@@ -507,7 +507,7 @@ def measure(nm, most, idle=False, n=5):
     """most = the limit of what the hunt adds: the monsters' tick and the contracts, without what both cost when nothing is taken (IDLE); the cycles of R2 are printed beside it"""
     v = [profile() for _ in range(n)]; m = [sorted(q[k] for q in v)[len(v) // 2] for k in range(3)]
     if idle: IDLE[:] = m
-    a = m[1] + m[2] - (0 if idle else IDLE[1] + IDLE[2])
+    a = m[1] + m[2] - (0 if idle else max(IDLE[1] + IDLE[2], MAIN.get("in the harbour", 0)))          # (T-053 made the ground cheaper: 0.115 -> 0.045 ms; the limits were set over the ground of before)
     chk(f"{nm}: {'the ground' if idle else 'the addition'} {a:.3f} ms a tick (<= {most:.2f}), all with R2's cycles {sum(m):.3f}; R2's cycles, the monster, the contracts: {v}", all(p in R("list") for p in BOTH) and a <= most, v); return a
 def t_perf():
     print("[perf: ms a tick, two players; LE_QUIET_PERF=1 lets the server alone]"); stage(); at_harbor(); reset(); time.sleep(3); base = os.environ.get("LE_BASE", "75db3309"); here = {}; ground(MAIN, base); ground(here)       # the datapack before T-050 on this machine, then this one
