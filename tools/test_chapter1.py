@@ -89,14 +89,14 @@ class held:
         time.sleep(0.5)
         for q in self.r: R("forceload remove %d %d %d %d" % q)
 def doubles():
-    """in the saved world: things of the places (le. tags, no mobs that walk) of one kind with the same tags at one point"""
+    """in the saved world: things of the places (le. tags, no mobs that walk) of one kind with the same tags at one point (not what lies on the ground: two drops can lie together)"""
     import collections
     sys.path.insert(0, os.path.join(ROOT, "tools")); import entity_census as E
     R("save-all flush"); time.sleep(3)
     d = os.path.join(ROOT, "server/world/dimensions/minecraft/overworld/entities"); c = collections.Counter()
     def walk(e):
         t = tuple(sorted(str(v) for v in e.get("Tags") or [] if str(v).startswith("le.")))
-        if t and "Pos" in e: c[(str(e.get("id")), t, tuple(round(float(v), 1) for v in e["Pos"]), str(e.get("ItemRotation")) + str((e.get("transformation") or {}).get("translation", "")))] += 1          # (T-053: an oar is two displays at one point)
+        if t and "Pos" in e and str(e.get("id")) != "minecraft:item": c[(str(e.get("id")), t, tuple(round(float(v), 1) for v in e["Pos"]), str(e.get("ItemRotation")) + str((e.get("transformation") or {}).get("translation", "")))] += 1          # (T-053: an oar is two displays at one point)
         for q in e.get("Passengers") or []: walk(q)
     for f in sorted(os.listdir(d)):
         for ch in E.chunks(os.path.join(d, f)):
