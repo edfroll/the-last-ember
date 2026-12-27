@@ -245,8 +245,8 @@ def t_drag():
     p = pos("Cam2"); nt = count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]")
     chk(f"a blow drags Cam2 to the far bank ({p}), a trail of blood ({nt} marks)", got and p and dist(p, (1262, 201, 1250)) < 2 and nt >= 3, (got, p, nt))
     R("tp Cam 1276.5 201 1258.5"); tc.act("Cam", "!sneak_on"); time.sleep(1.5); shot("drag_trail"); tc.act("Cam", "!sneak_off")
-    R("tp Cam 1263.5 201 1251.5"); time.sleep(1.4)
-    chk("Cam comes within 4: Cam2 is free, the trail is gone", "le.dragged" not in R("data get entity Cam2 Tags") and count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]") == 0)
+    wait(lambda: R("execute at Cam2 run tp Cam ~1 ~ ~1") and "le.dragged" not in R("data get entity Cam2 Tags"), 4, 0.5)          # to where he is: the womb of the section before is alive and throws him about
+    chk("Cam comes within 4: Cam2 is free, the trail is gone", "le.dragged" not in R("data get entity Cam2 Tags") and count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]") == 0, (pos("Cam"), pos("Cam2"), tc.hp("Cam"), R("data get entity Cam Tags"), count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]")))
     home()
 
 import threading

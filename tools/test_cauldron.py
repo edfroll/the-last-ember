@@ -1,6 +1,7 @@
 exec(open('tools/_test_death_helpers.py').read())
 act=ns['act']; face=ns['face']; ok=ns['ok']; res=ns['res']
-R("gamemode survival Cam"); R("gamemode survival Cam2"); R("clear Cam"); R("clear Cam2"); R("tag Cam remove le.class.healer")
+R("gamemode survival Cam"); R("gamemode survival Cam2"); R("clear Cam"); R("clear Cam2")
+for pl, c in (("Cam", 4), ("Cam2", 1)): R(f"execute as {pl} run function last_ember:char/set {{race:1,class:{c}}}"); R(f"clear {pl}")   # the class tag is put back once a second from le.class
 R("execute as Cam run function last_ember:bonfire/give_cauldron"); R("item replace entity Cam weapon.mainhand from entity Cam hotbar.0")
 hearth=(200,110,200)
 R("setblock 200 111 200 minecraft:air"); R("kill @e[tag=le.pot]"); R("tp Cam 196 110 204")
