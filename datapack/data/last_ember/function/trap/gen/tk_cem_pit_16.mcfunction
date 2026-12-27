@@ -1,5 +1,5 @@
 # generated: one tick of cem_pit_16
-execute if score #cem_pit_16_st le.tr matches 3 in minecraft:overworld unless loaded 273 96 489 run return run scoreboard players add #cem_pit_16_t le.tr 20
+execute if score #cem_pit_16_st le.tr matches 3 in minecraft:overworld unless loaded 273 96 489 run return 0
 scoreboard players set #any le.tr 1
 scoreboard players add #cem_pit_16_t le.tr 1
 execute if score #cem_pit_16_t le.tr matches 1 in minecraft:overworld positioned 273 96 489 run playsound minecraft:block.gravel.break block @a[distance=..16] ~ ~ ~ 1.2 0.5

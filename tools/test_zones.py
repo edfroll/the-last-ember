@@ -92,6 +92,10 @@ def wall_count(): return count("0 80 10 1 85 20", "minecraft:stone_bricks")
 base = wall_count()
 R("summon minecraft:tnt -2 80 15 {fuse:30}"); time.sleep(2.5)
 ok("TNT 2 blocks from the zone wall: wall intact", wall_count() == base == 132, f"bricks {wall_count()}/{base}")
+# (T-053) an End crystal near a zone: away for good, no explosion, and zones/fly has nothing left to look at
+R("summon minecraft:end_crystal -2 80 15"); R("scoreboard players set #fly le.z 1"); time.sleep(1.5)
+ok("End crystal 2 blocks from the zone wall: gone for good, the wall intact", wall_count() == 132 and "failed" in R("execute if entity @e[type=minecraft:end_crystal]"))
+ok("the cycle of crystals and pearls stands again (#fly 0)", "has 0 " in R("scoreboard players get #fly le.z"), R("scoreboard players get #fly le.z"))
 # control: TNT far from zones explodes and breaks blocks
 R("fill 300 100 300 304 104 304 minecraft:stone_bricks"); R("summon minecraft:tnt 302 105 302 {fuse:20}"); time.sleep(2)
 n = count("300 100 300 304 104 304", "minecraft:stone_bricks")

@@ -205,11 +205,11 @@ for t in traps:
         hint += ["%sparticle minecraft:wax_off %.1f %.1f %.1f 0.12 0.1 0.12 0.0 1 normal" % (IN, px + 0.5, py + 0.6, pz + 0.5)]
         t["ft"] = True
     # T-053: #any = some trap runs (trap/tick asks gen/tick only then): every start sets it, every running trap keeps it; a pit or a floor that waits with
-    # its chunk unloaded does not (st 3: its ticks count on once a second then, trap/second)
+    # its chunk unloaded does not: st 3 counts 20 on once a second then (gen/slow), however often gen/tick runs for the other traps
     ANY = "scoreboard players set #any le.tr 1"; go = "scoreboard players set %s 1" % st
     inn = [y for x in inn for y in ((x, ANY) if x == go else (x,))]; fire = [y for x in fire for y in ((x, ANY) if x == go else (x,))]
-    tk.insert(1, ANY if T not in ("pit", "collapse") else "execute if score %s matches 3 %sunless loaded %s run return run scoreboard players add %s 20" % (st, IN, cxyz, tt))
-    if T in ("pit", "collapse"): tk.insert(2, ANY)
+    tk.insert(1, ANY if T not in ("pit", "collapse") else "execute if score %s matches 3 %sunless loaded %s run return 0" % (st, IN, cxyz))
+    if T in ("pit", "collapse"): tk.insert(2, ANY); slow.append("execute if score %s matches 3 %sunless loaded %s run scoreboard players add %s 20" % (st, IN, cxyz, tt))
     w("in_" + i, inn); w("tk_" + i, tk); w("hint_" + i, hint); w("fire_" + i, fire if len(fire) > 1 else fire + ["# nothing"]); w("build_" + i, build); w("reset_" + i, reset)
     # T-053: one question a trap and second (is its chunk loaded); the build and the hints behind it
     near.append("execute %sif loaded %s positioned %s run function last_ember:trap/gen/nr_%s" % (IN, cxyz, cxyz, i))

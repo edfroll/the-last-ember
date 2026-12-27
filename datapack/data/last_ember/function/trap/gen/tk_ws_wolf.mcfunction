@@ -1,5 +1,5 @@
 # generated: one tick of ws_wolf
-execute if score #ws_wolf_st le.tr matches 3 in minecraft:overworld unless loaded -705 72 -19 run return run scoreboard players add #ws_wolf_t le.tr 20
+execute if score #ws_wolf_st le.tr matches 3 in minecraft:overworld unless loaded -705 72 -19 run return 0
 scoreboard players set #any le.tr 1
 scoreboard players add #ws_wolf_t le.tr 1
 execute if score #ws_wolf_t le.tr matches 1 in minecraft:overworld positioned -705 72 -19 run particle minecraft:block{block_state:"minecraft:rooted_dirt"} ~ ~1 ~ 1 0.2 1 0.05 20 force

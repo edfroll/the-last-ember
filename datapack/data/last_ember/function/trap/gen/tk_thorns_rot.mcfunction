@@ -1,5 +1,5 @@
 # generated: one tick of thorns_rot
-execute if score #thorns_rot_st le.tr matches 3 in minecraft:overworld unless loaded -1026 264 -185 run return run scoreboard players add #thorns_rot_t le.tr 20
+execute if score #thorns_rot_st le.tr matches 3 in minecraft:overworld unless loaded -1026 264 -185 run return 0
 scoreboard players set #any le.tr 1
 scoreboard players add #thorns_rot_t le.tr 1
 execute if score #thorns_rot_t le.tr matches 1 in minecraft:overworld positioned -1026 264 -185 run playsound minecraft:block.gravel.break block @a[distance=..16] ~ ~ ~ 1.2 0.5
