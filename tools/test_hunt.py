@@ -80,6 +80,7 @@ def frail(*ps):
     """so many hearts that blows are counted and nobody dies"""
     for p in ps or BOTH: R(f"effect clear {p} minecraft:resistance")
 def stage(night=True):
+    tc.drop_ember()
     for p in BOTH: passed(f"execute if entity @a[name={p},tag=le.class.knight]") and tc.setc(1, 2, 0, p)      # a knight takes a fifth less: the tests count the blows
     away(*BOTH); R("scoreboard objectives add le.thd minecraft.custom:minecraft.damage_taken")
     for p in BOTH:
