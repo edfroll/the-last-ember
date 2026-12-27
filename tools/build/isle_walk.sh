@@ -7,6 +7,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p server/build/walk; P="${PLAYER:-Cam}"; LOG=server/build/walk/isle_walk_$P.log; : > "$LOG"; R() { tools/server.sh rcon "$1" >/dev/null; }
 if [ -z "${KEEP:-}" ]; then python3 tools/build/isle_routes.py; R "difficulty peaceful"; R "time set noon"; fi
+R "scoreboard players set #fog le.is 1"; R "data modify storage last_ember:isle fog set value 1"      # T-053: the mist open for good: a bot without the Drop is put back to the pier
 for n in ${ROUTES:-is_up is_up_b is_down is_down_b}; do
   [ -n "${1:-}" ] && [[ ! "$n" =~ $1 ]] && continue
   [ -f "server/build/walk/$n.json" ] || { echo "$n :: PROBLEM no such route" | tee -a "$LOG"; continue; }

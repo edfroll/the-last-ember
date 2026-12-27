@@ -26,10 +26,11 @@ Ivar and the father's hiding place, the quest items with a home. Clients Cam and
   womb_land   in the water strong, on the bank weak (le.cdry); at half health two small wombs
   lost        the ring / the remains into lava: back at home (in the burrow / in the reeds), a click takes it; old copies gone
   leash       a monster pulled 40 off its lair comes back
+  peace       T-053: peaceful in the middle of the fight of each: no stuck contract (state 3, nothing comes), normal: it comes again
   restart     a restart with all three in play: no doubles, the states kept; Ivar and the hiding place kept
   perf        three contracts taken, two players crouching on clues: contract/loop and contract/second (the profiler)
 Usage: python3 tools/test_contracts_r1.py [build board wolf_trail wolf_day wolf_bait wolf_cure ivar cache wolf_kill leshy leshy_back
-       leshy_twin womb womb_split womb_bait womb_land lost leash restart perf] [--shots]   (frames: tools/build/contracts_shots.py)"""
+       leshy_twin womb womb_split womb_bait womb_land lost leash peace restart perf] [--shots]   (frames: tools/build/contracts_shots.py)"""
 import importlib.util, json, math, os, re, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -192,11 +193,19 @@ def t_wolf_bait():
     chk("the fight begins (state 4)", wait(lambda: S("r1_wolf", "s") == 4, 4), S("r1_wolf", "s"))
 
 
+def wolf_ready():
+    """T-053: the state wolf_cure, ivar and cache need, whatever ran before: the contract new and taken, the house barred, no Ivar, both take part, the wolf out and the fight begun"""
+    for p in ("Cam", "Cam2"): R(f"clear {p}")
+    reset("r1_wolf"); time.sleep(1.2); take_all(); R("scoreboard players set #r1_wolf_s le.ct 3"); R("function last_ember:contract/gen/set_r1_wolf"); R("time set 15000")
+    tpp("Cam", WO["circle"][0] + 0.5, WO["circle"][1], WO["circle"][2] + 0.5); tpp("Cam2", WO["circle"][0] + 0.5, WO["circle"][1], WO["circle"][2] + 2.5)
+    wait(lambda: blk(*WO["bar"], "minecraft:spruce_planks"), 5); R("execute positioned %.1f %.1f %.1f run function last_ember:contract/gen/spawn_r1_wolf" % OPEN)
+    wait(lambda: sc(ME("r1_wolf"), "le.ls") == 2 and S("r1_wolf", "s") == 4, 10)
+    chk("(prepared: the house barred, the wolf out, state 4)", blk(*WO["bar"], "minecraft:spruce_planks") and S("r1_wolf", "m") == 1 and S("r1_wolf", "s") == 4, (S("r1_wolf", "m"), S("r1_wolf", "s"), sc(ME("r1_wolf"), "le.ls")))
+
+
 def t_wolf_cure():
     print("[wolf: the ritual before the miller's door]"); stage(); fl(WBOX)
-    if S("r1_wolf", "m") != 1:
-        R("time set 15000"); R("execute positioned %.1f %.1f %.1f run function last_ember:contract/gen/spawn_r1_wolf" % OPEN); time.sleep(1.0)
-        R("scoreboard players set #r1_wolf_s le.ct 4"); R("function last_ember:contract/gen/set_r1_wolf")
+    if S("r1_wolf", "m") != 1 or S("r1_wolf", "s") != 4 or sc("#ivar") != 0 or not blk(*WO["bar"], "minecraft:spruce_planks"): wolf_ready()
     if citem("Cam", "r1_ring") == 0: R("execute as Cam run function last_ember:contract/gen/item_r1_ring")
     R("item replace entity Cam weapon.offhand with minecraft:air")
     R("execute as Cam run function last_ember:give/free")
@@ -229,7 +238,7 @@ def t_wolf_cure():
 
 def t_ivar():
     print("[ivar: by the circle while someone is near, then in the house; his window]"); stage(); fl(WBOX)
-    if sc("#ivar") == 0: chk("(the cure test ran first)", False, "#ivar 0"); return
+    if sc("#ivar") == 0: t_wolf_cure(); stage()
     away("Cam"); away("Cam2"); fl(WBOX); time.sleep(3.0)
     chk("nobody within 16: Ivar is in the house (#ivar 2)", sc("#ivar") == 2, sc("#ivar"))
     ih = WO["ivar_home"]; wait(lambda: count("@e[type=minecraft:villager,tag=le.civar]") == 1, 4); iv = pos("@e[type=minecraft:villager,tag=le.civar,limit=1]")
@@ -244,7 +253,7 @@ def t_ivar():
 
 def t_cache():
     print("[cache: the father's hiding place, once to each participant]"); stage(); fl(WBOX)
-    if sc("#ivar") != 2: chk("(ivar ran first)", False, sc("#ivar")); return
+    if sc("#ivar") != 2: t_ivar(); stage()
     ca = WO["cache"]; tgt = (ca[0] + 0.5, ca[1] + 0.15, ca[2] + 0.5); frm = (ca[0] + 0.5, ca[1], ca[2] + 2.5)
     R("tag Cam add le.cp_r1_wolf"); R("tag Cam2 remove le.cp_r1_wolf"); R("tag @a remove le.civgot"); R("scoreboard players set #cachen le.ct 0")
     n0 = len(inv("Cam"))
@@ -491,6 +500,33 @@ def t_restart():
     reset()
 
 
+def t_peace():
+    print("[peace: the difficulty goes to peaceful in the middle of the fight (T-053)]")
+    T = {"r1_wolf": (WBOX, WO["circle"], (OPEN[0] - .5, OPEN[1], OPEN[2] - .5)), "r1_leshy": (LBOX, None, LE["lair"]), "r1_womb": (MBOX, MB["bait"], None)}
+    for cid, (box, by, at) in T.items():
+        stage("normal"); fl(box); reset(cid); time.sleep(1.2); take_all(); R(f"scoreboard players set #{cid}_s le.ct 3"); R(f"function last_ember:contract/gen/set_{cid}"); R("time set 15000")
+        x1, z1, x2, z2 = MB["pool"]; at = at or ((x1 + x2) // 2, MB["bait"][1] - 1, (z1 + z2) // 2); by = by or (at[0], at[1], at[2] - 3)
+        for p, d in (("Cam", 0), ("Cam2", 1)): tpp(p, by[0] + 0.5 + d, by[1], by[2] + 0.5)
+        time.sleep(1.5)
+        if cid != "r1_leshy": R(f"execute positioned {at[0] + .5} {at[1]} {at[2] + .5} run function last_ember:contract/gen/spawn_{cid}")
+        wait(lambda: S(cid, "s") == 4 and sc(ME(cid), "le.ls") == 2, 15)
+        chk(f"{cid}: the fight goes on (state 4)", S(cid, "s") == 4 and S(cid, "m") == 1, (S(cid, "s"), S(cid, "m"), sc(ME(cid), "le.ls")))
+        n0 = S(cid, "gn"); R("difficulty peaceful"); time.sleep(1.5)
+        if has(ME(cid)):                                              # a wolf is no monster to the game: peaceful leaves it; it is taken away as a crash would take it
+            chk(f"{cid}: peaceful does not take it, the fight goes on", S(cid, "s") == 4 and S(cid, "m") == 1); R(f"tp {ME(cid)} ~ -400 ~"); R(f"kill @e[tag=le.ct_{cid}]")
+        wait(lambda: S(cid, "m") == 0, 12); chk(f"{cid}: gone without a kill: the trail is read, the monster is free again (state 3, m 0)", S(cid, "s") == 3 and S(cid, "m") == 0, (S(cid, "s"), S(cid, "m"), S(cid, "gn")))
+        time.sleep(4); chk(f"{cid}: nothing comes while it is peaceful, nothing is left of it", S(cid, "m") == 0 and S(cid, "w") == 0 and count(f"@e[tag=le.ct_{cid}]") == 0, (S(cid, "m"), S(cid, "w"), count(f"@e[tag=le.ct_{cid}]")))
+        R("difficulty normal"); R("time set 15000")
+        if cid == "r1_wolf": at_bait("Cam")
+        if cid == "r1_womb":
+            R("scoreboard players set #r1_womb_db le.ct 1")          # the bait works only after the branch that gives the remains
+            b = MB["bait"]; R("clear Cam"); tpp("Cam", b[0] + 0.5, b[1], b[2] + 0.5, 0, 20); R("execute as Cam run function last_ember:contract/gen/item_r1_remains")
+        wait(lambda: S(cid, "m") == 1 and has(ME(cid)), 30, .5); chk(f"{cid}: normal again: it comes by its own rule", S(cid, "m") == 1 and has(ME(cid)), (S(cid, "s"), S(cid, "m"), S(cid, "w")))
+        wait(lambda: S(cid, "s") == 4, 25, .5); chk(f"{cid}: and the fight begins again", S(cid, "s") == 4, S(cid, "s"))
+        reset(cid); fl(box, False)
+    R("time set 6000"); R("difficulty easy")
+
+
 def prof(sec=10):
     import glob, zipfile
     before = set(glob.glob(os.path.join(ROOT, "server/debug/profiling/*.zip"))); R("perf start")
@@ -519,7 +555,7 @@ def t_perf():
 
 if __name__ == "__main__":
     ALL = ["build", "board", "wolf_trail", "wolf_day", "wolf_bait", "wolf_cure", "ivar", "cache", "wolf_kill", "reward", "leshy", "leshy_back", "leshy_twin",
-           "womb", "womb_bait", "womb_land", "lost", "leash", "restart", "perf"]
+           "womb", "womb_bait", "womb_land", "lost", "leash", "peace", "restart", "perf"]
     want = [a for a in sys.argv[1:] if not a.startswith("--")] or ALL
     R("gamerule send_command_feedback false")
     for w in want:

@@ -165,7 +165,7 @@ def cave(p, x=-1230.5, y=63, z=-156): tpp(p, x, y, z, -90)
 
 def low(): """the cells of water in the low floor by layers""" ; return [sum(passed("execute if block %d %d %d minecraft:water[level=0]" % (x, y, z)) for x in range(L[0], L[3] + 1) for z in range(L[2], L[5] + 1)) for y in (61, 62)]
 
-def full(): """how many cells of each layer are free for water: from the blocks of the build"""; return D["_free"]
+def full(): """how many cells of each layer are free for water: from the blocks of the build"""; return D.setdefault("_free", None) or D.update(_free=tfree()) or D["_free"]
 def logged(): return [q[:3] for q in D["steps"] if blk(q, "minecraft:spruce_stairs[waterlogged=true]")]
 def shut(): return all(blk(q, "minecraft:dark_oak_planks") for q in D["gate"])
 def wdead(): return W("st") == 2
@@ -176,13 +176,13 @@ def wwake(*who): [cave(p, -1230.5 + 1.2 * i) for i, p in enumerate(who)]; return
 def tstage(): stage(); safe(*BOTH); tpp("Cam", *CHN[:1], 60.4, CHN[2]); gills(*BOTH); tpp("Cam2", CHN[0] - 1, 60.4, CHN[2]); time.sleep(4); return wfresh()
 def tfree():
     v = [0, 0]
+    if not os.path.exists(os.path.join(ROOT, "server/build/r2/tide.txt")): raise SystemExit("no server/build/r2/tide.txt: python3 tools/build/tide_build.py writes it (then git checkout -- zones)")
     for l in open(os.path.join(ROOT, "server/build/r2/tide.txt"), encoding="utf-8"):
         a = l.split(None, 3)
         if len(a) == 4 and a[0] != "#" and a[3].startswith("minecraft:air"):
             x, y, z = map(int, a[:3])
             if L[0] <= x <= L[3] and L[2] <= z <= L[5] and y in (61, 62): v[y - 61] += 1
     return v
-if D: D["_free"] = tfree()
 
 def t_cave():
     print("[cave]"); R("save-all flush"); r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/tide_check.py")], capture_output=True, text=True); chk("tide_check over the saved world", r.returncode == 0, r.stdout[-600:] + r.stderr[-300:]); chk("the Widow and two hook men, asleep", tstage(), (W("st"), count(W1[:-9] + "]"), count(MEN)))

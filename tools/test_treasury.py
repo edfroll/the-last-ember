@@ -122,7 +122,8 @@ class tm:
 
 def stage(diff="easy", prot=True, mode="survival"):
     for p in ("Cam", "Cam2"):
-        if not passed(f"execute if entity @a[name={p},tag=le.cinit]"): tc.setc(1, 1, 0, p)
+        if any(not passed(f"execute if entity @a[name={p},{q}]") for q in ("tag=le.cinit", "scores={le.race=1,le.class=1}")): tc.setc(1, 1, 0, p)      # T-053: another test leaves its race and class: the blows and the throws are counted for these
+        for a, v in (("max_health", 20), ("knockback_resistance", 0), ("armor", 0), ("jump_strength", 0.42)): R(f"attribute {p} minecraft:{a} base set {v}")
         R(f"gamemode {mode} {p}"); R(f"effect clear {p}"); R(f"clear {p}")
         if prot: R(f"effect give {p} minecraft:resistance infinite 4 true"); R(f"effect give {p} minecraft:regeneration infinite 4 true")
         R(f"effect give {p} minecraft:saturation infinite 1 true"); R(f"effect give {p} minecraft:night_vision infinite 0 true")
@@ -278,8 +279,8 @@ def t_tower():
     # she never leaves the room: 10 s of watching
     out = 0
     for _ in range(20):
-        p = pos(LADY)
-        if p and not (471.3 <= p[0] <= 483.7 and 188.5 <= p[1] <= 197 and 32.3 <= p[2] <= 44.7): out += 1
+        g0 = sc("#t.gone"); p = pos(LADY)          # (T-053: every 10 s she wails and is inside a wall for 1.5 s: not counted)
+        if p and (g0 is None or g0 < 0) and (sc("#t.gone") or 0) < 0 and not (471.3 <= p[0] <= 483.7 and 188.5 <= p[1] <= 197 and 32.3 <= p[2] <= 44.7): out += 1
         time.sleep(0.5)
     chk("never outside the room in 10 s of flying (outside seen %d times; the leash puts her back)" % out, out == 0)
     # an arrow: half

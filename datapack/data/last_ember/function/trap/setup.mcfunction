@@ -12,4 +12,6 @@ scoreboard players set #2 le.tr 2
 scoreboard players set #5 le.tr 5
 scoreboard players set #20 le.tr 20
 function last_ember:trap/gen/init
+scoreboard players set #any le.tr 1
 schedule function last_ember:trap/tick 1t replace
+schedule function last_ember:trap/fifth 3t replace

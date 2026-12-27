@@ -1,4 +1,5 @@
 # generated: as the main monster of r1_wolf, every second
+scoreboard players set #r1_wolf_gn le.ct 0
 execute if score @s le.ls matches 2 as @a[gamemode=!spectator,gamemode=!creative,distance=..24] run function last_ember:contract/gen/part_r1_wolf
 execute if score @s le.ls matches 2 if score #r1_wolf_s le.ct matches 2..3 run function last_ember:contract/gen/fight_r1_wolf
 execute in minecraft:overworld positioned 117 75 -483 unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run return run function last_ember:contract/gen/return_r1_wolf

@@ -14,12 +14,17 @@ def act(player, a):
     d = os.path.join(ROOT, DIR[player]); done = os.path.join(d, "shot-done.txt")
     if os.path.exists(done): os.remove(done)
     open(os.path.join(d, "shot-request.txt"), "w").write(f"!{a}\n")
-    for _ in range(60):
+    for _ in range(200):
         if os.path.exists(done): break
         time.sleep(0.05)
-    time.sleep(0.35)
+    time.sleep(0.8)
 def face(player, x, y, z, tx, ty, tz):  # look from the eyes at the target point
-    R(f"tp {player} {x} {y} {z}"); R(f"execute as {player} at @s anchored eyes facing {tx} {ty} {tz} run tp @s ~ ~ ~ ~ ~"); time.sleep(0.4)
+    R(f"tp {player} {x} {y} {z}"); R(f"execute as {player} at @s anchored eyes facing {tx} {ty} {tz} run tp @s ~ ~ ~ ~ ~"); time.sleep(1.2)
+def hold(pl):   # the Ember into the selected slot: the stela and the hearth take it from the hand
+    if "passed" in R(f"execute if items entity {pl} weapon.mainhand *[minecraft:custom_data~{{le_ember:1b}}]"): return
+    for k in range(36):
+        if "passed" in R(f"execute if items entity {pl} container.{k} *[minecraft:custom_data~{{le_ember:1b}}]"):
+            R(f"item replace entity {pl} weapon.mainhand from entity {pl} container.{k}"); R(f"item replace entity {pl} container.{k} with minecraft:air"); return
 def has_ember(pl): return "passed" in R(f"execute if items entity {pl} container.* *[minecraft:custom_data~{{le_ember:1b}}]")
 def sb(pl): m = re.search(r"has (-?\d+)", R(f"scoreboard players get {pl} le.sb")); return int(m.group(1)) if m else None
 def lit(x, y, z): return "passed" in R(f"execute if block {x} {y} {z} minecraft:campfire[lit=true]")
@@ -32,7 +37,7 @@ def respawn_at(pl):
 R("time set noon"); R("weather clear")
 # reset test state: t_one/t_two unlit, everyone bound to the start bonfire, socket empty
 for i, x in ((2, 230), (3, 260)):
-    R(f"data modify storage last_ember:bonfires by.b{i}.state set value 0"); R(f"setblock {x} 109 200 minecraft:cobbled_deepslate"); R(f"setblock {x} 110 200 minecraft:campfire[lit=false]")
+    R(f"data modify storage last_ember:bonfires by.b{i}.state set value 0"); R(f"setblock {x} 110 200 minecraft:campfire[lit=false]")
 R("kill @e[type=minecraft:item_display,tag=le.ember_disp]"); R("data merge storage last_ember:ember {socket:-1}"); R("tag @a remove le.carrier")
 R("kill @e[type=minecraft:item]")
 for pl in DIR: R(f"scoreboard players set {pl} le.sb 1"); R(f"execute as {pl} run function last_ember:bonfire/bind_start")
@@ -40,7 +45,7 @@ for pl in DIR:
     R(f"gamemode survival {pl}"); R(f"clear {pl}"); R(f"effect give {pl} minecraft:resistance infinite 255 true"); R(f"effect give {pl} minecraft:saturation infinite 1 true")
 R("execute in minecraft:overworld run forceload add 176 176 287 223")
 ok("first entry: both bound to the start bonfire (main, lit from the start)", sb("Cam") == 1 and sb("Cam2") == 1 and lit(200, 110, 200) and state(1) == 1)
-q = respawn_at("Cam2"); ok("respawn at the start bonfire pad (200,110,197)", q and abs(q[0] - 200.5) < 1.6 and abs(q[2] - 197.5) < 1.6, str(q))
+q = respawn_at("Cam2"); ok("respawn at the start bonfire pad (200,110,206)", q and abs(q[0] - 200.5) < 1.6 and abs(q[2] - 206.5) < 1.6, str(q))
 R("execute as Cam run function last_ember:ember/give_to_me"); time.sleep(0.3)
 ok("Cam is the carrier and has the Ember", has_ember("Cam") and "passed" in R("execute if entity @a[name=Cam,tag=le.carrier]"))
 # non-carrier tries to light t_one (hearth 230 110 200)
@@ -53,24 +58,24 @@ ok("both players within 16 now respawn at t_one", sb("Cam") == 2 and sb("Cam2") 
 # rest at the lit main bonfire: Cam2 only
 face("Cam2", 200.5, 110, 202.5, 200.5, 110.4, 200.5); act("Cam2", "use")
 ok("Cam2 rests at t_main: only Cam2 rebinds", sb("Cam2") == 1 and sb("Cam") == 2)
-q = respawn_at("Cam"); ok("Cam respawns at t_one pad (230,110,197)", q and abs(q[0] - 230.5) < 1.6 and abs(q[2] - 197.5) < 1.6, str(q))
-q = respawn_at("Cam2"); ok("Cam2 respawns at t_main pad (200,110,197)", q and abs(q[0] - 200.5) < 1.6 and abs(q[2] - 197.5) < 1.6, str(q))
+q = respawn_at("Cam"); ok("Cam respawns at t_one pad (230,110,205)", q and abs(q[0] - 230.5) < 1.6 and abs(q[2] - 205.5) < 1.6, str(q))
+q = respawn_at("Cam2"); ok("Cam2 respawns at t_main pad (200,110,206)", q and abs(q[0] - 200.5) < 1.6 and abs(q[2] - 206.5) < 1.6, str(q))
 # beds do not move the respawn point
 for bed in ("minecraft:red_bed", "minecraft:straw_bed"):
     R("setblock 300 110 300 minecraft:air"); R("setblock 300 110 301 minecraft:air")
-    R("fill 296 109 296 304 109 304 minecraft:stone"); R(f"setblock 300 110 301 {bed}[facing=south,part=head] strict"); R(f"setblock 300 110 300 {bed}[facing=south,part=foot] strict")
+    R("fill 296 109 296 304 109 304 minecraft:stone"); R("fill 296 110 296 304 113 304 minecraft:air"); R(f"setblock 300 110 301 {bed}[facing=south,part=head] strict"); R(f"setblock 300 110 300 {bed}[facing=south,part=foot] strict")
     R("execute in minecraft:overworld run forceload add 288 288 319 319"); R("time set midnight")
-    R("fill 296 110 296 304 113 299 minecraft:air"); R("kill @e[type=#last_ember:monsters,distance=..40,x=300,y=110,z=300]")
+    R("kill @e[type=#last_ember:monsters,distance=..40,x=300,y=110,z=300]")
     face("Cam", 300.5, 110, 298.5, 300.5, 110.3, 300.5); time.sleep(0.5); act("Cam", "use"); time.sleep(1.0)
     st = R("data get entity Cam SleepTimer"); m = re.search(r"(\d+)s", st)
     ok(f"{bed.split(':')[1]}: the player really sleeps in it", m is not None and int(m.group(1)) > 0, st[-30:]); time.sleep(1.0)
     R("time set noon"); time.sleep(1.5)
-    q = respawn_at("Cam"); ok(f"{bed.split(':')[1]}: sleeping does not move the respawn point (still t_one)", q and abs(q[0] - 230.5) < 1.6 and abs(q[2] - 197.5) < 1.6, str(q))
+    q = respawn_at("Cam"); ok(f"{bed.split(':')[1]}: sleeping does not move the respawn point (still t_one)", q and abs(q[0] - 230.5) < 1.6 and abs(q[2] - 205.5) < 1.6, str(q))
 # stela transfer at t_one (stela at 232 110 200)
-R("clear Cam"); R("execute as Cam run function last_ember:ember/give_to_me")
-face("Cam", 232.5, 110, 202.5, 232.5, 110.6, 200.5); act("Cam", "use")
+R("clear Cam"); R("execute as Cam run function last_ember:ember/give_to_me"); hold("Cam")
+face("Cam", 230.5, 110, 199.0, 230.5, 110.6, 197.5); act("Cam", "use")
 ok("Cam puts the Ember into the t_one stela socket", not has_ember("Cam") and "passed" in R("execute if entity @e[type=minecraft:item_display,tag=le.ember_disp]") and "contents: 2" in R("data get storage last_ember:ember socket"))
-face("Cam2", 233.5, 110, 202.5, 232.5, 110.6, 200.5); act("Cam2", "use")
+face("Cam2", 231.5, 110, 199.0, 230.5, 110.6, 197.5); act("Cam2", "use")
 ok("Cam2 takes it: Cam2 is the carrier, socket empty", has_ember("Cam2") and "passed" in R("execute if entity @a[name=Cam2,tag=le.carrier]") and "failed" in R("execute if entity @a[name=Cam,tag=le.carrier]") and "contents: -1" in R("data get storage last_ember:ember socket"))
 # attempts to get rid of it
 # put the Ember into the selected hotbar slot so that Q really throws it

@@ -126,6 +126,9 @@ def t_shells():
     data = [re.sub(r"UUID: \[I;[^\]]*\]|Pos: \[[^\]]*\]|(Air|Rotation|PortalCooldown): [^,}]*,?|Tags: \[[^\]]*\]", "", R("data get entity @e[type=minecraft:shulker,tag=le.trh%d,limit=1]" % i).split("data:", 1)[-1]) for i in range(1, 6)]; vis = lambda d: tuple(re.findall(r"(Color|Peek|AttachFace|NoAI|Silent|CustomNameVisible): ([^,}]*)", d)); chk("asleep they look the same: the colour, closed, silent, no name", len(set(tuple(sorted(vis(d))) for d in data)) == 1 and not any("CustomName" in d for d in data), [vis(d) for d in data])
     seen = set()
     for _ in range(14): R("function last_ember:treasury/gen/lair_h/summon"); seen.add(homes(S[:-9] + "]")[0]); time.sleep(.15)
+    for _ in range(40):          # (T-053: from the shells 2 and 5 Cam's place is 16 blocks off, the edge of what a shulker sees: he would not shoot from there)
+        if homes(S[:-9] + "]")[0] in (1, 3, 4): break
+        R("function last_ember:treasury/gen/lair_h/summon"); time.sleep(.15)
     chk(f"he sleeps in any of them ({sorted(seen)} in 14)", len(seen) >= 3); R("gamemode survival Cam"); st("lair_hold", 0); wait(lambda: g("h.st") == 1, 5, .05); p2 = g("h.ph"); wait(lambda: g("h.ph") == 0, 3, .02); chk("awake: the hint, then open: 100 + 30, the name", p2 == 2 and abs(hp(S) - 630) < 1 and "Отшельник" in nbt(S, "CustomName")); chk("he shoots", wait(lambda: count("@e[type=minecraft:shulker_bullet]") > 0, 12, .2)); R("effect clear Cam"); R("effect give Cam minecraft:regeneration infinite 4 true")
     chk("a bullet lifts Cam", wait(lambda: passed("execute if entity @e[type=minecraft:player,name=Cam,predicate=last_ember:wayside/lifted]") or "levitation" in R("data get entity Cam active_effects"), 25, .05)); time.sleep(.4); e = R("data get entity Cam active_effects"); m = re.search(r'duration: (\d+)[^}]*levitation|levitation[^}]*duration: (\d+)', e); v = int(next(x for x in m.groups() if x)) if m else -1; chk(f"for 4 s at most (left {v} ticks)", 0 < v <= 80, e); safe("Cam"); end("h")
 def dist_best():
@@ -248,15 +251,15 @@ def cost(ready=lambda: True, n=5):
     v = []; [R(f"attribute {p} minecraft:knockback_resistance modifier add last_ember:test_perf 1 add_value") for p in BOTH]
     for _ in range(n + 3):
         if len(v) == n: break
-        a = R("list"); q = tm.prof(10); b = R("list"); t = sum(x for f, x in q.items() if re.fullmatch(r"last_ember:(?:zones/loop|treasury/(?:loop|second)|treasury/gen/lair_[fh]/tick|region/r2_(?:second|quick)|trap/(?:gen/)?[a-z_]+)", f))
+        a = R("list"); q = tm.prof(10); b = R("list"); t = sum(x for f, x in q.items() if re.fullmatch(r"last_ember:(?:zones/loop|treasury/(?:loop|loop_r1|loop_r2|second)|treasury/gen/lair_[fh]/tick|region/r2_(?:second|quick)|trap/(?:gen/)?[a-z_]+)", f))
         if q and "2 of" in a and "2 of" in b and ready(): v.append(t)
         else: print("         not counted", t)
     [R(f"attribute {p} minecraft:knockback_resistance modifier remove last_ember:test_perf") for p in BOTH]; return (sorted(v)[len(v) // 2] if len(v) == n else 99.0), [round(x, 3) for x in v]
 def far(base):
     """far away the addition is far below what two measures of the game differ by (0.03): the very lines the task added to the common cycles, N times a tick in a function of their own"""
     F = os.path.join(ROOT, "server/world/datapacks/last_ember/data/last_ember/function"); os.makedirs(F + "/bench", exist_ok=True); N = 40; tot = 0
-    add = lambda f: [l[1:] for l in subprocess.run(["git", "diff", "-U0", base, "--", "datapack/data/last_ember/function/" + f + ".mcfunction"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if l[:1] == "+" and l[1:2] not in "+#"]
-    S = {"tick": (add("trap/gen/tick"), 1), "five": (add("treasury/loop"), 5), "sec": (add("treasury/second") + add("trap/gen/hints") + add("trap/gen/build_pending") + add("zones/gen/nospawn"), 20)}
+    add = lambda f: [l[1:] for l in subprocess.run(["git", "diff", "-U0", base, "--", "datapack/data/last_ember/function/" + f + ".mcfunction"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines() if l[:1] == "+" and l[1:2] not in "+#" and re.search(r"ws_|lair_|wayside", l)]     # T-053 has written the common cycles anew: only the lines of this task
+    S = {"tick": (add("trap/gen/tick"), 1), "sec": (add("treasury/second") + add("trap/gen/near") + add("trap/gen/slow"), 20)}
     for k, (ls, _) in S.items(): open(F + f"/bench/{k}.mcfunction", "w").write("\n".join([f"schedule function last_ember:bench/{k} 1t replace"] + ls * N) + "\n")
     try:
         st("lair_hold", 0); R("reload"); time.sleep(8); tpp("Cam", .5, 103, 12.5); tpp("Cam2", 8.5, 103, 12.5); [R(f"schedule function last_ember:bench/{k} 1t replace") for k in S]; time.sleep(20); Q = [q for q in (tm.prof(10) for _ in range(5)) if q]

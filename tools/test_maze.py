@@ -50,7 +50,14 @@ def free_spot(k):
     for x, z in ((ox + 12, oz + 1), (ox + 22, oz + 12), (ox + 12, oz + 22), (ox + 1, oz + 12)):
         if walkable(x, Y, z): return x, z
     return None
+def drop_ember():
+    """(T-053) the Ember of an earlier test would come back into the empty hand; the audit adopts whoever still holds it"""
+    for _ in range(10):
+        if not passed("execute if entity @a[tag=le.carrier]"): break
+        for p in ("Cam", "Cam2"): R(f"tag {p} remove le.carrier"); R(f"clear {p} minecraft:trial_key")
+        time.sleep(0.8)
 def stage(p2=True):
+    drop_ember()
     for p in ("Cam", "Cam2"):
         if not passed(f"execute if entity {p}[tag=le.cinit]"): tc.setc(1, 1, 0, p)
     R("difficulty peaceful"); R("weather clear 100000"); R("time set noon"); R("gamerule advance_time false")
@@ -202,8 +209,8 @@ def t_heads():
     chk("the head at rest: turned aside (in profile from the way out)", passed(f"execute if block {s['x']} {Y + 2} {s['z']} minecraft:polished_diorite_stairs[facing={face_rest}]"))
     x, z = stand_at(s, 9); R(f"tp Cam {x:.2f} {Y} {z:.2f}"); time.sleep(1.6)
     chk("the player went away (> 6): the head turns after", head_turned(s) and passed(f"execute if block {s['x']} {Y + 2} {s['z']} minecraft:tuff_stairs[facing={face_follow}]"), mz(f"#h{s['id']}"))
-    R("tp Cam -149.5 112 -364.5"); R("tick sprint 1250"); time.sleep(4)
-    chk("60 s with nobody within 16: straight again", wait(lambda: not head_turned(s), 6), mz(f"#h{s['id']}"))
+    R("tp Cam -149.5 112 -364.5"); R("tick sprint 1250"); time.sleep(4)          # (a slow machine sprints 1250 ticks in 15 s and more)
+    chk("60 s with nobody within 16: straight again", wait(lambda: not head_turned(s), 60), mz(f"#h{s['id']}"))
     unstage()
 
 def call_target():

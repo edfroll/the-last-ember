@@ -22,11 +22,13 @@ for l in open(os.path.join(V.OUT, "valley.txt"), encoding="utf-8"):
 def box_of(x, z): return next((n for n, b in V.BOXES.items() if b[0] <= x <= b[2] and b[1] <= z <= b[3]), None)
 rep(all(box_of(x, z) for x, y, z in P), "%d blocks, all inside the %d boxes" % (len(P), len(V.BOXES)))
 n = 0; out = 0; cols = {(x, z) for x, y, z in P}
-for name, b in V.BOXES.items():
+SC = all(os.path.exists(os.path.join(V.OUT, "valley_%s_pre.bin" % name)) for name in V.BOXES)          # (T-053: a world from the archive has no scans of before the step: then only the blocks are looked at)
+for name, b in V.BOXES.items() if SC else ():
     A, C = Scan(os.path.join(V.OUT, "valley_%s_pre.bin" % name)), Scan(os.path.join(V.OUT, "valley_%s_post.bin" % name))
     D = (A.ground != C.ground) | (A.top != C.top) | (A.water != C.water); n += int(D.sum())
     out += sum((int(x) + A.x0, int(z) + A.z0) not in cols for z, x in zip(*np.nonzero(D)))
-rep(out == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (n, out))
+if not SC: print("     no scans of before the step (a world from the archive): what changed outside is compared by valley_step.sh only")
+else: rep(out == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (n, out))
 S = World(*[V.BOXES["saddle"][i] for i in (0, 1, 2, 3)], 70, 178); L = World(-960, -150, -870, -28, 60, 104)
 gs = lambda x, y, z: S.get(x, y, z); gl = lambda x, y, z: L.get(x, y, z)
 

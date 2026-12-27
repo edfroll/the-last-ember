@@ -24,6 +24,13 @@ def reset(p):
 def setc(race, cls, tier, p="Cam"):
     rc.run("scoreboard players set #tiersync le.alt 0")
     rc.run(f"clear {p}"); reset(p); rc.run(f"execute as {p} run function last_ember:char/set {{race:{race},class:{cls},tier:{tier}}}"); time.sleep(0.6)
+def drop_ember():
+    """(T-053) the Ember of an earlier test: from chapter I on it is a light; it spoils a dark place, slows the ghoul as a lamp does, comes back
+    into the empty hand; the audit (every 10 ticks) adopts whoever still holds it"""
+    for _ in range(10):
+        if "passed" not in rc.run("execute if entity @a[tag=le.carrier]"): return
+        for p in ("Cam", "Cam2"): rc.run(f"tag {p} remove le.carrier"); rc.run(f"clear {p} minecraft:trial_key")
+        time.sleep(0.8)
 def num(r, pat=r"([-0-9.]+)[fdsb]?$"):
     m = re.search(pat, r.strip()); return float(m.group(1)) if m else None
 def hp(sel): return num(rc.run(f"data get entity {sel} Health"))

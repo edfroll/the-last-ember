@@ -2,6 +2,7 @@
 scoreboard players set #r1_womb_m le.ct 1
 scoreboard players set #r1_womb_w le.ct 0
 scoreboard players set #r1_womb_hf le.ct 0
+scoreboard players set #r1_womb_gn le.ct 0
 scoreboard players add #r1_womb_mg le.ct 1
 function last_ember:contract/k/bog_womb/spawn {id:"r1_womb",n:3,hp:120,max:620,hpm:612,dmg:6,arm:4}
 scoreboard players operation @e[tag=le.ct_r1_womb,tag=le.cmain,tag=!le.cmgs] le.cmg = #r1_womb_mg le.ct

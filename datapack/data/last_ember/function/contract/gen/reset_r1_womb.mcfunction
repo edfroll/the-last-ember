@@ -19,6 +19,7 @@ scoreboard players set #r1_womb_cu le.ct 0
 scoreboard players set #r1_womb_wt le.ct 0
 scoreboard players set #r1_womb_dr le.ct 0
 scoreboard players set #r1_womb_sb le.ct 0
+scoreboard players set #r1_womb_gn le.ct 0
 scoreboard players set #r1_womb_cl le.ct 1
 scoreboard players set #r1_womb_ca le.ct 1
 scoreboard players set #r1_womb_cb le.ct 1

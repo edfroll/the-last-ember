@@ -12,6 +12,9 @@ execute unless data storage last_ember:altars a run data modify storage last_emb
 execute unless data storage last_ember:altars p run data modify storage last_ember:altars p set value {}
 execute unless data storage last_ember:keys k run data modify storage last_ember:keys k set value {}
 function last_ember:altar/gen/register
+scoreboard players set #evn le.alt 1
+scoreboard players set #kfl le.alt 1
+scoreboard players set #kpend le.alt 1
 schedule function last_ember:altar/tick 1t replace
 schedule function last_ember:altar/loop 20t replace
 schedule function last_ember:altar/keys_loop 10t replace

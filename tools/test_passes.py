@@ -45,7 +45,7 @@ def enter(*who):
     R("gamemode survival " + (who[0] if len(who) == 1 else "@a"))
     return wait(lambda: sc("#i.st") == 1, 5, 0.1)
 def hit(p, n): R(f"damage {W1} {n} minecraft:player_attack by {p}")
-def calm(): R(f"execute as {STR} run tp @s ~ -200 ~"); st("#i.ct", -100000)                # no strays, no cage
+def calm(): R(f"execute as {STR} run kill @s"); st("#i.ct", -100000)                # no strays, no cage (T-053: killed, not moved under the world: from there the leash brought them back)
 def share(): return sc("#i.hp") - 50000, sc("#i.max") - 50000
 def pots(): return [("W" if blk(q, "minecraft:water_cauldron") else "e" if blk(q, "minecraft:cauldron") else "?") for q in I["cauldrons"]]
 def at_pot(p, k):

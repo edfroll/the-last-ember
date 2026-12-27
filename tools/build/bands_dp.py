@@ -91,7 +91,8 @@ def run(meta):
            "execute as @e[tag=le.bnd_r1] run function last_ember:bands/vanish"] +
           ["execute if score #a%d le.bd matches 1 run function last_ember:bands/gen/c%d/put_%d" % (n, k, n) for n in range(1, 6)] +
           ["function last_ember:bands/save"])
-        L = ["execute if score #df le.bd matches 0 run return run function last_ember:bands/peace_tick"]
+        L = ["execute if score #df le.bd matches 0 run return run function last_ember:bands/peace_tick",
+             "execute if score #st le.bd matches 0 unless loaded %d %d %d run return 0" % (math.floor(pts[0]["x"]), pts[0]["y"], math.floor(pts[0]["z"]))]          # (T-053: asleep and the camp not loaded: nothing to count)
         for n in range(1, 6):
             p = pts[n - 1]; ploaded = "if loaded %d %d %d" % (math.floor(p["x"]), p["y"], math.floor(p["z"]))
             L += ["execute store result score #c le.bd if entity @e[tag=le.bnd_%d]" % n,

@@ -29,6 +29,9 @@ for a in ("-128 -32 47 191", "48 -32 223 191"): print(R(f"execute in minecraft:o
 print(R("execute in minecraft:overworld run forceload add 288 288 319 319"))
 time.sleep(2)
 R(f"tp {P} 300 120 300"); time.sleep(0.5)
+for _ in range(20):                                                # (T-053: a client that has just joined is made a spectator a few seconds later)
+    R(f"gamemode survival {P}"); time.sleep(3)
+    if mode() in ("survival", "adventure"): break
 at(300, 120, 300, "survival", "outside all zones")
 # box t_box 0..31, y 60..100 (margin 5)
 at(16, 80, 16, "adventure", "box inside")
@@ -46,25 +49,29 @@ at(-40, 80, 0, "survival", "overlap: left B")
 # nested outer(0..60,100..160) inner(20..40,120..140, no_blink)
 at(30, 80, 130, "adventure", "nested: inner"); time.sleep(0.3)
 ok("nested: inner sets flag tag le.zf.no_blink", "passed" in R(f"execute if entity @a[name={P},tag=le.zf.no_blink]"))
-at(5, 80, 105, "adventure", "nested: outer only"); time.sleep(0.3)
+at(5, 80, 105, "adventure", "nested: outer only"); time.sleep(0.6)                                  # (T-053: a tag follows within 6 ticks = 0.3 s)
 ok("nested: outer only has no flag tag", "failed" in R(f"execute if entity @a[name={P},tag=le.zf.no_blink]"))
 at(70, 80, 175, "survival", "nested: outside both")
 # flag no_spawn in t_ovA: monsters removed
 R("summon minecraft:zombie -90 80 0 {Tags:[\"le.t\"],PersistenceRequired:1b}"); R("summon minecraft:zombie -60 80 0 {Tags:[\"le.t2\"],PersistenceRequired:1b}")
-time.sleep(2.5)
+time.sleep(4.5)                                                       # (T-053: found within 1 s, dead in the void 2-3 s later)
 ok("no_spawn: zombie inside A removed", "failed" in R("execute if entity @e[tag=le.t]"))
 ok("no_spawn: zombie in B (no flag) stays", "passed" in R("execute if entity @e[tag=le.t2]")); R("kill @e[tag=le.t2]")
 # death inside a zone, respawn outside
 tp(16, 80, 16); wait_mode("adventure")
+R("schedule clear last_ember:bonfire/spawn_loop")   # (T-053) the bonfire would bind him again within a second: he respawns there, inside its zone
+R("fill 299 120 299 301 122 301 minecraft:air"); R("fill 299 119 299 301 119 301 minecraft:stone")   # (T-053) a walled-in point is no point: he would come back at the world spawn, beside t_box
 R(f"spawnpoint {P} 300 120 300"); R(f"effect clear {P} minecraft:resistance"); R(f"kill {P}"); time.sleep(2.5)
-t = wait_mode("survival", 3); ok("death in zone -> respawn outside -> survival", t is not None, f"mode={mode()}")
+t = wait_mode("survival", 6); ok("death in zone -> respawn outside -> survival", t is not None, f"mode={mode()}"); R("schedule function last_ember:bonfire/spawn_loop 1t replace")
 R(f"effect give {P} minecraft:resistance infinite 255 true")
 # fall into the box from high above (fast path every tick when fall_distance >= 3)
-tp(16, 200, 16); R(f"effect clear {P} minecraft:slow_falling"); y_switch = None; t0 = time.time()
-while time.time() - t0 < 6:
-    if mode() == "adventure":
-        m = re.search(r"\[[^,]*, ([-\d.]+)d", R(f"data get entity {P} Pos")); y_switch = float(m.group(1)) if m else None; break
-ok("fall from y 200 into box: adventure before reaching ceiling+margin (y<=105)", y_switch is not None and y_switch > 100, f"switched at y={y_switch}")
+# (T-053: the mode and the height in one command: between two commands the player falls up to 7 blocks)
+tp(16, 200, 16); R(f"effect clear {P} minecraft:slow_falling"); low = None; t0 = time.time()
+while time.time() - t0 < 20:
+    m = re.search(r"\[[^,]*, ([-\d.]+)d", R(f"execute as @a[name={P},gamemode=survival] run data get entity @s Pos"))
+    if m: low = float(m.group(1))
+    elif mode() == "adventure": break
+ok("fall from y 200 into box: adventure before reaching the ceiling (y 100)", mode() == "adventure" and low is not None and 100 < low < 125, f"last seen in survival at y={low}")
 tp(300, 120, 300); wait_mode("survival")
 # ender pearl thrown by the player, lands in the box
 uuid = re.search(r"\[I; ?(-?\d+), ?(-?\d+), ?(-?\d+), ?(-?\d+)\]", R(f"data get entity {P} UUID")).groups()
@@ -88,6 +95,10 @@ def wall_count(): return count("0 80 10 1 85 20", "minecraft:stone_bricks")
 base = wall_count()
 R("summon minecraft:tnt -2 80 15 {fuse:30}"); time.sleep(2.5)
 ok("TNT 2 blocks from the zone wall: wall intact", wall_count() == base == 132, f"bricks {wall_count()}/{base}")
+# (T-053) an End crystal near a zone: away for good, no explosion, and zones/fly has nothing left to look at
+R("summon minecraft:end_crystal -2 80 15"); R("scoreboard players set #fly le.z 1"); time.sleep(1.5)
+ok("End crystal 2 blocks from the zone wall: gone for good, the wall intact", wall_count() == 132 and "failed" in R("execute if entity @e[type=minecraft:end_crystal]"))
+ok("the cycle of crystals and pearls stands again (#fly 0)", "has 0 " in R("scoreboard players get #fly le.z"), R("scoreboard players get #fly le.z"))
 # control: TNT far from zones explodes and breaks blocks
 R("fill 300 100 300 304 104 304 minecraft:stone_bricks"); R("summon minecraft:tnt 302 105 302 {fuse:20}"); time.sleep(2)
 n = count("300 100 300 304 104 304", "minecraft:stone_bricks")

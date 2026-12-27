@@ -157,10 +157,11 @@ def run(meta):
     f, s, kp = meta["font"], meta["sign"], meta["keeper"]; seat = [kp["x"], kp["y"] + 0.6, kp["z"]]
     pt = [f["x"], f["y"], f["z"]]; ld = "if loaded %d %d %d if loaded %d %d %d" % (*[math.floor(v) for v in pt], *[math.floor(v) for v in seat])
     ents = [("interaction", "le.hfont", pt), ("text_display", "le.vsign", [s["x"], s["y"], s["z"]]), ("mannequin", "le.vkeeper", seat), ("interaction", "le.vtalk", [kp["x"], kp["y"], kp["z"]])]
-    w("ents_check", ["execute as @e[type=#last_ember:valley_ents,tag=le.vent] unless score @s le.vgen = #kgen le.vl run kill @s", "scoreboard players set #here le.vl 1"] +
-      ["execute %s unless entity @e[type=minecraft:%s,tag=%s,x=%s,y=%s,z=%s,distance=..1.6] run scoreboard players set #here le.vl 0" % (ld, t, g, n(q[0]), n(q[1]), n(q[2])) for t, g, q in ents] +
+    w("ents_check", ["execute %s run function last_ember:valley/gen/ents_here" % ld], "every second: the entities of the sanctuary, only while its chunks are loaded")
+    w("ents_here", ["execute as @e[type=#last_ember:valley_ents,tag=le.vent] unless score @s le.vgen = #kgen le.vl run kill @s", "scoreboard players set #here le.vl 1"] +
+      ["execute unless entity @e[type=minecraft:%s,tag=%s,x=%s,y=%s,z=%s,distance=..1.6] run scoreboard players set #here le.vl 0" % (t, g, n(q[0]), n(q[1]), n(q[2])) for t, g, q in ents] +
       ["execute if score #here le.vl matches 1 run scoreboard players set #vmiss le.vl 0", "execute if score #here le.vl matches 0 run scoreboard players add #vmiss le.vl 1",
-       "execute if score #vmiss le.vl matches 2.. %s run function last_ember:valley/gen/ents_put" % ld], "every second: the Keeper and the click boxes are there once (a double of another generation goes; missing for 2 s: all of them anew)")
+       "execute if score #vmiss le.vl matches 2.. run function last_ember:valley/gen/ents_put"], "every second: the Keeper and the click boxes are there once (a double of another generation goes; missing for 2 s: all of them anew)")
     text = json.dumps({"text": "\n".join(SIGN), "color": "white"}, ensure_ascii=False)
     w("ents_put", ["scoreboard players set #vmiss le.vl 0", "scoreboard players add #kgen le.vl 1", "kill @e[type=#last_ember:valley_ents,tag=le.vent]",
         'summon minecraft:interaction %s {Tags:["le.hfont","le.vent","le.vnew"],width:3.2f,height:1.15f,response:1b}' % P(pt),

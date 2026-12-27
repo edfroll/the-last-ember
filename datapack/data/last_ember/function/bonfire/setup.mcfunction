@@ -11,4 +11,5 @@ execute unless data storage last_ember:ember gen run data merge storage last_emb
 function last_ember:bonfire/gen/register
 function last_ember:bonfire/gen/start
 schedule function last_ember:ember/loop 1t replace
+schedule function last_ember:ember/ten 4t replace
 schedule function last_ember:bonfire/spawn_loop 20t replace

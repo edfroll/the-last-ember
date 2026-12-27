@@ -20,7 +20,10 @@ def forceload(x1, z1, x2, z2):
     time.sleep(0.5)
 def reset_world_state():
     rc.run("kill @e[tag=le.elite]"); rc.run("kill @e[tag=t1]"); 
-    for _ in range(6): rc.run("kill @e[type=minecraft:slime]"); rc.run("kill @e[type=minecraft:magma_cube]"); rc.run("kill @e[tag=t1]")
+    rc.run("gamerule spawn_mobs false"); rc.run("kill @e[type=#last_ember:elite_types,tag=!le.keep,tag=!le.npc,tag=!le.statue]")   # the mobs of the night of the map take the places of the limit
+    for _ in range(4):          # a slime splits a second after its death, the small ones keep its tags
+        rc.run("kill @e[type=minecraft:slime]"); rc.run("kill @e[type=minecraft:magma_cube]"); rc.run("kill @e[tag=t1]"); time.sleep(1.2)
+        if count("@e[type=minecraft:slime]") + count("@e[type=minecraft:magma_cube]") == 0: break
     rc.run("scoreboard players set #elitechance le.el 100"); rc.run("scoreboard players set #elimit_p le.el 2"); rc.run("scoreboard players set #elimit_w le.el 8")
     rc.run("function last_ember:altar/set_chapters {n:0}"); rc.run("kill @e[type=item]")
 def spots(cx, cy, cz, n, w=24):
@@ -161,4 +164,5 @@ def t_slime():
 if __name__ == "__main__":
     want = sys.argv[1:] or ["chance", "limits", "types", "stats", "names", "reward", "stack", "slime", "perf"]
     for w in want: globals()["t_" + w]()
+    rc.run("gamerule spawn_mobs true")
     print(f"\n{ok} ok, {bad} failed"); sys.exit(1 if bad else 0)
