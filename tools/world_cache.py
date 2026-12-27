@@ -15,7 +15,7 @@ Branch `world-cache` = one orphan commit (overwritten on every push): manifest.j
                                                  then the tail (biomepaint, borders, sync). A place new since the cache is just run.
                                                  Without places: the ones `status` names. Places that depend on a named one
                                                  (DEPENDS: fens -> grotto; T-040: every later place whose snapshot box shares a
-                                                 chunk with a redone one) are redone too; snapshots go back latest first, steps
+                                                 chunk with a redone one) are redone too (counted after the restore); snapshots go back latest first, steps
                                                  run in the order of r1_apply.sh.
   python3 tools/world_cache.py save gen|final    (rebuild.sh) pack the current world into server/cache/<name>.tar.gz + manifest
   python3 tools/world_cache.py rekey             (T-043) an archive made with the old composition of the generation key (our biomes in it): put the
@@ -42,8 +42,13 @@ OW = "dimensions/minecraft/overworld"
 WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/terrain.sh", "tools/blockwriter.sh", "tools/biomepaint.sh",
                 "tools/borders.sh", "tools/sculpt.sh", "tools/env.sh", "tools/gen_biomes.py", "tools/gen_bonfires.py", "tools/gen_gates.py",
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
-NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|(valley|black_water)_dp\.py|landmarks_dp(_only)?\.py|(bands|path_traps)_dp(_only)?\.py|harbor_dp\.py|hunt_(plan|check|dp)\.py|r2_(check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it); T-050: harbor_dp.py and hunt_* too
+NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|(valley|black_water)_dp\.py|wayside_(dp|check|fight)\.py|landmarks_dp(_only)?\.py|(bands|path_traps)_dp(_only)?\.py|harbor_dp\.py|hunt_(plan|check|dp)\.py|(carrack|climb|ebb|tide|valley|ice|thorns|tunnel|isle)_check\.py|(climb|ebb|eyrie|thorns)_dp\.py|passes_nav\.py|thorns_fight\.py|r2_(walk_all|check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it); T-050: harbor_dp.py and hunt_* too; T-052: wayside_dp.py, wayside_check.py
 NOT_WORLD = re.compile(NOT_WORLD.pattern + r"|tools/build/r3_(check|perf|test)\.py$")      # T-054
+# T-053: these texts are known to give the world of the archive block for block (the names of the snapshots written in full, `redo` compared with
+# the archive; gen_bonfires.py writes only functions and zones): the git hash of the file; any later edit counts again
+SAME = {"tools/build/isle_step.sh": "937832e446f87989db6478177bc5e55b82c3cc1e", "tools/build/tunnel_step.sh": "b86837ad98041228a119258352cd0eaebbfd32f3",
+        "tools/gen_bonfires.py": "034226bec5ea7d45b5ef6f694b759c96d8269c74",
+        "isle": "9383f1a52e21890aa5c56e79a67fa27768f76e16", "tunnel": "044f786fd71cb92d0457088cfceef9060d29f3c8"}          # (the last two: the sections of the places)
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather
@@ -458,10 +463,10 @@ def plan(m=None):
         return ("gen" if "gen" in m and gen_key() == m["gen"].get("key") else "scratch"), [], ["generation inputs (seed, jar, worldgen, pregen)"]
     changed = [f for f in sh("git", "diff", "--name-only", base, "--", *WORLD_INPUTS, "tools/build/r1_apply.sh").splitlines()]
     changed += [l.split(None, 1)[1] for l in sh("git", "status", "--porcelain", "--", *WORLD_INPUTS, "tools/build/r1_apply.sh").splitlines() if l.strip()]   # (sh strips the first line's leading space)
-    changed = sorted(set(f for f in changed if not NOT_WORLD.search(f)))
+    changed = sorted(set(f for f in changed if not NOT_WORLD.search(f) and not (f in SAME and os.path.isfile(os.path.join(ROOT, f)) and sh("git", "hash-object", f) == SAME[f])))
     secs = apply_sections(); old = m["final"].get("sections", {})
     places = [k for k in secs if k not in ("head", "frame", "tail")]
-    redo = set(k for k in places if old.get(k) != sec_hash(secs[k]))
+    redo = set(k for k in places if sec_hash(secs[k]) not in (old.get(k), SAME.get(k)))
     if any(old.get(k) != sec_hash(secs[k]) for k in ("frame", "tail") if k in secs):
         return "gen", [], changed + ["r1_apply.sh: frame/tail lines"]
     rest = []
@@ -485,17 +490,33 @@ def status():
     print("changed world inputs since the cache: %s" % (", ".join(changed) if changed else "none"))
     print("mode: %s%s" % (mode, (" " + " ".join(places)) if places else ""))
     print({"final": "  -> python3 tools/world_cache.py restore final && tools/build/rebuild.sh --start-only   (nothing to rebuild)",
-           "redo": "  -> python3 tools/world_cache.py redo " + " ".join(places),
+           "redo": "  -> python3 tools/world_cache.py redo " + " ".join(places) + "   (redo itself adds the neighbours it would hurt)",
            "gen": "  -> tools/build/rebuild.sh --cache   (everything after the generation of chunks)",
            "scratch": "  -> tools/build/rebuild.sh            (from scratch)"}[mode])
 
 
+def archive_boxes():
+    """T-052: {snapshot: box} out of final.tar.gz itself, for a clone where nothing was restored yet (kept in server/cache/boxes.json by the archive's sha256)"""
+    sha = load_manifest().get("final", {}).get("sha256"); arc = os.path.join(CACHE, "final.tar.gz"); f = os.path.join(CACHE, "boxes.json")
+    if not sha or not os.path.exists(arc): return {}
+    if os.path.exists(f):
+        b = json.load(open(f))
+        if b["sha256"] == sha: return b["boxes"]
+    boxes = {}
+    with tarfile.open(arc) as t:
+        for mem in t:
+            q = re.fullmatch(r"snap/([^/]+)/box\.json", mem.name)
+            if q: boxes[q.group(1)] = json.load(t.extractfile(mem))["box"]
+    json.dump({"sha256": sha, "boxes": boxes}, open(f, "w")); return boxes
+
+
 def snap_chunks(secs, p):
-    """the chunks a redo of place p puts back: those of the boxes of its snapshots (server/cache/snap/<name>/box.json)"""
+    """the chunks a redo of place p puts back: those of the boxes of its snapshots (server/cache/snap/<name>/box.json, or the archive's)"""
     out = set()
     for sn in snaps(secs[p]) or [p]:
         f = os.path.join(CACHE, "snap", sn, "box.json")
-        if os.path.exists(f): out.update(chunks_of_box(*json.load(open(f))["box"]))
+        box = json.load(open(f))["box"] if os.path.exists(f) else archive_boxes().get(sn)
+        if box: out.update(chunks_of_box(*box))
     return out
 
 
@@ -522,9 +543,11 @@ def redo(places):
     secs = apply_sections(); order = [k for k in secs if k not in ("head", "frame", "tail")]
     bad = [p for p in places if p not in secs]
     if bad: sys.exit("no section %s in tools/build/r1_apply.sh (have: %s)" % (" ".join(bad), ", ".join(order)))
-    places = with_deps(places, order, secs); log = os.path.join(SRV, "debug/world_cache_redo.log"); os.makedirs(os.path.dirname(log), exist_ok=True)
+    log = os.path.join(SRV, "debug/world_cache_redo.log"); os.makedirs(os.path.dirname(log), exist_ok=True)
     open(log, "w").close()
-    t0 = time.time(); restore("final")
+    t0 = time.time(); restore("final")        # before with_deps: the neighbours are counted by the snapshots just unpacked (T-052: in a clean clone there were none, `redo ebb` lost blocks of tide)
+    named = set(places); places = with_deps(places, order, secs); more = [p for p in places if p not in named]
+    print("redo: %s%s" % (" ".join(places), "  (neighbours added: %s)" % " ".join(more) if more else ""))
     os.environ["LE_SNAPDIR"] = os.path.join(CACHE, "snap")
     # the snapshots go back latest first: where boxes overlap (fens and grotto) the chunks end as they were before the earliest step
     for p in reversed(places):

@@ -46,7 +46,9 @@ def t_bonfires():
     chk("the main bonfire 13 burns from the start (nobody lit it)", st(13, "state") == 1 and block(*n13[1:4], "minecraft:campfire[lit=true]"), st(13, "state"))
     safe("Cam"); R("clear Cam"); R("execute as Cam run function last_ember:ember/give_to_me"); time.sleep(0.5)
     for n, (bid, x, y, z, k) in sorted(B.items()):
-        R(f"tp Cam {x + 0.5} {y} {z - 2.5}"); wait(lambda: st(n, "built") == 1, 15); time.sleep(1.2); was = block(x, y, z, "minecraft:campfire[lit=true]")
+        R(f"tp Cam {x + 0.5} {y} {z - 2.5}"); wait(lambda: st(n, "built") == 1, 15); time.sleep(1.2)
+        if k != "main" and st(n, "state") == 1: R(f"data modify storage last_ember:bonfires by.b{n}.state set value 0"); time.sleep(1.5); R(f"setblock {x} {y} {z} minecraft:campfire[lit=false]")          # (T-053: a lived world: somebody has lit it already)
+        was = block(x, y, z, "minecraft:campfire[lit=true]")
         R(f"tp Cam {x + 0.5} {y} {z - 1.5}"); R(f"execute as Cam at @s anchored eyes facing {x + 0.5} {y + 0.4} {z + 0.5} run tp @s ~ ~ ~ ~ ~"); time.sleep(0.5)
         tc.act("Cam", "!use"); time.sleep(1.2); lit = block(x, y, z, "minecraft:campfire[lit=true]"); die(); p = pos("Cam")
         near = abs(p[0] - (x + 0.5)) < 3 and abs(p[2] - (z + 0.5)) < 7 and abs(p[1] - y) < 2.5

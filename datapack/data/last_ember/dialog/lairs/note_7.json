@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Пять раковин в сухой пещере. Йорг сел на одну перевести дух. Потом поплыл к своду, медленно, как в воде, и упал.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "after_action": "close",
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

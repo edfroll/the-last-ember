@@ -125,5 +125,8 @@ execute store result storage last_ember:treasury tide.state int 1 run scoreboard
 execute store result storage last_ember:treasury carrack.state int 1 run scoreboard players get #c.st le.tr
 # T-051: the dragon of the Tower of Thorns (owner d, Р2)
 function last_ember:treasury/gen/thorns/setup
+# T-052: the two lairs on the roads of R2 (owners f and h)
+function last_ember:treasury/gen/lair_f/setup
+function last_ember:treasury/gen/lair_h/setup
 schedule function last_ember:treasury/loop 5t replace
 schedule function last_ember:treasury/second 20t replace

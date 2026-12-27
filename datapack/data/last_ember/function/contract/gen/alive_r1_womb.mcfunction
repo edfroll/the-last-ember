@@ -1,4 +1,5 @@
 # generated: as the main monster of r1_womb, every second
+scoreboard players set #r1_womb_gn le.ct 0
 execute if score @s le.ls matches 2 as @a[gamemode=!spectator,gamemode=!creative,distance=..24] run function last_ember:contract/gen/part_r1_womb
 execute if score @s le.ls matches 2 if score #r1_womb_s le.ct matches 2..3 run function last_ember:contract/gen/fight_r1_womb
 execute in minecraft:overworld positioned -346 131 315 unless entity @a[gamemode=!spectator,gamemode=!creative,distance=..48] run return run function last_ember:contract/gen/return_r1_womb

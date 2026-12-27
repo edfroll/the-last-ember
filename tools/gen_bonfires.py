@@ -29,14 +29,19 @@ with open(os.path.join(out, "register.mcfunction"), "w") as f:
         lit = 1 if r["kind"] == "main" else 0
         f.write(f'function last_ember:bonfire/place {{i:{r["i"]},id:"{r["id"]}",dim:"minecraft:{r["dim"]}",d:{r["d"]},x:{r["x"]},y:{r["y"]},z:{r["z"]},'
                 f'rx:{r["x"]},ry:{r["y"]},rz:{r["z"] + r["r"] + 2},kind:"{r["kind"]}",region:"{r["region"]}",eternal:{lit},lit:{lit},variant:"{r["variant"]}",r:{r["r"]}}}\n')
+# T-053: every second one question a bonfire: is its chunk loaded; what is asked of the storage stands behind it (bf_<n>)
 with open(os.path.join(out, "build_pending.mcfunction"), "w") as f:
-    f.write("# generated: registered but not yet built bonfires are built once their chunk is loaded (checked every second)\n")
-    for r in rows:
-        f.write(f'execute if data storage last_ember:bonfires by.b{r["i"]}{{built:0b}} in minecraft:{r["dim"]} if loaded {r["x"]} {r["y"]} {r["z"]} positioned {r["x"]} {r["y"]} {r["z"]} run function last_ember:bonfire/build_now {{i:{r["i"]}}}\n')
+    f.write("# generated: every second: the bonfires whose chunk is loaded (built once, the look follows the state)\n")
+    for r in rows: f.write(f'execute in minecraft:{r["dim"]} if loaded {r["x"]} {r["y"]} {r["z"]} positioned {r["x"]} {r["y"]} {r["z"]} run function last_ember:bonfire/gen/bf_{r["i"]}\n')
+for r in rows:
+    st = f'data storage last_ember:bonfires by.b{r["i"]}'
+    with open(os.path.join(out, f'bf_{r["i"]}.mcfunction'), "w") as f:
+        f.write(f"# generated: at bonfire {r['i']}, its chunk loaded: registered but not yet built -> built\n")
+        f.write(f'execute if {st}{{built:0b}} run function last_ember:bonfire/build_now {{i:{r["i"]}}}\n')
         if r["kind"] == "main": continue
         # T-023: the look follows the state (lv = what it shows): a bonfire faded with its region goes out, one lit again by a reset burns
-        f.write(f'execute if data storage last_ember:bonfires by.b{r["i"]}{{built:1b,state:0,lv:1b}} in minecraft:{r["dim"]} if loaded {r["x"]} {r["y"]} {r["z"]} positioned {r["x"]} {r["y"]} {r["z"]} run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b{r["i"]}\n')
-        f.write(f'execute if data storage last_ember:bonfires by.b{r["i"]}{{built:1b,state:1,lv:0b}} in minecraft:{r["dim"]} if loaded {r["x"]} {r["y"]} {r["z"]} positioned {r["x"]} {r["y"]} {r["z"]} run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b{r["i"]}\n')
+        f.write(f'execute if {st}{{built:1b,state:0,lv:1b}} run function last_ember:bonfire/unlit with storage last_ember:bonfires by.b{r["i"]}\n')
+        f.write(f'execute if {st}{{built:1b,state:1,lv:0b}} run function last_ember:bonfire/set_lit with storage last_ember:bonfires by.b{r["i"]}\n')
 with open(os.path.join(out, "start.mcfunction"), "w") as f:
     f.write("# generated: index of the start bonfire (-1 = none)\n")
     f.write(f"scoreboard players set #start le.e {starts[0]['i'] if starts else -1}\n")

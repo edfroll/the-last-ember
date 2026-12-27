@@ -1,4 +1,5 @@
 # generated: nobody carries a key and none lies on the floor: a key last seen on the floor is lost
+scoreboard players set #kfl le.alt 0
 execute if data storage last_ember:keys k.signet_king{it:1b} unless data storage last_ember:keys k.signet_king{st:1} unless data storage last_ember:keys k.signet_king{st:2} run function last_ember:altar/key_lost {id:"signet_king"}
 execute if data storage last_ember:keys k.tear_creaker{it:1b} unless data storage last_ember:keys k.tear_creaker{st:1} unless data storage last_ember:keys k.tear_creaker{st:2} run function last_ember:altar/key_lost {id:"tear_creaker"}
 execute if data storage last_ember:keys k.crown_witches{it:1b} unless data storage last_ember:keys k.crown_witches{st:1} unless data storage last_ember:keys k.crown_witches{st:2} run function last_ember:altar/key_lost {id:"crown_witches"}

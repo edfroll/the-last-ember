@@ -47,7 +47,8 @@ def run(meta):
               ["scoreboard players operation @e[tag=le.ebnew] le.ebg = #g le.eb", "scoreboard players set @e[tag=le.ebnew] le.ebo 0", "tag @e[tag=le.ebnew] remove le.ebnew", "scoreboard players set #m%d le.eb 0" % i], "member %d of the band on its point of camp %d (%s), resting" % (i, k, p["kind"]))
         w("c%d/put_all" % k, ["scoreboard players add #g le.eb 1", "scoreboard players set #st le.eb 0", "execute as @e[tag=le.eb_m] run function %svanish" % E] + ["execute if score #a%d le.eb matches 1 run function %sc%d/put_%d" % (i, G, k, i) for i in range(1, 6)] + ["function %ssave" % E],
           "the band rests on the points of camp %d: a new generation, the living members with full health" % k)
-        L = ["execute if score #df le.eb matches 0 run return run function %speace_tick" % E]
+        L = ["execute if score #df le.eb matches 0 run return run function %speace_tick" % E,
+             "execute if score #st le.eb matches 0 unless loaded %d %d %d run return 0" % (math.floor(pts[0]["x"]), pts[0]["y"], math.floor(pts[0]["z"]))]          # (T-053: asleep and the camp not loaded: nothing to count)
         for i in range(1, 6):
             p = pts[i - 1]; lo = "if loaded %d %d %d" % (math.floor(p["x"]), p["y"], math.floor(p["z"])); m = "#m%d le.eb" % i
             L += ["execute store result score #c le.eb if entity @e[tag=le.eb_%d]" % i, "execute if score #c le.eb matches 2.. as @e[tag=le.eb_%d,sort=random,limit=1] run function %svanish" % (i, E),
@@ -69,7 +70,8 @@ def run(meta):
         w("c%d/loot" % k, LT + ["scoreboard players set #lt%d le.eb 1" % k, "function %ssave" % E], "camp %d live for the first time (once per world): its container gets the loot of Р2" % k)
         w("c%d/free64" % k, ["execute if entity @a[%s,distance=..64] run return 0" % pos, "return 1"], "1 when no player is within 64 of camp %d" % k); w("c%d/near96" % k, ["execute if entity @a[%s,distance=..96] run return 1" % pos, "return 0"], "1 when a player is within 96 of camp %d" % k)
     each = lambda s: [s % ((k,) * s.count("%d")) for k in (1, 2, 3)]
-    w("members", each("execute if score #camp le.eb matches %d run function " + G + "c%d/members"), "every second: the band's members in its camp"); w("near", each("execute if score #camp le.eb matches %d if function " + G + "c%d/near96 run function " + G + "c%d/near"), "every 5 ticks: the wake checks / the leash in the band's camp")
+    w("members", each("execute if score #camp le.eb matches %d run function " + G + "c%d/members"), "every second: the band's members in its camp"); w("near", each("execute if score #camp le.eb matches %d run function " + G + "c%d/near"), "every 5 ticks while a player is within 96 (#n96 le.eb, T-053): the wake checks / the leash in the band's camp")
+    w("near96", each("execute if score #camp le.eb matches %d if function " + G + "c%d/near96 run scoreboard players set #n96 le.eb 1"), "every second: #n96 le.eb = a player is within 96 of the band's camp")
     w("sync", each("function " + G + "c%d/sync"), "every second: the three camps"); w("put_all", each("execute if score #camp le.eb matches %d run function " + G + "c%d/put_all"), "the band rests on the points of its camp")
     w("free_cur", each("execute if score #camp le.eb matches %d run return run function " + G + "c%d/free64") + ["return 1"], "1 when no player within 64 of the band's camp"); w("free_next", each("execute if score #nx le.eb matches %d run return run function " + G + "c%d/free64") + ["return 1"], "1 when no player within 64 of the next camp")
     # ------------------------------------------------------------------ the things that lie about: each kept whole while somebody is within 48

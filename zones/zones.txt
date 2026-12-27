@@ -138,3 +138,9 @@ thorns_trail_8    overworld box  -1050 234 -169  -1040 246 -163   # T-051: the T
 thorns_trail_9    overworld box  -1041 237 -177  -1036 251 -166   # T-051: the Tower of Thorns
 thorns_trail_10   overworld box  -1042 244 -183  -1036 254 -175   # T-051: the Tower of Thorns
 thorns_chambers   overworld box  -1028 283 -187  -1020 288 -179  no_blink,no_chorus,no_spawn # T-051: the Tower of Thorns
+lair_f       overworld box  -766 58 -244  -735 67 -213  no_spawn # T-052: a lair on the road
+lair_f_pit   overworld box  -763 59 -241  -752 72 -239  no_spawn # T-052: a lair on the road
+lair_f_exit  overworld box  -757 59 -255  -756 74 -243  no_spawn # T-052: a lair on the road
+lair_h       overworld box  -1120 59 157  -1089 68 188  no_spawn # T-052: a lair on the road
+lair_h_pit   overworld box  -1117 60 160  -1106 73 162  no_spawn # T-052: a lair on the road
+lair_h_exit  overworld box  -1131 60 166  -1119 75 167  no_spawn # T-052: a lair on the road

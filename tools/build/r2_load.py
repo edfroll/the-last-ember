@@ -24,6 +24,9 @@ for p, q in (("Cam", a[:3]), ("Cam2", a[3:])): R(f"gamemode survival {p}"); R(f"
 R("gamerule send_command_feedback true"); R("difficulty peaceful"); time.sleep(12)
 OFF = os.environ.get("LE_OFF", "")          # T-042: LE_OFF="r2/second r2/quick" = only these function tags of the world's copy are emptied, not the whole datapack
 def off(on):
+    if OFF == "loops":          # T-053: the functions alone: the loops that schedule themselves are cleared, the rest of the pack stays (its advancements, predicates, tables)
+        F = os.path.join(ROOT, "datapack/data/last_ember/function"); L = sorted({m for r, _, fs in os.walk(F) for f in fs for m in re.findall(r"schedule function (last_ember:\S+)", open(os.path.join(r, f), encoding="utf-8").read())})
+        R("reload") if on else [R("schedule clear " + n) for n in L]; time.sleep(8); return
     if not OFF: R(f'datapack {"enable" if on else "disable"} "file/last_ember"'); time.sleep(8); return
     for t in OFF.split():
         r = f"data/last_ember/tags/function/{t}.json"; w = os.path.join(ROOT, "server/world/datapacks/last_ember", r); open(w, "w").write(open(os.path.join(ROOT, "datapack", r)).read() if on else '{"values": []}')

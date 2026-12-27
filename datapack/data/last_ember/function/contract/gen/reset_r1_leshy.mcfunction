@@ -19,6 +19,7 @@ scoreboard players set #r1_leshy_cu le.ct 0
 scoreboard players set #r1_leshy_wt le.ct 0
 scoreboard players set #r1_leshy_dr le.ct 0
 scoreboard players set #r1_leshy_sb le.ct 0
+scoreboard players set #r1_leshy_gn le.ct 0
 scoreboard players set #r1_leshy_cl le.ct 1
 scoreboard players set #r1_leshy_ca le.ct 1
 scoreboard players set #r1_leshy_cb le.ct 1

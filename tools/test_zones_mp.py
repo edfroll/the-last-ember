@@ -19,6 +19,8 @@ R("tp Cam 16 80 16"); check("Cam in box, Cam2 outside", {"Cam": "adventure", "Ca
 R("tp Cam 300 120 300"); R("tp Cam2 16 80 16"); check("swap in the same tick", {"Cam": "survival", "Cam2": "adventure"})
 R("tp Cam -75 80 0"); R("tp Cam2 -95 80 0"); check("both in overlapping zones", {"Cam": "adventure", "Cam2": "adventure"})
 R("tp Cam -40 80 0"); check("Cam leaves B, Cam2 still in A", {"Cam": "survival", "Cam2": "adventure"})
-R("spawnpoint Cam2 300 120 300"); R("effect clear Cam2 minecraft:resistance"); R("kill Cam2"); time.sleep(2.5)
+R("fill 299 120 299 301 122 301 minecraft:air"); R("fill 299 119 299 301 119 301 minecraft:stone")   # (T-053) a walled-in point is no point: he would come back at the world spawn, beside t_box
+R("schedule clear last_ember:bonfire/spawn_loop"); R("spawnpoint Cam2 300 120 300"); R("effect clear Cam2 minecraft:resistance"); R("kill Cam2"); time.sleep(2.5)
 check("Cam2 died in zone, respawned outside", {"Cam": "survival", "Cam2": "survival"}, 1.5)
+R("schedule function last_ember:bonfire/spawn_loop 1t replace")
 print(f"\n{sum(res)}/{len(res)} passed")

@@ -1,0 +1,20 @@
+{
+ "replace": false,
+ "values": [
+  "minecraft:andesite",
+  "minecraft:calcite",
+  "minecraft:chest",
+  "minecraft:coarse_dirt",
+  "minecraft:dirt",
+  "minecraft:dripstone_block",
+  "minecraft:hay_block",
+  "minecraft:mangrove_roots",
+  "minecraft:mangrove_stairs",
+  "minecraft:mossy_cobblestone_stairs",
+  "minecraft:packed_mud",
+  "minecraft:rooted_dirt",
+  "minecraft:sand",
+  "minecraft:stone",
+  "minecraft:tuff"
+ ]
+}

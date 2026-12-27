@@ -34,6 +34,7 @@ def tx(t, color="white", **k): return dict({"text": t, "color": color, "italic":
 def fn(name, text, note):
     """%G% / %C% / %M% the folder of a kind, %PL% a living player, %T% the r2 folder; `#x` of our objective: le.hun is written as `#x@`"""
     t = text.strip("\n").replace("%%", "%").replace("%G%", "last_ember:contract/k/harbor_ghoul").replace("%C%", "last_ember:contract/k/cave_centipede").replace("%M%", "last_ember:contract/k/lake_maiden").replace("%T%", "last_ember:contract/r2").replace("%PL%", PL)
+    if name.endswith("/summon"): t += "\nscoreboard players set #lab le.l 1"       # T-053: lab/tick lives only while there is a body
     t = re.sub(r"(#[A-Za-z0-9_]+)@(?=\s|$)", r"\1 le.hun", t)
     out[name] = "# generated (tools/build/hunt_dp.py): %s\n%s\n" % (note, t)
 def box(x1, y1, z1, x2, y2, z2): return "x=%d,y=%d,z=%d,dx=%d,dy=%d,dz=%d" % (x1, y1, z1, x2 - x1, y2 - y1, z2 - z1)

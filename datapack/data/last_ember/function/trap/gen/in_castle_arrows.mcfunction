@@ -2,6 +2,7 @@
 execute unless score #castle_arrows_st le.tr matches 0 run return 0
 execute if score #gt le.e < #castle_arrows_cd le.tr run return 0
 scoreboard players set #castle_arrows_st le.tr 1
+scoreboard players set #any le.tr 1
 scoreboard players set #castle_arrows_t le.tr 0
 scoreboard players operation #castle_arrows_cd le.tr = #gt le.e
 scoreboard players add #castle_arrows_cd le.tr 200

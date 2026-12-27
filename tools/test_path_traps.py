@@ -64,6 +64,7 @@ def count(sel):
     m = re.search(r"Count: (\d+)", R(f"execute if entity {sel}")); return int(m.group(1)) if m else 0
 def blk(x, y, z, b): return passed(f"execute if block {x} {y} {z} {b}")
 def sc(k): v = tc.score(k, "le.tr"); return 0 if v is None else v
+def gt(): return int(re.search(r"(\d+) tick", R("time query gametime")).group(1))
 def nbt(sel, path): return R(f"data get entity {sel} {path}")
 def hp(sel): return tc.hp(sel)
 def tpp(p, x, y, z, yaw=0, pitch=0): R(f"tp {p} {x} {y} {z} {yaw} {pitch}")
@@ -92,7 +93,9 @@ class tm:
     @staticmethod
     def relaunch(name):
         if name == "Cam": subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py > server/client.out 2>&1", shell=True)
-        else: subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py --name Cam2 --dir server/client2 --mem 1500M --size 640x360 > server/client2.out 2>&1", shell=True)
+        else:
+            subprocess.run(["pkill", "-f", "net.minecraft.client.main.Main.*--username Cam2( |$)"]); time.sleep(3)      # (T-053) a kicked client stays open on its screen: 2 GB each
+            subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py --name Cam2 --dir server/client2 --mem 1500M --size 640x360 > server/client2.out 2>&1", shell=True)
     @staticmethod
     def join(name):
         for _ in range(60):
@@ -220,6 +223,23 @@ def t_pit():
         wait(lambda: blk(int(math.floor(hx)), cy, int(math.floor(hz)), "minecraft:rooted_dirt"), 5) and all(blk(d[0], d[1], d[2], d[3].split("[")[0]) for d in deco))
     reset("a")
 
+def t_far():
+    """T-053: an open pit and a fallen floor whose chunks are unloaded wait their minute at the usual pace, whatever else runs"""
+    print("[far]"); stage(); away("Cam"); away("Cam2"); reset_all()
+    R("function last_ember:trap/reset {id:\"ws_pit_f\"}"); tpp("Cam", -755, 80, -235); tpp("Cam2", -756, 80, -235)      # 600 off, at a pit of Р2
+    gone = wait(lambda: not passed("execute if loaded -150 82 -190") and not passed("execute if loaded 30 87 -224") and passed("execute if loaded -762 71 -240"), 40, 0.5)
+    chk("pit a and the scree unloaded, the other pit loaded", gone)
+    def grow(names, sec=3.0):
+        for n in names: R("scoreboard players set #%s_t le.tr 11" % n); R("scoreboard players set #%s_st le.tr 3" % n)
+        time.sleep(1.1); a = [sc("#%s_t" % n) for n in names]; g0 = gt(); time.sleep(sec); b = [sc("#%s_t" % n) for n in names]; g1 = gt()
+        return [y - x for x, y in zip(a, b)], g1 - g0
+    d, g = grow(("pt_pit_a", "pt_scree")); chk("no other trap runs: + %s in %d ticks (the ticks +- 20)" % (d, g), all(abs(v - g) <= 20 for v in d))
+    d, g = grow(("pt_pit_a", "pt_scree", "ws_pit_f")); chk("the other pit, open, runs near them: + %s in %d ticks (the ticks +- 20)" % (d, g), all(abs(v - g) <= 20 for v in d))
+    R("scoreboard players set #pt_pit_a_t le.tr 1300"); time.sleep(2.2)
+    chk("its minute over, still unloaded: it stays open (st %d)" % sc("#pt_pit_a_st"), sc("#pt_pit_a_st") == 3)
+    away("Cam"); chk("the chunk is back: the pit closes", wait(lambda: sc("#pt_pit_a_st") == 0, 8))
+    away("Cam2"); time.sleep(1); [R("function last_ember:trap/reset {id:\"%s\"}" % i) for i in ("ws_pit_f", "pt_scree")]; reset_all()
+
 def t_fall():
     print("[fall]"); stage(prot=False); away("Cam"); away("Cam2"); reset_all(); time.sleep(2)
     R("scoreboard players set #lair_hold le.tr 1")            # T-040: the owners sleep on: only the fall is measured (the first blow in the cavity added 4)
@@ -235,6 +255,19 @@ def t_fall():
         away("Cam"); time.sleep(1); reset(k)
     R("scoreboard players set #lair_hold le.tr 0")
 
+HOME = (8.5, 103, 12.5)                                             # in the Refuge
+def wakes(k, what, second, n):
+    """n times: everybody from the Refuge (the cycle of the owners stands) -> the owner of lair k awake 1.5 s after Cam came into the cavity"""
+    out = []
+    for _ in range(n):
+        tpp("Cam", *HOME); tpp("Cam2", *HOME); wait(lambda: sc("#%s.st" % k) == 0 and sc("#tlr") == 0, 20); time.sleep(1.2)
+        if sc("#%s.st" % k) or sc("#tlr"): out.append(-1); continue        # not at rest: nothing is proved
+        t0 = time.time(); tpp("Cam", *far_side(PT[k]))
+        if second: second()
+        out.append(round(time.time() - t0, 2) if wait(lambda: sc("#%s.st" % k) == 1, 8, 0.05) else 99)
+    chk("lair %s: %s -> awake within 1.5 s, %d times of %d %s" % (k, what, sum(0 <= v <= 1.5 for v in out), n, out), all(0 <= v <= 1.5 for v in out))
+    tpp("Cam", *HOME); tpp("Cam2", *HOME); wait(lambda: sc("#%s.st" % k) == 0, 20); reset(k)
+
 def t_owner():
     print("[owner]"); stage(); away("Cam"); away("Cam2"); reset_all(); time.sleep(2)
     for k in ("a", "b"):
@@ -247,11 +280,17 @@ def t_owner():
             and "1b" in nbt(o, "CustomNameVisible"))
         away("Cam"); time.sleep(12)
         chk("lair %s: everybody out 10 s -> asleep" % k, sc("#%s.st" % k) == 0)
-        into("Cam", k); tpp("Cam2", *far_side(m)); time.sleep(1.5)
+        R("tp @a %s %s %s" % far_side(m)); time.sleep(2)                    # (T-053: in one tick: the owner counts who is there when it wakes)
         chk("lair %s: Cam and Cam2 -> %d + 2 x %d (+500)" % (k, base, per), sc("#%s.st" % k) == 1 and abs((hp(o) or 0) - (base + 2 * per + 500)) < 1)
         away("Cam"); away("Cam2"); time.sleep(12); reset(k)
+    # T-053: nobody else of the party near: both in the lair, the other in the Refuge, the other out of the game (lair a lies under the calm zone of
+    # the Refuge: the cycle that asks the owners stood still when everybody was in one of the two)
+    for k in ("a", "b"):
+        wakes(k, "Cam and Cam2 in it", lambda k=k: tpp("Cam2", *far_side(PT[k])), 5 if k == "a" else 2)
+        wakes(k, "Cam in it, Cam2 in the Refuge", None, 5 if k == "a" else 2)
+    R("kick Cam2"); time.sleep(2); wakes("a", "Cam in it, Cam2 out of the game", None, 5); tm.relaunch("Cam2"); tm.join("Cam2"); time.sleep(8); stage()
     # a hit wakes it
-    m = A; tpp("Cam", *out_of(m)); time.sleep(3)
+    m = A; away("Cam2"); tpp("Cam", *out_of(m)); time.sleep(3)
     R(f"damage {OWN['a']} 1 minecraft:player_attack by Cam"); time.sleep(0.6)
     chk("a hit by Cam (out of the cavity) wakes the Horned One", sc("#a.st") == 1)
     away("Cam"); time.sleep(12); reset("a")
@@ -527,7 +566,7 @@ def t_perf():
         chk("lair %s fight with two players: %.2f ms a tick (< 1.0)" % (k, tr), tr < 1.0)
         away("Cam"); away("Cam2"); time.sleep(12); reset(k)
 
-GROUPS = dict(build=t_build, plan=t_plan, pit=t_pit, fall=t_fall, owner=t_owner, charge=t_charge, stun=t_stun, pools=t_pools, lock=t_lock,
+GROUPS = dict(build=t_build, plan=t_plan, pit=t_pit, far=t_far, fall=t_fall, owner=t_owner, charge=t_charge, stun=t_stun, pools=t_pools, lock=t_lock,
               reward=t_reward, exit=t_exit, leash=t_leash, peace=t_peace, restart=t_restart, traps=t_traps, hints=t_hints, halfling=t_halfling,
               zones=t_zones, perf=t_perf)
 if __name__ == "__main__":

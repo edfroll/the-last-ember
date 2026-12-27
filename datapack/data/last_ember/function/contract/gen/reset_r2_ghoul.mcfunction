@@ -19,6 +19,7 @@ scoreboard players set #r2_ghoul_cu le.ct 0
 scoreboard players set #r2_ghoul_wt le.ct 0
 scoreboard players set #r2_ghoul_dr le.ct 0
 scoreboard players set #r2_ghoul_sb le.ct 0
+scoreboard players set #r2_ghoul_gn le.ct 0
 scoreboard players set #r2_ghoul_cl le.ct 1
 scoreboard players set #r2_ghoul_ca le.ct 1
 scoreboard players set #r2_ghoul_cb le.ct 1

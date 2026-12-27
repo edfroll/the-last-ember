@@ -399,9 +399,9 @@ def t_cellar():
 def t_secret():
     print("[secret]"); stage(); away("Cam2"); mill_reset()
     bx, by, bz = MP["bin"]
+    R("scoreboard players set #m.st le.tr 2"); time.sleep(0.5); R("kill @e[tag=le.tr_mstuff]")          # One-Hand and his two out of the way before Cam comes (T-053: awake they push Cam off the spot of the click)
     tpp("Cam", bx + 2.5, by, bz + 0.5); time.sleep(2.5)          # the click box stands while a player is near
     chk("the bin closed (its click box there)", sc("#mo") == 0 and count("@e[type=minecraft:interaction,tag=le.mbin]") == 1)
-    R("scoreboard players set #m.st le.tr 2")         # One-Hand out of the way
     for _ in range(3):                       # T-040: the first click after a far tp may miss on a slow client
         click("Cam", bx - 0.5, by + 1.0, bz + 0.5, (bx + 2.5, by, bz + 0.5))
         if wait(lambda: sc("#mo") == 1, 3, 0.2): break
@@ -539,7 +539,7 @@ def t_perf():
     mill_reset(); sx, sy, sz, _ = MP["seat"]; tpp("Cam", sx - 4, sy, sz); tpp("Cam2", sx - 5, sy, sz + 1); time.sleep(1)
     R(f"damage {ONE} 85 minecraft:player_attack by Cam"); time.sleep(1)
     p = tm.prof(10)
-    m = sum(v for k, v in p.items() if k in ("last_ember:treasury/gen/mill/tick", "last_ember:treasury/loop", "last_ember:treasury/second", "last_ember:bands/loop", "last_ember:bands/second"))
+    m = sum(v for k, v in p.items() if k in ("last_ember:treasury/gen/mill/tick", "last_ember:treasury/loop", "last_ember:treasury/loop_r1", "last_ember:treasury/second", "last_ember:bands/loop", "last_ember:bands/second"))
     nm = count("@e[tag=le.tr_mstuff,type=!minecraft:armor_stand,type=!minecraft:marker]")
     print("     tick %.2f ms, the mill %.3f ms, %d mobs" % (p.get("tick", 0), m, nm))
     # the cloud server runs at ~50 ms a tick beside two software-GL clients: every function is several times slower than on the Mac

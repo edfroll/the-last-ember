@@ -1,0 +1,26 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:player_hurt_entity",
+   "conditions": {
+    "entity": {
+     "type": "minecraft:entity_properties",
+     "entity": "this",
+     "predicate": {
+      "minecraft:nbt": "{Tags:[\"le.tr_hemp\"]}"
+     }
+    },
+    "damage": {
+     "type": {
+      "direct_entity": {
+       "minecraft:entity_type": "minecraft:player"
+      }
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:treasury/gen/lair_h/blow"
+ }
+}

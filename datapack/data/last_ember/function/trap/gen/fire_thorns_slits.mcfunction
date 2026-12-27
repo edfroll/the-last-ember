@@ -2,6 +2,7 @@
 execute unless score #thorns_slits_st le.tr matches 0 run return 0
 execute if score #gt le.e < #thorns_slits_cd le.tr run return 0
 scoreboard players set #thorns_slits_st le.tr 1
+scoreboard players set #any le.tr 1
 scoreboard players set #thorns_slits_t le.tr 0
 scoreboard players operation #thorns_slits_cd le.tr = #gt le.e
 scoreboard players add #thorns_slits_cd le.tr 200

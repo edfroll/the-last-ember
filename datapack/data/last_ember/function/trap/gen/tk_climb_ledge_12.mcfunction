@@ -1,4 +1,6 @@
 # generated: one tick of climb_ledge_12
+execute if score #climb_ledge_12_st le.tr matches 3 in minecraft:overworld unless loaded -1086 151 -95 run return 0
+scoreboard players set #any le.tr 1
 scoreboard players add #climb_ledge_12_t le.tr 1
 execute if score #climb_ledge_12_t le.tr matches 1 in minecraft:overworld positioned -1086 151 -95 run playsound minecraft:block.gravel.break block @a[distance=..16] ~ ~ ~ 1.2 0.5
 execute if score #climb_ledge_12_t le.tr matches 1 in minecraft:overworld positioned -1086 151 -95 run particle minecraft:block{block_state:"minecraft:cracked_stone_bricks"} ~ ~1.1 ~ 1.5 0.1 2.0 0.05 12 force

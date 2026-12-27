@@ -17,13 +17,16 @@ Q = {}
 for l in open(os.path.join(P.OUT, "tide.txt"), encoding="utf-8"):
     a = l.split(None, 3)
     if len(a) == 4 and a[0] != "#": Q[(int(a[0]), int(a[1]), int(a[2]))] = a[3].strip()
-A, C = (Scan(os.path.join(P.OUT, "tide_%s.bin" % k)) for k in ("pre", "post")); D = (A.ground != C.ground) | (A.top != C.top) | (A.water != C.water); cols = {(x, z) for x, y, z in Q}
-out = sum((int(x) + A.x0, int(z) + A.z0) not in cols for z, x in zip(*np.nonzero(D))); rep(out == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (int(D.sum()), out))
+if all(os.path.exists(os.path.join(P.OUT, "tide_%s.bin" % k)) for k in ("pre", "post")):
+    A, C = (Scan(os.path.join(P.OUT, "tide_%s.bin" % k)) for k in ("pre", "post")); D = (A.ground != C.ground) | (A.top != C.top) | (A.water != C.water); cols = {(x, z) for x, y, z in Q}
+    out = sum((int(x) + A.x0, int(z) + A.z0) not in cols for z, x in zip(*np.nonzero(D))); rep(out == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (int(D.sum()), out))
+else: print("     no scans of before the step (a world from the archive): what changed outside is compared by tide_step.sh only")          # (T-053)
 w = World(*P.BOX); B = P.BOX
 def g(x, y, z): return (w.get(x, y, z) if B[0] <= x <= B[2] and B[1] <= z <= B[3] and B[4] <= y <= B[5] else None) or P.AIR
 nm = lambda s: s.split("[")[0].split("{")[0][10:]; air = lambda s: nm(s) in ("air", "cave_air"); wat = lambda s: nm(s) in ("water", "kelp", "kelp_plant", "seagrass", "tall_seagrass")
 L = M["low"]; low = lambda x, z: L[0] <= x <= L[3] and L[2] <= z <= L[5]; tide = {tuple(q) for q in M["gate"]} | {tuple(s[:3]) for s in M["steps"]} | {(x, y, z) for x in range(L[0], L[3] + 1) for y in (61, 62) for z in range(L[2], L[5] + 1)} | {tuple(M["lock"][:3])}
-wrong = [(q, s, g(*q)) for q, s in Q.items() if nm(g(*q)) != nm(s) and not (q in tide and (wat(g(*q)) or air(g(*q))))]; rep(not wrong, "the world holds the %d listed blocks (%d differ %s)" % (len(Q), len(wrong), wrong[:3]))
+wrong = [(q, s, g(*q)) for q, s in Q.items() if nm(g(*q)) != nm(s) and not (q in tide and (wat(g(*q)) or air(g(*q)))) and not (air(s) and nm(g(*q)) == "light")]          # (T-053: a light in the air is an ash trail of somebody's death)
+rep(not wrong, "the world holds the %d listed blocks (%d differ %s)" % (len(Q), len(wrong), wrong[:3]))
 # ---------------------------------------------------------------- the hollow from inside: air and water reached from the pier, not past the mouth of the channel
 D6 = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)); s = (-1230, 64, -155); seen = {s}; q = deque([s])
 while q:

@@ -17,6 +17,9 @@ public class ShotAgent {
     static volatile boolean ATTACK = false;
     static volatile long RAPID_END = 0; static volatile int RAPID_MS = 100;   // !use_rapid <ms> [every_ms]: right clicks in a row (T-025 review: the door)
     static volatile long DRAGON_END = 0;   // !dragonlog <ms> (T-051)
+    static void grabbed(Minecraft mc, boolean on) {
+        try { var f = net.minecraft.client.MouseHandler.class.getDeclaredField("mouseGrabbed"); f.setAccessible(true); f.setBoolean(mc.mouseHandler, on); } catch (Throwable e) { e.printStackTrace(); }
+    }
     public static void premain(String args, Instrumentation inst) {
         Thread t = new Thread(() -> {
             Path dir = Paths.get(args), req = dir.resolve("shot-request.txt"), done = dir.resolve("shot-done.txt");
@@ -40,7 +43,9 @@ public class ShotAgent {
                     if (mc == null || mc.player == null) { Files.writeString(done, "no-player\n"); continue; }
                     StringBuilder res = new StringBuilder();
                     boolean slow = false;   // T-040: only movement keys (the walk bot) and !fps are answered at once; clicks and frames keep the old 0.5 s
+                    boolean quick = !lines.isEmpty() && lines.get(0).trim().equals("!quick");   // T-053: a fight: the lines of this request go one a client tick, the answer comes at once (a blow took 0.7 s, a man strikes every 0.6)
                     for (String line : lines) {
+                        if (line.trim().equals("!quick")) continue;
                         String[] p = line.trim().split("\\s+");
                         if (p[0].isEmpty()) continue;
                         if (p[0].equals("!fps")) { res.append("fps ").append(mc.getFps()).append('\n'); continue; }  // perf report (T-008)
@@ -59,15 +64,17 @@ public class ShotAgent {
                                     case "sneak_off" -> KeyMapping.set(mc.options.keyShift.getDefaultKey(), false);
                                     case "fwd_on" -> KeyMapping.set(mc.options.keyUp.getDefaultKey(), true);     // walk bot (T-008)
                                     case "fwd_off" -> KeyMapping.set(mc.options.keyUp.getDefaultKey(), false);
+                                    case "back_on" -> KeyMapping.set(mc.options.keyDown.getDefaultKey(), true);  // a step back after a blow (T-053)
+                                    case "back_off" -> KeyMapping.set(mc.options.keyDown.getDefaultKey(), false);
                                     case "use_on" -> KeyMapping.set(mc.options.keyUse.getDefaultKey(), true);    // hold right mouse (shield, bow)
                                     case "use_off" -> KeyMapping.set(mc.options.keyUse.getDefaultKey(), false);
                                     case "jump_on" -> KeyMapping.set(mc.options.keyJump.getDefaultKey(), true);  // jump uses the held state
                                     case "jump_off" -> KeyMapping.set(mc.options.keyJump.getDefaultKey(), false);
                                     case "hop" -> { KeyMapping.set(mc.options.keyShift.getDefaultKey(), false); KeyMapping.set(mc.options.keyJump.getDefaultKey(), true); }   // T-026: stand up and jump in the same tick (from a sneak at an edge)
-                                    case "attack_on" -> { KeyMapping.set(mc.options.keyAttack.getDefaultKey(), true); ATTACK = true; }   // hold left mouse: break a block (T-025); vanilla mines on a held key only with the mouse grabbed (a focused window), so the agent drives the destroy itself (below)
+                                    case "attack_on" -> { KeyMapping.set(mc.options.keyAttack.getDefaultKey(), true); ATTACK = true; }   // hold left mouse: break a block (T-025); vanilla mines on a held key only with the mouse grabbed (a focused window): the agent marks it so (below)
                                     case "use_rapid" -> { RAPID_MS = Math.max(20, Integer.parseInt(p.length > 2 ? p[2] : "100")); RAPID_END = System.currentTimeMillis() + Integer.parseInt(p.length > 1 ? p[1] : "3000"); }
                                     case "menu_qmove" -> { if (mc.player != null && mc.player.containerMenu != null && mc.player.containerMenu.containerId != 0) mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, Integer.parseInt(p.length > 1 ? p[1] : "0"), 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player); }   // T-025: shift-click slot N of the open menu (anvil)
-                                    case "attack_off" -> { KeyMapping.set(mc.options.keyAttack.getDefaultKey(), false); ATTACK = false; if (mc.gameMode != null) mc.gameMode.stopDestroyBlock(); }
+                                    case "attack_off" -> { KeyMapping.set(mc.options.keyAttack.getDefaultKey(), false); if (ATTACK) grabbed(mc, false); ATTACK = false; if (mc.gameMode != null) mc.gameMode.stopDestroyBlock(); }
                                     case "hit" -> KeyMapping.click(mc.options.keyAttack.getDefaultKey());   // one left click at what the crosshair is on: an entity takes a real blow (T-051)
                                     case "hitboxes_on", "hitboxes_off" -> mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,   // T-051
                                         act.equals("hitboxes_on") ? net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON : net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
@@ -75,7 +82,7 @@ public class ShotAgent {
                                     default -> {}
                                 }
                             });
-                            Thread.sleep(150);
+                            Thread.sleep(quick ? 50 : 150);
                             res.append(p[0]).append(" ok\n");
                             continue;
                         }
@@ -114,27 +121,21 @@ public class ShotAgent {
                         if (found != null) Files.move(found, target, StandardCopyOption.REPLACE_EXISTING); else ok[0] = false;
                         res.append(p[0]).append(ok[0] ? " ok\n" : " timeout\n");
                     }
-                    if (slow) Thread.sleep(500);
+                    if (slow && !quick) Thread.sleep(500);
                     Files.writeString(done, res.toString());
                 } catch (Throwable e) { try { Files.writeString(dir.resolve("shot-done.txt"), "error " + e + "\n"); } catch (Exception ignored) {} }
             }
         }, "shot-agent");
         t.setDaemon(true);
         t.start();
-        Thread a = new Thread(() -> {     // the held attack: every 50 ms the block under the crosshair is mined like a held left mouse button
+        Thread a = new Thread(() -> {     // the held attack (T-053): vanilla mines by the held key only with the mouse grabbed, else it drops the progress every client tick; the mark "grabbed" is held while !attack_on, the digging is vanilla's own
             while (true) {
                 try {
                     Thread.sleep(50);
                     if (!ATTACK) continue;
                     Minecraft mc = Minecraft.getInstance();
                     if (mc == null) continue;
-                    mc.execute(() -> {
-                        if (!ATTACK || mc.player == null || mc.gameMode == null) return;
-                        if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && bh.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
-                            if (!mc.gameMode.isDestroying()) mc.gameMode.startDestroyBlock(bh.getBlockPos(), bh.getDirection());
-                            else mc.gameMode.continueDestroyBlock(bh.getBlockPos(), bh.getDirection());
-                        }
-                    });
+                    mc.execute(() -> { if (ATTACK && mc.gui.screen() == null) grabbed(mc, true); });
                 } catch (Throwable e) { }
             }
         }, "shot-agent-attack");

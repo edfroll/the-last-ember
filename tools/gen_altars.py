@@ -85,10 +85,14 @@ w("keys_watch", ["# generated: every 10 ticks, one call per key (uniqueness, los
                  "tag @e[type=minecraft:item,tag=!le.kchk] add le.kchk",
                  "scoreboard players add #kphase le.alt 1", "execute if score #kphase le.alt matches 4.. run scoreboard players set #kphase le.alt 0",
                  "tag @a[tag=le.khas] remove le.khas"] +
-  ["execute as @a[tag=!le.khas] if items entity @s %s %s run tag @s add le.khas" % (sl, BASE) for sl in ("container.*", "weapon.offhand", "player.cursor", "armor.*", "enderchest.*")] +
-  ["execute unless entity @a[tag=le.khas,limit=1] unless entity @e[type=minecraft:item,tag=le.kitem,limit=1] run return run function last_ember:altar/gen/keys_lost"] +
+  ["# (T-053: `clear ... 0` counts the keys of all bags at once, 1 us; `if items ... container.*` looks up 54 slots a player, 5 us; who has them is asked only when there are any)", "execute store result score #kn le.alt run clear @a %s 0" % BASE,
+   "execute if score #kn le.alt matches 1.. run function last_ember:altar/gen/keys_who", "execute as @a[tag=!le.khas] if items entity @s enderchest.* %s run tag @s add le.khas" % BASE] +
+  ["execute unless entity @a[tag=le.khas,limit=1] unless entity @e[type=minecraft:item,tag=le.kitem,limit=1] run return run execute if score #kfl le.alt matches 1 run function last_ember:altar/gen/keys_lost",
+   "# #kfl (T-053): since the last loss check somebody carried a key or one lay on the floor (after a load too: altar/setup)", "scoreboard players set #kfl le.alt 1"] +
   ['function last_ember:altar/gen/kw_%s with storage last_ember:keys k.%s' % (k["id"], k["id"]) for k in keys])
-w("keys_lost", ["# generated: nobody carries a key and none lies on the floor: a key last seen on the floor is lost"] +
+w("keys_who", ["# generated: somebody carries a key: who (tag le.khas)"] +
+  ["execute as @a[tag=!le.khas] if items entity @s %s %s run tag @s add le.khas" % (sl, BASE) for sl in ("container.*", "weapon.offhand", "player.cursor", "armor.*")])
+w("keys_lost", ["# generated: nobody carries a key and none lies on the floor: a key last seen on the floor is lost", "scoreboard players set #kfl le.alt 0"] +
   ['execute if data storage last_ember:keys k.%s{it:1b} unless data storage last_ember:keys k.%s{st:1} unless data storage last_ember:keys k.%s{st:2} run function last_ember:altar/key_lost {id:"%s"}' % (k["id"], k["id"], k["id"], k["id"]) for k in keys])
 for ki, k in enumerate(keys):
     # T-021 (keys_loop with players was ~1% of the server): a key held or stored (got:1b, it:0b) can only be lost after it lands on the floor,
@@ -120,6 +124,8 @@ for k in keys:
                          "data modify storage last_ember:keys k.%s.h set from entity @s UUID" % k["id"]])
 w("keys_join", ["# generated: as a player who is online: a key that is owed to him (it was lost while he was offline)"] +
   ['execute if data storage last_ember:keys k.%s{pend:1b} run function last_ember:altar/key_owed {id:"%s"}' % (k["id"], k["id"]) for k in keys])
+w("keys_pend", ["# generated: every second while a key is owed to somebody (#kpend le.alt, set by altar/key_lost and by the load, T-053)", "scoreboard players set #kpend le.alt 0",
+                "execute as @a run function last_ember:altar/gen/keys_join"] + ['execute if data storage last_ember:keys k.%s{pend:1b} run scoreboard players set #kpend le.alt 1' % k["id"] for k in keys])
 w("give_dispatch", ["# macro id: gives the valid copy of that key to the player"] + [])
 open(os.path.join(GEN, "give_dispatch.mcfunction"), "w").write("# generated\n$function last_ember:altar/gen/item_$(id) with storage last_ember:keys k.$(id)\n")
 w("hand_dispatch", ["# generated"]); open(os.path.join(GEN, "hand_dispatch.mcfunction"), "w").write("# generated\n$function last_ember:altar/gen/hand_$(id) with storage last_ember:keys k.$(id)\n")
@@ -130,8 +136,8 @@ for a in altars:
     chk += ['execute if score #fill_%s le.alt matches %d.. if data storage last_ember:altars a.%s{built:1b,done:0b,ev:-1} in minecraft:%s positioned %d %d %d if entity @a[tag=le.carrier,distance=..10] run function last_ember:altar/event_start {aid:"%s"}' % (a["id"], n, a["id"], a["dim"], a["x"], a["y"], a["z"], a["id"]),
             'execute if score #fill_%s le.alt matches %d.. if data storage last_ember:altars a.%s{built:1b,done:0b,ev:-1} in minecraft:%s positioned %d %d %d unless entity @a[tag=le.carrier,distance=..10] if entity @a[distance=..10] run title @a[distance=..10] actionbar {"text":"Нужен Уголь","color":"gold"}' % (a["id"], n, a["id"], a["dim"], a["x"], a["y"], a["z"])]
 w("check", chk)
-evloop = ["# generated: every tick, the events that run (ev >= 0)"] + ['execute if data storage last_ember:altars a.%s{ev:0} run function last_ember:altar/gen/ev_%s' % (a["id"], a["id"]) if False else
-          'scoreboard players set #ev le.alt -1\nexecute store result score #ev le.alt run data get storage last_ember:altars a.%s.ev' % a["id"] + "\n" + 'execute if score #ev le.alt matches 0.. in minecraft:%s positioned %d %d %d run function last_ember:altar/gen/ev_%s' % (a["dim"], a["x"], a["y"], a["z"], a["id"]) for a in altars]
+evloop = ["# generated: every tick while #evn le.alt is 1 (altar/tick), the events that run (ev >= 0); none runs any more: #evn 0 (T-053)", "scoreboard players set #evn le.alt 0"] + ['execute if data storage last_ember:altars a.%s{ev:0} run function last_ember:altar/gen/ev_%s' % (a["id"], a["id"]) if False else
+          'scoreboard players set #ev le.alt -1\nexecute store result score #ev le.alt run data get storage last_ember:altars a.%s.ev' % a["id"] + "\nexecute if score #ev le.alt matches 0.. run scoreboard players set #evn le.alt 1\n" + 'execute if score #ev le.alt matches 0.. in minecraft:%s positioned %d %d %d run function last_ember:altar/gen/ev_%s' % (a["dim"], a["x"], a["y"], a["z"], a["id"]) for a in altars]
 w("event_tick", evloop)
 EVT = 260
 for a in altars:

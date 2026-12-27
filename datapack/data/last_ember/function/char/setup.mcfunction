@@ -12,6 +12,8 @@ scoreboard objectives add le.hpl dummy
 execute unless data storage last_ember:char built run data modify storage last_ember:char built set value {}
 execute in minecraft:overworld run setworldspawn 0 58 -8
 schedule function last_ember:char/loop 1t replace
+schedule function last_ember:char/four 1t replace
+schedule function last_ember:ring/tick 2t replace
 scoreboard players set #10 le.e 10
 scoreboard players set #200 le.e 200
 scoreboard players set #6 le.e 6

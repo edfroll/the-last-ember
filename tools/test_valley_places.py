@@ -72,19 +72,21 @@ def t_sword():
     R("scoreboard players set Cam le.swin 0"); look("Cam", q["x"], q["y"] + 0.3, q["z"]); time.sleep(1); click("Cam"); chk("a click opens note 6", wait(lambda: tc.score("Cam", "le.swin") == 6, 4), tc.score("Cam", "le.swin")); tc.act("Cam", "!sneak_off")
 
 def t_sheep():
-    print("[sheep]"); stage(); c = M["sheep"]["centre"]; a = "x=%d,y=%d,z=%d,distance=..48" % tuple(c); tpp("Cam", c[0] + 0.5, c[1] + 1, c[2] + 0.5); tpp("Cam2", *M["out"]); time.sleep(3); R("scoreboard players set #sheep le.vl 0"); R(f"kill @e[type=minecraft:sheep,{a}]"); R("kill @e[type=item]"); time.sleep(3)
+    print("[sheep]"); stage(); c = M["sheep"]["centre"]; a = "x=%d,y=%d,z=%d,distance=..48" % tuple(c); tpp("Cam", c[0] + 0.5, c[1] + 1, c[2] + 0.5); tpp("Cam2", *M["out"]); time.sleep(3)
+    # T-053: the game's own flocks do not count: none of the vale is left, none spawns while we count (the datapack's are summoned, the rule does not touch them)
+    R("gamerule spawn_mobs false"); R("kill @e[type=minecraft:sheep,x=-915,y=%d,z=-80,distance=..150]" % c[1]); R("scoreboard players set #sheep le.vl 0"); R("kill @e[type=item]"); time.sleep(3)
     chk("the first ten", count(f"@e[type=minecraft:sheep,{a}]") == 10, count(f"@e[type=minecraft:sheep,{a}]")); time.sleep(3); chk("not a second ten", count(f"@e[type=minecraft:sheep,{a}]") == 10)
     chk("no name, no tag, vanilla", count(f"@e[type=minecraft:sheep,{a},nbt={{Tags:[]}}]") + count(f"@e[type=minecraft:sheep,{a}]") >= 10)
     for i in range(8): R(f"kill @e[type=minecraft:sheep,{a},limit=1]")
     time.sleep(2); chk("with a player near they do not come back", count(f"@e[type=minecraft:sheep,{a}]") == 2); R("kill @e[type=item]")
-    tpp("Cam", c[0] - 85, 100, c[2]); R("gamemode spectator Cam"); time.sleep(3); chk("fewer than 4 and nobody within 48: up to 6 (vanilla may add its own)", 6 <= count(f"@e[type=minecraft:sheep,{a}]") <= 10, count(f"@e[type=minecraft:sheep,{a}]")); R("gamemode survival Cam")
+    tpp("Cam", c[0] - 85, 100, c[2]); R("gamemode spectator Cam"); time.sleep(3); chk("fewer than 4 and nobody within 48: up to 6", count(f"@e[type=minecraft:sheep,{a}]") == 6, count(f"@e[type=minecraft:sheep,{a}]")); R("gamemode survival Cam")
 
     # out of the vale (unloaded) and back, three times
     all_ = "@e[type=minecraft:sheep,x=-915,y=%d,z=-80,distance=..104]" % c[1]; R("gamemode spectator Cam"); R("gamemode spectator Cam2"); n0 = count(all_); n = []; un = []
     for i in range(3):
         for p in ("Cam", "Cam2"): tpp(p, -620.5, 110, -640.5)
         time.sleep(7); un.append(count(all_)); R("gamemode survival Cam"); R("effect give Cam minecraft:slow_falling 60 0 true"); tpp("Cam", *M["out"]); time.sleep(9); n.append(count(all_)); R("gamemode spectator Cam")
-    chk("the vale unloaded and loaded three times: not one sheep more", un == [0, 0, 0] and max(n) <= n0, (n0, un, n)); R("gamemode survival Cam"); R("gamemode survival Cam2"); tpp("Cam2", *M["out"])
+    chk("the vale unloaded and loaded three times: not one sheep more", un == [0, 0, 0] and max(n) <= n0, (n0, un, n)); R("gamemode survival Cam"); R("gamemode survival Cam2"); tpp("Cam2", *M["out"]); R("gamerule spawn_mobs true")
 
 def by_keeper(p, k=0): tpp(p, KP["x"] - 2.2, KP["y"], KP["z"] + k); look(p, KP["x"], KP["y"] + 0.9, KP["z"])
 def talk(p):

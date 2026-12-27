@@ -25,7 +25,7 @@ for s in sts:
 def IN(s): return "in minecraft:%s " % s["dim"]
 def S(s, k): return "#%s_%s le.st" % (s["id"], k)
 COLOR = 9079434
-init = ["# generated: the state of every statue (kept over reloads)"]
+init = ["# generated: the state of every statue (kept over reloads); #n = how many: without statues their loop does not run (T-053)", "scoreboard players set #n le.st %d" % len(sts)]
 for s in sts:
     for k in ("st", "t", "bl"): init.append("execute unless score %s matches -2147483648..2147483647 run scoreboard players set %s 0" % (S(s, k), S(s, k)))
 for g in groups: init.append("execute unless score #%s_cd le.st matches -2147483648..2147483647 run scoreboard players set #%s_cd le.st 0" % (g, g))

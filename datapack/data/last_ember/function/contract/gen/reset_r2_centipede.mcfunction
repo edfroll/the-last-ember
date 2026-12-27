@@ -20,6 +20,7 @@ scoreboard players set #r2_centipede_cu le.ct 0
 scoreboard players set #r2_centipede_wt le.ct 0
 scoreboard players set #r2_centipede_dr le.ct 0
 scoreboard players set #r2_centipede_sb le.ct 0
+scoreboard players set #r2_centipede_gn le.ct 0
 scoreboard players set #r2_centipede_cl le.ct 1
 scoreboard players set #r2_centipede_ca le.ct 1
 scoreboard players set #r2_centipede_cb le.ct 1

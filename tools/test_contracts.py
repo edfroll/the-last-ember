@@ -240,13 +240,13 @@ def t_drag():
     print("[the drag: one player is taken to the far bank, the other follows the blood]"); home()
     R("tp Cam2 1276.5 201 1258.5"); got = False
     for _ in range(20):
-        R(f"execute as Cam2 at @s run scoreboard players set #cid le.ct 2"); R("execute as Cam2 at @s run function last_ember:contract/gen/hurt_p")
+        R(f"execute as Cam2 at @s run scoreboard players set #cid le.ct {NO + 2}"); R("execute as Cam2 at @s run function last_ember:contract/gen/hurt_p")
         if "le.dragged" in R("data get entity Cam2 Tags"): got = True; break
     p = pos("Cam2"); nt = count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]")
     chk(f"a blow drags Cam2 to the far bank ({p}), a trail of blood ({nt} marks)", got and p and dist(p, (1262, 201, 1250)) < 2 and nt >= 3, (got, p, nt))
     R("tp Cam 1276.5 201 1258.5"); tc.act("Cam", "!sneak_on"); time.sleep(1.5); shot("drag_trail"); tc.act("Cam", "!sneak_off")
-    R("tp Cam 1263.5 201 1251.5"); time.sleep(1.4)
-    chk("Cam comes within 4: Cam2 is free, the trail is gone", "le.dragged" not in R("data get entity Cam2 Tags") and count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]") == 0)
+    wait(lambda: R("execute at Cam2 run tp Cam ~1 ~ ~1") and "le.dragged" not in R("data get entity Cam2 Tags"), 4, 0.5)          # to where he is: the womb of the section before is alive and throws him about
+    chk("Cam comes within 4: Cam2 is free, the trail is gone", "le.dragged" not in R("data get entity Cam2 Tags") and count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]") == 0, (pos("Cam"), pos("Cam2"), tc.hp("Cam"), R("data get entity Cam Tags"), count("@e[type=minecraft:marker,tag=le.ctrail_t_womb]")))
     home()
 
 import threading
@@ -354,7 +354,8 @@ def t_wounds():
     print("[wounds: Frost and Burn]"); home(); safe("Cam2"); R("effect clear Cam2 minecraft:resistance"); R("effect clear Cam2 minecraft:regeneration")
     R("execute as Cam2 at @s run function last_ember:wound/frost"); time.sleep(0.3); e = R("data get entity Cam2 active_effects")
     chk("Frost: slowness I and mining fatigue I", "slowness" in e and "mining_fatigue" in e, e)
-    R("tag Cam2 add le.warm"); time.sleep(0.3); e = R("data get entity Cam2 active_effects")
+    # (T-053: the Ember's loop takes the tag off everyone who is not beside a bearer four times a second: put it on until the wound's own tick has seen it)
+    wait(lambda: (R("tag Cam2 add le.warm"), score("Cam2", "le.wfr") == 0)[1], 2, .05); time.sleep(0.2); e = R("data get entity Cam2 active_effects")
     chk("the Warmth of the Ember lifts it at once", "mining_fatigue" not in e and score("Cam2", "le.wfr") == 0, (e, score("Cam2", "le.wfr")))
     R("tag Cam2 remove le.warm")
     R("effect give Cam2 minecraft:instant_health 1 5"); time.sleep(0.3); h0 = num(R("data get entity Cam2 Health"))

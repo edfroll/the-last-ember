@@ -20,6 +20,7 @@ def cs(): return [sc(f"#c{i}") for i in (1, 2, 3, 4)]
 def ds(): return [sc(f"#d{i}") for i in (1, 2, 3, 4)]
 def every(f, who=BOTH): T = [threading.Thread(target=f, args=(p,)) for p in who]; [t.start() for t in T]; [t.join() for t in T]
 def stage(who=BOTH, race=1):
+    tc.drop_ember()
     for p in who: tc.act(p, "!sneak_off"); tc.act(p, "!fwd_off"); tc.act(p, "!jump_off"); tc.act(p, "!attack_off"); tc.setc(race, 1, 0, p); R(f"clear {p}"); R(f"gamemode survival {p}"); heal(p)
     R("weather clear 100000"); R("gamerule advance_time false"); R("time set 6000"); R("difficulty easy"); R("tick rate 20"); R("effect give @a minecraft:saturation infinite 0 true")
 def safe(*who): [R(f"effect give {p} minecraft:resistance infinite 4 true") for p in who]

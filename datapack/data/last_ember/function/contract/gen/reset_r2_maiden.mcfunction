@@ -19,6 +19,7 @@ scoreboard players set #r2_maiden_cu le.ct 0
 scoreboard players set #r2_maiden_wt le.ct 0
 scoreboard players set #r2_maiden_dr le.ct 0
 scoreboard players set #r2_maiden_sb le.ct 0
+scoreboard players set #r2_maiden_gn le.ct 0
 scoreboard players set #r2_maiden_cl le.ct 1
 scoreboard players set #r2_maiden_ca le.ct 1
 scoreboard players set #r2_maiden_cb le.ct 1

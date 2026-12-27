@@ -21,3 +21,10 @@ function last_ember:trap/gen/reset_climb_ledge_12
 function last_ember:trap/gen/reset_thorns_slits
 function last_ember:trap/gen/reset_thorns_plate
 function last_ember:trap/gen/reset_thorns_rot
+function last_ember:trap/gen/reset_ws_pit_f
+function last_ember:trap/gen/reset_ws_pit_h
+function last_ember:trap/gen/reset_ws_arrows
+function last_ember:trap/gen/reset_ws_glint
+function last_ember:trap/gen/reset_ws_wolf
+function last_ember:trap/gen/reset_ws_smoke
+function last_ember:trap/gen/reset_ws_ember

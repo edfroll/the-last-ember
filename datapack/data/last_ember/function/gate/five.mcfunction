@@ -1,4 +1,5 @@
 # every 5 ticks: the transfer triggers of open shortcuts, the sky guard over the border axes; every 4th time: the visuals (1 s)
+schedule function last_ember:gate/five 5t replace
 execute store result score #gt le.gate run time query gametime
 function last_ember:gate/gen/fast
 execute as @a[tag=le.zf.border] at @s run function last_ember:gate/gen/sky

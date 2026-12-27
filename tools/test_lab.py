@@ -101,9 +101,10 @@ def t_warg():
     chk("it gallops and bites with its jaw (modes seen %s)" % sorted(x for x in seen if isinstance(x, int)), 2 in seen)
     dmin = 99
     for i in range(30):
-        time.sleep(0.1); pw, pc = pos("@e[tag=le.lab_warg,limit=1]"), pos("Cam2")
-        if pw and pc: dmin = min(dmin, ((pw[0] - pc[0]) ** 2 + (pw[2] - pc[2]) ** 2) ** 0.5)
-    chk("it keeps its muzzle in front of the prey: never closer than ~2 blocks (min %.2f)" % dmin, dmin > 1.8)
+        time.sleep(0.1)          # (T-053) one question of one tick: two positions asked one after another are a leap apart
+        for d in (1.2, 1.5, 1.8, 2.5, 4):
+            if "passed" in R(f"execute at Cam2 if entity @e[tag=le.lab_warg,distance=..{d}]"): dmin = min(dmin, d); break
+    chk("it keeps its muzzle in front of the prey: never closer than ~2 blocks (within %.1f)" % dmin, dmin > 1.8)
     R("tp Cam2 800.5 200 770.5 0 0"); time.sleep(0.6); look("le.lab_warg", 5, 1.0, 80); shot("warg_run")
     time.sleep(1.5); look("le.lab_warg", 4, 1.0, 50); shot("warg_attack"); shot("warg_attack", "Cam2")
     chk("its bite bleeds: the Blood wound (le.wbl)", (score("Cam2", "le.wbl") or 0) > 0, score("Cam2", "le.wbl"))
