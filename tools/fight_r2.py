@@ -15,8 +15,9 @@ import test_passes as P
 import test_hunt as H
 from passes_nav import Nav
 from worldblocks import World
-R, tc, wait, count, tpp, pos, passed = I.R, I.tc, I.wait, I.count, I.tpp, I.pos, I.passed; act = tc.act; BOTH = ("Cam", "Cam2")
+R, tc, wait, count, tpp, pos, passed = I.R, I.tc, I.wait, I.count, I.tpp, I.pos, I.passed; BOTH = ("Cam", "Cam2")
 END = threading.Event(); T0 = [0.0]; S = {}; TAP = "!fwd_on\n!fwd_off\n!fwd_on"
+def act(p, a): tc.act(p, a if "\n" in a else "!quick\n" + a)          # as fast as a hand (the double tap needs its pauses)
 def log(*a): os.environ.get("LE_LOG") and print(round(time.time() - T0[0], 1), *a, flush=True)
 def num(k, o): v = tc.score(k, o); return 0 if v is None else v
 def many(sel): return [tuple(float(v) for v in m) for m in re.findall(r"\[(-?[\d.E-]+)d, (-?[\d.E-]+)d, (-?[\d.E-]+)d\]", R(f"execute as {sel} run data get entity @s Pos"))]
@@ -39,6 +40,10 @@ class Land:
                     e = math.hypot(x + i + .5 - q[0], z + j + .5 - q[2]) + 1.5 * abs(t - q[1])
                     if b is None or e < b[0]: b = (e, (x + i, z + j, t))
         return b and b[1]
+    def sees(s, a, b):
+        """no block between two points (an arrow gets through)"""
+        n = max(1, int(math.dist(a, b) * 4)); soft = ("air", "light", "water", "grass", "fern", "carpet", "torch", "lantern", "snow", "vine", "button", "sign", "kelp", "rail", "string")
+        return all((lambda k: any(w in k for w in soft) and "block" not in k)((s.w.get(*(math.floor(a[i] + (b[i] - a[i]) * j / n) for i in range(3))) or "minecraft:air").split("[")[0]) for j in range(1, n))
     def cost(s, c): return 4 if s.wet(c[0], c[2] + .1, c[1]) else 0
     def path(s, a, b, cap=6000):
         A, B = s.cell(a), s.cell(b)
@@ -116,7 +121,7 @@ class Player(threading.Thread):
         while not END.is_set():
             try: s.step()
             except Exception as e: log(s.p, "error", repr(e)); time.sleep(.2)
-        [act(s.p, k) for k in ("!fwd_off", "!use_off", "!jump_off", "!sneak_off")]
+        [act(s.p, k) for k in ("!fwd_off", "!back_off", "!use_off", "!jump_off", "!sneak_off")]
     def swim(s, x, y, z):
         """swims to the point (the sprint of the double tap)"""
         q = pos(s.p); e = (q[0], q[1] + .4, q[2]); w = s.foe.nav.next(e, (x, y, z)); aim(s.p, *w); now = time.time(); s.key("use", False)
@@ -138,9 +143,13 @@ class Player(threading.Thread):
         return True
     def hit(s, x, y, z):
         w = s.foe.pace - (time.time() - s.t_hit)
-        if w > .3 and s.foe.off == "shield" and not s.foe.swim and h_near(s.foe, pos(s.p), 3.6): aim(s.p, x, y, z); s.key("use", True); time.sleep(max(0, w - .1)); s.key("use", False)          # the shield up between two blows
+        if w > .3 and s.foe.off == "shield" and not s.foe.swim and not s.foe.kite and h_near(s.foe, pos(s.p), 3.6): aim(s.p, x, y, z); s.key("use", True); time.sleep(max(0, w - .1)); s.key("use", False)          # the shield up between two blows
         elif w > 0: time.sleep(w)
-        s.key("use", False); aim(s.p, x, y, z); act(s.p, "!hit"); s.t_hit = time.time(); s.blows += 1
+        s.key("use", False); aim(s.p, x, y, z); act(s.p, "!hit"); s.t_hit = time.time(); s.blows += 1; os.environ.get("LE_LOG") == "2" and log(s.p, "strikes at", round(math.dist(pos(s.p), (x, y, z)), 1))
+        if s.foe.kite and s.step_ok(x, z): s.key("back", True); time.sleep(max(0, s.foe.pace - .4)); s.key("back", False)          # out of reach of an axe while the arm rests
+    def step_ok(s, x, z):
+        """behind him there is floor of his level for two steps"""
+        q = pos(s.p); d = max(.1, math.hypot(q[0] - x, q[2] - z)); return all(any(abs(t - q[1]) < .6 for t in s.foe.nav.n.at(math.floor(q[0] + (q[0] - x) / d * k), math.floor(q[2] + (q[2] - z) / d * k))) for k in (1, 2))
     def shoot(s, t):
         """draws for a second, aims over the target, lets go"""
         s.stop(); s.hold("offhand", "bow"); time.sleep(.1); s.hold("mainhand", "air"); s.key("use", True); time.sleep(1.15); e = s.foe.again(t); q = pos(s.p); n = math.dist(e[:3], q) / 2.75; aim(s.p, e[0], e[1] + e[3] + .05 * n * n / 2, e[2]); time.sleep(.08); s.key("use", False); s.shots += 1; time.sleep(.15)
@@ -158,7 +167,7 @@ class Player(threading.Thread):
         f = lambda c: min(math.hypot(c[0] + .5 - e[0], c[1] + .5 - e[2]) for e in E) - .15 * D[c]; b = max(D, key=f); return s.go((b[0] + .5, b[2], b[1] + .5))
     def step(s):
         h = tc.hp(s.p); s.low = min(s.low, h if h is not None else 20)
-        if h is not None and s.last is not None and h < s.last - .4: log(s.p, f"{s.last:.1f} -> {h:.1f}")
+        if h is not None and s.last is not None and h < s.last - .4: log(s.p, f"{s.last:.1f} -> {h:.1f}", *(who_near(s.p) if os.environ.get("LE_LOG") == "2" else ()))
         s.last = h
         if h is None: return time.sleep(.2)
         if h <= 0: time.sleep(.3); return
@@ -178,16 +187,19 @@ class Player(threading.Thread):
             if math.dist((q[0], q[1] + .4, q[2]), (t[0], t[1] + t[3], t[2])) <= 2.6 + t[4]: aim(s.p, t[0], t[1] + t[3], t[2]); return s.hit(t[0], t[1] + t[3], t[2])
             return s.swim(t[0], t[1] + t[3], t[2])
         if d <= 2.6 + t[4] and -2.6 < dy < 2.4: s.stop(); return s.hit(t[0], t[1] + t[3], t[2])
-        if t[5] and d > 7 and s.shots < 32 and not s.m.get("noshot"): return s.shoot(t)
+        if t[5] and d > 7 and s.shots < 32 and s.foe.nav.sees((q[0], q[1] + 1.6, q[2]), (t[0], t[1] + t[3], t[2])): return s.shoot(t)
         if not s.go(t[:3], 2.2):
-            if d < 30 and s.shots < 32: return s.shoot(t)
+            if d < 30 and s.shots < 32 and s.foe.nav.sees((q[0], q[1] + 1.6, q[2]), (t[0], t[1] + t[3], t[2])): return s.shoot(t)
             s.stop(); time.sleep(.1)
+def who_near(p):
+    """for the log: what is on him and who stands within 5 of him"""
+    return [re.findall(r'id: "minecraft:(\w+)"', R(f"data get entity {p} active_effects")), re.findall(r"^(.+?) has the following", R(f"execute at {p} as @e[type=#last_ember:monsters,distance=..5] run data get entity @s Pos"), re.M), {k: v for k, v in S.items() if k == "hus"}]
 def h_near(foe, q, r): return any(math.dist(q, e[:3]) < r for e in S.get("E", ()))
 
 
 class Foe:
     """what differs: the start, what a player sees, whom to strike first. A target: (x, y, z of the feet, height to aim at, half its width over .3, shoot at it from afar)"""
-    weapon, off, pace, swim, flee, name = "iron_sword", "shield", .64, False, True, ""; box = None
+    weapon, off, pace, swim, flee, name = "iron_sword", "shield", .64, False, True, ""; box, kite = None, False
     def wet(s, q): return False
     def special(s, p, h, q): return False
     def idle(s, p, q): p.stop(); time.sleep(.1)
@@ -224,6 +236,7 @@ class Ice(Foe):
     def left(s): return P.share()[0] / 100
     def end(s): P.ice("reset")
 class Widow(Foe):
+    kite = True          # her two men bear axes: 6 of 20 a blow through this armour, and an axe puts the shield down
     name, one = "the host of the Cave of the Ebb", E.W1
     def start(s, who): E.tstage(); s.nav = Land((-1236, -162, -1207, -139), 59, 70); s.low = E.L; s.pick = {}
     def go(s, who): r = E.wwake(*who); return r
@@ -231,10 +244,10 @@ class Widow(Foe):
     def look(s): S["wt"] = E.W("wt"); S["hid"] = "invisibility" in R(f"data get entity {E.W1} active_effects"); S["men"] = many(E.MEN); S["boss"] = many(E.W1); S["E"] = [(*q, 1.1, 0, False) for q in S["men"]] + [(*q, 1.1, 0, True) for q in S["boss"]]
     def targets(s, p, q):
         L = super().targets(p, q)
-        if S.get("hid") and S["boss"]:          # four doubles round her: he strikes at one of the five, another every second and a half
-            t, k = s.pick.get(p.p, (0, 0))
-            if time.time() - t > 1.5: k = random.randrange(5); s.pick[p.p] = (time.time(), k)
-            if k: b = S["boss"][0]; a = k * math.pi / 2 + .6; L = [e if e[:3] != b else (b[0] + 2.2 * math.cos(a), b[1], b[2] + 2.2 * math.sin(a), 1.1, 0, False) for e in L]
+        if S.get("hid") and S["boss"]:          # four doubles round her: he strikes at one of the five, another after every blow
+            t, k = s.pick.get(p.p, (0, 0))          # (the same one until he has struck at it)
+            if t != p.blows + 1: k = random.randrange(5); s.pick[p.p] = (p.blows + 1, k)
+            if k and flat(q, S["boss"][0]) < 3.5: b = S["boss"][0]; a = k * math.pi / 2 + .6; L = [e if e[:3] != b else (b[0] + 2.2 * math.cos(a), b[1], b[2] + 2.2 * math.sin(a), 1.1, 0, False) for e in L]
         return L
     def on(s): return E.W("st") == 1
     def won(s): return E.W("st") == 2
@@ -248,6 +261,7 @@ class Captain(Foe):
     def won(s): return E.C("st") == 2
     def end(s): E.cw("reset")
 class Band(Foe):
+    kite = True
     name, one = "the whole band of the Ebb", E.BAND
     def start(s, who): E.bstage(); assert E.band(1); r = E.S["camp_1"]["rect"]; L = E.S["camp_1"]["L"]; s.nav = Land((r[0] - 18, r[1] - 18, r[2] + 18, r[3] + 18), L - 8, L + 14)
     def go(s, who):
@@ -262,7 +276,8 @@ class Ghoul(Foe):
     name, one = "the monster of the contract of the Harbor", H.GM
     def start(s, who): s.nav = Land((-1286, 140, -1238, 176), 61, 72); H.ghoul((-1262.5, 64, 148.5)); H.unstage()
     def go(s, who): [tpp(p, -1262.5 + 2 * i, 64, 148.5) for i, p in enumerate(who)]; return H.ms(H.G) is not None
-    def look(s): S["hus"] = H.ms(H.G); S["boss"] = many(H.GM); S["E"] = [(*q, 1.2, .1, False) for q in S["boss"] if q[1] > 62.6] + [(*q, 1.0, 0, False) for q in many("@e[type=#last_ember:monsters,tag=!le.cmain,x=-1262,y=64,z=148,distance=..24]") if q[1] > 62.6]          # its brood and whoever else of the drowned of the Harbor climbs up at night
+    def look(s): S["hus"] = H.ms(H.G); S["boss"] = many(H.GM); S["E"] = [(*q, 1.2, .1, False) for q in S["boss"]] + [(*q, 1.0, 0, False) for q in many("@e[type=#last_ember:monsters,tag=!le.cmain,x=-1262,y=64,z=148,distance=..24]")]          # its brood and whoever else of the drowned of the Harbor climbs up at night
+    def targets(s, p, q): return [e for e in super().targets(p, q) if e[1] > 62.6 or math.dist(e[:3], q) < 3.6]          # who swims is struck from the boards when he is in reach
     def special(s, p, h, q):
         if S.get("hus") in (2, 3) and S.get("boss"): b = S["boss"][0]; p.stop(); aim(p.p, b[0], b[1] + 1, b[2]); p.key("use", True); time.sleep(.05); return True          # it boils: the shield up, towards the place
         return False
@@ -281,7 +296,7 @@ class Centipede(Foe):
     def special(s, p, h, q):
         """under the ground: one stamps and runs off, the other waits still; alone: a few steps of noise, then he sneaks aside"""
         if S.get("E"): p.key("sneak", False); return False
-        b = (S.get("boss") or [q])[0]; d = flat(q, b); loud = p.solo or p.p == "Cam" and not BAIT["dead"]
+        b = (S.get("boss") or [q])[0]; d = flat(q, b); loud = p.solo or (p.p == "Cam") != BAIT["dead"]          # who is left makes the noise himself
         if p.beef and h <= 13 and d > 4 and (tc.num(R(f"data get entity {p.p} foodLevel")) or 20) < 20: p.eat(); return True
         if S.get("hus") in (3, 4) or d < (3.4 if p.solo else 4.5):          # it hums under him, or is about to
             if S.get("hus") in (3, 4) and d < 5: p.key("sneak", False); p.away(q, [b], 7) if loud or d < 3.4 else p.stop()
@@ -318,7 +333,7 @@ def gear(p, foe):
 def ready(p, foe): R(f"effect clear {p}"); foe.swim and R(f"effect give {p} minecraft:water_breathing 480 0 true")
 def taken(p): return num(p, "t.dmg") / 10
 def fight(k, n):
-    who = BOTH[:n]; foe = FOES[k](); S.clear(); END.clear(); BAIT["dead"] = False; [tc.setc(1, 4, 1, p) for p in BOTH]; foe.start(who); R("difficulty normal"); R("scoreboard objectives add t.dmg minecraft.custom:minecraft.damage_taken")
+    who = BOTH[:n]; foe = FOES[k](); S.clear(); END.clear(); BAIT["dead"] = False; foe.start(who); R("scoreboard players set #tiersync le.alt 0"); [R(f"execute as {p} run function last_ember:char/set {{race:1,class:4,tier:1}}") for p in BOTH]; time.sleep(.6); R("difficulty normal"); R("scoreboard objectives add t.dmg minecraft.custom:minecraft.damage_taken")
     for p in BOTH:
         if p not in who: tpp(p, *(I.FAR if k == "keeper" else E.FAR)); I.safe(p)
     [gear(p, foe) for p in who]; ok = foe.go(who); [ready(p, foe) for p in who]; [act(p, "!fwd_off") for p in who]

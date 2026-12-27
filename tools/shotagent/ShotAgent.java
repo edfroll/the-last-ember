@@ -43,7 +43,9 @@ public class ShotAgent {
                     if (mc == null || mc.player == null) { Files.writeString(done, "no-player\n"); continue; }
                     StringBuilder res = new StringBuilder();
                     boolean slow = false;   // T-040: only movement keys (the walk bot) and !fps are answered at once; clicks and frames keep the old 0.5 s
+                    boolean quick = !lines.isEmpty() && lines.get(0).trim().equals("!quick");   // T-053: a fight: the lines of this request go one a client tick, the answer comes at once (a blow took 0.7 s, a man strikes every 0.6)
                     for (String line : lines) {
+                        if (line.trim().equals("!quick")) continue;
                         String[] p = line.trim().split("\\s+");
                         if (p[0].isEmpty()) continue;
                         if (p[0].equals("!fps")) { res.append("fps ").append(mc.getFps()).append('\n'); continue; }  // perf report (T-008)
@@ -62,6 +64,8 @@ public class ShotAgent {
                                     case "sneak_off" -> KeyMapping.set(mc.options.keyShift.getDefaultKey(), false);
                                     case "fwd_on" -> KeyMapping.set(mc.options.keyUp.getDefaultKey(), true);     // walk bot (T-008)
                                     case "fwd_off" -> KeyMapping.set(mc.options.keyUp.getDefaultKey(), false);
+                                    case "back_on" -> KeyMapping.set(mc.options.keyDown.getDefaultKey(), true);  // a step back after a blow (T-053)
+                                    case "back_off" -> KeyMapping.set(mc.options.keyDown.getDefaultKey(), false);
                                     case "use_on" -> KeyMapping.set(mc.options.keyUse.getDefaultKey(), true);    // hold right mouse (shield, bow)
                                     case "use_off" -> KeyMapping.set(mc.options.keyUse.getDefaultKey(), false);
                                     case "jump_on" -> KeyMapping.set(mc.options.keyJump.getDefaultKey(), true);  // jump uses the held state
@@ -78,7 +82,7 @@ public class ShotAgent {
                                     default -> {}
                                 }
                             });
-                            Thread.sleep(150);
+                            Thread.sleep(quick ? 50 : 150);
                             res.append(p[0]).append(" ok\n");
                             continue;
                         }
@@ -117,7 +121,7 @@ public class ShotAgent {
                         if (found != null) Files.move(found, target, StandardCopyOption.REPLACE_EXISTING); else ok[0] = false;
                         res.append(p[0]).append(ok[0] ? " ok\n" : " timeout\n");
                     }
-                    if (slow) Thread.sleep(500);
+                    if (slow && !quick) Thread.sleep(500);
                     Files.writeString(done, res.toString());
                 } catch (Throwable e) { try { Files.writeString(dir.resolve("shot-done.txt"), "error " + e + "\n"); } catch (Exception ignored) {} }
             }

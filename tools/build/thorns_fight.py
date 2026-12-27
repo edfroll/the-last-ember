@@ -6,7 +6,8 @@ Usage: python3 tools/build/thorns_fight.py [1|2] [sword]       how many players;
 import math, os, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]
 import test_thorns as T
-R, d, act, pos = T.R, T.d, T.tc.act, T.pos; CX, CZ, ROOF, D = T.CX, T.CZ, T.ROOF, T.D
+R, d, pos = T.R, T.d, T.pos; CX, CZ, ROOF, D = T.CX, T.CZ, T.ROOF, T.D
+def act(p, a): T.tc.act(p, a if "\n" in a else "!quick\n" + a)          # as fast as a hand (T-053)
 S = {}; END = threading.Event(); LOG = []; OFF = {0: -4, 1: 0, 2: 4}; T0 = [0]
 STONE = {k: ((b[0] + b[3] + 1) / 2, (b[2] + b[5] + 1) / 2) for k, b in T.M["roof_stones"].items()}
 
