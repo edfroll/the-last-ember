@@ -143,7 +143,7 @@ class Player(threading.Thread):
         s.key("use", False); aim(s.p, x, y, z); act(s.p, "!hit"); s.t_hit = time.time(); s.blows += 1
     def shoot(s, t):
         """draws for a second, aims over the target, lets go"""
-        s.stop(); s.hold("offhand", "bow"); time.sleep(.1); s.hold("mainhand", "air"); s.key("use", True); time.sleep(1.15); e = s.foe.again(t); q = pos(s.p); n = math.dist(e, q) / 2.75; aim(s.p, e[0], e[1] + e[3] + .05 * n * n / 2, e[2]); time.sleep(.08); s.key("use", False); s.shots += 1; time.sleep(.15)
+        s.stop(); s.hold("offhand", "bow"); time.sleep(.1); s.hold("mainhand", "air"); s.key("use", True); time.sleep(1.15); e = s.foe.again(t); q = pos(s.p); n = math.dist(e[:3], q) / 2.75; aim(s.p, e[0], e[1] + e[3] + .05 * n * n / 2, e[2]); time.sleep(.08); s.key("use", False); s.shots += 1; time.sleep(.15)
         s.hold("mainhand", s.foe.weapon); s.hold("offhand", s.foe.off); log(s.p, "shot", [round(v) for v in e])
     def eat(s):
         s.stop(); s.key("use", False); sl, back = ("mainhand", s.foe.weapon) if s.foe.swim else ("offhand", s.foe.off); s.hold(sl, f"cooked_beef {s.beef}"); time.sleep(.15); s.key("use", True); time.sleep(1.9); s.key("use", False)
@@ -161,7 +161,7 @@ class Player(threading.Thread):
         if h is not None and s.last is not None and h < s.last - .4: log(s.p, f"{s.last:.1f} -> {h:.1f}")
         s.last = h
         if h is None: return time.sleep(.2)
-        if h <= 0: s.dead += 1; s.dead == 1 and log(s.p, "died"); time.sleep(.5); return
+        if h <= 0: time.sleep(.3); return
         if s.dead: return time.sleep(.5)
         q = pos(s.p)
         if s.foe.special(s, h, q): return
@@ -262,7 +262,7 @@ class Ghoul(Foe):
     name, one = "the monster of the contract of the Harbor", H.GM
     def start(s, who): s.nav = Land((-1286, 140, -1238, 176), 61, 72); H.ghoul((-1262.5, 64, 148.5)); H.unstage()
     def go(s, who): [tpp(p, -1262.5 + 2 * i, 64, 148.5) for i, p in enumerate(who)]; return H.ms(H.G) is not None
-    def look(s): S["hus"] = H.ms(H.G); S["boss"] = many(H.GM); S["E"] = [(*q, 1.2, .1, False) for q in S["boss"] if q[1] > 62.6] + [(*q, 1.0, 0, False) for q in many("@e[type=minecraft:drowned,tag=le.contract,tag=!le.cmain]") if q[1] > 62.6]
+    def look(s): S["hus"] = H.ms(H.G); S["boss"] = many(H.GM); S["E"] = [(*q, 1.2, .1, False) for q in S["boss"] if q[1] > 62.6] + [(*q, 1.0, 0, False) for q in many("@e[type=#last_ember:monsters,tag=!le.cmain,x=-1262,y=64,z=148,distance=..24]") if q[1] > 62.6]          # its brood and whoever else of the drowned of the Harbor climbs up at night
     def special(s, p, h, q):
         if S.get("hus") in (2, 3) and S.get("boss"): b = S["boss"][0]; p.stop(); aim(p.p, b[0], b[1] + 1, b[2]); p.key("use", True); time.sleep(.05); return True          # it boils: the shield up, towards the place
         return False
@@ -323,12 +323,14 @@ def fight(k, n):
         if p not in who: tpp(p, *(I.FAR if k == "keeper" else E.FAR)); I.safe(p)
     [gear(p, foe) for p in who]; ok = foe.go(who); [ready(p, foe) for p in who]; [act(p, "!fwd_off") for p in who]
     if not ok: print(f"{k}, {n}: no fight began"); foe.end(); return None
-    d0 = {p: taken(p) for p in who}; T0[0] = time.time(); foe.look(); full = foe.left(); L = [Player(p, foe, n == 1) for p in who]
+    R("scoreboard objectives add t.dth deathCount"); z0 = {p: num(p, "t.dth") for p in who}; d0 = {p: taken(p) for p in who}; T0[0] = time.time(); foe.look(); full = foe.left(); L = [Player(p, foe, n == 1) for p in who]
     def watch():
         off = 0
         while not END.is_set():
             try:
                 foe.look(); off = 0 if foe.on() else off + 1
+                for x in L:          # (the client of a dead one is back in half a second: his health alone may miss it)
+                    if not x.dead and num(x.p, "t.dth") > z0[x.p]: x.dead = 1; log(x.p, "died")
                 if off >= 2: END.set()
             except Exception as e: log("watch", repr(e))
     threading.Thread(target=watch, daemon=True).start(); [p.start() for p in L]; tick = 0; rest = full

@@ -5,7 +5,7 @@ first minutes of a JVM are twice as slow), the clients stand still during a meas
   road    2. both on a road of Р2, nothing taken                                 <= 0.7
   two     3. in two places of Р2: the Harbor and the Eyrie; the lake and the isle <= 1.5
   r1r2    4. one in Р1 (Heather), one in Р2 (the Harbor)                         <= 1.5
-  fight   5. the heaviest fight of Р2 (LE_FIGHT=dragon|keeper|ghoul|centipede|maiden) and the other player elsewhere   <= 2.5
+  fight   5. the heaviest fight of Р2 (LE_FIGHT: which ones) and the other player elsewhere   <= 2.5
   sprint  1. again without the profiler: `tick sprint 1000` with the datapack and without it (tools/build/r2_load.py)
 Usage: python3 tools/test_load.py [refuge road two r1r2 fight sprint]   LE_TOP=15: the dearest functions (their own time, without what they call);
 LE_N=5 measures of 10 s, the middle one is printed; LE_OUT=<file>.json: the numbers of the functions (compare: python3 tools/test_load.py diff a.json b.json)"""
@@ -61,8 +61,20 @@ def measure(nm, most, n=N):
 def base():
     for c in ("weather clear 100000", "gamerule advance_time false", "time set 6000", "difficulty normal", "function last_ember:contract/gen/reset_all", "gamerule send_command_feedback true", "execute as @a run function last_ember:sleep/set_awake {ticks:0}"): R(c)
 def fight():
-    """the fights by their own tests: LE_FIGHT, a list"""
-    print("  the fights are measured by tools/fight_r2.py perf")
+    """every fight of Р2 by Cam alone (he cannot die and is not pushed), Cam2 in the Eyrie; LE_FIGHT=a,b: only these"""
+    sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]; import fight_r2 as F
+    for k in os.environ.get("LE_FIGHT", "dragon,keeper,ice,widow,captain,band,ghoul,centipede,maiden").split(","):
+        base(); foe = None
+        if k == "dragon":
+            import thorns_fight; T = thorns_fight.T; T.stage(True); T.quiet(); [T.away(p) for p in BOTH]; T.roof("Cam", thorns_fight.CX, thorns_fight.CZ); ok = T.wait(lambda: thorns_fight.d("st") == 1, 15, .05); on = lambda: thorns_fight.d("st") == 1; end = lambda: thorns_fight.F("reset")
+        else:
+            foe = F.FOES[k](); foe.start(("Cam",)); F.gear("Cam", foe); ok = foe.go(("Cam",)); F.ready("Cam", foe); on, end = foe.on, foe.end
+        q = SPOTS["two"][0][2]; R(f"execute in minecraft:overworld run tp Cam2 {q[0]} {q[1]} {q[2]}"); R("gamemode survival Cam2")
+        for p in BOTH: R(f"effect give {p} minecraft:resistance infinite 255 true"); R(f"effect give {p} minecraft:saturation infinite 0 true"); R(f"attribute {p} minecraft:knockback_resistance base set 1")
+        time.sleep(12)
+        if not (ok and on()): print(f"  FAIL {k}: no fight"); globals()["bad"] += 1
+        else: measure(f"the fight: {k}, the other in the Eyrie", 2.5, 3); on() or print("         (the fight was over before the last measure)")
+        R("effect clear @a"); [R(f"attribute {p} minecraft:knockback_resistance base set 0") for p in BOTH]; end(); time.sleep(2)
 def sprint():
     base(); stand(*SPOTS["refuge"][0][1:3]); r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/r2_load.py"), ".5", "103", "12.5", "8.5", "103", "12.5"], capture_output=True, text=True, env=dict(os.environ, LE_N=os.environ.get("LE_N", "8"))); print(r.stdout + r.stderr[-500:]); R("difficulty normal")
 def diff(a, b):
@@ -74,7 +86,7 @@ def diff(a, b):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["diff"]: diff(*sys.argv[2:4]); sys.exit()
-    for w in sys.argv[1:] or ["refuge", "road", "two", "r1r2", "sprint"]:
+    for w in sys.argv[1:] or ["refuge", "road", "two", "r1r2", "fight", "sprint"]:
         if w in ("sprint", "fight"): globals()[w](); continue
         for nm, a, b, most in SPOTS[w]: base(); stand(a, b); time.sleep(15); measure(nm, most)
     if os.environ.get("LE_OUT"): json.dump(OUT, open(os.environ["LE_OUT"], "w"))
