@@ -1,5 +1,5 @@
 # every 20 ticks when the number of the players changed: each of the first three keeps the knowledge of his cell in his own storage (tag le.slot1..3);
-# whoever has none shares slot 0 (right too, only dearer: zones/run sees that the cell is not his)
+# whoever has none shares slot 0 and is asked for his cell every time (right too, only dearer)
 execute store result score #slotn le.z if entity @a
 tag @a remove le.slot1
 tag @a remove le.slot2

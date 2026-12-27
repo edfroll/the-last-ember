@@ -93,14 +93,15 @@ def t_wind():
 
 def t_fall():
     print("[fall]"); stage(); fresh(); away(); R("item replace entity Cam container.12 with minecraft:feather 7"); R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); d0 = tc.score("Cam", "le.deaths") or 0; hit = False
+    trail = f"@e[type=minecraft:interaction,tag=le.ashclick,x={BX},y=88,z=-450,distance=..60"          # (T-053: only his of today: an older death elsewhere may stand in a loaded chunk)
     for i in range(4):
         tpp("Cam", BX, 141, -450.5, 180); wait(lambda: sc("#g") == 0, 8, 0.02); time.sleep(1); gust(24); tc.act("Cam", "!fwd_on"); time.sleep(0.7); tc.act("Cam", "!fwd_off")
-        if wait(lambda: count("@e[type=minecraft:interaction,tag=le.ashclick]") > 0, 6): hit = True; break
-    chk("pushed off the bridge: he dies", hit); e = "@e[type=minecraft:interaction,tag=le.ashclick,limit=1]"; q = pos(e) if hit else [0, 0, 0]
+        if wait(lambda: count(trail + "]") > 0, 6): hit = True; break
+    chk("pushed off the bridge: he dies", hit); e = trail + ",limit=1]"; q = pos(e) if hit else [0, 0, 0]
     chk("the trail lies on the floor of the chasm", hit and 80 <= q[1] <= 92 and abs(q[0] - BX) < 6, q); time.sleep(4); ready(("Cam",)); safe("Cam")
     tpp("Cam", q[0], q[1] + 6, q[2]); time.sleep(2)
     side = next(((dx, dz) for dx, dz in ((0, 1.4), (0, -1.4), (1.4, 0), (-1.4, 0)) if all(passed("execute if block %d %d %d #minecraft:air" % (math.floor(q[0] + dx), math.floor(q[1]) + k, math.floor(q[2] + dz))) for k in (0, 1))), (0, 0))      # the floor is uneven: from an open side
-    tpp("Cam", q[0] + side[0], q[1] + 0.1, q[2] + side[1]); time.sleep(1.5); look("Cam", q[0], q[1] + 0.2, q[2]); time.sleep(0.5); n0 = have("Cam", "minecraft:feather"); click_on("Cam", "le.ashclick"); time.sleep(1.5); chk("he takes it: his things are back", n0 == 0 and have("Cam", "minecraft:feather") == 7 and not count("@e[type=minecraft:interaction,tag=le.ashclick]"), have("Cam", "minecraft:feather"))
+    tpp("Cam", q[0] + side[0], q[1] + 0.1, q[2] + side[1]); time.sleep(1.5); look("Cam", q[0], q[1] + 0.2, q[2]); time.sleep(0.5); n0 = have("Cam", "minecraft:feather"); click_on("Cam", "le.ashclick"); time.sleep(1.5); chk("he takes it: his things are back", n0 == 0 and have("Cam", "minecraft:feather") == 7 and not count(trail + "]"), have("Cam", "minecraft:feather"))
 
 def t_stairs():
     print("[stairs] (the whole way: the bot, e_stair)"); stage(); fresh(); away(); b = M["stair"]["bottom"]; tpp("Cam", *b); time.sleep(3)
@@ -223,7 +224,8 @@ def t_zones():
         time.sleep(1.2); chk(f"{n}: {m}", passed(f"execute if entity @a[name=Cam,gamemode={m}]"), R("data get entity Cam playerGameType"))
     R("gamemode survival Cam"); tpp("Cam", -1008.5, 141, -478.5); time.sleep(2)
     for n, q, gone in (("the yard", (-1006.5, 141, -482.5), True), ("the tower", (-1023.5, 141, -485.5), True), ("the grotto", (-1005.5, 99, -481.5), True), ("the floor of the chasm", (-994.5, 88, -497.5), False)):
-        R(f'summon minecraft:zombie {q[0]} {q[1]} {q[2]} {{Tags:["le.tz"],PersistenceRequired:1b,Invulnerable:1b,NoGravity:1b,NoAI:1b}}'); time.sleep(2.4); c = count("@e[type=minecraft:zombie,tag=le.tz]"); chk(f"a monster in {n}: {'goes' if gone else 'stays'}", (c == 0) == gone, c); R("kill @e[tag=le.tz]")
+        # (T-053: once a second down into the void, 2.5 s of dying there)
+        R(f'summon minecraft:zombie {q[0]} {q[1]} {q[2]} {{Tags:["le.tz"],PersistenceRequired:1b,Invulnerable:1b,NoGravity:1b,NoAI:1b}}'); (wait(lambda: not count("@e[type=minecraft:zombie,tag=le.tz]"), 5) if gone else time.sleep(5)); c = count("@e[type=minecraft:zombie,tag=le.tz]"); chk(f"a monster in {n}: {'goes' if gone else 'stays'}", (c == 0) == gone, c); R("kill @e[tag=le.tz]")
 
 def t_restart():
     print("[restart] in the middle of the count"); stage(); fresh(); R("difficulty peaceful"); bowl_look("Cam"); away(); time.sleep(3); st("#dr", 1); st("#dt", 118); st("#grate", 1); time.sleep(4); away("Cam"); time.sleep(1.5); a = sc("#dt"); R("save-all flush"); tv.restart(); [tc.act(p, "!sneak_off") for p in ("Cam", "Cam2")]; R("gamemode survival @a")

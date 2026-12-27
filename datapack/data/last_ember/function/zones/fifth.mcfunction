@@ -4,7 +4,7 @@ schedule function last_ember:zones/fifth 5t replace
 execute as @a[tag=le.slot1,gamemode=!creative,gamemode=!spectator] at @s run function last_ember:zones/run with storage last_ember:zt s1
 execute as @a[tag=le.slot2,gamemode=!creative,gamemode=!spectator] at @s run function last_ember:zones/run with storage last_ember:zt s2
 execute as @a[tag=le.slot3,gamemode=!creative,gamemode=!spectator] at @s run function last_ember:zones/run with storage last_ember:zt s3
-execute as @a[tag=!le.slot1,tag=!le.slot2,tag=!le.slot3,gamemode=!creative,gamemode=!spectator] at @s run function last_ember:zones/run with storage last_ember:zt s0
+execute as @a[tag=!le.slot1,tag=!le.slot2,tag=!le.slot3,gamemode=!creative,gamemode=!spectator] at @s run function last_ember:zones/moved {s:0}
 # (T-040: a selector by a tag of types asks every entity of the world, 0.13 ms a tick; by one type it is 20 times cheaper)
 execute as @e[type=minecraft:tnt] at @s run function last_ember:zones/explosive
 execute as @e[type=minecraft:tnt_minecart] at @s run function last_ember:zones/explosive
