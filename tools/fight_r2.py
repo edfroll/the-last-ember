@@ -336,7 +336,7 @@ def fight(k, n):
     who = BOTH[:n]; foe = FOES[k](); S.clear(); END.clear(); BAIT["dead"] = False; foe.start(who); R("scoreboard players set #tiersync le.alt 0"); [R(f"execute as {p} run function last_ember:char/set {{race:1,class:4,tier:1}}") for p in BOTH]; time.sleep(.6); R("difficulty normal"); R("scoreboard objectives add t.dmg minecraft.custom:minecraft.damage_taken")
     for p in BOTH:
         if p not in who: tpp(p, *(I.FAR if k == "keeper" else E.FAR)); I.safe(p)
-    [gear(p, foe) for p in who]; ok = foe.go(who); [ready(p, foe) for p in who]; [act(p, "!fwd_off") for p in who]
+    [gear(p, foe) for p in who]; ok = foe.go(who); [ready(p, foe) for p in who]; [act(p, "!fwd_off") for p in who]; ok = ok and (wait(foe.on, 6) or print(k, "the state", {i: H.S(H.C, i) for i in "sm"}))
     if not ok: print(f"{k}, {n}: no fight began"); foe.end(); return None
     R("scoreboard objectives add t.dth deathCount"); z0 = {p: num(p, "t.dth") for p in who}; d0 = {p: taken(p) for p in who}; T0[0] = time.time(); foe.look(); full = foe.left(); L = [Player(p, foe, n == 1) for p in who]
     def watch():
