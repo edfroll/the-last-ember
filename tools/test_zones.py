@@ -29,6 +29,9 @@ for a in ("-128 -32 47 191", "48 -32 223 191"): print(R(f"execute in minecraft:o
 print(R("execute in minecraft:overworld run forceload add 288 288 319 319"))
 time.sleep(2)
 R(f"tp {P} 300 120 300"); time.sleep(0.5)
+for _ in range(20):                                                # (T-053: a client that has just joined is made a spectator a few seconds later)
+    R(f"gamemode survival {P}"); time.sleep(3)
+    if mode() in ("survival", "adventure"): break
 at(300, 120, 300, "survival", "outside all zones")
 # box t_box 0..31, y 60..100 (margin 5)
 at(16, 80, 16, "adventure", "box inside")

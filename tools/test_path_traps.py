@@ -280,7 +280,7 @@ def t_owner():
             and "1b" in nbt(o, "CustomNameVisible"))
         away("Cam"); time.sleep(12)
         chk("lair %s: everybody out 10 s -> asleep" % k, sc("#%s.st" % k) == 0)
-        into("Cam", k); tpp("Cam2", *far_side(m)); time.sleep(1.5)
+        R("tp @a %s %s %s" % far_side(m)); time.sleep(2)                    # (T-053: in one tick: the owner counts who is there when it wakes)
         chk("lair %s: Cam and Cam2 -> %d + 2 x %d (+500)" % (k, base, per), sc("#%s.st" % k) == 1 and abs((hp(o) or 0) - (base + 2 * per + 500)) < 1)
         away("Cam"); away("Cam2"); time.sleep(12); reset(k)
     # T-053: nobody else of the party near: both in the lair, the other in the Refuge, the other out of the game (lair a lies under the calm zone of
