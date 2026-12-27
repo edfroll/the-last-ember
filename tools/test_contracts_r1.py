@@ -519,6 +519,7 @@ def t_peace():
         R("difficulty normal"); R("time set 15000")
         if cid == "r1_wolf": at_bait("Cam")
         if cid == "r1_womb":
+            R("scoreboard players set #r1_womb_db le.ct 1")          # the bait works only after the branch that gives the remains
             b = MB["bait"]; R("clear Cam"); tpp("Cam", b[0] + 0.5, b[1], b[2] + 0.5, 0, 20); R("execute as Cam run function last_ember:contract/gen/item_r1_remains")
         wait(lambda: S(cid, "m") == 1 and has(ME(cid)), 30, .5); chk(f"{cid}: normal again: it comes by its own rule", S(cid, "m") == 1 and has(ME(cid)), (S(cid, "s"), S(cid, "m"), S(cid, "w")))
         wait(lambda: S(cid, "s") == 4, 25, .5); chk(f"{cid}: and the fight begins again", S(cid, "s") == 4, S(cid, "s"))

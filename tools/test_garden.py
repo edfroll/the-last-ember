@@ -45,10 +45,17 @@ def wait(cond, t=10.0, step=0.3):
 def count(sel): m = re.search(r"(\d+)", R(f"execute store result score #tc le.gd if entity {sel}") or ""); return gd("#tc")
 def blk(x, y, z, b): return passed(f"execute if block {x} {y} {z} {b}")
 FL = "forceload add 224 -456 436 -244"
+def drop_ember():
+    """(T-053) the Ember of an earlier test would come back into the empty hand; the audit adopts whoever still holds it"""
+    for _ in range(10):
+        if not passed("execute if entity @a[tag=le.carrier]"): break
+        for p in ("Cam", "Cam2"): R(f"tag {p} remove le.carrier"); R(f"clear {p} minecraft:trial_key")
+        time.sleep(0.8)
 def stage(p2=True, night=False):
+    drop_ember()
     for p in ("Cam", "Cam2"):
         if not passed(f"execute if entity @a[name={p},tag=le.cinit]"): tc.setc(1, 1, 0, p)
-    R("weather clear 100000"); R("time set " + ("midnight" if night else "noon")); R("gamerule advance_time false"); R("difficulty hard")
+    R("weather clear 100000"); R("time set " + ("midnight" if night else "noon")); R("gamerule advance_time false"); R("difficulty hard"); R("gamerule spawn_monsters true")          # (a heart lets out its creaking only under this rule; other tests leave it off)
     for p in ("Cam", "Cam2"):
         R(f"gamemode survival {p}"); R(f"effect give {p} minecraft:resistance infinite 4 true"); R(f"effect give {p} minecraft:saturation infinite 1 true")
         R(f"effect give {p} minecraft:regeneration infinite 2 true")
@@ -118,8 +125,9 @@ def t_hearts():
     if side:
         R(f"tp Cam {x + side[0] * 1.0 + 0.5} {y - 1} {z + side[1] * 1.0 + 0.5}")
         R(f"execute as Cam at @s anchored eyes run tp @s ~ ~ ~ facing {x + 0.5} {y + 0.5} {z + 0.5}")
+        time.sleep(4)          # (T-053: the client needs the chunk before it can dig: the creaking may have come at once)
         tc.act("Cam", "!attack_on"); gone = wait(lambda: not blk(x, y, z, "minecraft:creaking_heart"), 12); tc.act("Cam", "!attack_off")
-        chk("Cam breaks heart 1 with the axe (real input)", gone)
+        chk("Cam breaks heart 1 with the axe (real input)", gone, "" if gone else [R(f"data get entity Cam {k}") for k in ("SelectedItem", "playerGameType", "Pos", "Rotation")])
     else:
         R(f"setblock {x} {y} {z} air destroy"); chk("heart 1: no free side to stand at (broken by command)", False)
     chk("the count follows: 5 left", wait(lambda: gd("#left") == 5, 3), gd("#left"))
