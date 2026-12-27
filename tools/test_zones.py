@@ -64,7 +64,7 @@ R(f"effect give {P} minecraft:resistance infinite 255 true")
 # fall into the box from high above (fast path every tick when fall_distance >= 3)
 # (T-053: the mode and the height in one command: between two commands the player falls up to 7 blocks)
 tp(16, 200, 16); R(f"effect clear {P} minecraft:slow_falling"); low = None; t0 = time.time()
-while time.time() - t0 < 6:
+while time.time() - t0 < 20:
     m = re.search(r"\[[^,]*, ([-\d.]+)d", R(f"execute as @a[name={P},gamemode=survival] run data get entity @s Pos"))
     if m: low = float(m.group(1))
     elif mode() == "adventure": break

@@ -93,7 +93,9 @@ class tm:
     @staticmethod
     def relaunch(name):
         if name == "Cam": subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py > server/client.out 2>&1", shell=True)
-        else: subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py --name Cam2 --dir server/client2 --mem 1500M --size 640x360 > server/client2.out 2>&1", shell=True)
+        else:
+            subprocess.run(["pkill", "-f", "net.minecraft.client.main.Main.*--username Cam2( |$)"]); time.sleep(3)      # (T-053) a kicked client stays open on its screen: 2 GB each
+            subprocess.Popen(f"cd {ROOT} && python3 -I tools/client_launch.py --name Cam2 --dir server/client2 --mem 1500M --size 640x360 > server/client2.out 2>&1", shell=True)
     @staticmethod
     def join(name):
         for _ in range(60):
