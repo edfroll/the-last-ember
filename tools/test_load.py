@@ -66,7 +66,7 @@ def fight():
     for k in os.environ.get("LE_FIGHT", "dragon,keeper,ice,widow,captain,band,ghoul,centipede,maiden").split(","):
         base(); foe = None
         if k == "dragon":
-            import thorns_fight; T = thorns_fight.T; T.stage(True); T.quiet(); [T.away(p) for p in BOTH]; T.roof("Cam", thorns_fight.CX, thorns_fight.CZ); ok = T.wait(lambda: thorns_fight.d("st") == 1, 15, .05); on = lambda: thorns_fight.d("st") == 1; end = lambda: thorns_fight.F("reset")
+            import thorns_fight; T = thorns_fight.T; T.stage(True); T.quiet(); [T.away(p) for p in BOTH]; T.roof("Cam", thorns_fight.CX, thorns_fight.CZ); ok = T.wait(lambda: thorns_fight.d("st") == 1, 15, .05); on = lambda: thorns_fight.d("st") == 1; end = lambda: T.F("reset")
         else:
             foe = F.FOES[k](); foe.start(("Cam",)); F.gear("Cam", foe); ok = foe.go(("Cam",)); F.ready("Cam", foe); on, end = foe.on, foe.end
         q = SPOTS["two"][0][2]; R(f"execute in minecraft:overworld run tp Cam2 {q[0]} {q[1]} {q[2]}"); R("gamemode survival Cam2")
