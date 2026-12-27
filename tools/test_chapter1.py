@@ -96,7 +96,7 @@ def doubles():
     d = os.path.join(ROOT, "server/world/dimensions/minecraft/overworld/entities"); c = collections.Counter()
     def walk(e):
         t = tuple(sorted(str(v) for v in e.get("Tags") or [] if str(v).startswith("le.")))
-        if t and "Pos" in e: c[(str(e.get("id")), t, tuple(round(float(v), 1) for v in e["Pos"]), str(e.get("ItemRotation")))] += 1
+        if t and "Pos" in e: c[(str(e.get("id")), t, tuple(round(float(v), 1) for v in e["Pos"]), str(e.get("ItemRotation")) + str((e.get("transformation") or {}).get("translation", "")))] += 1          # (T-053: an oar is two displays at one point)
         for q in e.get("Passengers") or []: walk(q)
     for f in sorted(os.listdir(d)):
         for ch in E.chunks(os.path.join(d, f)):
