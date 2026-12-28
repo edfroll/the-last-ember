@@ -21,10 +21,10 @@ def snap(n):
     else: print("  NO frame", n, flush=True)
 def see(n, eye, t, wait=7): cam(eye, t, wait); snap(n)
 def run(parts, G):
-    T.stage(); T.fresh(1); R("gamerule locator_bar false"); R("time set 5000"); T.tpp("Cam2", *T.YARD); time.sleep(3)
+    T.stage(); T.fresh(1); R("gamerule locator_bar false"); R("gamerule send_command_feedback false"); R("time set 5000"); T.tpp("Cam2", *T.YARD); time.sleep(3)
     try:
         for k in ARGS or parts.split(): G["s_" + k]()
-    finally: R("tick unfreeze"); R("function last_ember:post/unfade"); T.fresh(1); R("gamerule locator_bar true"); R("time set 6000")
+    finally: R("tick unfreeze"); R("function last_ember:post/unfade"); T.fresh(1); R("gamerule locator_bar true"); R("gamerule send_command_feedback true"); R("time set 6000")
 
 def s_road():
     see("road_1_cut", (-878.5, 91.5, -653.5), (-875, 90.5, -666), 12); see("road_2_cart", (-806.5, 79.5, -699.5), (-816, 77.6, -692)); see("road_3_mounds", (-690.5, 80, -767.5), (-664, 77.5, -757)); see("post_from_road_day", (-634.5, 80.6, -752.5), (-575, 96, -830), 10)
