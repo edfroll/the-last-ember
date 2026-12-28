@@ -16,7 +16,7 @@ Usage: python3 tools/build/r3_check.py [after.bin] [ground keep water snow trees
 import json, os, re, subprocess, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scanio import Scan, NONE
-import r3, r3_relief as RL, r3_trails as TR
+import r3, r3_relief as RL, r3_trails as TR, wall_plan as WP
 OUT = r3.OUT; args = sys.argv[1:]; path = args[0] if args and args[0].endswith(".bin") else os.path.join(OUT, "after.bin")
 what = [a for a in args if not a.endswith(".bin")] or ["ground", "keep", "water", "snow", "trees", "profiles", "markers", "closed"]
 S = Scan(path); B = Scan(os.path.join(OUT, "base.bin")); D = np.load(os.path.join(OUT, "ground.npz")); M = json.load(open(os.path.join(OUT, "r3.json")))
@@ -30,6 +30,15 @@ for b in M["bonfires"]: built |= np.hypot(X - b[2], Z - b[4]) <= 5.5
 ux, _, uz = M["urn"]; built |= (abs(X - ux) <= 4) & (abs(Z - uz) <= 5)
 dx, _, dz = M["door"]; built |= (abs(X - dx) <= 4) & (abs(Z - dz) <= 4)
 for m in M["markers"]: built[m['z'] - S.z0, m['x'] - S.x0] = True
+def cheb(cells, n):
+    """the columns not farther than n from the cells [x, z]"""
+    m = np.zeros(X.shape, bool)
+    for x, z in cells: m[max(z - n - S.z0, 0):max(z + n + 1 - S.z0, 0), max(x - n - S.x0, 0):max(x + n + 1 - S.x0, 0)] = True
+    return m
+mine = np.zeros(X.shape, bool); NAMES = []       # T-056: the places built on the frame, box by box, each with its own check of the blocks (post_check.py, wall_check.py); a new place adds its boxes here
+for n, x1, z1, x2, z2 in WP.places(): mine |= (X >= x1) & (X <= x2) & (Z >= z1) & (Z <= z2); NAMES.append(n)
+if os.path.exists(os.path.join(OUT, "post.json")): mine |= cheb([c[:2] for c in json.load(open(os.path.join(OUT, "post.json")))["road"]], 14); NAMES.append("the road to the Post with 14 on either side")
+print("left to their own checks (T-056): %d columns: %s" % (int(mine.sum()), "; ".join(NAMES))); built |= mine
 axis = (np.abs(np.abs(X) - 1500) < 1) | (np.abs(Z + 1500) < 1) | (Z == -870)
 wall = (Z > -872) & (X >= -1504) & (X <= 751)
 if "ground" in what:
@@ -92,7 +101,7 @@ if "markers" in what:
     bad = [(w, [v for v in r[9 * i:9 * i + 9] if v != "-"][:2]) for i, w in enumerate(who) if r[9 * i:9 * i + 9].count("-") < 6]; say("markers", bool(bad), f"{len(M['markers'])} posts, {len(who)} looks from one to the next and back: {len(bad)} not free", bad[:8])
 if "closed" in what:
     row = next(l.split("#")[0] for l in open(os.path.join(r3.ROOT, "gates/gates.txt")) if l.startswith("border north_wall")); gap = np.zeros(X.shape, bool)
-    for a, b in re.findall(r"gap=(-?\d+)\.\.(-?\d+)", row): gap |= (X >= int(a)) & (X <= int(b))
+    for a, b in re.findall(r"gap=(-?\d+)\.\.(-?\d+)(?!\d|:)", row): gap |= (X >= int(a)) & (X <= int(b))      # a gap with gates is shut until its chapter: test_gates.py, test_post.py
     g = np.where((S.water != NONE) & (S.water > S.ground), S.water, S.ground).astype(np.int32).ravel(); free = ((np.abs(X) < 1500) & (Z > -1500) & ((Z != -870) | gap)).ravel(); seen = np.zeros(g.size, bool)
     f = np.array([(-905 - S.z0) * S.w - 560 - S.x0]); seen[f] = True
     while f.size:

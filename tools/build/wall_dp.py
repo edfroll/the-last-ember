@@ -67,7 +67,7 @@ def run(M):
         w("shut_%s" % nm, "the grille comes down; whoever stands under it is put before it", ["execute as @e[%s,%s] run function last_ember:wall/gen/evict" % (LIVE, GATE[s]), f + BARS_X, "execute positioned %s run playsound minecraft:block.iron_door.close block @a[distance=..40] ~ ~ ~ 1.4 0.6" % PT(OUT[s])])
         w("cage_%s" % nm, "the cage stands at the station", ["place template last_ember:wall/cage %d %d %d" % (x0, ST[s], z0)])
         w("none_%s" % nm, "no cage at the station: the empty shaft", ["place template last_ember:wall/cage_none %d %d %d" % (x0, ST[s], z0)])
-    w("evict", "as an entity in the shaft or under a grille: before the grille of the nearer station", ["execute if entity @s[y=150,dy=100] run return run tp @s %s" % PT(OUT[1]), "tp @s %s" % PT(OUT[0])])
+    w("evict", "as an entity in the shaft or under a grille: before the grille of the nearer station", ["execute at @s if entity @s[y=150,dy=100] run return run tp @s %s" % PT(OUT[1]), "tp @s %s" % PT(OUT[0])])
     NOT = "type=!minecraft:player,type=!minecraft:block_display,type=!minecraft:item_display,type=!minecraft:interaction,type=!minecraft:marker"
     w("clear", "everything alive and every item out of the shaft at a station (#s) before the cage leaves it", ["execute if score #s le.wl matches %d as @e[%s,%s] run function last_ember:wall/gen/evict" % (s, NOT, AT[s]) for s in (0, 1)] + ["execute if score #s le.wl matches %d as @e[%s,%s] run function last_ember:wall/gen/evict" % (s, LIVE, AT[s]) for s in (0, 1)])
     S = ["execute unless score #ride le.wl matches 0 run return 0", "execute unless function last_ember:wall/gen/loaded run return 0",
@@ -92,7 +92,7 @@ def run(M):
                   'execute if score #m_%s le.wl matches 2.. run summon minecraft:interaction %s {Tags:["le.wl","%s"],width:%sf,height:%sf,response:1b}' % (tag[3:], PT(p), tag, n(wd), n(ht)), "execute if score #m_%s le.wl matches 2.. run scoreboard players set #m_%s le.wl 0" % (tag[3:], tag[3:])])
     for s in (0, 1):
         q = crank[s]; one("le.wl_crank%d" % s, (q[0] + 0.5, q[1] - 0.05, q[2] + 0.5), 1.3, 1.9, "if score #cage le.wl matches %d if score #ride le.wl matches 0..1" % s)
-        q = winch[s]; one("le.wl_call%d" % s, (q[0] + 0.5, q[1] - 0.6, q[2] + 0.5), 1.4, 1.7, "if score #gen le.wl matches 0..")
+        q = winch[s]; one("le.wl_call%d" % s, (q[0] + 0.5, q[1] - 0.6, q[2] + 0.5), (3.1, 1.4)[s], 1.8, "if score #gen le.wl matches 0..")
     a = P.GR_LOW
     for k, x in enumerate((a[0] + 0.85, (a[0] + a[3] + 1) / 2, a[3] + 0.15)): one("le.wl_lock%d" % k, (x, a[1], a[2] + 0.5), 1.7, 4.9, "if score #lift le.wl matches 0")
     w("ents", "every second: the interactions of the cranks, the winches and the shut grille (missing for 2 s: a new one; doubles go)", I)

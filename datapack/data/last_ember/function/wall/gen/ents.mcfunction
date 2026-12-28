@@ -15,7 +15,7 @@ execute if score #c le.wl matches 0 if score #d le.wl matches 1.. run kill @e[ty
 execute if score #c le.wl matches 1 if score #d le.wl matches 2.. run kill @e[type=minecraft:interaction,tag=le.wl_call0,x=-564.5,y=79.4,z=-846.5,distance=..1.5,limit=1]
 execute if score #d le.wl matches 1.. run scoreboard players set #m_wl_call0 le.wl 0
 execute if score #c le.wl matches 1 if score #d le.wl matches 0 if loaded -565 79 -847 run scoreboard players add #m_wl_call0 le.wl 1
-execute if score #m_wl_call0 le.wl matches 2.. run summon minecraft:interaction -564.5 79.4 -846.5 {Tags:["le.wl","le.wl_call0"],width:1.4f,height:1.7f,response:1b}
+execute if score #m_wl_call0 le.wl matches 2.. run summon minecraft:interaction -564.5 79.4 -846.5 {Tags:["le.wl","le.wl_call0"],width:3.1f,height:1.8f,response:1b}
 execute if score #m_wl_call0 le.wl matches 2.. run scoreboard players set #m_wl_call0 le.wl 0
 scoreboard players set #c le.wl 0
 execute if score #cage le.wl matches 1 if score #ride le.wl matches 0..1 run scoreboard players set #c le.wl 1
@@ -33,7 +33,7 @@ execute if score #c le.wl matches 0 if score #d le.wl matches 1.. run kill @e[ty
 execute if score #c le.wl matches 1 if score #d le.wl matches 2.. run kill @e[type=minecraft:interaction,tag=le.wl_call1,x=-564.5,y=216.4,z=-856.5,distance=..1.5,limit=1]
 execute if score #d le.wl matches 1.. run scoreboard players set #m_wl_call1 le.wl 0
 execute if score #c le.wl matches 1 if score #d le.wl matches 0 if loaded -565 216 -857 run scoreboard players add #m_wl_call1 le.wl 1
-execute if score #m_wl_call1 le.wl matches 2.. run summon minecraft:interaction -564.5 216.4 -856.5 {Tags:["le.wl","le.wl_call1"],width:1.4f,height:1.7f,response:1b}
+execute if score #m_wl_call1 le.wl matches 2.. run summon minecraft:interaction -564.5 216.4 -856.5 {Tags:["le.wl","le.wl_call1"],width:1.4f,height:1.8f,response:1b}
 execute if score #m_wl_call1 le.wl matches 2.. run scoreboard players set #m_wl_call1 le.wl 0
 scoreboard players set #c le.wl 0
 execute if score #lift le.wl matches 0 run scoreboard players set #c le.wl 1

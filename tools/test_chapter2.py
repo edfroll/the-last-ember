@@ -12,6 +12,8 @@ its things lie on Altar I), Cam (the Bearer of the Ember) and Cam2.
   advisor    his words after chapter II, in the Grove
   board      no contract of Р3: #open_r3 shows nothing new and breaks nothing
   chapter1   chapter I still faded, its places not begun anew
+  post       T-056: from the gate of the Watch to the Black Post; the commander opens the cage to the Bearer; both ride up by a real click, go out
+             through the gate on the crest and come down to the bonfire 24, which the Bearer lights
   restart    the server and both clients again: the same state, nothing twice
   back       (only when asked by name) the chapter undone, for the tests that follow
 Usage: python3 tools/test_chapter2.py [sections]    (all but `back` by default, in this order; the output is long: into a file)"""
@@ -130,12 +132,23 @@ def chapter1():
     s = [sto(f"bonfires by.b{n}") for n in O.FADED]; return (I.sc("#fade_r1", "le.alt"), I.sc("#faded", "le.cem"), I.sc("#faded", "le.cas"), all("faded: 1b" in x and "state: 0" in x for x in s), "done: 1b" in sto("altars a.weepers"), all("st: 2" in sto(f"keys k.{k}") for k in O.KEYS), I.sc("#key", "le.mz"), I.sc("#asleep", "le.gd"), I.sc("#choice", "le.fn"))
 def t_chapter1():
     print("[chapter I]"); a = chapter1(); chk("still faded, its things on the altar, the labyrinth, the garden and the fens as the players left them", a == (1, 1, 1, True, True, True, 2, 1, 1), a); well(); tpp("Cam", 200.5, 140, 470.5); chk("the cemetery stands faded", wait(lambda: passed("execute if biome 140 120 450 last_ember:barrows_faded"), 15)); tpp("Cam", -420.5, 113, -172.5); chk("the statues of the Circle: down", wait(lambda: "returned 1" not in R("execute in minecraft:overworld run function last_ember:weepers/gen/probe_down"), 12))
+def t_post():
+    print("[post] from the gate of the Watch to the bonfire 24"); PO = load("test_post"); W = PO.W; well(); chk("the gate of the Wall is open by the hook of chapter II", I.sc("#gate_wall_gates", "le.gate") == 1); tpp("Cam", C.XC, 85, -606.5, 180); tpp("Cam2", C.XC + 1.5, 85, -606.5, 180); chk("the gate of the Watch is open", wait(C.opened, 12))
+    q = PO.P["road"][8]; tpp("Cam", q[0] + 0.5, q[2], q[1] + 0.5); time.sleep(2); chk("beyond it: the road, no zone", passed("execute if entity @a[name=Cam,gamemode=survival]")); f = PO.FIRE; [tpp(p, f[0] + 0.5, f[1], f[2] + 4.5) for p in BOTH]; time.sleep(4); a = PO.PEOPLE["asgerd"]["after"]; chk("the commander waits at the cage", wait(lambda: PO.cur("asgerd") == 1, 12), PO.cur("asgerd"))
+    chk("the cage is locked until she has seen the Ember", PO.sc("#lift") == 0); tpp("Cam", a[0], 79, a[2] + 2.5); tpp("Cam2", *PO.YARD); chk("she opens it to the Bearer", wait(lambda: PO.sc("#lift") == 1 and PO.isopen(0), 8), PO.sc("#lift")); PO.safe(*BOTH); j = PO.journey(True, BOTH); PO.ok = PO.bad = 0; PO.good("both ride up", j, True); chk("the ride", PO.bad == 0)
+    r = [PO.step(p, -560, 216, -867.6, 180, 2.4) for p in BOTH]; chk("through the open gate on foot: north of the axis", all(PO.beyond(v) for v in r), r); [tpp(p, PO.F[0][0] + 0.5, PO.F[0][1] - 1.2, PO.LZ + 0.5) for p in BOTH]; chk("the first flight holds them", wait(lambda: all(abs(pos(p)[1] - PO.F[0][2]) < 1.1 for p in BOTH), 14), [pos(p) for p in BOTH])
+    q = next(l.split() for l in open(os.path.join(ROOT, "bonfires/bonfires.txt"), encoding="utf-8") if l.startswith("24 ")); x, y, z = (int(v) for v in q[3:6]); [tpp(p, x + 0.5 + d, y, z + 3.5) for p, d in zip(BOTH, (0, 1.5))]; time.sleep(3);
+    PO.look("Cam", x + 0.5, y + 0.6, z + 0.5); time.sleep(0.6)
+    for _ in range(3):
+        if C.lit(24): break
+        tc.act("Cam", "!use"); time.sleep(1.5)
+    chk("the bonfire 24 burns", C.lit(24)); [R(f"effect clear {p}") for p in BOTH]
 SPOTS = {"the chalice": (C.MID[0], C.MID[1], C.MID[2]), "the harbor": (-1235.5, 55, 163.5), "the isle": (-1436, 41, 60), "the lake": (B.ST[0] + 1.6, 59, B.ST[2] + 1.2), "the eyrie": None, "the grove": C.GROVE, "Altar I": (-420.5, 113, -172.5)}
 def look_round():
     r = {}
     for n, q in SPOTS.items(): [tpp(p, *q) if q else E.bowl_look(p) for p in BOTH]; time.sleep(7); r[n] = once()
     return r
-def state(): return dict(ch=C.ch(), fill=C.fill(), fog=I.sc("#fog"), faded=[I.sc("#faded", o) for o in ("le.vl", "le.hb", "le.is")], heal=I.sc("#heal", "le.bw"), gate=I.sc("#gate_watch_gates", "le.gate"), r3=I.sc("#open_r3", "le.gate"), fires=[n for n in FIRES + KEPT if not C.lit(n)], tiers=[I.sc(p, "le.tier") for p in BOTH], keys=[re.findall(r"(?:st|got): \w+", sto(f"keys k.{k}")) for k in KEYS], one=chapter1())
+def state(): return dict(ch=C.ch(), fill=C.fill(), fog=I.sc("#fog"), faded=[I.sc("#faded", o) for o in ("le.vl", "le.hb", "le.is")], heal=I.sc("#heal", "le.bw"), gate=I.sc("#gate_watch_gates", "le.gate"), r3=I.sc("#open_r3", "le.gate"), wall=(I.sc("#gate_wall_gates", "le.gate"), I.sc("#lift", "le.wl")), fires=[n for n in FIRES + KEPT if not C.lit(n)], tiers=[I.sc(p, "le.tier") for p in BOTH], keys=[re.findall(r"(?:st|got): \w+", sto(f"keys k.{k}")) for k in KEYS], one=chapter1())
 def t_restart():
     print("[restart]"); well(); a, s = look_round(), state(); tv.restart(); R("scoreboard players set #tiersync le.alt 1"); well(); time.sleep(3); t = state(); chk("the state is the same", s == t, {k: (s[k], t[k]) for k in s if s[k] != t[k]}); b = look_round(); chk("the entities of the places: as many as before", a == b, {k: (a[k], b[k]) for k in a if a[k] != b[k]}); print("       ", b); C.at_mid(); chk("the chalice is full", wait(C.full, 10)); tpp("Cam", C.XC, 85, -606.5, 180); chk("the gate is open", wait(C.opened, 12))
     tpp("Cam", -1407, 102, -72); chk("the gods look away", wait(lambda: I.sc("#show") == 1, 12)); I.gills("Cam"); tpp("Cam", -1436, 41, 60); time.sleep(6); I.in_hall("Cam", 5, 4); time.sleep(6); chk("no keeper, no second Shell, the ways are open", count(I.BOSS) == 0 and count("@e[type=minecraft:item_display,tag=le.isshell]") == 0 and all(I.blk(I.M["doors"][k], "minecraft:water") for k in ("n", "n2", "g")), (count(I.BOSS), count("@e[type=minecraft:item_display,tag=le.isshell]")))
@@ -148,5 +161,5 @@ def t_back():
 
 if __name__ == "__main__":
     t0 = time.time()
-    for w in sys.argv[1:] or "before drop stone anchor shell chalice fade advisor board chapter1 restart".split(): globals()["t_" + w]()
+    for w in sys.argv[1:] or "before drop stone anchor shell chalice fade advisor board chapter1 post restart".split(): globals()["t_" + w]()
     R("tick rate 20"); R("time set 6000"); print(f"{ok} ok, {bad} failed, {time.time() - t0:.0f} s"); sys.exit(1 if bad else 0)

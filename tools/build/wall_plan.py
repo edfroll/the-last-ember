@@ -41,6 +41,14 @@ FADE = ((-600, 118), (-536, 150), (-470, 120), (-350, 140))        # the lower w
 SLED = (-590, -912, -579, -895)
 
 
+def places():
+    """what this task has built on the profiles of the Wall, box by box (x1 z1 x2 z2), for the exceptions of r1_check.py wall and r3_check.py; everything else of the Wall
+    stands as it stood"""
+    L = [("the tower of the Gates", *TOWER), ("the balcony over the Post", BALCONY[0] - 1, -853, BALCONY[2] + 1, BALCONY[3]), ("the low northern parapet", VIEW[0], NORTH, VIEW[1], -886), ("the descent", RAIL[0], RAIL[1], RAIL[2], RAIL[3]),
+         ("the cut in the scree", CUT[0] - 1, CUT[1] - 1, CUT[2] + 1, CUT[3]), ("the rampart", RAMP_X[0], RAMP_Z[0], RAMP_X[1], RAMP_Z[1]), ("the sled and the tracks", *SLED), ("the Black Post", -620, -849, -500, -780)]
+    return L + [("the tower of the crest x %d" % x, x - 4, TWZ[0], x + 4, TWZ[1]) for x in TOWERS]
+
+
 def before(): return PP.Before("wall", BOX)
 
 
