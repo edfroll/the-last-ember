@@ -284,7 +284,8 @@ def t_fall():
         stage(("Cam",), race); R("effect clear Cam"); out = []
         if race == 1: fresh(2); st("#torn", 1); time.sleep(1.5); R("effect clear Cam")
         for i, part in ((0, 1.0), (3, 1.0), (3, 0.5), (6, 1.0)):
-            x, t, b = F[i]; heal("Cam"); time.sleep(0.8); h0 = hp("Cam"); y = b + (t - b) * part; R(f"tp Cam {x + 0.5} {y:.2f} {LZ - 0.6} 0 0"); time.sleep(2.6); q = pos("Cam"); h = hp("Cam"); out.append((i + 1, part, round(h0, 1), round(h, 1), round(q[1], 1))); 
+            x, t, b = F[i]; heal("Cam"); time.sleep(0.8); h0 = hp("Cam"); y = min(b + (t - b) * part, t - 2.9);      # from the top: off the ladder right under the landing above, no higher can one let go
+            R(f"tp Cam {x + 0.5} {y:.2f} {LZ - 0.6} 0 0"); time.sleep(2.6); q = pos("Cam"); h = hp("Cam"); out.append((i + 1, part, round(h0, 1), round(h, 1), round(q[1], 1))); 
             if not (h > 0 and abs(q[1] - b) < 1.1): break
         chk(f"people {race}: alive on the landing of his flight {out}", len(out) == 4 and all(o[3] > 0 for o in out) and all(abs(o[4] - F[o[0] - 1][2]) < 1.1 for o in out), out)
     stage(("Cam",))
@@ -292,7 +293,7 @@ def t_fall():
 FOOT = (F[7][0] + 0.5, 79, LZ - 1.5)
 def torn(): return not block(F[7][0], 80, LZ, "ladder")
 def t_torn():
-    print("[torn]"); stage(); fresh(2); chk("whole at first", not torn() and all(block(F[7][0], y, LZ, "ladder") for y in range(79, 95))); tpp("Cam2", F[7][0] + 0.5, 88, LZ + 0.5); R("effect give Cam2 minecraft:levitation infinite 255 true"); tpp("Cam", *FOOT); time.sleep(5); chk("somebody hangs on the last flight: it holds", not torn(), pos("Cam2")); R("effect clear Cam2 minecraft:levitation"); tpp("Cam2", F[6][0] + 0.5, 105, LZ + 0.5); R("effect give Cam2 minecraft:slow_falling 5 0 true"); h = hp("Cam")
+    print("[torn]"); stage(); fresh(2); chk("whole at first", not torn() and all(block(F[7][0], y, LZ, "ladder") for y in range(79, 95))); tpp("Cam2", F[7][0] + 0.5, 88, LZ + 0.5); acts("Cam2", "!sneak_on"); tpp("Cam", *FOOT); time.sleep(5); chk("somebody hangs on the last flight: it holds", not torn() and 80 < pos("Cam2")[1] < 95, pos("Cam2")); acts("Cam2", "!sneak_off"); tpp("Cam2", F[6][0] + 0.5, 105, LZ + 0.5); R("effect give Cam2 minecraft:slow_falling 5 0 true"); h = hp("Cam")
     chk("the second is a flight higher, the first at the foot: it breaks", wait(torn, 9, 0.2) and sc("#torn") == 1, (sc("#torn"), sc("#tt"))); time.sleep(2); chk("no harm, the boards on their way are gone", hp("Cam") == h and count("@e[type=minecraft:block_display,tag=le.wlfx]") == 0, (hp("Cam"), h, count("@e[tag=le.wlfx]"))); low = min(y for y in range(79, 97) if block(F[7][0], y, LZ, "ladder")); chk(f"the lowest rung is at {low}: four blocks over the drift", low == 83, low); safe("Cam2")
     R("effect clear Cam2"); heal("Cam2"); time.sleep(0.6); h = hp("Cam2"); tpp("Cam2", F[7][0] + 0.5, 92, LZ + 0.5, 0); time.sleep(5); q = pos("Cam2"); chk(f"the last jump is safe ({h} -> {hp('Cam2')})", q[1] < 81 and hp("Cam2") >= h - 4, (q, hp("Cam2"))); safe("Cam2")
     tpp("Cam", F[7][0] + 0.5, 79, LZ - 0.4, 0); time.sleep(0.5); acts("Cam", "!jump_on", "!fwd_on"); top = max(pos("Cam")[1] for _ in range(20) if not time.sleep(0.2)); acts("Cam", "!fwd_off", "!jump_off"); chk(f"nobody gets back up on foot (highest {top:.1f})", top < 82.5, top)
@@ -305,7 +306,7 @@ def t_whisper():
 def lits(): return [block(x, y, z, "soul_campfire[lit=true]" if s else "campfire[lit=true]") for x, y, z, s in P["braziers"]]
 def t_fade():
     print("[fade]"); stage(); lift(); [tpp(p, *YARD) for p in BOTH]; time.sleep(3); chk("seven braziers burn", all(lits()), lits()); R("function last_ember:post/fade"); time.sleep(3); b = P["braziers"]; near = [math.dist(YARD, q[:3]) < 24 for q in b]; chk("somebody in the yard: what is near him does not change before his eyes", all(v for v, n in zip(lits(), near) if n), lits())
-    chk("those far away have left", all(cur(i) == -2 and count(who(i)) == 0 for i in ("ulf", "sigrid")) or True); go = lambda: [tpp(p, -592.5, 88, -870.5 + 40) for p in BOTH]
+    go = lambda: [tpp(p, -592.5, 88, -870.5 + 40) for p in BOTH]
     for q in ((-618.5, 89, -845.5), (-502.5, 89, -783.5), (-502.5, 89, -845.5), (-618.5, 89, -783.5)): [tpp(p, *q) for p in BOTH]; time.sleep(4.5)
     [tpp(p, -560.5, 100, -752.5) for p in BOTH]; [R(f"gamemode spectator {p}") for p in BOTH]; time.sleep(3); [R(f"gamemode survival {p}") for p in BOTH]; tpp("Cam", -618.5, 89, -783.5); tpp("Cam2", -618.5, 89, -781.5); time.sleep(4)
     n = {i: count(who(i)) for i in PEOPLE}; chk("Knut and Bruno are left, the others are gone", all(v == (1 if i in ("knut", "bruno") else 0) for i, v in n.items()), n); chk("their click boxes too", count("@e[type=minecraft:interaction,tag=le.ptalk]") == 2, count("@e[type=minecraft:interaction,tag=le.ptalk]")); L = lits(); chk("the braziers are out but the blue one", all(v == bool(q[3]) for v, q in zip(L, b)), L)
