@@ -66,7 +66,7 @@ def clean(): return count(CAGE) == 0 and count(SEAT) == 0
 def offline(*names):
     """the checks of the blocks (tools/build) over the saved chunks of the running world"""
     R("save-off"); R("save-all flush"); time.sleep(4); r = []
-    for n in names: q = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build", n)], capture_output=True, text=True); r.append((q.returncode, (q.stdout + q.stderr).strip().splitlines()[-4:]))
+    for n in names: q = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build", n)], capture_output=True, text=True); o = (q.stdout + q.stderr).strip().splitlines(); r.append((q.returncode, [l[:400] for l in o if l.startswith("FAIL")] or o[-1:]))
     R("save-on"); return r
 
 def t_build():
@@ -284,7 +284,7 @@ def t_fall():
         stage(("Cam",), race); R("effect clear Cam"); out = []
         if race == 1: fresh(2); st("#torn", 1); time.sleep(1.5); R("effect clear Cam")
         for i, part in ((0, 1.0), (3, 1.0), (3, 0.5), (6, 1.0)):
-            x, t, b = F[i]; heal("Cam"); time.sleep(0.8); h0 = hp("Cam"); y = min(b + (t - b) * part, t - 2.9);      # from the top: off the ladder right under the landing above, no higher can one let go
+            x, t, b = F[i]; heal("Cam"); time.sleep(0.8); h0 = hp("Cam"); y = min(b + (t - b) * part, t - 3.1);      # from the top: off the ladder right under the landing above (an elf is 1.98 tall), no higher can one let go
             R(f"tp Cam {x + 0.5} {y:.2f} {LZ - 0.6} 0 0"); time.sleep(2.6); q = pos("Cam"); h = hp("Cam"); out.append((i + 1, part, round(h0, 1), round(h, 1), round(q[1], 1), round(q[0], 1), round(q[2], 1))); 
             if not (h > 0 and abs(q[1] - b) < 1.1): break
         chk(f"people {race}: alive on the landing of his flight {out}", len(out) == 4 and all(o[3] > 0 for o in out) and all(abs(o[4] - F[o[0] - 1][2]) < 1.1 for o in out), out)
@@ -315,7 +315,7 @@ def t_fade():
     for k, (x, y, z) in enumerate(f): tpp("Cam", x + 10, 79 if False else 100, z - 45); R("effect give Cam minecraft:levitation 5 255 true"); g.append(bool(wait(lambda: sc(f"#claws{k + 1}") == 1, 7)))
     chk("four areas of deeper grooves on the northern face", all(g), g); R("effect clear Cam minecraft:levitation"); tpp("Cam", -618.5, 89, -783.5); R("function last_ember:post/unfade"); [tpp(p, -618.5, 89, -783.5) for p in BOTH]; time.sleep(4); tpp("Cam", -502.5, 89, -783.5); tpp("Cam2", -502.5, 89, -781.5); time.sleep(5); chk("back: everybody, every fire", all(count(who(i)) == 1 for i in PEOPLE) and all(lits()), ({i: count(who(i)) for i in PEOPLE}, lits())); chk("the wall of the chapel as before", not block(*pl[0], "spruce_wall_sign")); g = []
     for k, (x, y, z) in enumerate(f): tpp("Cam", x + 10, 100, z - 45); R("effect give Cam minecraft:levitation 5 255 true"); g.append(bool(wait(lambda: sc(f"#claws{k + 1}") == 0, 7)))
-    chk("the grooves are gone", all(g), g); R("effect clear Cam minecraft:levitation"); tpp("Cam", *YARD); r = offline("wall_check.py", "post_check.py"); chk("the blocks are as they were built", all(c == 0 for c, _ in r), r)
+    chk("the grooves are gone", all(g), g); R("effect clear Cam minecraft:levitation"); fresh(1); tpp("Cam", *YARD); time.sleep(3); r = offline("wall_check.py", "post_check.py"); chk("the blocks are as they were built", all(c == 0 for c, _ in r), r)
 
 def t_zones():
     print("[zones]"); stage(); lift(1); gm = lambda g: passed(f"execute if entity @a[name=Cam,gamemode={g}]")
