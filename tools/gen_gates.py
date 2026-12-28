@@ -161,7 +161,7 @@ def main():
               "execute if score %s matches 1 run return 0" % st, "scoreboard players set %s 1" % st, "scoreboard players set %s 1" % flag,
               "data modify storage last_ember:gates g.%s set value {open:1b}" % i,
               "execute as @a at @s run playsound minecraft:entity.lightning_bolt.thunder weather @s ~ ~ ~ 0.8 0.6",
-              "title @a actionbar %s" % J(tx(g["text"], "gold"))]
+              "scoreboard players set @a le.line 3", "title @a actionbar %s" % J(tx(g["text"], "gold"))]
         if g["at"]:
             x, y, z = g["at"]; d = g["dim"]
             if y is None:

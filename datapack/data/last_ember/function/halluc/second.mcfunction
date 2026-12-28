@@ -5,6 +5,7 @@ execute if score @s le.rest matches 36000.. run scoreboard players set #st le.h 
 execute if score @s le.rest matches 48000.. run scoreboard players set #st le.h 3
 execute if score @s le.rest matches 72000.. run scoreboard players set #st le.h 4
 execute unless score @s le.hstg matches 0..4 run scoreboard players set @s le.hstg 0
+execute if score @s le.hstg matches 2.. if score #st le.h matches 0 run scoreboard players set @s le.line 3
 execute if score @s le.hstg matches 2.. if score #st le.h matches 0 run title @s actionbar {"text":"Ты наконец выспался","color":"gray"}
 execute if score #st le.h matches 0 run function last_ember:halluc/clear
 execute if score #st le.h > @s le.hstg run function last_ember:halluc/stage_msg

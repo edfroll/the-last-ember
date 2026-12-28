@@ -16,7 +16,7 @@ FIELD = (-600, -1150, -341, -1013)                                              
 HOLES = {"P1": (4, 3), "P2": (5, 4), "P3": (4, 4), "P4": (6, 4), "P5": (3, 3), "P6": (5, 3), "P7": (4, 4)}        # the thin ice, x by z (the card)
 WALKERS = [(-480, -1060), (-400, -1110), (-520, -1130), (-350, -1050)]
 SWORDS = {9: (-530, -920), 10: (-450, -1080), 11: (150, -1100)}
-SWORD11 = (161, -1106)                                                            # the pommel; the blade lies to the east along x, 18 long
+SWORD11 = (161, -1105)                                                            # the pommel; the blade lies to the east along x, 18 long
 CAMPS = {1: (-436, -958), 2: (-560, -1160), 3: (-100, -1004), 4: (214, -958), 5: (52, -1303)}      # 5: the point of the card (100, -1300) is a lake, see the report
 VOIDS = [(-560, -1050, 22), (-395, -1075, 20), (-490, -1125, 20)]                 # the three empty places of the Field
 
@@ -212,7 +212,7 @@ def load(): return json.load(open(SPOTS))
 def boxes(J=None):
     J = J or load(); out = {"field": (FIELD[0] - 6, FIELD[1] - 6, FIELD[2] + 6, FIELD[3] + 6)}
     c = {int(k): v for k, v in J["camps"].items()}
-    for n in (1, 2, 4, 5): x, _, z = c[n]["o"]; r = 20 if n == 5 else 12; out[f"camp{n}"] = (x - r, z - r, x + r, z + r)
+    for n in (1, 2, 4, 5): x, _, z = c[n]["o"]; r = 26 if n == 5 else 12; out[f"camp{n}"] = (x - r, z - r, x + r, z + r)
     x, _, z = c[3]["o"]; h = J["holes"]["P4"]; out["chain"] = (x - 12, h[1] - 6, h[2] + 8, z + 12)
     for n in ("P1", "P2", "P3", "P6", "P7"): h = J["holes"][n]; out[n.lower()] = (h[0] - 6, h[1] - 6, h[2] + 6, h[3] + 6)
     h = J["holes"]["P5"]; out["p5"] = (h[0] - 6, SWORD11[1] - 8, SWORD11[0] + 24, h[3] + 6); out["sword9"] = (-540, -935, -520, ZMAX)

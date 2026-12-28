@@ -7,5 +7,6 @@ data modify storage last_ember:seer g.ench set from storage last_ember:seer g.it
 data modify storage last_ember:seer g.lvl set from storage last_ember:seer g.it.components."minecraft:custom_data".le_grimoire_res.lvl
 clear @s minecraft:enchanted_book[minecraft:custom_data~{le_grimoire_res:{}}] 1
 function last_ember:seer/grimoire with storage last_ember:seer g
+scoreboard players set @s le.line 3
 title @s actionbar {"text":"Письмена расплываются перед глазами","color":"gray"}
 playsound minecraft:block.note_block.basedrum player @s ~ ~ ~ 0.7 0.6

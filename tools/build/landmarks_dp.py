@@ -224,7 +224,7 @@ def run(meta):
         w("e%d" % n, T, "the echo of sword %d, every %d ticks while it runs" % (n, STEP))
         for i, line in enumerate(ECHO[n]):
             js = json.dumps({"text": "«%s»" % line, "color": "gray", "italic": True}, ensure_ascii=False)
-            w("l%d_%d" % (n, i + 1), ["title @a[tag=le.el%d] actionbar %s" % (n, js),
+            w("l%d_%d" % (n, i + 1), ["scoreboard players set @a[tag=le.el%d] le.line 3" % n, "title @a[tag=le.el%d] actionbar %s" % (n, js),
                                       "execute as @a[tag=le.el%d] at @s run playsound last_ember:sfx.mind.whisper player @s ~ ~ ~ 0.4 1" % n,
                                       "scoreboard players set #line%d le.sw %d" % (n, i + 1)])
         for sp in sorted(set(SPEAKER[n])):

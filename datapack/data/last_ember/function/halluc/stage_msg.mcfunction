@@ -1,3 +1,4 @@
+scoreboard players set @s le.line 3
 execute if score #st le.h matches 1 run title @s actionbar {"text":"Глаза слипаются…","color":"gray"}
 execute if score #st le.h matches 2 run title @s actionbar {"text":"Краем глаза что-то движется","color":"gray"}
 execute if score #st le.h matches 3 run title @s actionbar {"text":"Земля плывёт под ногами","color":"gray"}

@@ -7,4 +7,5 @@ function last_ember:potion/identify_name with storage last_ember:pt
 execute unless data storage last_ember:pt it.components."minecraft:lore" run data modify storage last_ember:pt it.components."minecraft:lore" set value []
 data modify storage last_ember:pt it.components."minecraft:lore" append value {text:"Опознано знахарем",color:"gray",italic:false}
 $function last_ember:potion/put {slot:$(slot)}
+scoreboard players set @s le.line 3
 title @s actionbar {"text":"Склянка опознана","color":"green"}

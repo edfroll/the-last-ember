@@ -111,4 +111,4 @@ print("lift speeds:", [speed_for(6 + t) for t in range(7)])
 # ---------------------------------------------------------------- Wrath: the charge bar over the hotbar (0..10 segments of 20 ticks = 10 s)
 for n in range(11):
     col = "red" if n >= 10 else "gold"
-    w(f"bar_{n}", [f"# generated: the charge {n}/10", 'title @s actionbar [{"text":"Заряд ","color":"gray"},{"text":"%s","color":"%s"},{"text":"%s","color":"dark_gray"}]' % ("\u2588" * n, col, "\u2588" * (10 - n))])
+    w(f"bar_{n}", [f"# generated: the charge {n}/10", "scoreboard players set @s le.line 3", 'title @s actionbar [{"text":"Заряд ","color":"gray"},{"text":"%s","color":"%s"},{"text":"%s","color":"dark_gray"}]' % ("\u2588" * n, col, "\u2588" * (10 - n))])
