@@ -37,7 +37,8 @@ execute unless score #scvd_r2 le.gate matches -2147483648.. run scoreboard playe
 execute unless score #sc_r3 le.gate matches -2147483648.. run scoreboard players set #sc_r3 le.gate 0
 execute unless score #scvh_r3 le.gate matches -2147483648.. run scoreboard players set #scvh_r3 le.gate 0
 execute unless score #schb_r3 le.gate matches -2147483648.. run scoreboard players set #schb_r3 le.gate 0
-scoreboard players set #scb_r3 le.gate 0
+execute unless score #scb_r3 le.gate matches -2147483648.. run scoreboard players set #scb_r3 le.gate 0
+execute unless score #scvd_r3 le.gate matches -2147483648.. run scoreboard players set #scvd_r3 le.gate 0
 execute unless score #sc_r4 le.gate matches -2147483648.. run scoreboard players set #sc_r4 le.gate 0
 execute unless score #scvh_r4 le.gate matches -2147483648.. run scoreboard players set #scvh_r4 le.gate 0
 execute unless score #schb_r4 le.gate matches -2147483648.. run scoreboard players set #schb_r4 le.gate 0

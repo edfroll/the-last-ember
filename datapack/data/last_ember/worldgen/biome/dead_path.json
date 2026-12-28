@@ -1,0 +1,86 @@
+{
+  "attributes": {
+    "minecraft:visual/sky_color": "#2E3644",
+    "minecraft:visual/fog_color": "#4A5A70",
+    "minecraft:visual/water_fog_color": "#0E1626",
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "minecraft:stray",
+              "weight": 100,
+              "count": 3
+            }
+          ],
+          "creature": [],
+          "ambient": [],
+          "axolotls": [],
+          "underground_water_creature": [],
+          "water_creature": [],
+          "water_ambient": [],
+          "misc": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": {
+          "sound_id": "last_ember:music.r3_silence"
+        },
+        "min_delay": 6000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:visual/fog_start_distance": 16.0,
+    "minecraft:visual/fog_end_distance": 80.0,
+    "minecraft:visual/block_light_tint": "#8fb0ff",
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:soul"
+          },
+          "probability": 0.001
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.soul_sand_valley.mood",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      }
+    },
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "error_message": {
+        "translate": "block.minecraft.bed.no_sleep"
+      }
+    },
+    "minecraft:gameplay/straw_bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never",
+      "destroy_on_leave": true,
+      "error_message": {
+        "translate": "block.minecraft.bed.no_sleep"
+      }
+    }
+  },
+  "carvers": [],
+  "features": [],
+  "downfall": 0.8,
+  "temperature": 0.0,
+  "has_precipitation": true,
+  "effects": {
+    "grass_color": "#7A8490",
+    "foliage_color": "#5E6874",
+    "dry_foliage_color": "#5E6874",
+    "water_color": "#1E2E4A"
+  }
+}

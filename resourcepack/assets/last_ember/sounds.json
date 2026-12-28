@@ -119,6 +119,84 @@
    }
   ]
  },
+ "ambient.silence_wind": {
+  "category": "ambient",
+  "sounds": [
+   {
+    "name": "minecraft:item.elytra.flying",
+    "type": "event",
+    "volume": 0.14,
+    "pitch": 0.55,
+    "weight": 5
+   },
+   {
+    "name": "minecraft:item.elytra.flying",
+    "type": "event",
+    "volume": 0.1,
+    "pitch": 0.7,
+    "weight": 3
+   },
+   {
+    "name": "minecraft:block.glass.hit",
+    "type": "event",
+    "volume": 0.35,
+    "pitch": 0.5,
+    "weight": 1
+   },
+   {
+    "name": "minecraft:block.copper_chest_weathered.open",
+    "type": "event",
+    "volume": 0.18,
+    "pitch": 0.5,
+    "weight": 1
+   }
+  ]
+ },
+ "ambient.rime_chime": {
+  "category": "ambient",
+  "sounds": [
+   {
+    "name": "minecraft:item.elytra.flying",
+    "type": "event",
+    "volume": 0.1,
+    "pitch": 0.6,
+    "weight": 3
+   },
+   {
+    "name": "minecraft:block.amethyst_block.chime",
+    "type": "event",
+    "volume": 0.3,
+    "pitch": 1.4,
+    "weight": 1
+   }
+  ]
+ },
+ "ambient.crown_ice": {
+  "category": "ambient",
+  "sounds": [
+   {
+    "name": "minecraft:item.elytra.flying",
+    "type": "event",
+    "volume": 0.18,
+    "pitch": 0.5,
+    "weight": 3
+   },
+   {
+    "name": "minecraft:block.glass.break",
+    "type": "event",
+    "volume": 0.2,
+    "pitch": 0.5,
+    "weight": 1
+   },
+   {
+    "name": "minecraft:block.glass.hit",
+    "type": "event",
+    "volume": 0.4,
+    "pitch": 0.5,
+    "weight": 2
+   }
+  ]
+ },
  "creature.alghoul.agressive_snarl": {
   "sounds": [
    {

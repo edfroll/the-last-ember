@@ -16,6 +16,14 @@ ROOT = PT.ROOT; OUT = os.path.join(ROOT, "server/build/r2"); SPOTS = os.path.joi
 AIR = "minecraft:air"
 D = np.load(os.path.join(OUT, "ground.npz")); GH, GW, GK = D["H"].astype(int), D["W"].astype(int), D["kind"].astype(int); X0, Z0 = int(D["x0"]), int(D["z0"])
 KEY = hashlib.sha1(GH.tobytes() + GW.tobytes() + GK.tobytes()).hexdigest()
+def points_key(pts):
+    """T-054, 7: the ground the points were found on: H, W, kind inside their five boxes. The hash of the whole grid (KEY) stopped every build from
+    scratch: the natural ground differs in a few dozen columns from one generation to the next, far from the points"""
+    h = hashlib.sha1()
+    for k in ORDER:
+        x1, z1, x2, z2 = box_of(k, pts[k])
+        for a in (GH, GW, GK): h.update(a[z1 - Z0:z2 - Z0 + 1, x1 - X0:x2 - X0 + 1].tobytes())
+    return h.hexdigest()
 def gh(x, z): return int(GH[z - Z0, x - X0])
 def wet(x, z): return int(GW[z - Z0, x - X0]) > gh(x, z)
 def road(x, z): return int(GK[z - Z0, x - X0]) == 2                       # a cell of a trail
@@ -206,7 +214,7 @@ def search():
     import itertools
     best = min((c for c in itertools.product(*(cand[k] for k in ORDER)) if all(math.dist(a[1]["cell"], b[1]["cell"]) >= SPREAD for a, b in itertools.combinations(c, 2))), key=lambda c: sum(v[0] for v in c), default=None)
     if best is None: raise SystemExit("STOP (HQ T-052, 2): no five points %d apart" % SPREAD)
-    json.dump(dict(key=KEY, points={k: dict(work=round(v[0], 2), **v[1]) for k, v in zip(ORDER, best)}), open(SPOTS, "w"), ensure_ascii=False, indent=1); print("-> " + SPOTS)
+    pts = {k: dict(work=round(v[0], 2), **v[1]) for k, v in zip(ORDER, best)}; json.dump(dict(key=points_key(pts), points=pts), open(SPOTS, "w"), ensure_ascii=False, indent=1); print("-> " + SPOTS)
 
 
 _S = None
@@ -332,7 +340,8 @@ def check(say=print):
     P = spots(); S = signs(); O = places(); B = {k: box_of(k, P[k]) for k in ORDER}; bad = 0
     def rep(ok, t):
         nonlocal bad; bad += not ok; say(("ok   " if ok else "FAIL ") + t)
-    rep(json.load(open(SPOTS))["key"] == KEY, "the frame is the one the points were found on")
+    rep(json.load(open(SPOTS))["key"] == points_key(P), "the ground in the five boxes is the one the points were found on")
+    rep(all(trails()[P[k]["trail"]]["cells"][P[k]["i"]] == tuple(P[k]["cell"]) for k in ORDER), "the five points lie on their cells of the trails")
     d = min((math.dist(P[a]["cell"], P[b]["cell"]), a, b) for a in ORDER for b in ORDER if a < b); rep(d[0] >= SPREAD, "the points are %.0f apart at least (%s, %s)" % d)
     for k in ORDER:
         x, z = P[k]["cell"]; t, seg = segment(k); s = min((math.hypot(a - x, c - z), n) for a, c, n in S); o = min((rect_gap(B[k], q), n) for n, q in O.items())

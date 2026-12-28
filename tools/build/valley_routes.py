@@ -30,4 +30,6 @@ run("y_niches", S, bx, stops + [st(road[-1])])
 run("y_tower", S, bx, [st(at(-760)), (math.floor(O["top"][0]), math.floor(O["top"][2]), O["top"][1]), ])
 run("y_ruin", S, bx, [st(at(-760)), (-770, -86, 117.0)])
 run("y_note", S, bx, [st(at(-754)), (-759, -81, feet((-759, -81)))])
-vb = (-945, -90, -895, -30); L = P.no_water(worldblocks.World(*vb, 62, 100)); run("y_pier", L, vb, [(-915, -46, 81.0), (-915, -56, 81.0), (-913, -63, 81.0), (-915, -80, 77.0)])
+vb = (-945, -90, -895, -30); W = worldblocks.World(*vb, 62, 100); wet = lambda x, y, z: (W.get(x, y, z) or "").startswith("minecraft:water")
+# T-054: the runnel of the pier runs in a lived world: its water is no floor (no_water makes it a full block), the cell over it is shut too
+L = P.no_water(W, lambda x, y, z: wet(x, y - 1, z)); run("y_pier", L, vb, [(-915, -46, 81.0), (-915, -56, 81.0), (-913, -63, 81.0), (-915, -80, 77.0)])
