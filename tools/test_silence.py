@@ -77,7 +77,7 @@ def near(v, want, d=1.6): return abs(v - want) <= max(d, abs(want) * 0.3)
 def t_crest():
     print("[crest]"); plain(); keep(); is_ = lambda x, y, z, b: "passed" in R(f"execute if biome {x} {y} {z} last_ember:{b}")
     for x in (-1200, -559, -260, 0, 600):
-        tpp("Cam", x + 0.5, 219, -885.5); there(x, -885); time.sleep(0.5); chk(f"x {x}: the crest at y 204, 219, 300 and from z -873 to -904; white_silence at y 203, at z -905 and under the Wall", all(is_(x, y, z, "silence_crest") for y, z in ((204, -891), (219, -873), (219, -904), (300, -888))) and all(is_(x, y, z, "white_silence") for y, z in ((203, -900), (219, -905), (100, -900))))
+        tpp("Cam", x + 0.5, 219, -885.5); there(x, -885); time.sleep(0.5); chk(f"x {x}: the crest at y 208, 219, 300 and from z -877 to -901; white_silence at y 199, at z -909 and under the Wall (the game blurs the edge of a cell by 2..3 blocks)", all(is_(x, y, z, "silence_crest") for y, z in ((208, -891), (219, -877), (219, -901), (300, -888))) and all(is_(x, y, z, "white_silence") for y, z in ((199, -900), (219, -909), (100, -900))))
     x, z = -300, -885; tpp("Cam", x + 0.5, 230, z + 0.5); there(x, z); time.sleep(0.5); R(f"execute positioned {x} 0 {z} positioned over motion_blocking run tp Cam ~ ~ ~"); time.sleep(0.6); g = gain(); chk(f"the cold on the crest, a clear day: {g} a second", near(g, 10), pos("Cam"))
 def t_roof():
     print("[roof]"); go("Cam", *OPEN); plain(); keep(); x, y, z = (math.floor(v) for v in pos("Cam")); g = gain(); chk(f"the open Field: {g} a second", near(g, 10))
