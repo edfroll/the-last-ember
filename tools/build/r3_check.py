@@ -63,7 +63,9 @@ if "water" in what:
     run[0] = run[-1] = False; run[:, 0] = run[:, -1] = False; m = run & T & (S.ground != 62) & ~axis & (np.abs(X) <= 1500) & (Z >= -1500); say("water", m.any(), f"{int(m.sum())} dry columns of the frame lower than still water next to them", eg(m, S.ground, H))
     for n, (x, y, z) in M["polynyas"].items(): q = (S.water if (S.water[S.ix(x, z)] > S.ground[S.ix(x, z)]) else S.ground); a = 62 - H[z - S.z0 - 2:z - S.z0 + 2, x - S.x0 - 2:x - S.x0 + 2]; say("water", q[S.ix(x, z)] != 62 or a.min() < 4 or a.max() > 6, f"{n} ({x}, {z}): {int(a.min())}..{int(a.max())} from the ice to the bed")
 if "snow" in what or "trees" in what or "water" in what:
-    r = subprocess.run([os.path.join(r3.ROOT, "tools/terrain.sh"), "wintercheck", os.path.join(OUT, "snow.bin")], capture_output=True, text=True).stdout
+    q = bytearray(open(os.path.join(OUT, "snow.bin"), "rb").read()); sx, sz, sw, sh = np.frombuffer(q, "<i4", 4, 4); m = np.frombuffer(q, np.uint8, offset=20).reshape(sh, sw)
+    m[mine[sz - S.z0:sz - S.z0 + sh, sx - S.x0:sx - S.x0 + sw]] &= 16; f = os.path.join(OUT, "snow_check.bin"); open(f, "wb").write(q)      # T-056: the winter is not asked of the places on the frame, the water under them is
+    r = subprocess.run([os.path.join(r3.ROOT, "tools/terrain.sh"), "wintercheck", f], capture_output=True, text=True).stdout
     w = {a: (int(b), c) for a, b, c in re.findall(r"^W (\S+) (\d+) ?(.*)$", r, re.M)}
     if "columns" not in w: sys.exit("no answer of Terrain wintercheck:\n" + r[-600:])
     if "water" in what: say("water", w["water_open"][0] > 0, f"cells of water of the frame open to a cave {w['water_open'][0]}", w["water_open"][1])

@@ -29,6 +29,7 @@
 22 r2_watch      overworld  -877 85 -585  normal  r2  nofade   # T-046: before the Watch gate
 18 r2_isle       overworld  -1366 64 -40  normal  r2
 19 r2_thorns     overworld  -1069 188 -91  normal  r2
+23 r3_post       overworld  -592 79 -812  normal  r1  nofade   # T-056: the yard of the Black Post
 # Р3: номера 23 r3_post (двор Чёрного Поста) и 29 r3_ribs (конец Тропы) заняты местами Р3 (строки добавят их задачи, T-054).
 24 r3_descent    overworld  -560 79 -905  main  r3  variant=snow
 25 r3_scouts     overworld  -410 67 -966  normal  r3  variant=snow
@@ -38,4 +39,3 @@
 30 r3_circle     overworld  580 151 -1290  normal  r3  variant=snow
 31 r3_glacier    overworld  -60 65 -1345  normal  r3  variant=snow
 32 r3_tower      overworld  -790 66 -1210  normal  r3  variant=snow
-23 r3_post       overworld  -592 79 -812  normal  r1  nofade   # T-056: the yard of the Black Post
