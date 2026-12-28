@@ -251,7 +251,7 @@ def stops():
 
 def picture():
     from PIL import Image, ImageDraw
-    L = Land(); J = load(); x1, z1, x2, z2 = -760, -1360, 500, -905; k = 2
+    L = Land(); L.tree[:] = False; J = load(); x1, z1, x2, z2 = -760, -1360, 500, -905; k = 2
     T = L.T[z1 - L.z0:z2 - L.z0 + 1, x1 - L.x0:x2 - L.x0 + 1].astype(float); wet = L.wet[z1 - L.z0:z2 - L.z0 + 1, x1 - L.x0:x2 - L.x0 + 1]; K = L.K[z1 - L.z0:z2 - L.z0 + 1, x1 - L.x0:x2 - L.x0 + 1]; tr = L.tree[z1 - L.z0:z2 - L.z0 + 1, x1 - L.x0:x2 - L.x0 + 1]
     g = np.clip(170 + (T - 62) * 1.0 + 9 * (np.roll(T, 1, 0) - np.roll(T, -1, 0)), 70, 245)[..., None] * np.array([1, 1, 1.02]); g = np.where(wet[..., None], np.array([150, 185, 215]), g); g = np.where((K == 2)[..., None] | (K == 7)[..., None], np.array([150, 105, 60]), g); g = np.where((K == 4)[..., None], np.array([200, 150, 90]), g); g = np.where(tr[..., None], np.array([60, 110, 70]), g)
     im = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).resize(((x2 - x1 + 1) * k, (z2 - z1 + 1) * k), Image.NEAREST); d = ImageDraw.Draw(im); P = lambda x, z: ((x - x1 + .5) * k, (z - z1 + .5) * k)
