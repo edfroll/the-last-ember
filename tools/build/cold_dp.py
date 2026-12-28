@@ -4,7 +4,7 @@ Wall from bonfires/bonfires.txt, one predicate that looks for a lit campfire rou
 Usage: python3 tools/build/cold_dp.py   (in tools/check_gen.sh; no world needed)"""
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); DP = os.path.join(ROOT, "datapack/data/last_ember")
-BIOMES = ("white_silence", "rime_town", "dead_path", "ice_crown", "polynya")
+BIOMES = ("white_silence", "rime_town", "dead_path", "ice_crown", "polynya", "silence_crest")
 AXIS = -870                     # the axis of the Wall: no cold south of it
 FIRE_R, CAMP_R, CAMP_DY = 8, 4, 2
 

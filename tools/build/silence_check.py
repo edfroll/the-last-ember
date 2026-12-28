@@ -70,6 +70,11 @@ for n, c in M["camps"].items():
     g = c["o"][1]; tx, tz = c["tent"]; roof = any(nm(get(tx, y, tz)).endswith("_wool") for y in range(g + 3, g + 6)); foot = [(c["o"][0] + a, c["o"][2] + b) for u in range(-P.CU, P.CU + 1) for v in range(P.CV[0], P.CV[1] + 1) for a, b in [P.turn(c["face"], u, v)]]
     b = not roof or get(c["fire"][0], g + 1, c["fire"][1]) is None or "lit=true" in get(c["fire"][0], g + 1, c["fire"][1]) and not live or nm(get(c["barrel"][0], g + 1, c["barrel"][1])) != "barrel" or any(L.k(*q) in (2, 4, 7) for q in foot) or min(P.near(q, L.posts) for q in foot) < 3
     be = {(e["x"], e["y"], e["z"]): e for k in now for e in now[k].bes.values()}.get((c["barrel"][0], g + 1, c["barrel"][1]), {}); say("camps", b or (not live and be.get("LootTable") != "last_ember:chests/r3/common"), f"camp {n}: roof {roof}, loot {be.get('LootTable')}, {min(L.dway(*q) for q in foot):.0f} to a way")
+# The camp 5: its card point (100, -1300) is a lake and no level land within 40 of it is 30 off the water. HQ, 28.12.2026: the variant A, (53, -1304), 47 from the
+# point, is allowed for this camp alone; 30 off the water (29.4 to the centre of the nearest cell of the lake) and off the trail and level ground stay the rule
+o = M["camps"]["5"]["o"]; c5 = dict(point=math.dist((o[0], o[2]), (100, -1300)), water=min(math.hypot(a, b) for a in range(-40, 41) for b in range(-40, 41) if L.isw(o[0] + a, o[2] + b)), trail=L.dway(o[0], o[2]))
+t = [L.t(o[0] + a, o[2] + b) for u in range(-P.CU, P.CU + 1) for v in range(P.CV[0], P.CV[1] + 1) for a, b in [P.turn(M["camps"]["5"]["face"], u, v)]]
+say("camps", (o[0], o[2]) != (53, -1304) or not 40 < c5["point"] < 48 or c5["water"] < 29 or c5["trail"] < 30 or max(t) - min(t) > 4, "camp 5, the variant A of HQ: " + ", ".join(f"{k} {v:.1f}" for k, v in c5.items()) + f", the ground within {max(t) - min(t)}")
 F = M["field"]; bug = [tuple(q) for q in F["bugs"]]; ch = {}
 for q in F["circle"] + F["stands"] + F["walkers"]: ch[(q[0] >> 4, q[2] >> 4)] = ch.get((q[0] >> 4, q[2] >> 4), 0) + 1
 dd = min(math.dist(a[::2], b[::2]) for i, a in enumerate(bug) for b in bug[:i]); b = len(F["shapes"]) != 120 or len(F["poles"]) != 14 or sum(p[3] for p in F["poles"]) != 3 or len(bug) != 8 or dd < 20 or sum(ch.values()) != 60 or max(ch.values()) > 8

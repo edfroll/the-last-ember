@@ -82,6 +82,9 @@
     "white_silence": {"sky": "#CDD5DD", "fog": "#E6EAEE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
       "fog_start": 24, "fog_end": 96, "music": "r3_silence", "temp": 0.0, "no_bed": true, "particles": [["snowflake", 0.01]], "additions": ["last_ember:ambient.silence_wind", 0.0012],
       "spawns": {"monster": [["stray", 100, 3], ["zombie", 95, 4], ["enderman", 5, 1]], "creature": [["rabbit", 8, 3], ["wolf", 5, 3], ["fox", 4, 2], ["polar_bear", 2, 1]]}},
+    "silence_crest": {"sky": "#CDD5DD", "fog": "#E6EAEE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
+      "fog_start": 96, "fog_end": 384, "music": "r3_silence", "temp": 0.0, "no_bed": true, "particles": [["snowflake", 0.01]], "additions": ["last_ember:ambient.silence_wind", 0.0012],
+      "spawns": {"monster": [["stray", 100, 3], ["zombie", 95, 4], ["enderman", 5, 1]], "creature": [["rabbit", 8, 3], ["wolf", 5, 3], ["fox", 4, 2], ["polar_bear", 2, 1]]}},
     "polynya": {"sky": "#CDD5DD", "fog": "#E6EAEE", "water": "#1E2E4A", "water_fog": "#0E1626", "grass": "#9AA39A", "foliage": "#7E8A7A",
       "fog_start": 24, "fog_end": 96, "music": "r3_silence", "temp": 0.5, "no_bed": true, "particles": [["snowflake", 0.01]], "additions": ["last_ember:ambient.silence_wind", 0.0012],
       "spawns": {"monster": [["stray", 100, 3], ["zombie", 95, 4], ["enderman", 5, 1]], "creature": [["rabbit", 8, 3], ["wolf", 5, 3], ["fox", 4, 2], ["polar_bear", 2, 1]]}},
@@ -132,7 +135,8 @@
     {"id": "polynya", "shape": "rect", "v": [-32, -1044, -12, -1028], "trans": 0, "y": [56, 67]},
     {"id": "polynya", "shape": "rect", "v": [144, -1104, 156, -1092], "trans": 0, "y": [56, 67]},
     {"id": "polynya", "shape": "rect", "v": [376, -1156, 392, -1144], "trans": 0, "y": [56, 67]},
-    {"id": "polynya", "shape": "rect", "v": [472, -1184, 488, -1168], "trans": 0, "y": [56, 67]}
+    {"id": "polynya", "shape": "rect", "v": [472, -1184, 488, -1168], "trans": 0, "y": [56, 67]},
+    {"id": "silence_crest", "shape": "rect", "v": [-1600, -904, 1600, -872], "trans": 0, "y": [204, 319], "_": "T-057, решение Штаба 28.12.2026: с гребня Стены видно далеко; северная половина гребня, ниже y 204 и севернее туман прежний"}
   ],
   "_fade_doc": "Угасшие версии (событие главы): заменяют биом from → to в контуре. 'replace' сохраняет смешанные границы.",
   "fade": {

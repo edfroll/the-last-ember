@@ -236,7 +236,7 @@ def camp_extra(b, J, meta):
         w = hs[-1] - hs[0] - 0.4 * sum(max(0, u - v) for u, v in zip(hs, hs[1:]))
         if best is None or w > best[0]: best = (w, q, hs, a)
     if not best or best[2][-1] - best[2][0] < 3: raise SystemExit(f"STOP: no slope for the cord of camp 5: {best}")
-    c["cord"] = [[x + .5, h + 1.3, z + .5] for x, z, h in ((*q, h) for q, h in list(zip(best[1], best[2]))[::4])]; print("the cord of camp 5: azimuth", best[3], "up", best[2][-1] - best[2][0])
+    q, hs = best[1], best[2]; c["cord"] = [[q[i][0] + .5, (max(hs[max(i - 3, 0):i + 3]) + 1.9) if i else hs[0] + 1.3, q[i][1] + .5] for i in (0, 2, 6, 10, 14, 16)]; print("the cord of camp 5: azimuth", best[3], "up", best[2][-1] - best[2][0])
 
 
 # ------------------------------------------------------------------ the swords
