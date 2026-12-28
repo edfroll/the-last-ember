@@ -4,6 +4,7 @@
 #   the signs of a board (slot 1 = the first sign); the board text faces `facing`; heads = the trophy shelf (one place per done contract);
 #   build=1 places the signs itself (test boards; the Refuge board is built by BlockWriter, T-008).
 # contract <id> region=rN board=<id> slot=<k> monster=heath_wolf|grove_leshy|bog_womb|harbor_ghoul|cave_centipede|lake_maiden lair=x,y,z [dim=overworld] spawn=lair|night|storm|bait|event
+#   [health=300] (T-055) the true health of this monster in place of that of its region
 #   [when=night|storm] (with spawn=bait: only at night / in a storm)   [from=x,y,z;...] the points it comes from (the first one = where the warning sound is)
 #   [alt=x,y,z] the spare point (used after 15 s when all `from` points are seen)   [rise=1] (T-037) it rises at the first `from` point
 #   even in sight and near the players (a monster that lives in the water there); [rise=2] (T-050) the same at the first `from` point not nearer than 16 to a player   [bait=x,y,z,r] the bait place (a player without a weapon in hand)
