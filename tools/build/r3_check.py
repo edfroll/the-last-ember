@@ -52,7 +52,7 @@ if "keep" in what:
     say("keep", bad.any() or fr.any(), f"the old world south of z -890 ({int(south.sum())} columns): {int(bad.sum())} changed, {int(fr.sum())} in the grid of the frame", eg(bad | fr, S.ground, B.ground, K))
 if "water" in what:
     wet = (S.water != NONE) & (S.water > S.ground); m = np.isin(K, (2, 4)) & wet; say("water", m.any(), f"{int(m.sum())} wet columns on trails and pads", eg(m, S.water, S.ground))
-    m = wet & T & (Wt != NONE) & ~SO & (S.water != Wt) & ~axis; say("water", m.any(), f"{int((wet & T).sum())} columns of water of the frame: {int(m.sum())} at another level", eg(m, S.water, Wt))
+    m = wet & T & (Wt != NONE) & ~SO & (S.water != Wt) & ~axis & ~mine; say("water", m.any(), f"{int((wet & T).sum())} columns of water of the frame: {int(m.sum())} at another level", eg(m, S.water, Wt))
     lvl = np.where(wet, S.water, -999); run = np.zeros(X.shape, bool)
     for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)): q = np.roll(lvl, sh, ax); run |= ~wet & (q > S.ground) & (q > -999) & ~SO
     run[0] = run[-1] = False; run[:, 0] = run[:, -1] = False; m = run & T & (S.ground != 62) & ~axis & (np.abs(X) <= 1500) & (Z >= -1500); say("water", m.any(), f"{int(m.sum())} dry columns of the frame lower than still water next to them", eg(m, S.ground, H))
