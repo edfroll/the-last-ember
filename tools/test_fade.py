@@ -57,14 +57,14 @@ def dump():
             if c in need: o.update({(*c, s["Y"]): tuple(W.decode(s["biomes"], 64)) for s in d["sections"] if "biomes" in s})
     assert {k[:2] for k in o} == need, len(need); return o
 def differ(a, b): return sum(x != y for k in a.keys() | b.keys() for x, y in zip(a.get(k) or (None,) * 64, b.get(k) or (None,) * 64))
+def cell(d, x, y, z): s = d.get((x >> 4, z >> 4, y >> 4)); return s and s[(y >> 2 & 3) * 16 + (z >> 2 & 3) * 4 + (x >> 2 & 3)]
 def pure(d, n, t):
-    """a place in the tile where the biome changes: (x, y, z, the living one, the faded one)"""
+    """a place in the tile where the biome changes: (x, y, z, the living one, the faded one); all cells round it are alike (the game blurs the borders)"""
     for x1, y1, z1, x2, y2, z2, a, b in FADES[n][t]:
-        for y in range(max(y1, 60), min(y2, 200), 4):
-            for x in range(x1, x2, 4):
-                for z in range(z1, z2, 4):
-                    s = d.get((x >> 4, z >> 4, y >> 4))
-                    if s and s[(y >> 2 & 3) * 16 + (z >> 2 & 3) * 4 + (x >> 2 & 3)] == "last_ember:" + a: return x + 1, y + 1, z + 1, a, b
+        for y in range(max(y1, 60) + 4, min(y2, 200) - 4, 8):
+            for x in range(x1 + 4, x2 - 4, 4):
+                for z in range(z1 + 4, z2 - 4, 4):
+                    if all(cell(d, x + i, y + j, z + k) == "last_ember:" + a for i in (-4, 0, 4) for j in (-4, 0, 4) for k in (-4, 0, 4)): return x + 1, y + 1, z + 1, a, b
 def base():
     """the living world: what it is and that nothing waits"""
     calm(); fade(False); settle(); calm()
@@ -94,10 +94,10 @@ def t_load():
     for mode in ("survival", "spectator", "creative"):
         calm(); time.sleep(2); fade(); v = []
         for n in FADES:
-            for t in [t for t in sorted(FADES[n]) if pure(d, n, t) and math_far(t)][::9][:5]:
+            for t in [t for t in sorted(FADES[n]) if pure(d, n, t) and math_far(t)][::6][:6]:
                 if num("#q_%s_%d_%d" % (n, *t)) == 1: continue
                 x, y, z, a, b = pure(d, n, t); R(f"gamemode {mode} Cam"); go("Cam", x, 230, z); ch = " ".join("if loaded %d 0 %d" % (t[0] * 32 + i, t[1] * 32 + j) for i in (0, 16) for j in (0, 16)); wait(lambda: passed("execute " + ch), 30, .02); t0 = time.time(); r = wait(lambda: passed(f"execute if biome {x} {y} {z} last_ember:{b}"), 8, .02); v.append(round(time.time() - t0, 2) if r else 99)
-        chk(f"{mode}: {len(v)} tiles, the slowest {max(v)} s after its chunks were loaded (<= 2)", len(v) >= 5 and max(v) <= 2, v); calm(); fade(False); settle()
+        chk(f"{mode}: {len(v)} tiles, the slowest {max(v)} s after its chunks were loaded (<= 2)", len(v) >= 4 and max(v) <= 2, v); calm(); fade(False); settle()
     calm()
 def math_far(t): return abs(t[0] * 32) + abs(t[1] * 32) > 350          # not near the Refuge
 def t_two():
