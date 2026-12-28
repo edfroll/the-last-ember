@@ -53,7 +53,8 @@ SAME = {"tools/build/isle_step.sh": "937832e446f87989db6478177bc5e55b82c3cc1e", 
 SAME.update({"tools/gen_biomes.py": "1b4c154c27152fab8830c68577249e0e973791a0",
              "tools/build/carrack_dp.py": "e7cee80473698498ed3f56444ac463b885b56557",
              "tools/build/isle_dp.py": "f2ae27d11130c3210b8e5f5015f9c0cc857eff11",
-             "tools/build/thorns_dragon.py": "2512deb332d3b289a3a7eaae352e9ebcb875301a"})
+             "tools/build/thorns_dragon.py": "2512deb332d3b289a3a7eaae352e9ebcb875301a",
+             "tools/build/tide_dp.py": "4c77f502aacb024adfc541f7b86485bcabc8fd9b"})          # (the last one after the answers of HQ of 28.12: `redo tide` = the archive, 0)
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather
