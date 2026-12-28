@@ -84,7 +84,8 @@ def cross(name, x, z, yaw, axis, a0, side, y=None, secs=4, jump=True):
     go(x, z, 1.2, yaw, y); walk("Cam", secs, jump); p = pos("Cam"); v = p[0] if axis == "x" else p[2]; chk(f"{name}: stays in Р3 ({p[0]:.1f} {p[1]:.1f} {p[2]:.1f})", (v - a0) * side > 0, p); return p
 NW, ED = -870, 1500
 def t_border():
-    print("[border: no way out of Р3]"); safe("Cam"); R("gamemode spectator Cam2"); R("tp Cam2 -560 260 -900"); R("gamerule fall_damage false")
+    print("[border: no way out of Р3]"); safe("Cam"); R("function last_ember:gate/close {id:\"wall_gates\"}");     # T-056: open after chapter II
+    R("gamemode spectator Cam2"); R("tp Cam2 -560 260 -900"); R("gamerule fall_damage false")
     for nm, x in (("the Wall at the future Gates, its foot", -560.5), ("the Wall at x 0", 0.5)): cross(nm, x, -892.5, 0, "z", NW + 0.5, -1)
     for nm, x in (("the crest of the Wall over the future Gates", -559.5), ("the crest of the Wall at x 300", 300.5), ("the east ridge", 1000.5), ("the ridge in the west", -1200.5)): cross(nm, x, NW - 3.5, 0, "z", NW + 0.5, -1)
     cross("the west edge, over the ice", -ED + 5.5, -1300.5, 90, "x", -ED + 0.5, 1); cross("the east edge", ED - 5.5, -1200.5, -90, "x", ED + 0.5, -1); cross("the north edge", 300.5, -ED + 5.5, 180, "z", -ED + 0.5, 1); cross("the north edge at the glacier", -60.5, -1476.5, 180, "z", -ED + 0.5, 1, secs=8)
