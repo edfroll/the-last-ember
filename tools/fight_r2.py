@@ -273,7 +273,7 @@ class Band(Foe):
     def look(s): m = many("@e[tag=le.eb_m,type=minecraft:vindicator]"); a = many("@e[tag=le.eb_m,type=minecraft:pillager]"); S["E"] = [(*q, 1.1, 0, True) for q in m] + [(*q, 1.1, 0, True) for q in a]; S["n"] = len(S["E"])
     def on(s): return E.sc("#routed") != 1
     def won(s): return E.sc("#routed") == 1
-    def left(s): return sum(float(v) for v in re.findall(r"data: ([\d.]+)f", R(f"execute as {E.BAND} run data get entity @s Health")))
+    def left(s): return sum(float(v) for v in re.findall(r"data: ([\d.]+)f", R(f"execute as {s.one} run data get entity @s Health")))
     def end(s): R("function last_ember:ebb/reset"); E.fl(1, False)
 class Ghoul(Foe):
     name, one = "the monster of the contract of the Harbor", H.GM
