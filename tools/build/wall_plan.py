@@ -32,10 +32,11 @@ RAMP_X = (-650, 100); RAMP_Z = (-871, -869)
 # ------------------------------------------------------------------ the descent
 FEET = (216, 198, 181, 164, 147, 130, 113, 96, 79); LX = (-559, -555); LZ = -890                      # the ladders by turns at both x
 PLAT = (-559, -892, -555, -890); RAIL = (-560, -893, -554, -890)   # 5 x 3 to stand on; the fence round it: 4 from the face
+LATTICE = 9                                # HQ: the lattice of fences over a landing: 9 high along its outer edge; the side next to the ladder that comes down to it is latticed for the whole flight
 CUT = (-561, -894, -553, -890); TORN_Y = 83                        # the scree goes down to the pad of bonfire 24; the torn flight ends 4 over it
 # ------------------------------------------------------------------ the Wall
 S_SHAPES = tuple(zip((-640, -480, -400, -320, -240, -160, -80, 0, 80), (108, 104, 112, 106, 115, 109, 104, 113, 107), (0, 1, 3, 2, 0, 3, 1, 2, 0)))          # x, middle y, pose (3 = an arm raised)
-N_SHAPES = ((-571, 108, 1), (-546, 118, 2), (-541, 98, 0))
+N_SHAPES = ((-571, 108, 1), (-546, 118, 2), (-541, 103, 0))
 CLAWS = ((-640, 186, 34, 62), (-604, 150, 24, 55), (-516, 196, 38, 66), (-420, 170, 30, 58), (-300, 200, 40, 64), (-170, 160, 22, 52), (-30, 190, 36, 68))      # x and y of the head, length, degrees; three side by side
 FADE = ((-600, 118), (-536, 150), (-470, 120), (-350, 140))        # the lower west corner of the four areas 20 x 30 of the fade (6)
 SLED = (-590, -912, -579, -895)

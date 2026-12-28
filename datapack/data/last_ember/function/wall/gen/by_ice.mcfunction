@@ -14,5 +14,5 @@ execute positioned 0.5 ~ -848.5 if entity @s[distance=..12] at @s if entity @s[y
 execute positioned 80.5 ~ -848.5 if entity @s[distance=..12] at @s if entity @s[y=67,dy=80] run return 1
 execute positioned -570.5 ~ -889.5 if entity @s[distance=..12] at @s if entity @s[y=68,dy=80] run return 1
 execute positioned -545.5 ~ -889.5 if entity @s[distance=..12] at @s if entity @s[y=78,dy=80] run return 1
-execute positioned -540.5 ~ -889.5 if entity @s[distance=..12] at @s if entity @s[y=58,dy=80] run return 1
+execute positioned -540.5 ~ -889.5 if entity @s[distance=..12] at @s if entity @s[y=63,dy=80] run return 1
 return 0

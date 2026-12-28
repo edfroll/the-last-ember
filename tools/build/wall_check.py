@@ -33,10 +33,18 @@ def main():
     b_ = hang(get, set(Q), 60); rep(not b_, "nothing hangs (%d %s)" % (len(b_), b_[:6])); b_ = loose(get, set(Q)); rep(not b_, "gravel lies on something (%d %s)" % (len(b_), b_[:6]))
     src = {q: power(s) for q, s in Q.items() if power(s)}; I = ice(get, src); rep(not I or I[0][0] <= 10, "no ice with light over 10 (the most %s)" % (I[:1],)); I = {c: v for v, c in I}
     sh = [m for m in M["shapes"] if m[3] == "shaft"]; got = [max([I.get((m[0] + (0 if side in "ns" else 0), m[1] + v, m[2]), 0) for v in (-2, -1, 0, 1)]) for m, side in zip(sh, "wnes")]; rep(all(9 <= v <= 10 for v in got), "the light on the ice of the four shapes of the shaft: %s (9..10)" % got)
-    n = [sum(m[3] == k for m in M["shapes"]) for k in ("shaft", "south", "north")]; rep(n == [4, 9, 3], "frozen shapes: %d in the shaft, %d in the south, %d in the north" % tuple(n)); rep(all(86 <= m[1] <= 125 for m in M["shapes"] if m[3] != "shaft"), "their middles between 86 and 125")
+    n = {"shaft": 0, "south": 0, "north": 0}; cut = []
+    for m, f in zip(M["shapes"], M["figs"]):                                   # by the blocks: a whole man of concrete in its cells
+        k = sum(bare(get(*q)) in ("black_concrete", "gray_concrete") for q in f); n[m[3]] += k == len(f); cut += [(m, k, len(f))] * (k != len(f))
+    rep(list(n.values()) == [4, 9, 3] and len(M["figs"]) == 16 and not cut, "frozen shapes whole in the blocks: %d in the shaft, %d in the south, %d in the north %s" % (*n.values(), cut or "")); rep(all(86 <= m[1] <= 125 for m in M["shapes"] if m[3] != "shaft"), "their middles between 86 and 125")
     c = M["claws"]; rep(len(c) == 7 and all(a[2] < P.CUT[0] - 12 or a[0] > P.CUT[2] + 12 for a in c) and all(a[2] < -574 - 12 or a[0] > -574 + 12 or a[1] > 95 for a in c), "grooves of claws: %d places, 12 from the descent and the door" % len(c))
     low = [q for q, s in Q.items() if bare(s) == "ice" and q[2] >= -852 and -626 <= q[0] <= -494 and q[1] <= 100]; rep(not low, "no ice in the outer layer of the Wall over the Post up to y 100 (%d)" % len(low))
     t = [bare(get(P.LX[1], y, P.LZ)) for y in range(79, 96)]; rep(all(k == "ladder" for k in t), "the last flight is whole in a new world")
+    # the lattices of the landings are no ladder: without the rungs nobody gets off a landing upwards, and from the foot nobody passes the torn flight
+    rx1, rz1, rx2, rz2 = P.RAIL; near = lambda n: rx1 - 1 <= n[0] <= rx2 + 1 and rz1 - 1 <= n[1] <= rz2; bare_ = lambda x, y, z: P.AIR if bare(get(x, y, z) or P.AIR) == "ladder" and z == P.LZ else get(x, y, z); N = nav(bare_, R.BOX, 70, 235); top = []
+    for a, c in zip(P.FEET, P.FEET[1:8]): top.append(max(n[2] - c for n in N.reach([N.near(P.PLAT[0] + 2, c, P.LZ - 1)], 1.3, 200, stop=lambda n: not near(n)) if near(n)))
+    rep(max(top) <= 1.6, "the lattices are no way up: the highest place over each landing without its ladder: %s" % top)
+    ts = B.torn_states()[1]; N = nav(lambda x, y, z: ts.get((x, y, z)) or get(x, y, z), R.BOX, 70, 235); s = [n[2] for n in N.reach([N.near(P.LX[1], 79, P.LZ - 3)], 1.3, 200, stop=lambda n: abs(n[0] + 557) > 12 or n[1] < P.LZ - 14) if near(n)]; rep(max(s) < P.TORN_Y - 1, "the last flight torn: from the foot the highest place under the descent is %.1f" % max(s))
     rep.end()
 
 

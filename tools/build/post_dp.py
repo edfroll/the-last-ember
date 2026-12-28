@@ -61,7 +61,7 @@ def data(M):
 
 def run(M):
     from harbor_build import sign
-    from post_build import FIREB
+    from post_build import FIREB, bed
     from wall_dp import dirs, box
     data(M); G = dirs("post"); names = []
     def w(name, t, L): names.append(name); open(os.path.join(G, name + ".mcfunction"), "w", encoding="utf-8").write("\n".join([HEAD + t] + L) + "\n")
@@ -143,6 +143,11 @@ def run(M):
     w("things", "every second: the groups of the fortress", ["function last_ember:post/gen/ents_%s" % k for k in GR if k != "mound"])
     # ---------------------------------------------------------------- the anvil, the fade
     a = M["anvil"]; w("anvil", "the anvil worn out by work: a new one", ["execute if loaded %d %d %d unless block %d %d %d #minecraft:anvil run setblock %d %d %d minecraft:anvil[facing=north]" % (*a, *a, *a)])
+    B = []                                                                     # a straw bed is gone when the sleeper wakes; strict: half a bed alone would fall apart at once
+    for x, y, z in M["beds"]:
+        for hx, part in ((x, "foot"), (x + 1, "head")):
+            B.append("execute if loaded %d %d %d unless block %d %d %d minecraft:straw_bed unless entity @a[gamemode=!spectator,x=%d,y=%d,z=%d,distance=..24] run setblock %d %d %d %s strict" % (x, y, z, hx, y, z, x, y, z, hx, y, z, bed("straw_bed", "east", part)))
+    w("beds", "every second: the beds of the barrack slept away, made again when nobody is within 24", B)
     F = []
     for x, y, z, soul in M["braziers"]:
         if soul: continue

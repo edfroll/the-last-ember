@@ -4,7 +4,7 @@ Gates of the Wall. Clients Cam (the Bearer) and Cam2 in the game (real clicks, k
 process at a time: the parts change one world. The points come from server/build/r3/post.json and wall.json, the scores are explained in
 tools/build/post_dp.py and wall_dp.py. `crash` and `restart` stop the server and start it again: write the output to a file, not into a pipe.
 Usage: python3 tools/test_post.py [build road fire people talk map names trade stew smith lock open ride leave crash pets call late bypass crest title
-descent fall torn whisper chorus fade zones restart perf]"""
+descent fall fall_keys tall torn whisper beds chorus fade zones restart perf]"""
 import importlib.util, json, math, os, re, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools/build"))
 def load(n):
@@ -28,7 +28,7 @@ def acts(p, *a): [tc.act(p, x) for x in a]
 def safe(*who): [R(f"effect give {p} minecraft:{e} infinite {a} true") for p in who for e, a in (("resistance", 4), ("saturation", 0))]
 def every(f, who=BOTH): T = [threading.Thread(target=f, args=(p,)) for p in who]; [t.start() for t in T]; [t.join() for t in T]
 def stage(who=BOTH, race=1):
-    for p in who: acts(p, "!sneak_off", "!fwd_off", "!jump_off", "!use_off"); tc.setc(race, 1, 0, p); R(f"clear {p}"); R(f"gamemode survival {p}"); heal(p); safe(p); R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}")
+    for p in who: acts(p, "!sneak_off", "!fwd_off", "!back_off", "!jump_off", "!use_off"); tc.setc(race, 1, 0, p); R(f"clear {p}"); R(f"gamemode survival {p}"); heal(p); safe(p); R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}")
     R("weather clear 100000"); R("gamerule advance_time false"); R("time set 6000"); R("difficulty normal"); R("tick rate 20")
 def carrier(p):
     R("scoreboard players set #tiersync le.alt 1")
@@ -292,6 +292,48 @@ def t_fall():
         chk(f"people {race}: alive on the landing of his flight {out}", len(out) == 4 and all(o[3] > 0 for o in out) and all(abs(o[4] - F[o[0] - 1][2]) < 1.1 for o in out), out)
     stage(("Cam",))
 
+KEYS = (("away, back to it", 0, "!back_on"), ("away, facing out", 180, "!fwd_on"), ("west", 90, "!fwd_on"), ("east", -90, "!fwd_on"))
+def t_fall_keys():
+    print("[fall_keys] he lets go of the ladder with a key held: seven flights with a landing below"); stage(); fresh(2); st("#torn", 0); [R(f"effect clear {p}") for p in BOTH]; N = {}; RX = WP.RAIL
+    def one(p, i):
+        x, t, b = F[i]; out = []
+        for part, y in (("top", t - 3.1), ("middle", (t + b) / 2), ("bottom", b + 4.0)):
+            for name, yaw, k in KEYS:
+                heal(p); R(f"tp {p} {x + 0.5} {y:.2f} {LZ + 0.5} {yaw} 0"); time.sleep(0.25); acts(p, k); T = []; t0 = time.time()
+                while time.time() - t0 < 6 and not (len(T) > 6 and max(abs(T[-1][j] - T[-k][j]) for j in range(3) for k in range(2, 7)) < 0.02): T.append(pos(p)); time.sleep(0.1)      # till he stands
+                acts(p, k.replace("_on", "_off")); q = pos(p); h = hp(p); good_ = h > 0 and (abs(q[1] - b) < 1.1 or abs(q[1] - t) < 0.6 and q[2] > RX[1] + 1);      # or he climbed out on the landing he came from: a key into the rim of the hatch lifts him
+                out.append(good_)
+                if not good_: over = next((c for c in T if c[0] < RX[0] + 0.7 or c[0] > RX[2] + 0.3 or c[2] < RX[1] + 0.7), None); print(f"        flight {i + 1}, {part}, {name}: ends at {q[0]:.1f} {q[1]:.1f} {q[2]:.1f}, health {h:.0f}; over the edge " + (f"{over[1] - b:.1f} above the landing" if over else "-"), flush=True)
+                R(f"tp {p} {x + 0.5} {b} {LZ - 1} 0 0"); time.sleep(0.2)
+        N[i] = out
+    every(lambda p: [one(p, i) for i in range(BOTH.index(p), 7, 2)])
+    for i, out in sorted(N.items()): chk(f"flight {i + 1}: {sum(out)} of {len(out)} on his landing, alive", all(out), out)
+    print(f"    in all {sum(map(sum, N.values()))} of {7 * 12}"); stage()
+
+def t_tall():
+    print("[tall] the tallest (elf) and the widest (ashborn, a human's size) on the descent: every hatch entered from its landing, every landing left and reached")
+    for race in (2, 5):
+        stage(("Cam",), race); fresh(2); st("#torn", 0); tpp("Cam", F[0][0] + 2.0, 216, LZ + 0.5, 90); time.sleep(0.6); out = []; tries = []
+        for i, (x, t, b) in enumerate(F):                                      # over the hatch, down, to the next one
+            nx = x + 0.5; r = d = False                                       # along the landing over the hatch, 0.4 from its near edge: a ladder has a rim of 3/16, on it one stands
+            for k in range(4):
+                tpp("Cam", nx + (1.5 if x == F[0][0] else -1.5), t, LZ + 0.4, 90 if x == F[0][0] else -90); time.sleep(0.2); acts("Cam", "!sneak_on" if k else "!sneak_off", "!fwd_on"); wait(lambda: abs(pos("Cam")[0] - nx) < 0.45 or pos("Cam")[1] < t - 0.4, 4, 0.02); acts("Cam", "!fwd_off", "!sneak_off"); time.sleep(0.6); q = pos("Cam"); r = q[1] < t - 0.4
+                if r: break
+            d = r and wait(lambda: abs(pos("Cam")[1] - b) < 0.1, 10, 0.2); tries.append(k + 1); out.append(bool(r and d))
+            if not d: print("        down, flight", i + 1, pos("Cam")); tpp("Cam", nx, b, LZ + 0.5)
+        chk(f"people {race}: down all eight flights, passes over the hatch till he is in it: {tries}", all(out), out); out = []; st("#torn", 0)
+        for i in range(7, -1, -1):
+            x, t, b = F[i]; tpp("Cam", x + 0.5, b, LZ + 0.4, 0); time.sleep(0.3); acts("Cam", "!fwd_on"); u = wait(lambda: pos("Cam")[1] >= t - 0.05, 14, 0.05); R(f"rotate Cam {90 if i % 2 else -90} 0"); s = wait(lambda: abs(pos("Cam")[0] - x - 0.5) > 0.9 and abs(pos("Cam")[1] - t) < 0.1, 4, 0.05); acts("Cam", "!fwd_off"); out.append(bool(u and s))
+            if not (u and s): print("        up, flight", i + 1, pos("Cam"))
+        chk(f"people {race}: up all eight, off the ladder on every landing", all(out), out)
+    stage()
+
+def t_beds():
+    print("[beds] slept in for real, back when nobody is near"); stage(); fresh(1); L = P["beds"]; whole = lambda q: block(*q, "straw_bed[part=foot,facing=east]") and block(q[0] + 1, *q[1:], "straw_bed[part=head,facing=east]"); chk("eight beds of straw", len(L) == 8 and all(whole(q) for q in L), len(L)); R("time set 14000"); R("gamerule advance_time true"); U = list(zip(BOTH, (L[0], L[1])))
+    for p, q in U: tpp(p, q[0] - 0.6, 79, q[2] + 0.5, -90, 50); time.sleep(0.6); acts(p, "!use")
+    lie = [wait(lambda: "sleeping_pos" in R(f"data get entity {p}"), 5, 0.2) for p, _ in U]; chk("both lie down", all(lie), lie); gone_ = wait(lambda: not any(whole(q) for _, q in U), 20, 0.3); chk("the morning: the straw is used up (vanilla)", bool(gone_) and "sleeping_pos" not in R("data get entity Cam")); R("gamerule advance_time false"); R("time set 6000"); time.sleep(3); chk("while somebody is by, nothing appears before his eyes", not any(whole(q) for _, q in U)); tpp("Cam2", -600.5, 79, -800.5); time.sleep(2.5); chk("the other is still by: nothing", not any(whole(q) for _, q in U)); tpp("Cam", -600.5, 79, -798.5); chk("both are gone: the beds are made", bool(wait(lambda: all(whole(q) for q in L), 4, 0.2)), [whole(q) for q in L]); chk("no straw lies about", count('@e[type=minecraft:item,x=-505,y=79,z=-814,distance=..20]') == 0)
+    for p, q in U[:1]: tpp(p, q[0] - 0.6, 79, q[2] + 0.5, -90, 50); R("time set 14000"); time.sleep(1); acts(p, "!use"); chk("one can sleep in a made bed", bool(wait(lambda: "sleeping_pos" in R(f"data get entity {p}"), 5, 0.2))); acts(p, "!sneak_on"); acts(p, "!sneak_off"); tpp(p, *YARD); R("time set 6000")
+
 FOOT = (F[7][0] + 0.5, 79, LZ - 1.5)
 def torn(): return not block(F[7][0], 80, LZ, "ladder")
 def t_torn():
@@ -303,7 +345,7 @@ def t_torn():
 
 def t_whisper():
     print("[whisper]"); stage(); fresh(1); x, y, z, _ = W["shapes"][5]; tpp("Cam", x + 0.5, 79, z + 5.5); tpp("Cam2", x + 0.5 + 45, 79, z + 9.5); [R(f"scoreboard players reset {p} le.wlw") for p in BOTH]; time.sleep(4); chk("by day it is silent", tc.score("Cam", "le.wlw") in (None, 0), tc.score("Cam", "le.wlw")); R("time set 18000"); r = wait(lambda: 24 <= sc("Cam", "le.wlw") <= 45, 5, 0.2); a = sc("Cam", "le.wlw"); chk(f"by night beside a frozen one: a whisper, the next in {a} s", r, a); time.sleep(3); chk("it counts the seconds", sc("Cam", "le.wlw") < a); chk("the other, 45 away, has none", tc.score("Cam2", "le.wlw") in (None, 0), tc.score("Cam2", "le.wlw")); R("time set 6000")
-    tpp("Cam", W["shapes"][-1][0] + 0.5, 90, -897.5); R("scoreboard players reset Cam le.wlw"); R("time set 18000"); time.sleep(4); print("        in the north:", tc.score("Cam", "le.wlw")); R("time set 6000"); tpp("Cam", *HUB)
+    tpp("Cam", W["shapes"][-1][0] + 0.5, 90, -898.5); R("scoreboard players reset Cam le.wlw"); R("time set 18000"); a = wait(lambda: (tc.score("Cam", "le.wlw") or 0) >= 24, 5, 0.2); chk("in the north, before the third one: a whisper", bool(a), tc.score("Cam", "le.wlw")); R("time set 6000"); tpp("Cam", *HUB)
 
 def lits(): return [block(x, y, z, "soul_campfire[lit=true]" if s else "campfire[lit=true]") for x, y, z, s in P["braziers"]]
 def t_fade():
@@ -343,7 +385,7 @@ def t_perf():
     [tpp(p, CX + d, 79, CZ + 0.5) for p, d in (("Cam", -1), ("Cam2", 1))]; time.sleep(3); V = []
     for k in range(4): s = k % 2; [tpp(p, CX + d, (79, 216)[s], CZ + 0.5) for p, d in (("Cam", -1), ("Cam2", 1))]; time.sleep(1); crank("Cam", s); wait(lambda: sc("#ride") == 2, 6, 0.05); V.append(profile()); wait(lambda: sc("#ride") == 0, 25, 0.3); time.sleep(2)
     v = sorted(V)[len(V) // 2]; chk(f"the ride of two: {v} {V} (at most 0.25)", 0 < v <= 0.25, V)
-ALL = "build road fire people talk map names trade stew smith lock open ride leave crash pets call late bypass crest title descent fall torn whisper chorus fade zones restart perf".split()
+ALL = "build road fire people talk map names trade stew smith lock open ride leave crash pets call late bypass crest title descent fall fall_keys tall torn whisper beds chorus fade zones restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     for k in sys.argv[1:] or ALL:

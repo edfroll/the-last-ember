@@ -27,11 +27,14 @@ POSES = ({(0, 0): 0, (1, 0): 0, (0, 1): 0, (1, 1): 0, (0, 2): 0, (1, 2): 0, (0, 
          {(0, 0): 0, (1, 0): 0, (0, 1): 0, (1, 1): 0, (0, 2): 0, (1, 2): 0, (0, 3): 1, (2, 2): 0, (2, 3): 0, (2, 4): 0})
 
 
+FIGS = []
+
+
 # ------------------------------------------------------------------ the shaft
 def shape(b, cell, y, pose, wide=0):
     """a frozen one behind one layer of ice: cell(u, v, depth) -> x, y, z; depth 0 = the face. The ice is laid over the shape alone, packed ice round it: ice over
     packed ice looks as dark as over concrete, so it is the outline of the ice that shows a man. wide: a clean field of packed ice round it, the Wall is mottled"""
-    fig = POSES[pose]
+    fig = POSES[pose]; FIGS.append([[*cell(u, y - 2 + v, 1)] for u, v in fig])      # the whole figure, cut or not: wall_check.py looks for all of it
     for u in range(-1 - wide, 4 + wide):
         for v in range(-1 - wide, 6 + wide):
             if y - 2 + v <= 100: continue                                      # not into the masonry
@@ -242,13 +245,15 @@ def descent(b, meta):
             b.p(x, y, LZ, LADDER)
         meta["flights"].append([x, a, c])
         if i == 7: break
-        nx = P.LX[(i + 1) % 2]
+        nx = P.LX[(i + 1) % 2]; near = rx1 if x < nx else rx2                   # the side of the ladder that comes down
         for X in range(rx1, rx2 + 1):
             for z in range(rz1, rz2 + 1):
                 inn = x1 <= X <= x2 and z1 <= z <= z2
                 if (X, z) == (nx, LZ): continue
                 b.p(X, f, z, WOOD if inn else slab("spruce_slab", "top"))
-                if not inn: b.p(X, f + 1, z, FENCE)
+                if not inn:
+                    for y in range(f + 1, a - 1 if X == near else f + 1 + (P.LATTICE if z == rz1 else 1)):       # the near side: up to the underside of the landing above
+                        if (X, y, z) not in b.v or X != near: b.p(X, y, z, FENCE)
                 if inn and z >= LZ - 1 and X not in P.LX: b.p(X, f - 1, z, "minecraft:packed_ice")
     # the scree under it is cut down to the level of the pad of bonfire 24
     x1, z1, x2, z2 = P.CUT; g, _ = b.S.ground(); G = P.FEET[-1] - 1
@@ -334,7 +339,7 @@ def nbt(name, cells, at, folder="wall"): template(os.path.join(P.ROOT, "datapack
 
 def build(write=False):
     S = P.before(); b = W(S, "wall"); meta = {"at": list(P.AT), "pit": list(P.PIT), "low": P.LOW, "high": P.HIGH, "title": list(P.TITLE)}
-    shaft(b, meta); tower(b, meta); crest(b, meta); descent(b, meta); face(b, meta); foot(b, meta)
+    FIGS.clear(); shaft(b, meta); tower(b, meta); crest(b, meta); descent(b, meta); face(b, meta); foot(b, meta); meta["figs"] = list(FIGS)
     closed, open_ = gate_states(); C = cage(); x0, z0 = P.PIT[0], P.PIT[1]
     for q, s in closed.items(): b.p(*q, s)
     for (i, j, k), s in C.items(): b.p(x0 + i, P.LOW + j, z0 + k, s)           # the world is written with the cage below, the grilles down
