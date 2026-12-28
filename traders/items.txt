@@ -26,3 +26,7 @@ wb_potion_long minecraft:potion {"minecraft:potion_contents":{potion:"minecraft:
 harbor_drawing minecraft:paper {"minecraft:custom_name":{text:"Рисунок на парусине",italic:false},"minecraft:item_model":"last_ember:harbor/drawing","minecraft:lore":[{text:"К северу от Гавани, далеко от берега.",color:"gray",italic:false},{text:"Мачта не достаёт до воды на четыре локтя.",color:"gray",italic:false},{text:"Он не тонул. Он лёг.",color:"gray",italic:false}],"minecraft:max_stack_size":1}
 harbor_rod minecraft:fishing_rod {"minecraft:enchantments":{"minecraft:luck_of_the_sea":2,"minecraft:lure":1}}
 harbor_book minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:aqua_affinity":1}}
+# T-056: the quartermaster of the Black Post. le_hot: the warmth of the stew is T-057
+hot_stew minecraft:rabbit_stew {"minecraft:custom_name":{text:"Горячая похлёбка",italic:false},"minecraft:lore":[{text:"Согревает.",color:"gray",italic:false}],"minecraft:max_stack_size":4,"minecraft:custom_data":{le_hot:1b}}
+post_boots minecraft:leather_boots {"minecraft:custom_name":{text:"Сапоги Дозора",italic:false},"minecraft:enchantments":{"minecraft:feather_falling":2,"minecraft:unbreaking":1},"minecraft:dyed_color":1579032}
+book_unbreaking2 minecraft:enchanted_book {"minecraft:stored_enchantments":{"minecraft:unbreaking":2}}

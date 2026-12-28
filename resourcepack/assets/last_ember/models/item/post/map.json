@@ -1,0 +1,1 @@
+{"textures":{"m":"last_ember:item/post/map","particle":"last_ember:item/post/map"},"elements":[{"from":[-15,8,-7],"to":[31,8.3,23],"faces":{"up":{"uv":[0,0,16,16],"texture":"#m"},"down":{"uv":[0,0,16,16],"texture":"#m"}}}]}

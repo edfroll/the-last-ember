@@ -28,12 +28,13 @@ POSES = ({(0, 0): 0, (1, 0): 0, (0, 1): 0, (1, 1): 0, (0, 2): 0, (1, 2): 0, (0, 
 
 
 # ------------------------------------------------------------------ the shaft
-def shape(b, cell, y, pose):
+def shape(b, cell, y, pose, wide=0):
     """a frozen one behind one layer of ice: cell(u, v, depth) -> x, y, z; depth 0 = the face. The ice is laid over the shape alone, packed ice round it: ice over
-    packed ice looks as dark as over concrete, so it is the outline of the ice that shows a man"""
+    packed ice looks as dark as over concrete, so it is the outline of the ice that shows a man. wide: a clean field of packed ice round it, the Wall is mottled"""
     fig = POSES[pose]
-    for u in range(-1, 4):
-        for v in range(-1, 6):
+    for u in range(-1 - wide, 4 + wide):
+        for v in range(-1 - wide, 6 + wide):
+            if y - 2 + v <= 100: continue                                      # not into the masonry
             if (u, v) in fig: b.p(*cell(u, y - 2 + v, 0), "minecraft:ice"); b.p(*cell(u, y - 2 + v, 1), GREY if fig[(u, v)] else DARK)
             else: b.p(*cell(u, y - 2 + v, 0), "minecraft:packed_ice")
 
@@ -306,8 +307,8 @@ def fade_states(b, k):
 
 
 def face(b, meta):
-    for x, y, pose in P.S_SHAPES: shape(b, lambda u, v, d, x=x: (x + u, v, P.SOUTH - d), y, pose); meta["shapes"].append([x, y, P.SOUTH + 1, "south"])
-    for x, y, pose in P.N_SHAPES: shape(b, lambda u, v, d, x=x: (x + u, v, P.NORTH + d), y, pose); meta["shapes"].append([x, y, P.NORTH - 1, "north"])
+    for x, y, pose in P.S_SHAPES: shape(b, lambda u, v, d, x=x: (x + u, v, P.SOUTH - d), y, pose, 3); meta["shapes"].append([x, y, P.SOUTH + 1, "south"])
+    for x, y, pose in P.N_SHAPES: shape(b, lambda u, v, d, x=x: (x + u, v, P.NORTH + d), y, pose, 3); meta["shapes"].append([x, y, P.NORTH - 1, "north"])
     claws(b, meta)
 
 

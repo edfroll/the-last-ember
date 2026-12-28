@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Командир Асгерд",
+  "color": "gold",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Значит, донесли. Я вижу по рукам: вы их больше не прячете в рукава.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Клеть ваша. Вниз с той стороны ведут лестницы, старые. Вверх они уже не годятся.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Держитесь огней. Тем, кто стоит в снегу и не шевелится, не кланяйтесь. Просто идите мимо.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Пойдём",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

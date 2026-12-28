@@ -1,0 +1,47 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Сигрид",
+  "color": "gold",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Покажи пальцы. Все? Хорошо.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Холод там приходит не сразу. Сначала замолкаешь, потом идёшь медленнее, потом хочется сесть. Не садись.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  },
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Кожа на теле, огонь под рукой, горячее в животе. Больше я ничего не знаю, и никто не знает.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Пойдём",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}
