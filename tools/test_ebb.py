@@ -442,18 +442,19 @@ def t_csolo():
     """T-055: his hand and his trident do x 0.75 while one living player is in the ship"""
     print("[csolo]"); cstage(); [R(f"scoreboard players set {p} le.ash 0") for p in BOTH]; ln = lambda v, t=2.5: wait(lambda: C("lone") == v, t, 0.05); en = lambda: passed(f'execute as {CP} if items entity @s weapon.mainhand minecraft:trident[enchantments~[{{enchantments:"last_ember:captain_lone"}}]]')
     chk("two wake him: 120 x 2, the whole trident", cwake(*BOTH) and tc.hp(CP) == 740 and C("half") == 620 and ln(0) and not en(), (tc.hp(CP), C("half"), C("lone"))); [R(f"kill {CREW[:-1]},limit=1]") for _ in range(4)]
-    def hand():
+    def hand(v):
         """the blow of a hand: his drowned throws the trident even from a step away, so a zombie of his attack damage strikes with his very trident"""
-        R(f"execute as {CREW} run function last_ember:treasury/vanish"); tpp("Cam", 0.5, 220, 1500.5); R("fill -6 218 1494 7 218 1507 minecraft:stone"); time.sleep(1.5); tpp("Cam", 0.5, 219, 1500.5); bare("Cam"); R('summon minecraft:husk 2 219 1500.5 {Tags:["t_hand","le.keep","le.noelite","le.eq_done","le.rolled"],NoAI:1b,attributes:[{id:"minecraft:attack_damage",base:7.0d}]}'); time.sleep(0.4); return IS.blow("Cam", lambda: (R(f"item replace entity @e[tag=t_hand,limit=1] weapon.mainhand from entity {CP} weapon.mainhand"), R("execute as @e[tag=t_hand] run data merge entity @s {NoAI:0b}")))
-    def end_hand(): R("tp @e[tag=t_hand] ~ -1000 ~"); R("fill -6 218 1494 7 218 1507 minecraft:air")
+        R(f"execute as {CREW} run function last_ember:treasury/vanish"); R("forceload add -8 1492 8 1510"); wait(lambda: all(passed(f"execute if loaded {x} 200 {z}") for x in (-8, 8) for z in (1492, 1510)), 20); R("fill -6 218 1494 7 218 1507 minecraft:stone"); time.sleep(1.5); tpp("Cam", 0.5, 219, 1500.5); bare("Cam"); R('summon minecraft:husk 2 219 1500.5 {Tags:["t_hand","le.keep","le.noelite","le.eq_done","le.rolled"],NoAI:1b,attributes:[{id:"minecraft:attack_damage",base:7.0d}]}'); time.sleep(0.4)
+        R("scoreboard players set #c.lone le.tr %d" % (1 - v)); cw("lone_on" if v else "lone_off"); R(f"item replace entity @e[tag=t_hand,limit=1] weapon.mainhand from entity {CP} weapon.mainhand"); return IS.blow("Cam", lambda: (R("execute as @e[tag=t_hand] run data merge entity @s {NoAI:0b}")))
+    def end_hand(): R("tp @e[tag=t_hand] ~ -1000 ~"); tpp("Cam", *OFF); R("fill -6 218 1494 7 218 1507 minecraft:air"); R("forceload remove -8 1492 8 1510")
     q = (-1334.5, 43.5, -259.5)
     def throw():
         """the loss by one trident in the water"""
-        bare("Cam"); R("kill @e[type=minecraft:trident]"); return IS.blow("Cam", lambda: R("tp Cam %s %s %s" % q), 40)
+        bare("Cam"); R("kill @e[type=minecraft:trident]"); return IS.blow("Cam", lambda: (R("tp Cam %s %s %s" % q), R(f"damage {CP} 1 minecraft:player_attack by Cam")), 40)          # who struck him last is whom he throws at
     b2 = K["pockets"]["bow"] if "bow" in K["pockets"] else K["pockets"]["breach"]; safe("Cam2"); gills("Cam2"); tpp("Cam2", b2[0] + 1.5, b2[1] + 1, b2[2] + 1.5); time.sleep(1.2); two = ln(0); a = throw(); chk("two (one of them in a room with air): the trident 8", two and a is not None and abs(a - 8) < 0.1, a)
     R("effect clear Cam2"); R("kill Cam2"); t0 = time.time(); r = ln(1); chk(f"the other one dies in the fight: weaker in {time.time() - t0:.1f} s", r and en(), (C("lone"), en())); a = throw(); chk("one: the trident 6", a is not None and abs(a - 6) < 0.1, a); wait(lambda: (tc.hp("Cam2") or 0) > 0, 6); safe("Cam2"); gills("Cam2")
     tpp("Cam2", b2[0] + 1.5, b2[1] + 1, b2[2] + 1.5); r = ln(0); chk("he is back: whole", r and not en(), (C("lone"), en())); tpp("Cam", *q); time.sleep(0.6); R("forceload add -1345 -265 -1320 -250"); R("gamemode spectator Cam2"); w = {}
-    for v in (1, 0): R("scoreboard players set #c.lone le.tr %d" % (1 - v)); cw("lone_on" if v else "lone_off"); w[v] = hand(); end_hand()
+    for v in (1, 0): w[v] = hand(v); end_hand()
     chk("the hand: 7, alone 5.25", w[0] is not None and w[1] is not None and abs(w[0] - 7) < 0.1 and abs(w[1] - 5.25) < 0.1, w); R("forceload remove -1345 -265 -1320 -250"); R("gamemode survival Cam2"); print("        the hand (two, one):", w[0], w[1])
     cstage(); safe("Cam"); chk("alone from the start: 120, weaker at once", cwake("Cam") and tc.hp(CP) == 620 and C("half") == 560 and C("lone") == 1 and en(), (tc.hp(CP), C("half"), C("lone"))); [tpp(p, *OFF) for p in BOTH]; R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]"); R("difficulty easy"); cfresh()
 

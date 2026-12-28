@@ -192,10 +192,13 @@ def blow(p, start, t=16):
     R(f"effect give {p} minecraft:instant_health 1 10 true"); time.sleep(0.3); start(); t0 = time.time()
     while time.time() - t0 < t:
         h = tc.hp(p)
-        if h is not None and h < 19.9: time.sleep(0.25); return round(20 - tc.hp(p), 2)
+        if h is not None and h < 19.9:
+            time.sleep(0.25); v = round(20 - (tc.hp(p) or 0), 2)
+            if v > 0: return v
         time.sleep(0.04)
 def bare(p, *armour):
-    """no effects but the breath, normal, no armour (or this)"""
+    """no effects but the breath, normal, no armour (or this); not a knight: he takes a fifth less"""
+    if passed(f"execute if entity @a[name={p},tag=le.class.knight]"): tc.setc(1, 2, 0, p); time.sleep(0.3)
     R(f"clear {p}"); R(f"effect clear {p}"); gills(p); R("difficulty normal"); [R(f"item replace entity {p} armor.{s} with {i}") for s, i in zip(("head", "chest", "legs", "feet"), armour)]
 IRON = ["iron_%s" % s for s in ("helmet", "chestplate", "leggings", "boots")]; IRON2 = [i + "[enchantments={protection:2}]" for i in IRON]
 def t_solo():
