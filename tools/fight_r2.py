@@ -4,7 +4,8 @@ eat by their own keys; the commands of the server only turn their heads (instead
 what a player sees. No damage, no healing, no tp after the start. Who dies stays out.
 Gear: iron armour with Protection II, an iron sword (under water a trident) with no enchantments, a shield (for the Maiden a torch), a bow with 32
 arrows, 8 beef; a class without fighting bonuses, tier 1, difficulty normal; under water the potion of the region (water breathing).
-Usage: python3 tools/fight_r2.py <foe>[,<foe>...] [1|2]     foes: keeper ice widow captain band ghoul centipede maiden dragon; 1 or 2 players (2)
+T-055: two foes of Р1 in the gear of Р1 (chain mail and a stone sword with no enchantments, a shield, a bow with 32 arrows, 8 bread; tier 0).
+Usage: python3 tools/fight_r2.py <foe>[,<foe>...] [1|2]     foes: keeper ice widow captain band ghoul centipede maiden dragon | r1band onehand; 1 or 2 players (2)
        LE_LOG=1 prints what they do; one line of the table to LE_OUT (append) if given.
 Fitil and the Hermit have their own bot, tools/build/wayside_fight.py (T-052)."""
 import heapq, math, os, random, re, sys, threading, time
@@ -13,6 +14,7 @@ import test_isle as I
 import test_ebb as E
 import test_passes as P
 import test_hunt as H
+import test_bands as TB
 from passes_nav import Nav
 from worldblocks import World
 R, tc, wait, count, tpp, pos, passed = I.R, I.tc, I.wait, I.count, I.tpp, I.pos, I.passed; BOTH = ("Cam", "Cam2")
@@ -155,7 +157,7 @@ class Player(threading.Thread):
         s.stop(); s.hold("offhand", "bow"); time.sleep(.1); s.hold("mainhand", "air"); s.key("use", True); time.sleep(1.15); e = s.foe.again(t); q = pos(s.p); n = math.dist(e[:3], q) / 2.75; aim(s.p, e[0], e[1] + e[3] + .05 * n * n / 2, e[2]); time.sleep(.08); s.key("use", False); s.shots += 1; time.sleep(.15)
         s.hold("mainhand", s.foe.weapon); s.hold("offhand", s.foe.off); log(s.p, "shot", [round(v) for v in e])
     def eat(s):
-        s.stop(); s.key("use", False); sl, back = ("mainhand", s.foe.weapon) if s.foe.swim else ("offhand", s.foe.off); s.hold(sl, f"cooked_beef {s.beef}"); time.sleep(.15); s.key("use", True); time.sleep(1.9); s.key("use", False)
+        s.stop(); s.key("use", False); sl, back = ("mainhand", s.foe.weapon) if s.foe.swim else ("offhand", s.foe.off); s.hold(sl, f"{s.foe.food} {s.beef}"); time.sleep(.15); s.key("use", True); time.sleep(1.9); s.key("use", False)
         s.beef -= 1; s.hold(sl, back); log(s.p, "ate")
     def away(s, q, E, r=9):
         """from the foes, along what can be walked"""
@@ -199,7 +201,7 @@ def h_near(foe, q, r): return any(math.dist(q, e[:3]) < r for e in S.get("E", ()
 
 class Foe:
     """what differs: the start, what a player sees, whom to strike first. A target: (x, y, z of the feet, height to aim at, half its width over .3, shoot at it from afar)"""
-    weapon, off, pace, swim, flee, name = "iron_sword", "shield", .64, False, True, ""; box, kite = None, False
+    weapon, off, pace, swim, flee, name = "iron_sword", "shield", .64, False, True, ""; box, kite = None, False; armour, food, tier = ("iron", "[enchantments={protection:2}]"), "cooked_beef", 1
     def wet(s, q): return False
     def special(s, p, h, q): return False
     def idle(s, p, q): p.stop(); time.sleep(.1)
@@ -265,12 +267,13 @@ class Band(Foe):
     name, one = "the whole band of the Ebb", E.BAND
     def start(s, who): E.bstage(); assert E.band(1); r = E.S["camp_1"]["rect"]; L = E.S["camp_1"]["L"]; s.nav = Land((r[0] - 18, r[1] - 18, r[2] + 18, r[3] + 18), L - 8, L + 14)
     def go(s, who):
-        x, y, z = E.cen(1); c = [s.nav.cell((x + 17 * math.cos(a / 8 * math.pi), y, z + 17 * math.sin(a / 8 * math.pi))) for a in range(16)]; ok = [v for v in c if v and s.nav.path((v[0] + .5, v[2], v[1] + .5), (x, y, z))]; v = min(ok, key=lambda v: abs(v[2] - y))
+        x, y, z = s.cen(); c = [s.nav.cell((x + 17 * math.cos(a / 8 * math.pi), y, z + 17 * math.sin(a / 8 * math.pi))) for a in range(16)]; ok = [v for v in c if v and s.nav.path((v[0] + .5, v[2], v[1] + .5), (x, y, z))]; v = min(ok, key=lambda v: abs(v[2] - y))
         [tpp(p, v[0] + .5 + .8 * i, v[2] + .1, v[1] + .5) for i, p in enumerate(who)]; time.sleep(.5); return True
+    def cen(s): return E.cen(1)
     def look(s): m = many("@e[tag=le.eb_m,type=minecraft:vindicator]"); a = many("@e[tag=le.eb_m,type=minecraft:pillager]"); S["E"] = [(*q, 1.1, 0, True) for q in m] + [(*q, 1.1, 0, True) for q in a]; S["n"] = len(S["E"])
     def on(s): return E.sc("#routed") != 1
     def won(s): return E.sc("#routed") == 1
-    def left(s): return sum(float(v) for v in re.findall(r"data: ([\d.]+)f", R(f"execute as {E.BAND} run data get entity @s Health")))
+    def left(s): return sum(float(v) for v in re.findall(r"data: ([\d.]+)f", R(f"execute as {s.one} run data get entity @s Health")))
     def end(s): R("function last_ember:ebb/reset"); E.fl(1, False)
 class Ghoul(Foe):
     name, one = "the monster of the contract of the Harbor", H.GM
@@ -320,20 +323,39 @@ class Maiden(Foe):
     def on(s): return H.S(H.D, "s") == 4 and H.S(H.D, "m") == 1
     def won(s): return H.S(H.D, "s") >= 5
     def end(s): H.reset(H.D)
+class R1(Foe):
+    """what the chapter I gives without the treasuries"""
+    weapon, armour, food, tier, kite = "stone_sword", ("chainmail", ""), "bread", 0, True
+class BandR1(R1, Band):
+    name, one = "the band of One-Hand in its first camp", TB.BAND
+    def start(s, who): TB.stage("normal", False); assert TB.band_reset(1); r = TB.S["camp_1"]["rect"]; L = int(TB.S["camp_1"]["L"]); s.nav = Land((r[0] - 18, r[1] - 18, r[2] + 18, r[3] + 18), L - 8, L + 14)
+    def cen(s): return TB.cen(1)
+    def look(s): m = many("@e[tag=le.bnd_r1,type=minecraft:vindicator]"); a = many("@e[tag=le.bnd_r1,type=minecraft:pillager]"); S["E"] = [(*q, 1.1, 0, True) for q in m] + [(*q, 1.1, 0, True) for q in a]; S["n"] = len(S["E"])
+    def on(s): return TB.sc("#routed") != 1
+    def won(s): return TB.sc("#routed") == 1
+    def end(s): R("function last_ember:bands/reset"); TB.fl(1, False)
+class OneHand(R1):
+    name, one = "the host of the cellar of the Mill", TB.ONE
+    def start(s, who): TB.stage("normal", False); TB.mill_reset(); s.nav = Land((-256, -308, -231, -294), 102, 114)
+    def go(s, who): x, y, z, _ = TB.MP["seat"]; [tpp(p, x - 4 - i, y, z + i) for i, p in enumerate(who)]; return wait(lambda: num("#m.st", "le.tr") == 1, 4, .05)
+    def look(s): S["E"] = [(*q, 1.3, .1, False) for q in many(TB.ONE)] + [(*q, 1.1, 0, False) for q in many("@e[tag=le.tr_mguard]")] + [(*q, 1.1, 0, True) for q in many("@e[type=minecraft:pillager,tag=le.tr_march]")]; S["n"] = len(S["E"])
+    def on(s): return num("#m.st", "le.tr") == 1
+    def won(s): return num("#m.st", "le.tr") == 2
+    def end(s): R("function last_ember:treasury/gen/mill/reset"); TB.flm(False)
 BAIT = {"dead": False}
-FOES = dict(keeper=Keeper, ice=Ice, widow=Widow, captain=Captain, band=Band, ghoul=Ghoul, centipede=Centipede, maiden=Maiden)
+FOES = dict(keeper=Keeper, ice=Ice, widow=Widow, captain=Captain, band=Band, ghoul=Ghoul, centipede=Centipede, maiden=Maiden, r1band=BandR1, onehand=OneHand)
 
 
 def gear(p, foe):
     """what a player of Р2 has; health and food full, no effects but the potion of the region under water"""
-    R(f"gamemode survival {p}"); R(f"clear {p}"); en = lambda i: i + "[enchantments={protection:2}]"
+    R(f"gamemode survival {p}"); R(f"clear {p}"); en = lambda i: i.replace("iron", foe.armour[0]) + foe.armour[1]
     for a, v in (("max_health", 20), ("knockback_resistance", 0), ("armor", 0)): R(f"attribute {p} minecraft:{a} base set {v}")
     for s, i in (("armor.head", en("iron_helmet")), ("armor.chest", en("iron_chestplate")), ("armor.legs", en("iron_leggings")), ("armor.feet", en("iron_boots")), ("weapon.mainhand", foe.weapon), ("weapon.offhand", foe.off), ("container.20", "arrow 32")): R(f"item replace entity {p} {s} with {i}")
     R(f"effect clear {p}"); R(f"effect give {p} minecraft:instant_health 1 10 true"); R(f"effect give {p} minecraft:saturation 1 20 true"); time.sleep(.3); [act(p, k) for k in ("!fwd_off", "!use_off", "!jump_off", "!sneak_off")]
 def ready(p, foe): R(f"effect clear {p}"); foe.swim and R(f"effect give {p} minecraft:water_breathing 480 0 true")
 def taken(p): return num(p, "t.dmg") / 10
 def fight(k, n):
-    who = BOTH[:n]; foe = FOES[k](); S.clear(); END.clear(); BAIT["dead"] = False; foe.start(who); R("scoreboard players set #tiersync le.alt 0"); [R(f"execute as {p} run function last_ember:char/set {{race:1,class:4,tier:1}}") for p in BOTH]; time.sleep(.6); R("difficulty normal"); R("scoreboard objectives add t.dmg minecraft.custom:minecraft.damage_taken")
+    who = BOTH[:n]; foe = FOES[k](); S.clear(); END.clear(); BAIT["dead"] = False; foe.start(who); R("scoreboard players set #tiersync le.alt 0"); [R(f"execute as {p} run function last_ember:char/set {{race:1,class:4,tier:{foe.tier}}}") for p in BOTH]; time.sleep(.6); R("difficulty normal"); R("scoreboard objectives add t.dmg minecraft.custom:minecraft.damage_taken")
     for p in BOTH:
         if p not in who: tpp(p, *(I.FAR if k == "keeper" else E.FAR)); I.safe(p)
     [gear(p, foe) for p in who]; ok = foe.go(who); [ready(p, foe) for p in who]; [act(p, "!fwd_off") for p in who]; ok = ok and (wait(foe.on, 6) or print(k, "the state", {i: H.S(H.C, i) for i in "sm"}))
@@ -362,7 +384,7 @@ def fight(k, n):
     time.sleep(2); I.safe(*BOTH); foe.end(); R("kill @e[type=minecraft:item]"); return won
 def main():
     a = sys.argv[1:]; n = 1 if "1" in a else 2
-    for k in (a[0].split(",") if a else FOES):
+    for k in (a[0].split(",") if a else [k for k in FOES if k not in ("r1band", "onehand")]):
         if k == "dragon": import thorns_fight; sys.argv = ["", str(n)]; thorns_fight.main(); continue
         fight(k, n)
     [act(p, "!sneak_off") for p in BOTH]; R("difficulty easy")

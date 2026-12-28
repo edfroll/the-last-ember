@@ -4,6 +4,7 @@
 #   the signs of a board (slot 1 = the first sign); the board text faces `facing`; heads = the trophy shelf (one place per done contract);
 #   build=1 places the signs itself (test boards; the Refuge board is built by BlockWriter, T-008).
 # contract <id> region=rN board=<id> slot=<k> monster=heath_wolf|grove_leshy|bog_womb|harbor_ghoul|cave_centipede|lake_maiden lair=x,y,z [dim=overworld] spawn=lair|night|storm|bait|event
+#   [health=300] (T-055) the true health of this monster in place of that of its region
 #   [when=night|storm] (with spawn=bait: only at night / in a storm)   [from=x,y,z;...] the points it comes from (the first one = where the warning sound is)
 #   [alt=x,y,z] the spare point (used after 15 s when all `from` points are seen)   [rise=1] (T-037) it rises at the first `from` point
 #   even in sight and near the players (a monster that lives in the water there); [rise=2] (T-050) the same at the first `from` point not nearer than 16 to a player   [bait=x,y,z,r] the bait place (a player without a weapon in hand)
@@ -74,7 +75,7 @@ clue r2_centipede 1 -842 73 -194 "Раздавленный фонарь. Ряд�
 clue r2_centipede 2 -839 62 -213 "Ходы в полу. Земля в них ещё осыпается." p=track
 clue r2_centipede 3 -843 62 -219 "Борозда огибает двоих, кто стоял на месте. Третий бежал." p=blood
 clue r2_centipede 4 -850 62 -225 "Пол вздрагивает, когда переступаешь. Замрёшь — и он замирает." p=scratch
-contract r2_maiden region=r2 board=r0 slot=6 monster=lake_maiden lair=-944,51,-213 from=-944,51,-213;-951,51,-213;-937,51,-215 spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="Жених моей дочери уплыл через чёрное озеро и не вернулся. В ночь, на которую назначили свадьбу, Лив взяла свечу и пошла его встречать. Обещала ждать у воды в полночь. Свеча до сих пор горит на камне посреди озера. А на берегу по ночам поют, и кто идёт на голос, того больше не видят. Не рубите сразу. Посветите ей."
+contract r2_maiden region=r2 health=300 board=r0 slot=6 monster=lake_maiden lair=-944,51,-213 from=-944,51,-213;-951,51,-213;-937,51,-215 spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="Жених моей дочери уплыл через чёрное озеро и не вернулся. В ночь, на которую назначили свадьбу, Лив взяла свечу и пошла его встречать. Обещала ждать у воды в полночь. Свеча до сих пор горит на камне посреди озера. А на берегу по ночам поют, и кто идёт на голос, того больше не видят. Не рубите сразу. Посветите ей."
 clue r2_maiden 1 -906 53 -194 "Следы босых ног. Вышли из воды и ушли в воду." p=track deaf=le.el7
 clue r2_maiden 2 -916 53 -194 "Лоскут белого подола на камне. Соли на нём нет: он из озера." p=fur
 clue r2_maiden 3 -934 53 -193 "Семь огарков кругом. Один ни разу не зажигали." p=bone

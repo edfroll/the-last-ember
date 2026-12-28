@@ -70,7 +70,7 @@ for c in contracts.values():
     if c["monster"] not in KINDS: raise SystemExit("unknown monster " + c["monster"])
     if c["board"] not in boards: raise SystemExit("unknown board " + c["board"])
     c["lair"] = P3(c["lair"]); c.setdefault("dim", "overworld"); c["coop"] = [x for x in c.get("coop", "").split(",") if x]
-    c["hp"], c["dmg"], c["arm"] = STRENGTH[c["region"]]
+    c["hp"], c["dmg"], c["arm"] = STRENGTH[c["region"]]; c["hp"] = int(c.pop("health", c["hp"]))          # health=: its own number (T-055)
     c["duo"] = c.get("duo", "1") == "1"; c["slot"] = int(c.get("slot", 1)); c["warn"] = int(c.get("warn", 15))
     c["open_given"] = "open" in c
     c["open"] = int(c.get("open", max(0, int(c["region"][1:]) - 1)))

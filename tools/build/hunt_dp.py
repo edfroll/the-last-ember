@@ -26,6 +26,7 @@ from hunt_plan import *
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DP = os.path.join(ROOT, "datapack/data/last_ember"); FN = os.path.join(DP, "function/contract")
 PL = "gamemode=!spectator,gamemode=!creative"
+MAIDEN_HP = 300          # her true health (T-055): the contract line `health=`, the floor of the ritual a tenth of it
 out = {}
 def n(v): return ("%.2f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
 def P(p): return " ".join(n(v) for v in p)
@@ -1007,10 +1008,10 @@ execute at @s run function %M%/level
 fn("k/lake_maiden/hurt", "execute if score #m_vial@ > #gt le.l run function %M%/holy_hurt", "she lost health")
 fn("k/lake_maiden/holy_hurt", '''
 function last_ember:contract/m/more {p:50}
-execute if score #r2_maiden_rs le.ct matches 1.. if score #h le.ct matches ..5160 run scoreboard players set #h le.ct 5160
+execute if score #r2_maiden_rs le.ct matches 1.. if score #h le.ct matches ..%d run scoreboard players set #h le.ct %d
 execute store result entity @s Health float 0.1 run scoreboard players get #h le.ct
 scoreboard players operation @s le.chp = #h le.ct
-''', "the holy vial works: hurt 1.5 times (never below the floor of the ritual)")
+''' % ((5000 + MAIDEN_HP,) * 2), "the holy vial works: hurt 1.5 times (never below the floor of the ritual)")
 fn("k/lake_maiden/light", '''
 tag @a[tag=le.hlh] remove le.hlh
 execute as @a[%%PL%%,distance=..6] if function %%M%%/holds run tag @s add le.hlh
@@ -1365,7 +1366,7 @@ def lines():
     L += ['clue r2_ghoul %d %s "%s" p=%s' % (i, P(p), t, k) for i, (p, (t, k)) in enumerate(zip(g["clues"], C1), 1)]
     L += ['contract r2_centipede region=r2 board=r0 slot=5 monster=cave_centipede lair=%s spawn=lair duo=1 coop=bait wipe=last_ember:contract/k/cave_centipede/wipe title="Не топай" giver="Фритьоф, грибник" text="%s"' % (q(c["lair"]), T2)]
     L += ['clue r2_centipede %d %s "%s" p=%s' % (i, P(p), t, k) for i, (p, (t, k)) in enumerate(zip(c["clues"], C2), 1)]
-    L += ['contract r2_maiden region=r2 board=r0 slot=6 monster=lake_maiden lair=%s from=%s spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="%s"' % (q(m["lair"]), ";".join(q(p) for p in m["frm"]), T3)]
+    L += ['contract r2_maiden region=r2 health=%d board=r0 slot=6 monster=lake_maiden lair=%s from=%s spawn=night warn=20 rise=2 duo=1 coop=ritual_hold give_m=r2_ribbon title="Песня из тумана" giver="Сигне, мать Лив" text="%s"' % (MAIDEN_HP, q(m["lair"]), ";".join(q(p) for p in m["frm"]), T3)]
     L += ['clue r2_maiden %d %s "%s" p=%s%s' % (i, P(p), t, k, " deaf=le.el7" if i == 1 else "") for i, (p, (t, k)) in enumerate(zip(m["clues"], C3), 1)]
     L += ["ritual r2_maiden %s r=%d item=r2_ribbon time=midnight secs=40 hold=12 holy=1 lit=1 pron=f human=\"Лив\" on_cure=last_ember:contract/r2/cured" % (P(ci), m["r"])]
     p = os.path.join(ROOT, "contracts/contracts.txt"); keep = [l for l in open(p, encoding="utf-8").read().rstrip("\n").split("\n") if not l.startswith(("# T-050 (generated", "item r2_", "contract r2_", "clue r2_", "ritual r2_"))]
