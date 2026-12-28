@@ -299,7 +299,8 @@ def t_restart():
     tv.restart(); [R(f"gamemode survival {p}") for p in BOTH]; [keep(p) for p in BOTH]; begin_ = [R(c) for c in ("gamerule spawn_mobs false", "gamerule advance_time false", "time set midnight")]; time.sleep(2); near_hole(4, "Cam2"); wait(lambda: state(4) in (0, 2), 6, 0.2); h = H[4]["box"]; b = {q: sum(block(i, 62, j, f"minecraft:{q}") for i in range(h[0], h[2] + 1) for j in range(h[1], h[3] + 1)) for q in ("ice", "water", "frosted_ice")}; chk(f"the polynya 4 was {s0}, is {state(4)}: {b}", b["frosted_ice"] == 0 and (b["ice"] == 0 or b["water"] == 0))
     go("Cam", x + 0.5, z + 18.5); time.sleep(8); chk("56 figures, 4 walkers, one each", count("@e[type=minecraft:armor_stand,tag=le.sil_f]") == 56 and all(count(f"@e[type=minecraft:armor_stand,tag=le.sil_w{k}]") == 1 and count(f"@e[type=minecraft:item_display,tag=le.sil_v{k}]") == 1 for k in range(1, 5)), [count(f"@e[type=minecraft:armor_stand,tag=le.sil_w{k}]") for k in range(1, 5)]); wait(lambda: sum(sc(f"#l{k}") for k in (1, 2, 3)) == 3, 40, 0.5); chk("three lights, no doubles", [count(f"@e[type=minecraft:item_display,tag=le.sil_l{k}]") for k in range(1, 6)] == [1, 1, 1, 0, 0]); c = M["camps"]["1"]["o"]; go("Cam", c[0] + 6, c[2] + 10); time.sleep(8); chk("the camp 1: one note", count("@e[type=minecraft:interaction,tag=le.siln1]") == 1); near_hole(4); close_ice(4); R("time set noon")
 def profile():
-    """ms a tick: the functions of this task (the outermost lines with everything under them), the whole datapack"""
+    """ms a tick: the loops of Р3 whole, the whole datapack. The profiler names a loop and not what it calls (cold/second, silence/gen/second stand under region/r3_second without their names),
+    so the share is taken with the region's own part in it: more than the task costs, never less"""
     import glob, zipfile
     dirs = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(dirs)); R("perf start"); wait(lambda: set(glob.glob(dirs)) - old, 40, 1); time.sleep(2); t = zipfile.ZipFile(max(set(glob.glob(dirs)) - old, key=os.path.getmtime)).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]
     ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
@@ -312,7 +313,7 @@ def profile():
             if d <= deep: deep = 99
             if deep == 99 and re.search(pat, m.group(2)): s += float(m.group(3)); deep = d
         return s / 100 * ms
-    return round(cut(r"last_ember:(cold|silence|snow)/|region/r3_rime"), 4), round(cut(r"commandFunctions|scheduledFunctions"), 3)
+    return round(cut(r"last_ember:(cold|silence|snow)/|region/r3_"), 4), round(cut(r"commandFunctions|scheduledFunctions"), 3)
 def t_perf():
     print("[perf]"); import statistics as st; c = [q for q in json.load(open(os.path.join(ROOT, "server/build/r3/r3.json")))["trails"] if q["id"] == "27_28"][0]["cells"]; [R(f"gamerule spawn_mobs {v}") for v in ("true",)]; w = M["field"]["walkers"][0]
     for n, pts, tm, most in (("the Refuge", [(0.5, 10.5), (3.5, 10.5)], "noon", 0.01), ("Р1, the bonfire 2", [(118.5, 446.5), (121.5, 446.5)], "noon", 0.01), ("Р2, the valley", [(-915.5, -30.5), (-912.5, -30.5)], "noon", 0.01), ("Р3, the trail 27 -> 28", [(c[60][0] + .5, c[60][1] + .5), (c[64][0] + .5, c[64][1] + .5)], "noon", 0.10), ("the Field at night", [(w[0] + 0.5, w[2] + 16.5), (w[0] + 8.5, w[2] + 18.5)], "midnight", 0.20)):

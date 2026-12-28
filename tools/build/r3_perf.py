@@ -54,7 +54,8 @@ if "load" in what:
         return round(cut(r"region/r3_|r3hat|#r3\b"), 4), round(cut(r"commandFunctions|scheduledFunctions"), 3)
     def tick(): return st.mean(float(re.search(r"Average time per tick: ([\d.]+)", R("tick query")).group(1)) for _ in range(5) if not time.sleep(3))
     c = [q for q in M["trails"] if q["id"] == "27_28"][0]["cells"]; road = [(x + 0.5, top(x, z) + 1, z + 0.5) for x, z in (c[60], c[64])]
-    pl = ("Cam", "Cam2"); R("time set noon"); R("weather clear"); R("gamerule advance_time false"); most = {"the Refuge": 0.02, "Р2, the valley": 0.02, "Р3, on the trail": 0.05, "Р3, on the trail at night": 0.05}; bad = 0
+    # the profiler names only the loop, all it calls lies in it without a name: the trail counts the region (0.05, T-054) and the places on its loops (0.10, T-057) together
+    pl = ("Cam", "Cam2"); R("time set noon"); R("weather clear"); R("gamerule advance_time false"); most = {"the Refuge": 0.02, "Р2, the valley": 0.02, "Р3, on the trail": 0.15, "Р3, on the trail at night": 0.15}; bad = 0
     for n, pts, tm in (("the Refuge", [(0.5, 103, 10.5), (3.5, 103, 10.5)], "noon"), ("Р2, the valley", [(-915.5, 83, -30.5), (-912.5, 83, -30.5)], "noon"), ("Р3, on the trail", road, "noon"), ("Р3, on the trail at night", road, "midnight")):
         R(f"time set {tm}"); R("difficulty normal")      # Р3 waits longer: the monsters fill up to the cap first
         for p, q in zip(pl, pts): R(f"gamemode survival {p}"); R(f"effect give {p} minecraft:resistance infinite 255 true"); R(f"tp {p} {q[0]} {q[1]} {q[2]}")
