@@ -98,3 +98,6 @@ function last_ember:contract/r2/setup
 function last_ember:thorns/gen/setup
 # T-054: "a living player is in Р3" (#r3 le.reg), the undead of the White Silence do not burn in the sun
 function last_ember:region/r3_setup
+# T-057: the cold of the White Silence (function/cold/), its powder snow (function/snow/), polynyas, figures, lights and camps (function/silence/)
+function last_ember:cold/setup
+function last_ember:silence/gen/setup

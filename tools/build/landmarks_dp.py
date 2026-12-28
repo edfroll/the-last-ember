@@ -28,7 +28,7 @@ DP = os.path.join(ROOT, "datapack/data/last_ember")
 GEN = os.path.join(DP, "function/swords/gen")
 DLG = os.path.join(DP, "dialog/swords")
 
-TITLES = {1: "Записка под камнем", 2: "Записка у плиты", 3: "Записка у воды", 4: "Записка у головы", 5: "Записка дозорного", 6: "Записка на седле", 7: "Записка у моста", 8: "Записка у меча"}
+TITLES = {1: "Записка под камнем", 2: "Записка у плиты", 3: "Записка у воды", 4: "Записка у головы", 5: "Записка дозорного", 6: "Записка на седле", 7: "Записка у моста", 8: "Записка у меча", 9: "Записка у подножия", 10: "Записка в кругу", 11: "Записка на льду"}
 NOTES = {
     1: "Встали отдохнуть на полдня. Уголь тлеет ровно, Ирме лучше. / Вест говорит, до Плачущих рукой подать, к ночи дойдём. / Я воткнул меч, чтобы было где повесить котелок. / Если кто найдёт — мы ушли на запад. Мы вернёмся за мечом.",
     2: "Мы дошли втроём, и у всех троих был огонь. / Смотритель пустил нас переночевать. Ночью в склепе кто-то ходил. / Утром Уголь был холодный. / Мы не спорили, чей черёд нести. Мы спорили, кто виноват.",
@@ -38,6 +38,9 @@ NOTES = {
     6: "Мы вышли на седло к вечеру. Внизу светло, как до всего этого. / Гальд сказал: вот ради чего несли. Никто не ответил. / Если спуститься, придётся нести Уголь дальше. Отсюда можно просто смотреть. / Решили остаться до утра. Это третье утро.",
     7: "Мост начинается от берега, и мы пошли по мосту. / Он ведёт туда, куда смотришь, а не туда, куда надо. / Орм воткнул меч в дно, чтобы держаться. Меч стоит. / Кто пойдёт после — смотри не на столбы. Смотри вверх.",
     8: "На остров пошли трое, я остался с вещами. Туман сошёлся за ними, как дверь. / Лодка вернулась утром. Пустая, вёсла уложены ровно. / Моряки вяжут к мечу канаты, говорят, держит в любой шторм. Пусть вяжут. / Я подожду ещё один прилив.",
+    9: "Спустились трое. Лестница упала за нами, и мы даже обрадовались: не надо выбирать. / Рагна дошла до костра первой. Костёр был холодный. / Уголь у Стейна в рукавице. Он говорит, тёплый. Рука у него белая.",
+    10: "Нас двенадцать. Торв сказал встать кругом и держать меч в середине, чтобы никто не упал. / Если стоять плечом к плечу, тепло. Было тепло. / Я слева от него. Я ещё пишу, значит, стоим.",
+    11: "Ингрид перебежала. Хельг шёл с мечом и с Углём, он тяжелее. / Я слышала, как треснуло, и не обернулась. Потом обернулась. / Меч вмёрз ровно. За рукоять можно было бы вытащить.",
 }
 ECHO = {
     1: ["Посидим ещё. Ноги не идут.", "Уголь стал тяжёлый. Как камень.", "Мы же только на полдня…", "Слышите? Плачут. Совсем близко."],
@@ -47,9 +50,12 @@ ECHO = {
     6: ["Смотрите. Там свет. Настоящий.", "Спустимся завтра. Сегодня посмотрим.", "Ты это вчера говорил.", "И завтра скажу."],
     7: ["Столбы стоят. Значит, тут ходили.", "Дальше досок нет.", "Я на мече постою. Кидай верёвку.", "Верёвка сухая. Почему она сухая?"],
     8: ["Лодка на всех не потянет.", "Значит, один ждёт следующую.", "Следующей не будет.", "Знаю. Греби."],
+    9: ["Рагна, зажги.", "Нечем. Давай Уголь.", "Он тёплый. Правда, тёплый.", "Стейн. Разожми руку."],
+    10: ["Плечо к плечу. Не садиться.", "Кто перестал петь?", "Все перестали.", "Тогда слушайте. Он идёт по полю."],
+    11: ["Ингрид, не беги.", "Лёд белый. Он держит.", "Тут темно. Тут кто-то светит снизу.", "Держи рукоять. Держи."],
 }
 # who speaks each line (index into the silhouettes of the sword): three voices at swords 1 and 2, the fourth line is the first voice's
-SPEAKER = {1: [0, 1, 2, 0], 2: [0, 1, 2, 0], 3: [0, 0, 0, 0], 4: [0, 0, 0, 0], 6: [0, 1, 2, 1], 7: [0, 1, 0, 1], 8: [0, 1, 0, 1]}
+SPEAKER = {1: [0, 1, 2, 0], 2: [0, 1, 2, 0], 3: [0, 0, 0, 0], 4: [0, 0, 0, 0], 6: [0, 1, 2, 1], 7: [0, 1, 0, 1], 8: [0, 1, 0, 1], 9: [0, 1, 0, 1], 10: [0, 1, 2, 0], 11: [0, 0, 1, 1]}
 STEP = 5                            # swords/tick runs every 5 ticks while an echo runs (70 = 14 steps)
 LINE_T = [6, 76, 146, 216]          # ticks of the echo at which the lines come (one every 70 ticks; it starts at 1, +5 a call)
 END_T = 286
@@ -72,6 +78,9 @@ def generation(meta):
 
 
 R2_SWORDS = [os.path.join(ROOT, "tools/build/%s_swords.json" % p) for p in ("valley", "black_water", "harbor")]      # T-043: a file per place, each with a generation of its own
+
+
+R3_SWORDS = [os.path.join(ROOT, "tools/build/silence_swords.json")]      # T-057: the swords 9..11 of Р3, looked at only while #r3 le.reg is 1
 
 
 def f3(v): return "%.3f" % v
@@ -142,11 +151,11 @@ def ghost_draw(pts, speaker, n):
 def run(meta):
     sw = {int(k): v for k, v in meta["swords"].items()}
     deco = meta.get("deco", [])
-    G = generation(meta); GN = {n: G for n in sw}; far = set()
-    for f in R2_SWORDS:                              # T-042, T-043
+    G = generation(meta); GN = {n: G for n in sw}; far = set(); far3 = set()
+    for f in R2_SWORDS + R3_SWORDS:                              # T-042, T-043
         if not os.path.exists(f): continue
         m2 = json.load(open(f)); g2 = generation(m2)
-        for k, v in m2["swords"].items(): sw[int(k)] = v; GN[int(k)] = g2; far.add(int(k))
+        for k, v in m2["swords"].items(): sw[int(k)] = v; GN[int(k)] = g2; (far3 if f in R3_SWORDS else far).add(int(k))
     os.makedirs(GEN, exist_ok=True); os.makedirs(DLG, exist_ok=True)
     for f in os.listdir(GEN): os.remove(os.path.join(GEN, f))
     for f in os.listdir(DLG): os.remove(os.path.join(DLG, f))
@@ -160,7 +169,7 @@ def run(meta):
         sites.setdefault(n, {"pt": s["note"], "notes": [n], "deco": []})
     for k, d in enumerate(deco, 1):
         sites[d["site"]]["deco"].append(k)
-    near, near2 = [], []
+    near, near2, near3 = [], [], []
     for n, st in sorted(sites.items()):
         p = st["pt"]; bx, by, bz = int(math.floor(p["x"])), int(math.floor(p["y"])), int(math.floor(p["z"]))
         L = []
@@ -185,13 +194,13 @@ def run(meta):
         L.append("kill @e[type=#last_ember:swords_ents,tag=le.snote,tag=!le.sg%d,distance=..64]" % GN[n])
         L.append("kill @e[type=minecraft:item_display,tag=le.sdeco,tag=!le.sg%d,distance=..64]" % GN[n])
         w("ents_%d" % n, L, "the entities of site %d (as the loop at its note, a player within %d)" % (n, NEAR))
-        (near2 if n in far else near).append(OW + "positioned %s %s %s if entity @a[distance=..%d] run function last_ember:swords/gen/ents_%d" % (f3(p["x"]), f3(p["y"]), f3(p["z"]), NEAR + 16, n))
+        (near3 if n in far3 else near2 if n in far else near).append(OW + "positioned %s %s %s if entity @a[distance=..%d] run function last_ember:swords/gen/ents_%d" % (f3(p["x"]), f3(p["y"]), f3(p["z"]), NEAR + 16, n))
     # ---- echo points
     for n, s in sorted(sw.items()):
         if "echo" not in s: continue
         e = s["echo"]; ex, ey, ez = e["x"] + 0.5, e["y"], e["z"] + 0.5
         pos = "positioned %s %s %s" % (f3(ex), f3(ey), f3(ez))
-        (near2 if n in far else near).append(OW + "%s if entity @a[distance=..%d] run function last_ember:swords/gen/p%d" % (pos, NEAR, n))
+        (near3 if n in far3 else near2 if n in far else near).append(OW + "%s if entity @a[distance=..%d] run function last_ember:swords/gen/p%d" % (pos, NEAR, n))
         w("p%d" % n, [
             "# as the loop, at the echo point %d (a player within %d)" % (n, NEAR),
             "scoreboard players add @a[distance=..%d,predicate=last_ember:sneaking,gamemode=!spectator] le.ssn 1" % REP_R,
@@ -239,6 +248,9 @@ def run(meta):
     if near2:
         w("near_r2", near2, "the points of Р2 (a living player is in Р2)")
         near.append("execute if score #r2 le.reg matches 1 run function last_ember:swords/gen/near_r2")
+    if near3:
+        w("near_r3", near3, "T-057: the points of Р3 (a living player is in Р3)")
+        near.append("execute if score #r3 le.reg matches 1 run function last_ember:swords/gen/near_r3")
     w("near", near, "every 10 ticks: the points with a player near")
     ticks = ["execute if score #e%d le.sw matches 1.. run function last_ember:swords/gen/e%d" % (n, n) for n in sorted(sw) if "echo" in sw[n]]
     w("ticks", ticks, "the running echoes")

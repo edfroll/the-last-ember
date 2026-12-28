@@ -5,6 +5,8 @@ scoreboard players set @s le.deaths 0
 function last_ember:spiders/died
 # T-043: the weight of the black water ends with him
 tag @s remove le.bwheavy
+# T-057: and the cold of the White Silence
+function last_ember:cold/clear
 execute if entity @s[tag=le.ringon] at @s run function last_ember:ring/off_death
 data modify storage last_ember:dt d set from entity @s LastDeathLocation
 data modify storage last_ember:dt dim set from storage last_ember:dt d.dimension

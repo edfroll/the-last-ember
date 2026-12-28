@@ -1,0 +1,25 @@
+{
+ "type": "minecraft:all_of",
+ "terms": [
+  {
+   "type": "minecraft:entity_properties",
+   "entity": "this",
+   "predicate": {
+    "minecraft:flags": {
+     "is_on_ground": true,
+     "is_sneaking": false
+    }
+   }
+  },
+  {
+   "type": "minecraft:inverted",
+   "term": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+     "minecraft:vehicle": {}
+    }
+   }
+  }
+ ]
+}

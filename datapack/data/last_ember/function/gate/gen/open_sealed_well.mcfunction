@@ -4,6 +4,7 @@ scoreboard players set #gate_sealed_well le.gate 1
 scoreboard players set #open_r5 le.gate 1
 data modify storage last_ember:gates g.sealed_well set value {open:1b}
 execute as @a at @s run playsound minecraft:entity.lightning_bolt.thunder weather @s ~ ~ ~ 0.8 0.6
+scoreboard players set @a le.line 3
 title @a actionbar {"text": "Земля под Приютом дрогнула.", "color": "gold"}
 execute in minecraft:overworld positioned 40 101 -44 as @a[distance=..64] run playsound minecraft:block.iron_door.open block @s ~ ~ ~ 2 0.5
 execute in minecraft:overworld positioned 40 101 -44 run particle minecraft:large_smoke ~ ~2 ~ 3 2 3 0.02 80 force

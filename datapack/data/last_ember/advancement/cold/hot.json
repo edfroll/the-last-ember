@@ -1,0 +1,17 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:consume_item",
+   "conditions": {
+    "item": {
+     "predicates": {
+      "minecraft:custom_data": "{le_hot:1b}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:cold/hot"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "layers": {
+  "humanoid": [
+   {
+    "texture": "last_ember:rime"
+   }
+  ],
+  "humanoid_baby": [
+   {
+    "texture": "last_ember:rime"
+   }
+  ],
+  "humanoid_leggings": [
+   {
+    "texture": "last_ember:rime"
+   }
+  ]
+ }
+}

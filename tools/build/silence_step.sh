@@ -35,7 +35,7 @@ scan() {        # the first alone (terrain.sh may have to compile its tools), th
 }
 scan pre
 python3 tools/build/silence_build.py ${SILENCE_ARGS:-}
-for g in gen_loot gen_zones gen_seer gen_biomes; do python3 tools/$g.py >/dev/null; done
+for g in gen_death gen_loot gen_zones gen_seer gen_biomes; do python3 tools/$g.py >/dev/null; done
 python3 tools/build/validate.py $O/silence.txt | tail -1
 tools/blockwriter.sh apply $O/silence.txt | grep -v JAVA_TOOL | tail -1
 scan post

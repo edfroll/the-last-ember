@@ -144,3 +144,6 @@ lair_f_exit  overworld box  -757 59 -255  -756 74 -243  no_spawn # T-052: a lair
 lair_h       overworld box  -1120 59 157  -1089 68 188  no_spawn # T-052: a lair on the road
 lair_h_pit   overworld box  -1117 60 160  -1106 73 162  no_spawn # T-052: a lair on the road
 lair_h_exit  overworld box  -1131 60 166  -1119 75 167  no_spawn # T-052: a lair on the road
+silence_sword9  overworld box  -536 77 -925  -524 96 -914   # T-057: the Sword 9
+silence_sword10 overworld box  -455 64 -1083  -445 85 -1077   # T-057: the Sword 10
+silence_sword11 overworld box  159 59 -1109  180 67 -1101   # T-057: the Sword 11 and the clear ice over it
