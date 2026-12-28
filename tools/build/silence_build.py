@@ -266,19 +266,18 @@ def sword_up(b, cx, cz, high, cloak, meta, n):
             if nm(b.now(*q)) in ("air", "snow"): b.p(*q, SNOW % max(1, lay % 8))
     meta["swords"][n] = dict(x=cx, z=cz, y=[y0, top], guard=gy)
 def sword_flat(b, x0, z0, meta):
-    """the eleventh lies under the ice of the river: the blade 13 at y 61 to the east, the guard, the grip comes out of the ice, 18 in all"""
-    y = ICE - 1; box = (x0 + 4, z0 - 3, x0 + 18, z0 + 3)
+    """the eleventh lies under the ice of the river: the blade 13 at y 61 to the east, the guard, the grip comes out of the ice, 18 in all. The clear ice is
+    only over the sword: 3/4 of its colour covers what lies under it, and in a wide window the blade was not to be seen; packed ice around draws the outline"""
+    y = ICE - 1; box = (x0 + 4, z0 - 3, x0 + 18, z0 + 3); blade = [(x, z) for x in range(x0 + 5, x0 + 18) for z in range(z0 - 1, z0 + 2) if x < x0 + 16 or z == z0]; guard = [(x0 + 4, z) for z in range(z0 - 3, z0 + 4)]
     for x in range(box[0], box[2] + 1):
         for z in range(box[1], box[3] + 1):
             if b_floor(b, x, z) > y - 1: raise SystemExit(f"STOP: the river is too shallow for sword 11 at {x} {z}")
-            b.p(x, ICE, z, "minecraft:ice"); b.p(x, ICE + 1, z, AIR)
+            b.p(x, ICE, z, "minecraft:ice" if (x, z) in blade + guard else "minecraft:packed_ice"); b.p(x, ICE + 1, z, AIR)
     for x in range(box[0] - 1, box[2] + 2):
         for z in (box[1] - 1, box[3] + 1): b.p(x, ICE, z, "minecraft:packed_ice")
     for z in range(box[1], box[3] + 1): b.p(box[2] + 1, ICE, z, "minecraft:packed_ice"); b.p(box[0] - 1, ICE, z, "minecraft:packed_ice")
-    for x in range(x0 + 5, x0 + 18):
-        for z in range(z0 - 1, z0 + 2):
-            if x < x0 + 16 or z == z0: b.p(x, y, z, STEEL)
-    for z in range(z0 - 3, z0 + 4): b.p(x0 + 4, y, z, GUARD)
+    for x, z in blade: b.p(x, y, z, STEEL)
+    for x, z in guard: b.p(x, y, z, GUARD)
     b.p(x0 + 3, y, z0, GRIP % "x"); b.p(x0 + 3, ICE, z0, GRIP % "x"); b.p(x0 + 2, ICE, z0, GRIP % "x"); b.p(x0 + 2, ICE + 1, z0, GRIP % "x"); b.p(x0 + 1, ICE + 1, z0, GRIP % "x"); b.p(x0, ICE + 1, z0, GUARD); b.p(x0, ICE + 2, z0, "minecraft:polished_tuff_slab[type=bottom]")
     b.p(x0 + 1, ICE + 2, z0, SNOW % 1); b.p(x0, ICE, z0, "minecraft:packed_ice"); b.p(x0 + 1, ICE, z0, "minecraft:packed_ice"); meta["swords"][11] = dict(x=x0, z=z0, y=[y, ICE + 2], glass=list(box), strips=[box[1] - 1, box[3] + 1])
 
