@@ -11,8 +11,8 @@ def way(n, t, eye_to):
     time.sleep(max(0, t - (time.time() - t0))); R("tick freeze"); time.sleep(1.2); q = T.pos("Cam"); R("rotate Cam %s %s" % turn((q[0], q[1] + 1.2, q[2]), (*eye_to[:1], q[1] + 1.2 + eye_to[1], eye_to[2]))); time.sleep(2.5); print("   at y %.0f" % q[1]); snap(n); R("tick unfreeze")
 def s_ride():
     T.lift(); T.tpp("Cam2", X - 1.6, 79, Z - 1.4); see("cage_below", (X, 80.8, -852.3), (X, 80.4, -864), 14); see("cage_inside", (X + 1.6, 80.8, Z + 1.7), (X - 1.6, 80, Z - 2)); R("gamemode survival Cam"); T.safe("Cam")
-    for n, t, a in (("cage_way_1", 5.1, (-564, 0.6, -863)), ("cage_way_2", 13.6, (-560, 1.5, -858.5))):
-        T.st("#cage", 0); time.sleep(2.4); w = n == "cage_way_1"; T.tpp("Cam2", X - 1.4 if w else X + 1, 79, Z + 1.4 if w else Z + 1); T.tpp("Cam", X + 1.2 if w else X - 1, 79, Z); time.sleep(1); T.crank("Cam", 0); way(n, t, a); T.wait(lambda: T.sc("#ride") == 0, 25, 0.3); time.sleep(1.5)
+    for n, t, a in (("cage_way_2", 13.6, (-560, 1.5, -858.5)),):
+        T.st("#cage", 0); time.sleep(2.4); T.tpp("Cam2", X + 1, 79, Z + 1); T.tpp("Cam", X - 1, 79, Z); time.sleep(1); T.crank("Cam", 0); way(n, t, a); T.wait(lambda: T.sc("#ride") == 0, 25, 0.3); time.sleep(1.5)
     see("cage_above", (X + 3.4, 218.2, -856.2), (X - 1, 217, -864)); T.tpp("Cam2", *T.OUT[1])
 def s_crest():
     T.fresh(2); T.tpp("Cam2", X, 216, -877.5, 180); see("gate_open", (X + 2.2, 218.4, -881), (X - 0.5, 217.6, -866)); see("crest_north_day", (X + 0.5, 218.2, -891.6), (X + 8, 120, -960), 14); see("crest_door", (X - 6.5, 218.5, -884), (X + 1, 217.5, -875)); see("crest_south", (X, 218.4, -846.8), (-575, 79, -805), 12); see("rampart", (-587.5, 219.5, -878), (-640, 216, -870)); R("time set 18000"); see("crest_north_night", (X + 0.5, 218.2, -891.6), (X + 8, 120, -960), 14); R("time set 5000")
