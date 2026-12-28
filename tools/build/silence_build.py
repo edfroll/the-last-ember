@@ -317,7 +317,7 @@ def main():
     b, meta = build(); b.write_placements(os.path.join(P.OUT, "silence.txt")); json.dump(meta, open(os.path.join(P.OUT, "silence.json"), "w", encoding="utf-8"), ensure_ascii=False)
     P.picture(); print(f"silence: {len(b.v)} blocks in {len(meta['cols'])} columns, {len(meta['powder'])} patches, {len(meta['field']['shapes'])} shapes, {len(meta['camps'])} camps")
     if "--blocks" in sys.argv: return
-    import silence_dp; silence_dp.run(meta)
+    import silence_dp; silence_dp.run(json.loads(json.dumps(meta)))
 
 
 if __name__ == "__main__": main()
