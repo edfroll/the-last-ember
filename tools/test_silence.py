@@ -16,8 +16,8 @@
   chain field walkers lights camps notes    the marker that lies, the figures, the lights of the dead, the camps
   frost hat burn hit     the armour of rime of the zombies of Р3
   swords echo    the swords 9..11: the notes, the echo, both clients at once
-  fade biome restart
-Usage: python3 tools/test_silence.py [sections]      (perf: tools/build/silence_perf.py)"""
+  fade biome restart perf
+Usage: python3 tools/test_silence.py [sections]      perf: the share of the task, ms a tick, by the profiler of the game (LE_QUIET_PERF=1, a warm server) and the census of the entities of Р3"""
 import importlib.util, json, math, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]
 def load(n): sp = importlib.util.spec_from_file_location(n, os.path.join(ROOT, f"tools/{n}.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
@@ -31,7 +31,7 @@ def chk(n, c, e=""):
 def sc(k, o="le.sil"): v = tc.score(k, o); return 0 if v is None else v
 def cold(p="Cam"): return sc(p, "le.cold")
 def setcold(v, p="Cam"): R(f"scoreboard players set {p} le.cold {v}")
-def gt(): return int(re.search(r"(\d+)\s*$", R("time query gametime")).group(1))
+def gt(): return int(re.search(r"(\d+)", R("time query gametime")).group(1))
 def rate(n): R(f"tick rate {n}")
 def game(sec):
     """waits so many seconds of the game"""
@@ -43,7 +43,7 @@ def go(p, x, z, yaw=0, pitch=0, up=0.0):
     """to the ground at x z (leaves are no ground)"""
     tpp(p, x, 200, z, yaw, pitch); there(x, z); time.sleep(0.3); R(f"execute positioned {x} 0 {z} positioned over motion_blocking_no_leaves run tp {p} ~ ~{up} ~ {yaw} {pitch}"); time.sleep(0.4)
 def plain(p="Cam", mode="survival"):
-    R(f"gamemode {mode} {p}"); R(f"effect clear {p}"); R(f"clear {p}"); [R(f"item replace entity {p} armor.{s} with minecraft:air") for s in ("head", "chest", "legs", "feet")]; R(f"tag {p} remove le.warm"); R(f"scoreboard players set {p} le.hot 0"); setcold(0, p); R(f"scoreboard players set {p} le.cst 0")
+    R(f"gamemode {mode} {p}"); R(f"execute as {p} run function last_ember:sleep/set_awake {{ticks:0}}"); R(f"effect clear {p}"); R(f"clear {p}"); [R(f"item replace entity {p} armor.{s} with minecraft:air") for s in ("head", "chest", "legs", "feet")]; R(f"tag {p} remove le.warm"); R(f"scoreboard players set {p} le.hot 0"); setcold(0, p); R(f"scoreboard players set {p} le.cst 0")
 def keep(p="Cam"): [R(f"effect give {p} minecraft:{e} infinite {a} true") for e, a in (("resistance", 4), ("regeneration", 4), ("saturation", 0))]
 def leather(n, p="Cam"):
     for i, (s, k) in enumerate((("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots"))): R(f"item replace entity {p} armor.{s} with minecraft:{'leather_' + k if i < n else 'air'}")
@@ -53,7 +53,7 @@ def begin():
     R("kill @e[type=#last_ember:monsters,distance=0..]"); [plain(p) for p in BOTH]; [keep(p) for p in BOTH]; [tc.act(p, a) for p in BOTH for a in ("!fwd_off", "!sneak_off", "!jump_off", "!use_off")]
 OPEN = (-452.5, -1064.5)      # the Field: the open sky, no fire near
 
-def seconds(n, snow, to=2400, tps=100):
+def seconds(n, snow, to=2400, tps=250):
     """seconds of the game to each stage with n pieces of leather"""
     plain(); keep(); leather(n); R("weather " + ("rain" if snow else "clear")); go("Cam", *OPEN); time.sleep(2.2); rate(tps); setcold(0); wait(lambda: cold() == 0, 3, 0.02); t0 = gt(); out = {}
     for want in (1200, 1800, 2400):
@@ -84,7 +84,9 @@ def t_roof():
     for zz in range(f[1] + 2, f[3] - 1):
         for xx in range(f[0] + 2, f[2] - 1):
             for yy in range(62, 90):
-                if "spruce_log" in (W.get(xx, yy, zz) or "") and "spruce_log" not in (W.get(xx, yy - 1, zz) or "") and "leaves" in (W.get(xx + 1, yy + 4, zz) or "") + (W.get(xx + 1, yy + 5, zz) or "") + (W.get(xx + 1, yy + 6, zz) or "") and all((W.get(xx + 1, yy + k, zz) or "minecraft:air").split("[")[0] in ("minecraft:air", "minecraft:snow") for k in (0, 1, 2)): t = t or (xx + 1, yy, zz)
+                if t or "spruce_log" not in (W.get(xx, yy, zz) or "") or "spruce_log" in (W.get(xx, yy - 1, zz) or ""): continue
+                up = [(W.get(xx + 1, yy + k, zz) or "minecraft:air").split("[")[0][10:] for k in range(-1, 24)]; hard = [k for k in range(1, 25) if up[k] not in ("air", "snow")]
+                if up[0] not in ("air", "snow", "water") and hard and hard[0] >= 3 and all("leaves" in up[k] for k in hard): t = (xx + 1, yy, zz)
     if t: tpp("Cam", t[0] + 0.5, t[1] + 0.3, t[2] + 0.5); time.sleep(1); g = gain(); chk(f"beside the trunk of a spruce of the forest {t}: {g}", near(g, 10), pos("Cam"))
     else: chk("a spruce of the forest is found", False)
     L = M["chain"][0]; tpp("Cam", L[0] + 1.5, L[1] + 2, L[2] + 0.5); there(L[0], L[2]); time.sleep(1); g = gain(); chk(f"under a marker with its cloth: {g}", near(g, 10))
@@ -109,7 +111,7 @@ def t_campfire():
     print("[campfire]"); c = M["camps"]["1"]; o = c["o"]; fx, fz = c["fire"]; fy = o[1] + 1; plain(); keep(); tpp("Cam", fx + 0.5, fy, fz + 2.5, 180, 40); there(fx, fz); time.sleep(1.5); chk("the fire of the camp 1 is out", block(fx, fy, fz, "minecraft:campfire[lit=false]"))
     g = gain(5); chk(f"beside it: {g}", near(g, 10)); R("item replace entity Cam weapon.mainhand with minecraft:flint_and_steel"); look("Cam", fx + 0.5, fy + 0.4, fz + 0.5); tc.act("Cam", "!use"); time.sleep(0.8); chk("a real flint and steel lights it", block(fx, fy, fz, "minecraft:campfire[lit=true]"))
     time.sleep(2); g = gain(3, start=1100); chk(f"beside it: {g}", near(g, -120, 14))
-    for d, want in ((4, -120), (6, 10)): tpp("Cam", fx + 0.5 + d, fy, fz + 0.5); time.sleep(2.4); g = gain(3, start=1100); chk(f"{d} from it: {g}", near(g, want, 14 if want < 0 else 1.6), pos("Cam"))
+    for d, want in ((4, -120), (6, 10)): go("Cam", fx + 0.5 + d, fz + 0.5); time.sleep(2.4); g = gain(3, start=1100); chk(f"{d} from it: {g}", near(g, want, 14 if want < 0 else 1.6), pos("Cam"))
     R(f"setblock {fx} {fy} {fz} minecraft:campfire[lit=false]"); tpp("Cam", fx + 0.5, fy, fz + 2.5); time.sleep(2.4); g = gain(3); chk(f"out again: {g}", near(g, 10))
     go("Cam", *OPEN); x, y, z = (math.floor(v) for v in pos("Cam")); R(f"setblock {x + 1} {y} {z} minecraft:torch"); R(f"setblock {x - 1} {y} {z} minecraft:lantern"); time.sleep(2); g = gain(3); chk(f"a torch and a lantern: {g}", near(g, 10)); R(f"setblock {x + 1} {y} {z} minecraft:air"); R(f"setblock {x - 1} {y} {z} minecraft:air")
     R("time set midnight"); R(f"setblock {x + 4} {y} {z} minecraft:soul_campfire[lit=true]"); time.sleep(2.4); g = gain(3, start=1100); chk(f"a soul fire 4 away at midnight: {g}", near(g, -120, 14)); R(f"setblock {x + 4} {y} {z} minecraft:air"); R("time set noon")
@@ -181,7 +183,10 @@ def t_refreeze():
     rate(80); game(70); a = f("minecraft:water"); chk("70 s with a player beside it: open", a); go("Cam", x - 40, z + 20); t = gt(); game(50); b = f("minecraft:water"); wait(lambda: f("minecraft:ice"), 20, 0.1); s = (gt() - t) / 20; rate(20); chk(f"without players it is water after 50 s ({b}), frozen over after {s:.0f} s, the state {state(k)}", b and 58 <= s <= 66 and state(k) == 0)
     near_hole(k); R("item replace entity Cam weapon.mainhand with minecraft:diamond_pickaxe"); h = H[k]["box"]; tpp("Cam", h[0] - 0.7, 63, z, -90, 62); time.sleep(0.6); tc.act("Cam", "!attack_on"); time.sleep(1.2); tc.act("Cam", "!attack_off"); w = any(block(a, 62, b, "minecraft:water") for a in range(h[0], h[2] + 1) for b in range(h[1], h[3] + 1)); chk("a pickaxe breaks it: the same water", w); go("Cam", x - 40, z + 20); rate(80); game(66); rate(20); chk("and it is whole again", all(block(a, 62, b, "minecraft:ice") for a in range(h[0], h[2] + 1) for b in range(h[1], h[3] + 1)))
 def t_climb():
-    print("[climb]"); k = 5; near_hole(k); x, z = mid(k)
+    print("[climb]"); people(1); plain(); keep()
+    for k in H:
+        near_hole(k); open_ice(k); x, z = mid(k); tpp("Cam", x, 60.2, z, 0, 0); time.sleep(0.4); tc.act("Cam", "!jump_on"); tc.act("Cam", "!fwd_on"); t = time.time(); o = wait(lambda: pos("Cam")[1] >= 62.95 and has("@a[name=Cam,predicate=last_ember:castle/on_ground]"), 12, 0.08); s = time.time() - t; tc.act("Cam", "!fwd_off"); tc.act("Cam", "!jump_off"); chk(f"out of the polynya {k}: {s:.1f} s", o, pos("Cam")); near_hole(k); close_ice(k)
+    k = 5; near_hole(k); x, z = mid(k)
     for r, nm in RACES.items():
         people(r); plain(); keep(); [R(f"item replace entity Cam armor.{s} with minecraft:netherite_{q}") for s, q in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots"))]; res = []
         for yaw in (0, 90, 180, -90):
@@ -286,7 +291,27 @@ def t_restart():
     print("[restart] in the middle of a crack, a walker on its way, the lights burning"); import test_valley as tv; [plain(p) for p in BOTH]; [keep(p) for p in BOTH]; R("time set midnight"); x, g, z = M["field"]["walkers"][0]; go("Cam", x + 0.5, z + 18.5); time.sleep(4); face("Cam", wp(1), 180); game(8); a = wp(1); near_hole(4, "Cam2"); mx, mz = mid(4); close_ice(4); tpp("Cam2", mx, 63, mz); wait(lambda: state(4) == 1, 3, 0.02); R("save-all flush"); s0 = state(4)
     tv.restart(); [R(f"gamemode survival {p}") for p in BOTH]; [keep(p) for p in BOTH]; begin_ = [R(c) for c in ("gamerule spawn_mobs false", "gamerule advance_time false", "time set midnight")]; time.sleep(2); near_hole(4, "Cam2"); wait(lambda: state(4) in (0, 2), 6, 0.2); h = H[4]["box"]; b = {q: sum(block(i, 62, j, f"minecraft:{q}") for i in range(h[0], h[2] + 1) for j in range(h[1], h[3] + 1)) for q in ("ice", "water", "frosted_ice")}; chk(f"the polynya 4 was {s0}, is {state(4)}: {b}", b["frosted_ice"] == 0 and (b["ice"] == 0 or b["water"] == 0))
     go("Cam", x + 0.5, z + 18.5); time.sleep(8); chk("56 figures, 4 walkers, one each", count("@e[type=minecraft:armor_stand,tag=le.sil_f]") == 56 and all(count(f"@e[type=minecraft:armor_stand,tag=le.sil_w{k}]") == 1 and count(f"@e[type=minecraft:item_display,tag=le.sil_v{k}]") == 1 for k in range(1, 5)), [count(f"@e[type=minecraft:armor_stand,tag=le.sil_w{k}]") for k in range(1, 5)]); wait(lambda: sum(sc(f"#l{k}") for k in (1, 2, 3)) == 3, 40, 0.5); chk("three lights, no doubles", [count(f"@e[type=minecraft:item_display,tag=le.sil_l{k}]") for k in range(1, 6)] == [1, 1, 1, 0, 0]); c = M["camps"]["1"]["o"]; go("Cam", c[0] + 6, c[2] + 10); time.sleep(8); chk("the camp 1: one note", count("@e[type=minecraft:interaction,tag=le.siln1]") == 1); near_hole(4); close_ice(4); R("time set noon")
-ALL = "build cold gear roof water snow fire campfire warm stew stages death leave lonely powder powder_boots poly sneak refreeze climb voids chain field walkers lights camps notes frost hat burn hit swords echo fade biome restart".split()
+def profile():
+    """ms a tick: the functions of this task (the outermost lines with everything under them), the whole datapack"""
+    import glob, zipfile
+    dirs = os.path.join(ROOT, "server/debug/profiling/*.zip"); old = set(glob.glob(dirs)); R("perf start"); wait(lambda: set(glob.glob(dirs)) - old, 40, 1); time.sleep(2); t = zipfile.ZipFile(max(set(glob.glob(dirs)) - old, key=os.path.getmtime)).read("server/profiling.txt").decode("utf-8", "replace").split("BEGIN COUNTER")[0]
+    ms = float(re.search(r"Time span: (\d+)", t).group(1)) / float(re.search(r"Tick span: (\d+)", t).group(1))
+    def cut(pat):
+        s, deep = 0.0, 99
+        for line in t.splitlines():
+            m = re.match(r"\[(\d+)\](.*)\(\d+/\d+\) - [\d.]+%/([\d.]+)%", line)
+            if not m: continue
+            d = int(m.group(1))
+            if d <= deep: deep = 99
+            if deep == 99 and re.search(pat, m.group(2)): s += float(m.group(3)); deep = d
+        return s / 100 * ms
+    return round(cut(r"last_ember:(cold|silence|snow)/|region/r3_rime"), 4), round(cut(r"commandFunctions|scheduledFunctions"), 3)
+def t_perf():
+    print("[perf]"); import statistics as st; c = [q for q in json.load(open(os.path.join(ROOT, "server/build/r3/r3.json")))["trails"] if q["id"] == "27_28"][0]["cells"]; [R(f"gamerule spawn_mobs {v}") for v in ("true",)]; w = M["field"]["walkers"][0]
+    for n, pts, tm, most in (("the Refuge", [(0.5, 10.5), (3.5, 10.5)], "noon", 0.01), ("Р1, the bonfire 2", [(118.5, 446.5), (121.5, 446.5)], "noon", 0.01), ("Р2, the valley", [(-915.5, -30.5), (-912.5, -30.5)], "noon", 0.01), ("Р3, the trail 27 -> 28", [(c[60][0] + .5, c[60][1] + .5), (c[64][0] + .5, c[64][1] + .5)], "noon", 0.10), ("the Field at night", [(w[0] + 0.5, w[2] + 16.5), (w[0] + 8.5, w[2] + 18.5)], "midnight", 0.20)):
+        R(f"time set {tm}"); [plain(p) for p in BOTH]; [keep(p) for p in BOTH]; [go(p, x, z, 20) for p, (x, z) in zip(BOTH, pts)]; time.sleep(60 if "Field" in n or "trail" in n else 12); v = [profile() for _ in range(5)]; a = st.median(q[0] for q in v); chk(f"{n}: the task {a:.3f} ms a tick (<= {most}), the whole datapack {st.median(q[1] for q in v):.2f}; {[q[0] for q in v]}", a <= most and all(p in R("list") for p in BOTH))
+    go("Cam", *OPEN); time.sleep(4); print("    the Field:", count("@e[type=#last_ember:silence_ents,tag=le.sil]"), "stands and displays of the task loaded"); R("time set noon")
+ALL = "build cold gear roof water snow fire campfire warm stew stages death leave lonely powder powder_boots poly sneak refreeze climb voids chain field walkers lights camps notes frost hat burn hit swords echo fade biome restart perf".split()
 if __name__ == "__main__":
     t0 = time.time(); fails = []
     for s in sys.argv[1:] or ALL:

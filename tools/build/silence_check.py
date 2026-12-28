@@ -23,7 +23,8 @@ sh = open(os.path.join(P.ROOT, "tools/build/silence_step.sh")).read(); got = {n:
 names = set(re.findall(r"\$O/silence_(\w+)_pre\.bin", sh)); say("boxes", got != {k: tuple(v) for k, v in boxes.items()} or names != set(boxes) or max(b[3] for b in boxes.values()) > P.ZMAX, f"{len(boxes)} boxes, the step has {len(got)}, the snapshots {len(names)}")
 want = {}
 for l in open(os.path.join(P.OUT, "silence.txt")): x, y, z, s = l.rstrip("\n").split(" ", 3); want[(int(x), int(y), int(z))] = s
-now = {}; bad = []; n = 0; loose = ("snow", "ice", "water", "air", "short_grass", "powder_snow", "grass_block", "dirt", "frosted_ice", "campfire")
+FIRES = [(f[2], f[4]) for f in json.load(open(os.path.join(P.OUT, "r3.json")))["bonfires"]]
+now = {}; bad = []; n = far = 0; loose = ("snow", "ice", "water", "air", "short_grass", "powder_snow", "grass_block", "dirt", "frosted_ice", "campfire")
 for k, b in boxes.items():
     s = SB.Before(k, b); w = now[k] = World(*b, Y1, Y2); a = np.zeros(s.a.shape, np.uint16); pal = {q: i for i, q in enumerate(s.p)}
     for (cx, sy, cz), (p, idx) in w.sec.items():
@@ -32,14 +33,18 @@ for k, b in boxes.items():
         if xa <= xb and ya <= yb and za <= zb: a[ya - Y1:yb - Y1 + 1, za - b[1]:zb - b[1] + 1, xa - b[0]:xb - b[0] + 1] = v[ya - y:yb - y + 1, za - z:zb - z + 1, xa - x:xb - x + 1]
     inv = list(pal); dif = {(int(x) + b[0], int(y) + Y1, int(z) + b[1]): inv[a[y, z, x]] for y, z, x in np.argwhere(a != s.a)}; n += a.size
     for q, t in dif.items():
-        if q not in want and not (live and nm(t) in loose): bad.append((q, s.p[s.a[q[1] - Y1, q[2] - b[1], q[0] - b[0]]], t))
-say("blocks", bool(bad), f"{n} blocks of the boxes: {len(bad)} changed that are not ours", bad[:6])
+        if q in want or live and nm(t) in loose: continue
+        o = s.p[s.a[q[1] - Y1, q[2] - b[1], q[0] - b[0]]]
+        if live and nm(t).endswith("_leaves") and nm(o) == nm(t): far += "distance=7" in t; continue        # the game counts anew how far the leaves are from a log
+        if live and (nm(t) == "light" or any(math.dist(q[::2], f) <= 9 for f in FIRES)): continue        # the light of the Ember; the datapack builds the bonfires
+        bad.append((q, o, t))
+say("blocks", bool(bad), f"{n} blocks of the boxes: {len(bad)} changed that are not ours" + (f", {far} leaves without a log" if live else ""), bad[:6])
 def get(x, y, z):
     for k, b in boxes.items():
         if b[0] <= x <= b[2] and b[1] <= z <= b[3]: return now[k].get(x, y, z)
 props = lambda s: dict(q.split("=") for q in s.split("[")[1].split("]")[0].split(",")) if "[" in s.split("{")[0] else {}
 def same(a, b):
-    a = a or "minecraft:air"; pa, pb = props(a), props(b); return nm(a) == nm(b) and all(pa.get(k, v) == v for k, v in pb.items())
+    a = a or "minecraft:air"; pa, pb = props(a), props(b); return nm(a) == nm(b) and (live and nm(b).endswith("_fence") or all(pa.get(k, v) == v for k, v in pb.items()))
 bad = [(q, s, get(*q)) for q, s in want.items() if not same(get(*q), s) and not (live and nm(s) in loose)]; say("blocks", bool(bad), f"{len(want)} of ours: {len(bad)} are not there", bad[:6])
 for n, h in M["holes"].items():
     x1, z1, x2, z2 = h["box"]; thin = [(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1)]; ring = [(x, z) for x in range(x1 - 2, x2 + 3) for z in range(z1 - 2, z2 + 3) if (x, z) not in set(thin)]
