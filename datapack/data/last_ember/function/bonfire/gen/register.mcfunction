@@ -15,13 +15,13 @@ function last_ember:bonfire/place {i:13,id:"r2_sanctuary",dim:"minecraft:overwor
 function last_ember:bonfire/place {i:16,id:"r2_tunnel",dim:"minecraft:overworld",d:0,x:-900,y:73,z:150,rx:-900,ry:73,rz:155,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:20,id:"r2_mine",dim:"minecraft:overworld",d:0,x:-925,y:73,z:-325,rx:-925,ry:73,rz:-320,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:21,id:"r2_eyrie",dim:"minecraft:overworld",d:0,x:-1010,y:141,z:-432,rx:-1010,ry:141,rz:-427,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
+function last_ember:bonfire/place {i:23,id:"r3_post",dim:"minecraft:overworld",d:0,x:-592,y:79,z:-812,rx:-592,ry:79,rz:-807,kind:"normal",region:"r1",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:14,id:"r2_poison",dim:"minecraft:overworld",d:0,x:-845,y:73,z:-190,rx:-845,ry:73,rz:-185,kind:"normal",region:"r2",eternal:0,lit:0,variant:"under",r:3}
 function last_ember:bonfire/place {i:15,id:"r2_black_lake",dim:"minecraft:overworld",d:0,x:-930,y:53,z:-195,rx:-930,ry:53,rz:-190,kind:"normal",region:"r2",eternal:0,lit:0,variant:"under",r:3}
 function last_ember:bonfire/place {i:17,id:"r2_harbor",dim:"minecraft:overworld",d:0,x:-1217,y:84,z:194,rx:-1217,ry:84,rz:199,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:22,id:"r2_watch",dim:"minecraft:overworld",d:0,x:-877,y:85,z:-585,rx:-877,ry:85,rz:-580,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:18,id:"r2_isle",dim:"minecraft:overworld",d:0,x:-1366,y:64,z:-40,rx:-1366,ry:64,rz:-35,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:19,id:"r2_thorns",dim:"minecraft:overworld",d:0,x:-1069,y:188,z:-91,rx:-1069,ry:188,rz:-86,kind:"normal",region:"r2",eternal:0,lit:0,variant:"dol",r:3}
-function last_ember:bonfire/place {i:23,id:"r3_post",dim:"minecraft:overworld",d:0,x:-592,y:79,z:-812,rx:-592,ry:79,rz:-807,kind:"normal",region:"r1",eternal:0,lit:0,variant:"dol",r:3}
 function last_ember:bonfire/place {i:24,id:"r3_descent",dim:"minecraft:overworld",d:0,x:-560,y:79,z:-905,rx:-560,ry:79,rz:-899,kind:"main",region:"r3",eternal:1,lit:1,variant:"snow",r:4}
 function last_ember:bonfire/place {i:25,id:"r3_scouts",dim:"minecraft:overworld",d:0,x:-410,y:67,z:-966,rx:-410,ry:67,rz:-961,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
 function last_ember:bonfire/place {i:26,id:"r3_rime",dim:"minecraft:overworld",d:0,x:-255,y:65,z:-991,rx:-255,ry:65,rz:-986,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
