@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-057 frames of the living White Silence (server + client Cam, Cam2) -> docs/reports/T-057/*.jpg
 Usage: python3 tools/build/silence_shots.py [quick] [filter...]     quick: small frames without the second take -> server/build/r3/quick/
-Groups: field poly chain powder camp dead cold light sword"""
+Groups: field crest poly chain powder camp dead cold light sword"""
 import json, math, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools/build")]
 import test_silence as T
@@ -39,6 +39,12 @@ def main():
         s = {"2": [-540, -1159], "4": [218, -949]}.get(k, c["shot"]); shot(f"camp{k}", P(s[0], s[1], 2.4), (c["o"][0], c["o"][1] + 1.5, c["o"][2])); n = c["note"]; y = c["yard"]; shot(f"camp{k}_in", (y[0] + 0.5, c["o"][1] + 2.6, y[1] + 0.5), (n["x"], n["y"], n["z"]))
     if "rope" in M["camps"]["3"]: a, b = M["camps"]["3"]["rope"]; shot("camp3_rope", (-91.5, 65.4, -1031.5), (a[0] - 1, a[1] - 1.4, a[2] - 2))
     shot("camp5_cord", (55.8, 71.6, -1312.5), (52.3, 69.2, -1318.5))
+    if want("crest"):                                  # HQ, 28.12.2026: far to the north from the crest of the Wall (silence_crest); half way down the fog is the old one
+        for n, x in (("crest_post", -558.5), ("crest_hill", -259.5)):
+            for tm in ("noon", "midnight"): shot(f"{n}_{'day' if tm == 'noon' else 'night'}", (x, 218.62, -890.5), (x, 218.62 - 21.3, -990.5), tm, settle=30)
+        lit = [R(f"execute positioned -560 79 -905 run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:campfire[lit=true] replace minecraft:campfire[lit=false]")]; print("the bonfire 24:", lit)
+        shot("crest_fire_night", (-558.5, 218.62, -890.5), (-559.5, 80, -904.5), "midnight", settle=20); R("fill -561 78 -906 -559 80 -904 minecraft:campfire[lit=false] replace minecraft:campfire[lit=true]")
+        for y in (212, 206, 200, 194, 186, 180): shot(f"crest_down_{y}", (-558.5, y + 1.62, -900.5), (-558.5, y + 1.62 - 21.3, -1000.5), settle=20)
     if want("dead_near", "dead_group"):
         R("scoreboard players set #elitechance le.el 0"); T.plain("Cam2"); T.keep("Cam2"); T.go("Cam2", -462.5, -1064.5); time.sleep(2.5); R("kill @e[type=minecraft:item,x=-480,y=40,z=-1090,dx=60,dy=60,dz=60]"); T.zombies(8, -454, -1060); time.sleep(4); R("execute as @e[type=minecraft:zombie,tag=t57] at @s run rotate @s 150 0"); g = top(-450, -1060); shot("dead_near", (-447.6, g + 1.6, -1062.6), (-448.6, g + 1.0, -1059.6)); shot("dead_group", (-445.5, g + 1.9, -1064.5), (-447.5, g + 1.0, -1059.5)); R("kill @e[type=minecraft:zombie,tag=t57]"); R("scoreboard players set #elitechance le.el 100"); R("tp Cam2 0.5 103 10.5")
     if want("cold_1", "cold_2", "cold_3"):
