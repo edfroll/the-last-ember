@@ -130,9 +130,10 @@ def run(M):
         "scoreboard players add #i le.wl 1", "execute if score #i le.wl matches ..%d run scoreboard players operation #v le.wl += #acc le.wl" % ACC, "execute if score #i le.wl > #brake le.wl run scoreboard players operation #v le.wl -= #acc le.wl",
         "execute if score #dir le.wl matches 1 run scoreboard players operation #y le.wl += #v le.wl", "execute if score #dir le.wl matches -1 run scoreboard players operation #y le.wl -= #v le.wl",
         "execute if score #i le.wl >= #last le.wl run return run function last_ember:wall/gen/arrive",
-        "execute store result entity %s Pos[1] double 0.0001 run scoreboard players get #y le.wl" % root, "scoreboard players operation #sy le.wl = #y le.wl", "scoreboard players add #sy le.wl 20000",
-        "execute as %s store result entity @s Pos[1] double 0.0001 run scoreboard players get #sy le.wl" % seats,
+        "execute store result storage last_ember:wall y double 0.0001 run scoreboard players get #y le.wl", "function last_ember:wall/gen/root_to with storage last_ember:wall", "scoreboard players operation #sy le.wl = #y le.wl", "scoreboard players add #sy le.wl 20000",
+        "execute as @a[tag=le.lift] on vehicle if entity @s[tag=le.wlseat] store result entity @s Pos[1] double 0.0001 run scoreboard players get #sy le.wl",
         "scoreboard players operation #s le.wl = #i le.wl", "scoreboard players operation #s le.wl %= #15 le.wl", "execute if score #s le.wl matches 1 as @a[tag=le.lift] at @s run function last_ember:wall/hum"])
+    w("root_to", "macro {y}: the root of the cage and its 13 passengers to the height (tp: writing Pos of an entity saves and reads the NBT of all its passengers, half of the load of a ride)", ["$tp %s %s $(y) %s" % (root, n(cx), n(cz))])
     A = ["execute if score #cage le.wl matches %d run function last_ember:wall/gen/cage_%s" % (s, nm) for s, nm in ((0, "low"), (1, "high"))]
     A += ["tag @a[tag=le.lift] add le.wlin", "execute as @a[tag=le.wlin] run ride @s dismount"]
     for s in (0, 1): A += ["execute if score #cage le.wl matches %d as @a[tag=le.wlin,scores={le.wls=%d}] run tp @s %s" % (s, k, PT((cx + a, ST[s] + 1, cz + c))) for k, (a, c) in enumerate(STAND)]

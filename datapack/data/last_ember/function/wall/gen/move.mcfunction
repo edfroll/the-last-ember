@@ -5,10 +5,11 @@ execute if score #i le.wl > #brake le.wl run scoreboard players operation #v le.
 execute if score #dir le.wl matches 1 run scoreboard players operation #y le.wl += #v le.wl
 execute if score #dir le.wl matches -1 run scoreboard players operation #y le.wl -= #v le.wl
 execute if score #i le.wl >= #last le.wl run return run function last_ember:wall/gen/arrive
-execute store result entity @e[type=minecraft:block_display,tag=le.wlroot,x=-563,y=60,z=-866,dx=6,dy=180,dz=6,limit=1] Pos[1] double 0.0001 run scoreboard players get #y le.wl
+execute store result storage last_ember:wall y double 0.0001 run scoreboard players get #y le.wl
+function last_ember:wall/gen/root_to with storage last_ember:wall
 scoreboard players operation #sy le.wl = #y le.wl
 scoreboard players add #sy le.wl 20000
-execute as @e[type=minecraft:item_display,tag=le.wlseat,x=-563,y=60,z=-866,dx=6,dy=180,dz=6] store result entity @s Pos[1] double 0.0001 run scoreboard players get #sy le.wl
+execute as @a[tag=le.lift] on vehicle if entity @s[tag=le.wlseat] store result entity @s Pos[1] double 0.0001 run scoreboard players get #sy le.wl
 scoreboard players operation #s le.wl = #i le.wl
 scoreboard players operation #s le.wl %= #15 le.wl
 execute if score #s le.wl matches 1 as @a[tag=le.lift] at @s run function last_ember:wall/hum
