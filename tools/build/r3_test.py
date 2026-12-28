@@ -147,7 +147,8 @@ def t_snowfall():
         go(x + 4.5, z - 4.5); r = R(f"execute if biome {x} {y + 1} {z} last_ember:white_silence"); chk(f"{nm}: the biome is white_silence (snow falls, temperature 0)", "passed" in r, r)
     c = [q for q in M["trails"] if q["id"] == "27_28"][0]["cells"]; x, z = c[60]; go(x + 0.5, z + 0.5); R("gamerule random_tick_speed 300"); time.sleep(20); R("gamerule random_tick_speed 3"); y0 = top(x, z); n = {k: sum(block(x + a, y0 + b, z + d, f"minecraft:snow[layers={k}]") for a in range(-3, 4) for d in range(-3, 4) for b in (0, 1, 2)) for k in (1, 2, 3, 5)}
     print("    layers round the trail after a fast snowfall:", n); chk("the snowfall leaves the half steps as they are and adds no second layer (max_snow_accumulation_height 1)", n[2] + n[3] == 0, n)
-    wx, wy, wz = M["polynyas"]["P2"]; chk("the river stays frozen", block(wx, wy, wz, "minecraft:ice") or block(wx, wy, wz, "minecraft:packed_ice")) if go(wx + .5, wz + .5) else None; R("weather clear")
+    wx, wy, wz = M["polynyas"]["P2"]; wx += 14;      # T-057: beside the polynya: its thin ice breaks under the player
+    chk("the river stays frozen", block(wx, wy, wz, "minecraft:ice") or block(wx, wy, wz, "minecraft:packed_ice")) if go(wx + .5, wz + .5) else None; R("weather clear")
 
 if __name__ == "__main__":
     R("gamerule send_command_feedback false"); R("gamerule advance_time false"); R("time set noon"); R("weather clear"); R("difficulty peaceful")

@@ -145,6 +145,7 @@ def t_lonely():
     for a, b in ((24, 25), (25, 26), (26, 27), (27, 28)):
         f = os.path.join(W, f"r3_{a}_{b}.json"); p = json.load(open(f)); tpp("Cam", *p["start"]); there(p["start"][0], p["start"][2]); fx, fy, fz = fires[b]; R(f"setblock {fires[a][0]} {fires[a][1]} {fires[a][2]} minecraft:campfire[lit=true]"); setcold(0) if a == 24 else None; time.sleep(2); R("scoreboard players set #max le.cold 0"); t = gt(); c0 = cold()
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/walkbot.py"), f, "--clear", "--out", os.path.join(W, f"cold_{a}_{b}")], capture_output=True, text=True).stdout; R(f"setblock {fx} {fy} {fz} minecraft:campfire[lit=true]"); s = (gt() - t) / 20; m = sc("#max", "le.cold"); R("gamemode survival Cam"); time.sleep(10); chk(f"{a} -> {b}: {s:.0f} s, the cold {c0} -> {m} at the most, {cold()} after 10 s by the fire", m < 1800 and cold() < 200 and "PROBLEM" not in r, r[-300:])
+    for q in fires.values(): R(f"forceload add {q[0]} {q[2]}"); time.sleep(0.5); R(f"setblock {q[0]} {q[1]} {q[2]} minecraft:campfire[lit=false]"); R(f"forceload remove {q[0]} {q[2]}")
 RACES = {1: "human", 2: "elf", 3: "dwarf", 4: "halfling", 5: "ashborn"}
 def people(r, p="Cam"): R("scoreboard players set #tiersync le.alt 0"); R(f"execute as {p} run function last_ember:char/set {{race:{r},class:2,tier:0}}"); time.sleep(0.8); R(f"clear {p}")
 def patch(big=True): return max(M["powder"], key=lambda p: len(p["cells"])) if big else M["powder"][0]
