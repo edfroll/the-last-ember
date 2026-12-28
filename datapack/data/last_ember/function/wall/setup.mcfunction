@@ -9,10 +9,9 @@ scoreboard objectives add le.wlg dummy
 scoreboard objectives add le.wlt dummy
 scoreboard objectives add le.wlw dummy
 scoreboard objectives add le.wlq dummy
-scoreboard players set #15 le.wl 15
+scoreboard players set #10 le.wl 10
 scoreboard players set #30 le.wl 30
 scoreboard players set #3 le.wl 3
-scoreboard players set #2 le.wl 2
 scoreboard players set #ride le.wl 0
 scoreboard players set #t le.wl 0
 scoreboard players set #tt le.wl 0
