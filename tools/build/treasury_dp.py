@@ -954,7 +954,7 @@ execute if score #t.st le.tr matches 2 as @a[tag=le.trp_t] if score @s le.trf_t 
 # =================================================================================================================== One-Hand (T-036)
 def run_mill(mp):
     """T-036: the owner m of the Mill of One-Hand (points from server/build/r1/bands.json "mill", written by r1_bands.py / bands_dp.py):
-    One-Hand (vindicator, scale 1.2, true health 120 + 40 per player in the cellar, the axe x 1.5) sits at the cellar's table on a stand,
+    One-Hand (vindicator, scale 1.2, true health 120 + 40 per player in the cellar, the axe x 1.5: 15 a blow on normal, the guards 10, T-055) sits at the cellar's table on a stand,
     two Bodyguards (vindicators) stand by; all three wake together (a player alive in the cellar, a hit on any of them); the leash is the
     cellar + 2; at half his health once «Ко мне!» and two Archers (pillagers, not of the roving band) run out of the passage. Scores of
     the common scheme (#m.*); #m.half 1 once the archers came in this fight."""
@@ -977,9 +977,9 @@ kill @e[type=minecraft:marker,tag=le.tr_mdead]
            'DeathLootTable:"minecraft:empty",drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}')
     one = ('{%s,NoAI:1b,Rotation:[«SYAW»f,0f],Health:660f,CustomName:{"text":"Однорукий","color":"dark_red"},CustomNameVisible:0b,'
            'attributes:[{id:"minecraft:scale",base:1.2d},{id:"minecraft:max_health",base:660.0d},{id:"minecraft:follow_range",base:24.0d},'
-           '{id:"minecraft:attack_damage",base:5.0d,modifiers:[{id:"last_ember:one_hand",amount:0.5d,operation:"add_multiplied_total"}]}],'
+           '{id:"minecraft:attack_damage",base:2.0d,modifiers:[{id:"last_ember:one_hand",amount:0.5d,operation:"add_multiplied_total"}]}],'
            'equipment:{mainhand:{id:"minecraft:stone_axe",count:1}}}' % (MOB % '"le.tr_mill","le.boss",'))
-    guard = ('{%s,NoAI:1b,Rotation:[%sf,0f],CustomName:{"text":"Телохранитель"},CustomNameVisible:0b,attributes:[{id:"minecraft:follow_range",base:24.0d}],'
+    guard = ('{%s,NoAI:1b,Rotation:[%sf,0f],CustomName:{"text":"Телохранитель"},CustomNameVisible:0b,attributes:[{id:"minecraft:follow_range",base:24.0d},{id:"minecraft:attack_damage",base:2.0d}],'
              'equipment:{mainhand:{id:"minecraft:stone_axe",count:1}}}')
     lines = ["function last_ember:treasury/gen/mill/clear",
              'summon minecraft:armor_stand «SX» «SY» «SZ» {Tags:["le.tr_mstuff","le.tr_mseat","le.trnew"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Rotation:[«SYAW»f,0f],Passengers:[{id:"minecraft:vindicator",' + one[1:] + ']}']
