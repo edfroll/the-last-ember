@@ -16,6 +16,7 @@ le.hut, le.huh (tools/build/hunt_dp.py).
   reach        shot from where it can neither walk nor leap: it does not stand there
   cent_trail   the four clues; it lies under its hall from the moment the contract is taken
   deaf         sneaking 2 from it 20 s: not found; walking: found; one who hit it is heard 3 s; standing by it reared up: no blow
+  venom        her bites only prolong poison I (T-055)
   hunt         under the ground at 5 blocks a second, 5.8 from half; the first surfacing 10 s after the first step; 8 to who is within 3
   ambush       REAL left clicks of the client Cam (xdotool on its window): 1.75 only of who was not heard at the surfacing, only 4 s; on end the belly
                and the head are hit from the front and the side, from 2 and 2.7; the same in the windup of its body blow; crawling, its segments
@@ -238,6 +239,16 @@ def t_deaf():
     in_cave("Cam", CX - 5, CZ + 6, -90); time.sleep(0.3); tc.act("Cam", "!fwd_on"); b = wait(lambda: ms(C, "le.ls") == 2, 3, 0.05); tc.act("Cam", "!fwd_off"); chk("a few steps at a walk: it hears", b); R("scoreboard players set #c_first le.hun 0")
     uncave(); cent(); e = up(CX, CZ); wait(lambda: ms(C) == 6, 8); frail(); q = pos(CM); in_cave("Cam2", q[0] + 1.8, q[2], 90); in_cave("Cam", CX - 6, CZ + 6); time.sleep(1); R("effect clear Cam2 minecraft:poison"); dmg("Cam2", True); pin = Pin("scoreboard players set #c_sil le.hun 0", "scoreboard players set #c_up le.hun 200", step=0.3); time.sleep(10); u = ms(C); chk("standing 2 from it above the ground 10 s: no blow", e and dmg("Cam2") == 0, (e, u, dmg("Cam2")))
     hurt(C, 5, "Cam2"); time.sleep(0.15); h = sc("Cam2", "le.huh"); a = count("@a[name=Cam2,tag=le.hhd]"); time.sleep(2.2); b = count("@a[name=Cam2,tag=le.hhd]"); time.sleep(1.2); c = count("@a[name=Cam2,tag=le.hhd]"); chk(f"who hit it is heard 3 s ({h} ticks)", h >= 50 and (a, b, c) == (1, 1, 0), (h, a, b, c)); pin.stop(); chk("and bitten in that time", dmg("Cam2") > 0); uncave()
+def poison(p):
+    """(level, ticks left) of the poison on him, None = none"""
+    m = re.search(r'\{[^{}]*"minecraft:poison"[^{}]*\}', R(f"data get entity {p} active_effects")); q = m and m.group(0); return (int((re.search(r"amplifier: (\d+)", q) or [0, 0])[1]) + 1, int(re.search(r"duration: (\d+)", q).group(1))) if q else None
+def t_venom():
+    """T-055: her bites only prolong poison I to 8 s; the venom of the lab and of the Mistress of the spiders still grows to II"""
+    print("[scolopendra: the venom]"); cent(); e = up(CX, CZ); wait(lambda: ms(C) == 6, 8); frail(); R("effect clear @a minecraft:poison"); pin = Pin("scoreboard players set #c_sil le.hun 0", "scoreboard players set #c_up le.hun 400", "scoreboard players set #c_slam le.hun 200", step=0.2); in_cave("Cam", CX - 6, CZ + 6); v = []
+    for i in range(3):
+        q = pos(CM); in_cave("Cam2", q[0] + 1.5, q[2], 90); time.sleep(0.2); dmg("Cam2", True); R("tag Cam2 add le.hhd"); R(f"execute as {CM} at @s run function last_ember:contract/k/cave_centipede/bite"); time.sleep(0.12); v.append((dmg("Cam2"), poison("Cam2"))); time.sleep(2.5)
+    chk("three bites 2.6 s apart: 8 each, poison I, 8 s again every time", e and all(d >= 80 and p and p[0] == 1 and 145 <= p[1] <= 160 for d, p in v), v); print("        (damage x 10, (level, ticks)):", v); n = sc("Cam2", "le.wven"); chk("the wound is on him, milk takes it off", n > 0 and (R("effect clear Cam2 minecraft:poison"), time.sleep(0.6), sc("Cam2", "le.wven") <= 0)[-1], (n, sc("Cam2", "le.wven"))); pin.stop(); uncave()
+    R("effect clear Cam minecraft:poison"); a = []; [(R("execute as Cam at @s run function last_ember:wound/venom"), time.sleep(0.3), a.append(poison("Cam"))) for _ in range(2)]; chk("the venom of the others: I, then II", [p and p[0] for p in a] == [1, 2], a); R("effect clear Cam minecraft:poison")
 def t_hunt():
     print("[scolopendra: under the ground]"); cent(False); in_cave("Cam", CX - 5, CZ + 5); in_cave("Cam2", CX + 5, CZ - 5); R("scoreboard players set #c_rum le.hun 9999"); noise("Cam"); wait(lambda: ms(C, "le.ls") == 2, 3, 0.05); t0 = time.time(); p = Pin("scoreboard players set Cam le.hua 5", step=0.15); wait(lambda: ms(C) == 4, 16, 0.05); t1 = time.time() - t0; p.stop(); q = pos(CM); chk(f"the first surfacing {t1:.1f} s after the first step, at the noise ({d2(q, pos('Cam')):.1f} away)", 10.3 <= t1 <= 13 and d2(q, pos("Cam")) < 1, (t1, q)); wait(lambda: ms(C) == 6, 8)
     v = []
@@ -418,7 +429,7 @@ def home(cid, how, again):
     """how() sends the players off (or the night), at once: its chunk may stop before it is sent home; again() brings them back: it went home and comes whole"""
     hurt(cid, 30); time.sleep(0.4); h = hp(cid); how(); wait(lambda: S(cid, "m") == 0, 9, 0.3); again(); b = wait(lambda: S(cid, "m") == 1 and hp(cid) and hp(cid) > h + 5, 30, 0.3); return b, h, hp(cid)
 def t_leash():
-    print("[leash: all of them further than 48, then back]"); full = {G: 660, C: 640, D: 660}
+    print("[leash: all of them further than 48, then back]"); full = {G: 660, C: 640, D: 800}
     ghoul(); h1 = hp(G); r = home(G, lambda: away(*BOTH), lambda: (at_harbor(), wait(lambda: S(G, "w") > 3, 8), R("scoreboard players set #r2_ghoul_w le.ct 2"))); chk(f"the ghoul: {r[1]:.0f} of {h1:.0f}, then whole", r[0] and r[1] < h1 and r[2] == h1, (r, h1)); reset(G)
     cent(); h1 = hp(C); up(); r = home(C, lambda: away(*BOTH), lambda: [R(f"scoreboard players set @a le.hu{k} 0") for k in "habcd"] and [in_cave(p, CX - 5 + 10 * i, CZ + 5, 180) for i, p in enumerate(BOTH)]); time.sleep(0.5); chk(f"the scolopendra: {r[1]:.0f} of {h1:.0f}, then whole, one, asleep under the hall", r[0] and r[1] < h1 and r[2] == h1 and ms(C, "le.ls") == 0 and count("@e[tag=le.hcent]") == 1 and pos(CM)[1] < 61, (r, h1, ms(C, "le.ls"), count("@e[tag=le.hcent]"))); uncave()
     lake(); h1 = hp(D); r = home(D, lambda: away(*BOTH), lambda: ([tpp(p, -934.5, 53, -193.5) for p in BOTH], wait(lambda: S(D, "w") > 3, 8), R("scoreboard players set #r2_maiden_w le.ct 2"))); chk(f"the maiden: {r[1]:.0f} of {h1:.0f}, then whole", r[0] and r[1] < h1 and r[2] == h1, (r, h1)); reset(D)
@@ -518,7 +529,7 @@ def t_perf():
     cent(); pin = Pin("scoreboard players set Cam le.hua 5", "scoreboard players set Cam2 le.hua 5", step=0.3); time.sleep(12); measure("the scolopendra fights", 0.50); pin.stop(); uncave()
     lake(); give("Cam2", "weapon.mainhand", "minecraft:torch"); time.sleep(3); measure("the maiden fights", 0.30); reset(D); time.sleep(1)
 
-ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt ambush orphan quiet arena song echo dark lit vial ritual holy pause cure third kill lost leash dawn peace death both reward restart perf".split()
+ALL = "build board ghoul_trail guard ghoul_night dash dive light lighthouse brood reach cent_trail deaf hunt venom ambush orphan quiet arena song echo dark lit vial ritual holy pause cure third kill lost leash dawn peace death both reward restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     try:

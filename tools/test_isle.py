@@ -2,7 +2,7 @@
 """T-047 checks on the built world (world_cache.py redo isle, tools/build/rebuild.sh --start-only): the Isle of Mists and the Sunken Temple.
 Clients Cam and Cam2 in the game (real keys, clicks, rowing and swimming through the dev agent), nobody in the Refuge. The points come from
 server/build/r2/isle.json, the scores are explained in function/isle/setup. The parts change one world: one process at a time.
-Usage: python3 tools/test_isle.py [build bonfire fog fogtwo well breath maze guards boss half air leash death absent peace key gold trail boats fade zones restart perf]"""
+Usage: python3 tools/test_isle.py [build bonfire fog fogtwo well breath maze guards boss half solo air leash death absent peace key gold trail boats fade zones restart perf]"""
 import glob, importlib.util, json, math, os, re, subprocess, sys, threading, time, zipfile
 from collections import deque
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, "tools/build"))
@@ -33,7 +33,7 @@ def fresh(open_=1):
     away(*BOTH); fn("reset"); fn("unfade"); st("#fog", open_); R("data modify storage last_ember:isle fog set value %d" % open_); keyfree(); [R(f"tag {p} remove le.isp") for p in BOTH]
 def ready(p="Cam", at=(-1436, 41, 60)):
     """a player at the temple but not in the hall: the keeper sleeps in his place, whole"""
-    tpp(p, *at); time.sleep(1); fn("reset"); return wait(lambda: count(BOSS) == 1 and asleep() and (tc.hp(B1) or 0) > 700, 12)
+    tpp(p, *at); time.sleep(1); fn("reset"); return wait(lambda: count(BOSS) == 1 and asleep() and (tc.hp(B1) or 0) > 630, 12)
 def wake(*who): [in_hall(p, 5 + 2 * i, 4) for i, p in enumerate(who)]; return wait(lambda: sc("#st") == 1, 6, 0.1)
 def hit(p, n): R(f"damage {B1} {n} minecraft:player_attack by {p}")
 
@@ -183,12 +183,32 @@ def at_shell(p, k=0): s = M["throne"]["shell"]; tpp(p, s[0] + 2.4, 41, s[2] + k,
 def click(p): at_shell(p); return th.clicked(p, "le.isrel")
 
 def t_half():
-    print("[half]"); stage(); safe("Cam"); gills("Cam"); fresh(); away("Cam2"); ready(); wake("Cam"); h0 = sc("#halves"); hit("Cam", 90); time.sleep(0.6); chk("over the half: nothing yet", sc("#half") == 0 and count(XX) == 0); hit("Cam", 30); chk("the half: the lanterns go out, two come out of the recesses", wait(lambda: sc("#half") == 1 and lit() == 0 and count(XX) == 2, 3), (sc("#half"), lit(), count(XX)))
-    time.sleep(2.5); chk("they stay (the zone lets them), it stays dark", count(XX) == 2 and lit() == 0); hit("Cam", 20); time.sleep(1.5); chk("once a fight", sc("#halves") == h0 + 1 and count(XX) == 2); tpp("Cam", *GATE); r = wait(lambda: sc("#st") == 0, 19, 0.2); time.sleep(1.5); chk("left: he sleeps again, whole, it is light, the two are gone", r and asleep() and tc.hp(B1) > 709 and lit() == len(M["lights"]) and count(XX) == 0 and count(BOSS) == 1, (sc("#st"), tc.hp(B1), lit(), count(XX), count(BOSS)))
+    print("[half]"); stage(); safe("Cam"); gills("Cam"); fresh(); away("Cam2"); ready(); wake("Cam"); h0 = sc("#halves"); hit("Cam", 50); time.sleep(0.6); chk("over the half: nothing yet", sc("#half") == 0 and count(XX) == 0); hit("Cam", 30); chk("the half: the lanterns go out, two come out of the recesses", wait(lambda: sc("#half") == 1 and lit() == 0 and count(XX) == 2, 3), (sc("#half"), lit(), count(XX)))
+    time.sleep(2.5); chk("they stay (the zone lets them), it stays dark", count(XX) == 2 and lit() == 0); hit("Cam", 20); time.sleep(1.5); chk("once a fight", sc("#halves") == h0 + 1 and count(XX) == 2); tpp("Cam", *GATE); r = wait(lambda: sc("#st") == 0, 19, 0.2); time.sleep(1.5); chk("left: he sleeps again, whole, it is light, the two are gone", r and asleep() and tc.hp(B1) > 639 and lit() == len(M["lights"]) and count(XX) == 0 and count(BOSS) == 1, (sc("#st"), tc.hp(B1), lit(), count(XX), count(BOSS)))
     wake("Cam"); hit("Cam", 120); chk("the next fight: again", wait(lambda: sc("#half") == 1 and lit() == 0 and count(XX) == 2, 3)); time.sleep(0.7); hit("Cam", 200); chk("dead: light", wait(lambda: sc("#st") == 2, 5) and wait(lambda: lit() == len(M["lights"]) and count(XX) == 0, 3)); fresh()
 
+def blow(p, start, t=16):
+    """what one blow takes from a player with his health full: start() lets it come; None = nothing in t seconds"""
+    R(f"effect give {p} minecraft:instant_health 1 10 true"); time.sleep(0.3); start(); t0 = time.time()
+    while time.time() - t0 < t:
+        h = tc.hp(p)
+        if h is not None and h < 19.9: time.sleep(0.25); return round(20 - tc.hp(p), 2)
+        time.sleep(0.04)
+def bare(p, *armour):
+    """no effects but the breath, normal, no armour (or this)"""
+    R(f"clear {p}"); R(f"effect clear {p}"); gills(p); R("difficulty normal"); [R(f"item replace entity {p} armor.{s} with {i}") for s, i in zip(("head", "chest", "legs", "feet"), armour)]
+IRON = ["iron_%s" % s for s in ("helmet", "chestplate", "leggings", "boots")]; IRON2 = [i + "[enchantments={protection:2}]" for i in IRON]
+def t_solo():
+    """T-055: the beam does half while one living player is in the hall, whole again when the other one is back"""
+    print("[solo]"); stage(); safe(*BOTH); gills(*BOTH); fresh(); ready(); [R(f"scoreboard players set {p} le.ash 0") for p in BOTH]; c = M["columns"][0]; S_ = (-1407.5, 41, 60.8); hide = (c[0] + 3.3, 41, c[1] + 1.0); dm = lambda: tc.num(R(f"attribute {B1} minecraft:attack_damage get")); wait_ = lambda v, t=2.5: wait(lambda: abs((dm() or 0) - v) < 0.01, t, 0.05)
+    def beam(p="Cam"): R(f"tp {B1} -1412.5 41 60.5"); tpp(p, *hide); time.sleep(3.2); return blow(p, lambda: tpp(p, *S_))          # behind a column first: the beam starts anew
+    r = wake(*BOTH); time.sleep(1.2); chk("two in the hall: 20 + 120 x 2 + 500, 9 of attack damage", r and abs(tc.hp(B1) - 760) < 1 and dm() == 9, (tc.hp(B1), dm())); R(f"attribute {B1} minecraft:movement_speed base set 0"); tpp("Cam2", *hide); bare("Cam"); a = beam(); chk("two: 9 to a bare player", a is not None and abs(a - 9) < 0.3, a)
+    bare("Cam", *IRON2); a2 = beam(); bare("Cam"); R("effect clear Cam2"); gills("Cam2"); n = tc.hp(B1); R("kill Cam2"); t0 = time.time(); r = wait_(4.5); chk(f"the other one dies in the fight: half in {time.time() - t0:.1f} s, the health stays", r and tc.hp(B1) == n and sc("#st") == 1, (dm(), tc.hp(B1), n)); b = beam(); chk("one: 4.5 to a bare player", b is not None and abs(b - 4.5) < 0.3, b); bare("Cam", *IRON2); b2 = beam(); print("        in iron with Protection II: two", a2, "one", b2)
+    safe("Cam2"); gills("Cam2"); wait(lambda: (tc.hp("Cam2") or 0) > 0, 6); tpp("Cam2", *hide); r = wait_(9); chk("he is back in the hall: whole", r, dm()); q = PK[3]["stand"]; tpp("Cam2", q[0] + 0.5, 46, q[2] + 0.5); chk("he breathes in the third room: one in the hall", wait_(4.5), dm()); tpp("Cam2", *hide); wait_(9); tpp("Cam", *GATE); tpp("Cam2", *GATE); chk("the hall empty: asleep, whole, 640", wait(lambda: sc("#st") == 0, 19) and wait(lambda: count(BOSS) == 1 and asleep(), 5) and tc.hp(B1) == 640, (sc("#st"), tc.hp(B1)))
+    away("Cam2"); time.sleep(1); safe("Cam"); r = wake("Cam"); chk("alone from the start: 140 + 500, half at once", r and abs(tc.hp(B1) - 640) < 1 and wait_(4.5, 1.2) and sc("#hh") == 570, (tc.hp(B1), dm(), sc("#hh"))); R("difficulty easy"); [R(f"clear {p}") for p in BOTH]; R("kill @e[type=minecraft:interaction,tag=le.ashclick]"); R("kill @e[tag=le.ash_disp]"); fresh()
+
 def t_leash():
-    print("[leash]"); stage(); safe(*BOTH); gills(*BOTH); fresh(); ready(); wake(*BOTH); hit("Cam", 50); q = PK[3]["stand"]; [tpp(p, q[0] + 0.5, 46, q[2] + 0.5) for p in BOTH]; time.sleep(17); chk("both in the third room for 17 s: the fight goes on", sc("#st") == 1 and tc.hp(B1) < 720, (sc("#st"), tc.hp(B1))); [tpp(p, *GATE) for p in BOTH]; t0 = time.time(); time.sleep(12.5); a = sc("#st"); r = wait(lambda: sc("#st") == 0, 8, 0.1); el = time.time() - t0; chk("out of the arena: 13 s on, at 15 s asleep", a == 1 and r and 14 < el < 18, (a, el)); time.sleep(1.5); chk("one, asleep, whole", count(BOSS) == 1 and asleep() and tc.hp(B1) == 710, (count(BOSS), tc.hp(B1)))
+    print("[leash]"); stage(); safe(*BOTH); gills(*BOTH); fresh(); ready(); wake(*BOTH); hit("Cam", 50); q = PK[3]["stand"]; [tpp(p, q[0] + 0.5, 46, q[2] + 0.5) for p in BOTH]; time.sleep(17); chk("both in the third room for 17 s: the fight goes on", sc("#st") == 1 and tc.hp(B1) < 720, (sc("#st"), tc.hp(B1))); [tpp(p, *GATE) for p in BOTH]; t0 = time.time(); time.sleep(12.5); a = sc("#st"); r = wait(lambda: sc("#st") == 0, 8, 0.1); el = time.time() - t0; chk("out of the arena: 13 s on, at 15 s asleep", a == 1 and r and 14 < el < 18, (a, el)); time.sleep(1.5); chk("one, asleep, whole", count(BOSS) == 1 and asleep() and tc.hp(B1) == 640, (count(BOSS), tc.hp(B1)))
     wake("Cam"); [tpp(p, *OUT) for p in BOTH]; time.sleep(1); chk("far away at once: the fight ends as well", wait(lambda: (tpp("Cam", -1250.5, 64, 187.5), sc("#st") == 0)[-1], 20, 1)); tpp("Cam", *GATE); time.sleep(4); chk("back: one, asleep", wait(lambda: count(BOSS) == 1 and asleep(), 8), count(BOSS)); fresh()
 t_air = lambda: t_leash()
 
@@ -253,7 +273,7 @@ def t_zones():
 
 def t_restart():
     print("[restart]"); stage(); safe(*BOTH); gills(*BOTH); fresh(0); R('execute as Cam run function last_ember:altar/give_key {id:"drop_source"}'); tpp("Cam", -1330.5, 61.8, -20.5); wait(lambda: sc("#fog") == 1, 5); R(f"clear Cam {KEY}"); fn("fade"); ready(); wait(lambda: sc("#show") == 1, 3); wait(lambda: count(GAME % 5) == 1, 8); time.sleep(1); R(f"damage {(GAME % 5)[:-1]},limit=1] 100 minecraft:player_attack by Cam"); chk("one guardian is killed", wait(lambda: sc("#d5") == 1, 8)); wake("Cam"); hit("Cam", 120); wait(lambda: lit() == 0, 3); print("        before:", sc("#st"), sc("#half"), lit(), count(XX)); [tpp(p, *OUT) for p in BOTH]; [R(f"gamemode spectator {p}") for p in BOTH]; R("save-all flush"); tv.restart(); [tc.act(p, "!sneak_off") for p in BOTH]; stage(); safe(*BOTH); gills(*BOTH)
-    chk("the mist is open, the gods still faded, the fight forgotten", sc("#fog") == 1 and sc("#faded") == 1 and sc("#st") == 0, (sc("#fog"), sc("#faded"), sc("#st"))); tpp("Cam", -1330.5, 61.8, -20.5); time.sleep(2); chk("no water needed", pos("Cam")[0] < -1320); tpp("Cam", -1436, 41, 60); time.sleep(12); chk("one keeper, asleep, whole; nobody of the recesses; light", count(BOSS) == 1 and asleep() and tc.hp(B1) == 710 and count(XX) == 0 and lit() == len(M["lights"]), (count(BOSS), tc.hp(B1), count(XX), lit()))
+    chk("the mist is open, the gods still faded, the fight forgotten", sc("#fog") == 1 and sc("#faded") == 1 and sc("#st") == 0, (sc("#fog"), sc("#faded"), sc("#st"))); tpp("Cam", -1330.5, 61.8, -20.5); time.sleep(2); chk("no water needed", pos("Cam")[0] < -1320); tpp("Cam", -1436, 41, 60); time.sleep(12); chk("one keeper, asleep, whole; nobody of the recesses; light", count(BOSS) == 1 and asleep() and tc.hp(B1) == 640 and count(XX) == 0 and lit() == len(M["lights"]), (count(BOSS), tc.hp(B1), count(XX), lit()))
     chk("the killed guardian stays killed, the others once", [count(GAME % i) for i in range(1, 9)] == [1, 1, 1, 1, 0, 1, 1, 1], [count(GAME % i) for i in range(1, 9)]); chk("the shell once", count("@e[type=minecraft:item_display,tag=le.isshell]") == 1); tpp("Cam", *GATE); time.sleep(3); rooms(); chk("the passage is dry", no_water(M["pass"]["dry"])); won(); st("#key", 1); R("data modify storage last_ember:keys k.shell_sea_gods.got set value 1b"); fn("setup"); chk("dead for ever over a reload", sc("#st") == 2); time.sleep(1.5); keyfree(); fresh()
 
 def profile():
@@ -262,7 +282,7 @@ def profile():
 def t_perf():
     print("[perf] (all modules of Р2, the isle alone; ms per tick)"); stage(); safe(*BOTH); gills(*BOTH); fresh(); [R(f"effect give {p} minecraft:regeneration infinite 4 true") for p in BOTH]; ready(); wake(*BOTH); hit("Cam", 160); time.sleep(3); vs = [profile() for _ in range(3)]; print("         three times 10 s:", vs); v = sorted(vs)[1]; chk("two in the fight, in the dark: at most 0.4 (the middle of three)", v[0] <= 0.4 and sc("#st") == 1, v); print("       ", v)
     fresh(); pier("Cam"); tpp("Cam2", -1407, 102, -60); time.sleep(8); v = profile(); chk("two on the island: at most 0.2", v[0] <= 0.2, v); print("       ", v); fn("fog_close"); tpp("Cam", -1284.5, 64, 148.5); tpp("Cam2", -1250.5, 64, 187.5); time.sleep(5); v = profile(); print("        the mist shut, two in the Harbor:", v); chk("the shut mist costs nothing much (<= 0.05)", v[1] <= 0.05, v); fresh(); tpp("Cam", 0.5, 103, 12.5); tpp("Cam2", 8.5, 103, 4.5); time.sleep(8); v = profile(); chk("nobody in Р2: 0", v[0] <= 0.01, v); print("       ", v)
-ALL = "build bonfire fog fogtwo well breath north maze guards boss half leash death absent peace key gold trail boats fade zones restart perf".split()
+ALL = "build bonfire fog fogtwo well breath north maze guards boss half solo leash death absent peace key gold trail boats fade zones restart perf".split()
 if __name__ == "__main__":
     t0 = time.time()
     for k in sys.argv[1:] or ALL:
