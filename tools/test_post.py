@@ -285,7 +285,7 @@ def t_fall():
         if race == 1: fresh(2); st("#torn", 1); time.sleep(1.5); R("effect clear Cam")
         for i, part in ((0, 1.0), (3, 1.0), (3, 0.5), (6, 1.0)):
             x, t, b = F[i]; heal("Cam"); time.sleep(0.8); h0 = hp("Cam"); y = min(b + (t - b) * part, t - 2.9);      # from the top: off the ladder right under the landing above, no higher can one let go
-            R(f"tp Cam {x + 0.5} {y:.2f} {LZ - 0.6} 0 0"); time.sleep(2.6); q = pos("Cam"); h = hp("Cam"); out.append((i + 1, part, round(h0, 1), round(h, 1), round(q[1], 1))); 
+            R(f"tp Cam {x + 0.5} {y:.2f} {LZ - 0.6} 0 0"); time.sleep(2.6); q = pos("Cam"); h = hp("Cam"); out.append((i + 1, part, round(h0, 1), round(h, 1), round(q[1], 1), round(q[0], 1), round(q[2], 1))); 
             if not (h > 0 and abs(q[1] - b) < 1.1): break
         chk(f"people {race}: alive on the landing of his flight {out}", len(out) == 4 and all(o[3] > 0 for o in out) and all(abs(o[4] - F[o[0] - 1][2]) < 1.1 for o in out), out)
     stage(("Cam",))

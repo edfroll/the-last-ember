@@ -563,6 +563,8 @@ def road(b, meta):
             f = k[1] // 2 - 1; hi, lo = f + 2 * (d - 1) + (1 if d > 1 else 0), f - (d - 1) - 0
             h = gh(x, z)
             if any("_log" in (S.get(x, h + j, z) or "") for j in (1, 2, 3)): continue                  # a tree beside the strip stays with its ground
+            if h > hi and z > max(c[1] for c in P.LIP_CELLS): continue            # in the gorge of the Watch the road lies on a bank: its walls stay as they stand
+            hi = max(hi, h - P.CUT)                                            # the limit of HQ holds on the sides too
             if h > hi:                                                         # ledges of the slope's own rock and earth, nothing hangs, nothing trickles
                 for y in range(hi + 1, h + 3):
                     if S.get(x, y, z) not in (AIR, None) and not any(k_ in S.get(x, y, z) for k_ in ("leaves", "_log")): b.p(x, y, z, AIR)
@@ -629,8 +631,8 @@ def road(b, meta):
         share = 0.10 + 0.60 * min(1, max(0, (t - 0.05) / 0.85)); w_ = 28 + 28 * min(1, max(0, (t - 0.4) / 0.5)); share *= 1 if d <= w_ else max(0, (w_ + 12 - d) / 12.0); tot += d <= 20; v = bisect.bisect_left(c, mix.raw(x, 5, z)) / len(c)
         if v < share and (bare(a) in SOFT) and bare(b.now(x, y + 2, z)) in SOFT:
             if bare(b.now(x, y + 2, z)) in ("tall_grass", "large_fern"): b.p(x, y + 2, z, AIR)
-            b.p(x, y + 1, z, SNOW % (2 if v < 0.25 * share and d > 2 else 1)); cnt += d <= 20
-            if k in ("grass_block", "podzol", "mycelium"): b.p(x, y, z, "minecraft:%s[snowy=true]" % k)
+            two = v < 0.25 * share and d > 2; b.p(x, y + 1, z, SNOW % (2 if two else 1)); cnt += d <= 20
+            if k in ("grass_block", "podzol", "mycelium"): b.p(x, y, z, "minecraft:dirt" if two else "minecraft:%s[snowy=true]" % k)      # under two layers the game turns grass into dirt by itself
     meta["road_snow"] = [cnt, tot]
 
 

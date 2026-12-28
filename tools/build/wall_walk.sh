@@ -20,7 +20,7 @@ state() { R "scoreboard players set #lift le.wl 1"; R "scoreboard players set #c
 F="${1:-}"
 R "function last_ember:wall/reset"; state 0 close; walk wl_yard; walk wl_yard_b
 if [ -z "$F" ]; then
-  R "tp $P -559.5 79 -862.5"; sleep 1; R "execute as $P at @s run function last_ember:wall/start"; sleep 24; y=$(python3 tools/rcon.py "data get entity $P Pos[1]" | grep -oE "[0-9]+\.[0-9]+d" )
+  R "gamemode survival $P"; R "tp $P -559.5 79 -862.5"; sleep 1.5; R "execute as $P at @s run function last_ember:wall/start"; sleep 24; y=$(python3 tools/rcon.py "data get entity $P Pos[1]" | grep -oE "[0-9]+\.[0-9]+d" )
   echo "the ride :: $([ "${y%%.*}" = 216 ] && echo "END y $y" || echo "PROBLEM y $y")" | tee -a "$LOG"
 fi
 state 1 close; walk wl_high; walk wl_high_b

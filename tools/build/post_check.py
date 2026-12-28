@@ -66,6 +66,12 @@ def main():
     p = M["posts"]; see = [any(B.ray(get, (a[0] + 0.5 + i, a[1] + 1.62, a[2] + 0.5 + j), (c[0] + 0.5, c[1] + 4.3, c[2] + 0.5)) for i, j in N4) for a, c in zip(p, p[1:])]; rep(7 <= len(p) <= 9 and all(see), "the %d posts of the road: from each the lantern of the next is seen (%d of %d)" % (len(p), sum(see), len(see)))
     # HQ, 28.12.2026: the cut of the lip lies in its three cells only, its sides are ledges
     S = P.Before(); r = P.road(S); g = r["ground"]; x0, z0 = S.box[0], S.box[1]; dv = {q: (v / 2 - 1) - g[q[1] - z0, q[0] - x0] for q, v in r["surf"].items()}; deep = {q for q, v in dv.items() if -v > P.CUT}; rep(deep == P.LIP_CELLS and min(dv.values()) >= -P.LIP_CUT and max(dv.values()) <= P.CUT, "cut and fill over %d only in the cells %s" % (P.CUT, sorted(deep)))
+    side = {(x + i, z + j) for x, z in r["surf"] for i in range(-8, 9) for j in range(-8, 9) if -779 < z + j <= P.BOX[3]} - set(r["surf"]); cut = {}
+    for x, z in side:
+        h = y = int(g[z - z0, x - x0])
+        while y > h - 30 and bare(get(x, y, z)) in ("air", "cave_air", "snow"): y -= 1
+        cut[(x, z)] = h - y
+    rep(max(cut.values()) <= P.CUT, "the banks beside the road (%d columns) are nowhere cut deeper than %d: %d" % (len(cut), P.CUT, max(cut.values())))
     lx, ly, lz = M["lookout"]; eyes = [(lx + i, ly + 1.62, lz) for i in (-2, -1, 0, 1, 2)]; look = lambda t: any(B.ray(get, q, t) for q in eyes)
     seen = sum(look((a + 0.5, h + 1.5, c + 0.5)) for a, c, h in M["road"][-120::6]); rep(seen >= 12, "from the look-out on the keep the last 120 cells of the road are seen, but for the foot of the wall of the fortress and some trees: %d points of 20" % seen)
     far = [look((t[0] + 0.5, t[1] + 1.5, t[2] + 0.5)) for t in (P.FIRE, M["smoke"])]; rep(all(far), "and the bonfire 23 and the smoke of the shop: %s" % far)

@@ -127,5 +127,5 @@ def written(rep, name, parts, get, out, fire=None):
         far += sum((int(x) + A.x0, int(z) + A.z0) not in cols for z, x in zip(*np.nonzero(D)))
     if parts: rep(far == 0, "columns changed by this run: %d (0 on a repeat); changed without a block of the step: %d" % (n, far))
     nm = lambda s: (s or "minecraft:air").split("[")[0].split("{")[0]; fb = fire_blocks(*fire) if fire else {}
-    w = [(q, s, get(*q)) for q, s in Q.items() if nm(get(*q)) != nm(s) and nm(get(*q)) not in fb.get(q, ()) and (nm(s), nm(get(*q))) != ("minecraft:air", "minecraft:vine")]      # (vines grow in the running world)
+    w = [(q, s, get(*q)) for q, s in Q.items() if nm(get(*q)) != nm(s) and nm(get(*q)) not in fb.get(q, ()) and (nm(s), nm(get(*q))) not in (("minecraft:air", "minecraft:vine"), ("minecraft:air", "minecraft:snow"))]      # (vines grow in the running world, in the cold it snows)
     rep(not w, "the world holds the %d listed blocks (%d differ %s)" % (len(Q), len(w), w[:3])); return Q
