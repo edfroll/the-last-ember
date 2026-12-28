@@ -63,6 +63,10 @@ if "snow" in what or "trees" in what or "water" in what:
     r = subprocess.run([os.path.join(r3.ROOT, "tools/terrain.sh"), "wintercheck", f], capture_output=True, text=True).stdout
     w = {a: (int(b), c) for a, b, c in re.findall(r"^W (\S+) (\d+) ?(.*)$", r, re.M)}
     if "columns" not in w: sys.exit("no answer of Terrain wintercheck:\n" + r[-600:])
+    if os.path.exists(os.path.join(OUT, "silence.txt")):      # T-057: the winter counts these whatever the mask says: what the place put itself is taken off, one more or one less fails
+        own = {(int(a), int(b), int(c)): v[10:].split("[")[0] for a, b, c, v in (l.split() for l in open(os.path.join(OUT, "silence.txt")))}
+        for k, c in (("powder_snow", sum(v == "powder_snow" for v in own.values())), ("snow_on_nothing", sum(v == "snow" and own.get((q[0], q[1] - 1, q[2])) == "packed_ice" for q, v in own.items())), ("alien_trees", sum(v.startswith("stripped_dark_oak") for q, v in own.items() if q[0] in range(155, 170) and q[2] == -1105))):
+            print(f"snow: {k}: {w[k][0]} in the world, {c} of them of the place silence"); w[k] = (abs(w[k][0] - c), w[k][1])
     if "water" in what: say("water", w["water_open"][0] > 0, f"cells of water of the frame open to a cave {w['water_open'][0]}", w["water_open"][1])
     if "snow" in what:
         print("snow: " + ", ".join(f"{k} {w[k][0]}" for k in ("columns", "covered", "ice_top")) + f", under the barrier of the axes {w.get('under_barrier', (0,))[0]}")

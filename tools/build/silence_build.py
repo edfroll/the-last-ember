@@ -95,6 +95,8 @@ def level(b, cells, g, surf=None, top=9):
 
 def finish(b):
     """grass under a block that shuts it is dirt, grass under snow is white, all else as the game would have it"""
+    for x, y, z in [c for c in b.v if nm(b.v[c]) == "air"]:                                # the snow that lay on what is gone (a leaf over the cut of level())
+        if (x, y + 1, z) not in b.v and nm(b.old(x, y + 1, z)) == "snow": b.p(x, y + 1, z, AIR)
     def shuts(s): return nm(s) not in SOFT and not any(k in nm(s) for k in ("fence", "banner", "carpet", "campfire", "chain", "trapdoor", "slab", "tripwire", "leaves"))
     for x, z in sorted(b.cols):
         for y in {q[1] + k for q in [(x, g, z) for g in range(b.g(x, z) - 3, b.g(x, z) + 4)] for k in (0,)}:
