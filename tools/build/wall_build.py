@@ -5,7 +5,7 @@ the sled at the foot. Run by tools/build/wall_step.sh.
 
   python3 tools/build/wall_build.py     -> server/build/r3/wall.txt, wall.json, templates structure/wall/*.nbt and structure/gates/wall_gates_*.nbt, then wall_dp.run
 Only blocks are written, every decision is made from wall_before.npz: a repeat writes the same."""
-import json, math, os, subprocess, sys
+import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wall_plan as P
 from wall_plan import AIR, CREST
@@ -13,6 +13,7 @@ from chalice_build import join
 from castle_build import PatchMix, vnoise3
 from harbor_build import sign
 from lib import h as hsh, stairs, slab
+from nbtout import template
 from post_build import W, FORT, PAVE, WOOD, TRIM, BWALL, DWALL, FENCE, LAN, CHAIN, LOG, BARS, SNOW, TILE, banner, bare, trap
 MASON = PatchMix({"deepslate_bricks": 35, "polished_deepslate": 20, "cobbled_deepslate": 20, "deepslate_tiles": 15, "cracked_deepslate_bricks": 10}, 5650, 2.4)
 ICE = PatchMix({"packed_ice": 78, "blue_ice": 22}, 5651, 3.0); RAMP = PatchMix({"packed_ice": 62, "snow_block": 38}, 5652, 2.6)
@@ -28,11 +29,13 @@ POSES = ({(0, 0): 0, (1, 0): 0, (0, 1): 0, (1, 1): 0, (0, 2): 0, (1, 2): 0, (0, 
 
 # ------------------------------------------------------------------ the shaft
 def shape(b, cell, y, pose):
-    """a frozen one behind one layer of ice: cell(u, v, depth) -> x, y, z; depth 0 = the face; a window of ice 4 x 6 round it, packed ice behind"""
-    fig = POSES[pose]; w = 5 if pose == 3 else 4
-    for u in range(-1, w - 1):
-        for v in range(-1, 5 + (pose == 3)):
-            b.p(*cell(u, y - 2 + v, 0), "minecraft:ice"); b.p(*cell(u, y - 2 + v, 1), (GREY if fig[(u, v)] else DARK) if (u, v) in fig else "minecraft:packed_ice")
+    """a frozen one behind one layer of ice: cell(u, v, depth) -> x, y, z; depth 0 = the face. The ice is laid over the shape alone, packed ice round it: ice over
+    packed ice looks as dark as over concrete, so it is the outline of the ice that shows a man"""
+    fig = POSES[pose]
+    for u in range(-1, 4):
+        for v in range(-1, 6):
+            if (u, v) in fig: b.p(*cell(u, y - 2 + v, 0), "minecraft:ice"); b.p(*cell(u, y - 2 + v, 1), GREY if fig[(u, v)] else DARK)
+            else: b.p(*cell(u, y - 2 + v, 0), "minecraft:packed_ice")
 
 
 def shaft(b, meta):
@@ -310,27 +313,22 @@ def face(b, meta):
 
 def foot(b, meta):
     """a broken sled and the tracks that go north and stop"""
-    g, _ = b.S.ground(); gh = lambda x, z: int(g[z - b.S.box[1], x - b.S.box[0]]); cx, cz = -585, -898
-    top = max(gh(x, z) for x in range(cx - 1, cx + 2) for z in range(cz - 1, cz + 3)); y = top + 1
+    g, _ = b.S.ground(); gh = lambda x, z: int(g[z - b.S.box[1], x - b.S.box[0]]); cx, cz = -588, -901; y = max(gh(x, z) for x in range(cx - 1, cx + 3) for z in (cz - 1, cz, cz + 1) if z < -899) + 1
     def lay(x, y, z, s):
         for v in range(gh(x, z) + 1, y): b.p(x, v, z, "minecraft:snow_block")
         b.p(x, y, z, s)
-    for z in range(cz - 1, cz + 3): lay(cx, y, z, slab("spruce_slab", "top")); lay(cx - 1, y, z, trap("east", "bottom", "true")) if z < cz + 2 else None
-    for z in range(cz, cz + 3): lay(cx + 1, y, z, trap("west", "bottom", "true"))
-    b.p(cx, y + 1, cz, "minecraft:white_carpet"); b.p(cx, y + 1, cz + 1, "minecraft:white_carpet"); lay(cx + 2, gh(cx + 2, cz - 1) + 1, cz - 1, "minecraft:stripped_spruce_log[axis=x]"); lay(cx, gh(cx, cz - 2) + 1, cz - 2, CHAIN % "z"); lay(cx + 2, gh(cx + 2, cz + 2) + 1, cz + 2, slab("spruce_slab"))
-    meta["sled"] = [cx, y, cz]; meta["tracks"] = []; zs = list(range(cz - 3, P.SLED[1] - 1, -1))[:13]
+    for x in range(cx - 1, cx + 3): lay(x, y, cz, slab("spruce_slab", "top")); lay(x, y, cz - 1, trap("south", "bottom", "true")) if x < cx + 2 else None
+    b.p(cx + 2, y + 1, cz, trap("east", "bottom", "true")); b.p(cx, y + 1, cz, "minecraft:white_carpet"); b.p(cx + 1, y + 1, cz, "minecraft:white_carpet")
+    lay(cx + 1, y, cz - 2, "minecraft:stripped_spruce_log[axis=x]"); lay(cx - 1, y, cz - 3, slab("spruce_slab")); lay(cx + 3, y, cz, CHAIN % "x")
+    meta["sled"] = [cx, y, cz]; meta["tracks"] = []; zs = list(range(cz + 1, P.SLED[1] - 1, -1))
     for i, z in enumerate(zs):
-        for x in range(cx - 1, cx + 4):
-            if bare(b.now(x, gh(x, z) + 1, z)) in ("air", "snow"): b.p(x, gh(x, z) + 1, z, SNOW % 3)
-        x = cx + 1 + i % 2; b.p(x, gh(x, z) + 1, z, SNOW % 2); meta["tracks"].append([x, gh(x, z) + 1, z])
+        for x in range(cx + 3, cx + 8):
+            if bare(b.now(x, gh(x, z) + 1, z)) in ("air", "snow") and (x > cx + 3 or z != cz): b.p(x, gh(x, z) + 1, z, SNOW % 3)
+        x = cx + 5 + i % 2; b.p(x, gh(x, z) + 1, z, SNOW % 1); meta["tracks"].append([x, gh(x, z) + 1, z])
 
 
 # ------------------------------------------------------------------ all of it
-def nbt(name, cells, at, folder="wall"):
-    p = os.path.join(P.OUT, "wall_%s.txt" % name); d = "datapack/data/last_ember/structure/%s" % folder; os.makedirs(os.path.join(P.ROOT, d), exist_ok=True)
-    with open(p, "w") as f:
-        for q in sorted(cells, key=lambda q: (q[1], q[0], q[2])): f.write("%d %d %d %s\n" % (*q, cells[q]))
-    subprocess.run(["tools/blockwriter.sh", "nbt", p, *map(str, at), "%s/%s.nbt" % (d, name)], check=True, cwd=P.ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.remove(p)
+def nbt(name, cells, at, folder="wall"): template(os.path.join(P.ROOT, "datapack/data/last_ember/structure", folder, name + ".nbt"), cells, at)
 
 
 def build(write=False):

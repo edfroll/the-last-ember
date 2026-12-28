@@ -29,3 +29,4 @@ execute in minecraft:overworld if loaded 240 81 -950 positioned 240 81 -950 run 
 execute in minecraft:overworld if loaded 580 151 -1290 positioned 580 151 -1290 run function last_ember:bonfire/gen/bf_30
 execute in minecraft:overworld if loaded -60 65 -1345 positioned -60 65 -1345 run function last_ember:bonfire/gen/bf_31
 execute in minecraft:overworld if loaded -790 66 -1210 positioned -790 66 -1210 run function last_ember:bonfire/gen/bf_32
+execute in minecraft:overworld if loaded -592 79 -812 positioned -592 79 -812 run function last_ember:bonfire/gen/bf_23

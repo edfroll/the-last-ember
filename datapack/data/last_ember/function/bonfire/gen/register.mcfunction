@@ -29,3 +29,4 @@ function last_ember:bonfire/place {i:28,id:"r3_path",dim:"minecraft:overworld",d
 function last_ember:bonfire/place {i:30,id:"r3_circle",dim:"minecraft:overworld",d:0,x:580,y:151,z:-1290,rx:580,ry:151,rz:-1285,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
 function last_ember:bonfire/place {i:31,id:"r3_glacier",dim:"minecraft:overworld",d:0,x:-60,y:65,z:-1345,rx:-60,ry:65,rz:-1340,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
 function last_ember:bonfire/place {i:32,id:"r3_tower",dim:"minecraft:overworld",d:0,x:-790,y:66,z:-1210,rx:-790,ry:66,rz:-1205,kind:"normal",region:"r3",eternal:0,lit:0,variant:"snow",r:3}
+function last_ember:bonfire/place {i:23,id:"r3_post",dim:"minecraft:overworld",d:0,x:-592,y:79,z:-812,rx:-592,ry:79,rz:-807,kind:"normal",region:"r1",eternal:0,lit:0,variant:"dol",r:3}

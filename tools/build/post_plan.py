@@ -159,7 +159,10 @@ _R = {}
 def road(S):
     """the whole road (one search for a set of blocks): dict line cells surf cut fill"""
     if id(S) in _R: return _R[id(S)]
-    g, w = S.ground(); x0, z0 = S.box[0], S.box[1]; line = search(S); surf, cells = lay(S, line); dv = {q: (v / 2 - 1) - g[q[1] - z0, q[0] - x0] for q, v in surf.items()}
+    # (the search takes 6 s: its line is kept beside the blocks it was made of)
+    f = os.path.join(OUT, "post_line.json"); k = hashlib.sha1(open(os.path.abspath(__file__), "rb").read() + S.a.tobytes() + "|".join(S.p).encode()).hexdigest(); D = json.load(open(f)) if os.path.exists(f) else {}
+    if D.get("key") != k: D = dict(key=k, line=search(S)); json.dump(D, open(f, "w"))
+    g, w = S.ground(); x0, z0 = S.box[0], S.box[1]; line = [tuple(c) for c in D["line"]]; surf, cells = lay(S, line); dv = {q: (v / 2 - 1) - g[q[1] - z0, q[0] - x0] for q, v in surf.items()}
     _R[id(S)] = dict(line=line, cells=cells, surf=surf, cut=-min(dv.values()), fill=max(dv.values()), ground=g, water=w, wet=sum(w[q[1] - z0, q[0] - x0] > -999 for q in surf)); return _R[id(S)]
 
 

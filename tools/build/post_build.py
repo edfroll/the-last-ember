@@ -7,6 +7,7 @@ braziers and lanterns. Run by tools/build/post_step.sh.
 Only blocks are written, every decision is made from post_before.npz: a repeat writes the same."""
 import json, math, os, sys
 from collections import deque
+from functools import lru_cache
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import post_plan as P
@@ -44,11 +45,13 @@ class W(_W):
     def rows(self, x1, z1, x2, z2, y, s): self.box(x1, y, z1, x2, y, z2, s)
 
 
+@lru_cache(None)
 def bare(s): return (s or AIR).split("[")[0].split("{")[0][10:]
 
 
 # ------------------------------------------------------------------ light: a flood over the blocks (block light only)
 DARK = ("air", "water", "ice", "leaves", "snow")
+@lru_cache(None)
 def clear(s, loose):
     """does block light pass? loose: slabs, stairs and other part blocks let it through (for the most a cell of ice can get); strict: they do not (for the least a place gets)"""
     n = bare(s)
@@ -93,7 +96,8 @@ def walls(b, x1, z1, x2, z2, y1, roof, base, mat, frame="spruce_log"):
             for y in range(y1, t):
                 if not out: b.p(x, y, z, AIR); continue
                 post = corner or (z in (z1, z2) and (x - x1) % 5 == 0) or (x in (x1, x2) and (z - z1) % 5 == 0)
-                b.p(x, y, z, LOG % (frame, "y") if post and y > y1 else base if y <= y1 + (0 if not corner else 0) else mat)
+                b.p(x, y, z, LOG % (frame, "y") if post and y > y1 else base if y == y1 else mat)
+            if out and roof(x, z)[1]: b.p(x, t, z, "minecraft:deepslate_tiles")          # no gap under the upper half slabs
 def door(b, x, z, along, y=F, wide=2, tall=3, frame="stripped_spruce_log"):
     """an open doorway with a lintel; along: the axis of the wall"""
     for i in range(wide):
@@ -194,6 +198,7 @@ def ramparts(b, meta):
                 for y in range(F, WY + 1): b.p(x, y, z, FORT)
         for x in range(st["land"][0], st["land"][1] + 1): b.p(x, WY + 1, Z2 - t + 1, AIR); b.p(x, WY + 1, z1, DWALL)
         if k == "s": b.p(st["land"][1], WY + 1, z2, DWALL)
+        b.p(st["land"][0], WY + 2, z1, LAN % "false")                          # the head of the stair is lit
 
 
 def keep(b, meta):
@@ -213,9 +218,8 @@ def keep(b, meta):
     for i, f in enumerate(FL[1:-1]):                                           # beams under the ceilings
         for x in range(ix1 + 3, ix2 - 1, 3):
             for z in range(iz1, iz2 + 1): b.p(x, f, z, LOG % ("stripped_spruce_log", "z"))
-    # flights of two along the walls, each over solid masonry: E, N, W, S, E
-    flights = [("north", [(x, z) for z in range(iz2 - 2, iz2 - 10, -1) for x in (ix2 - 1, ix2)]), ("west", [(x, z) for x in range(ix2 - 2, ix2 - 10, -1) for z in (iz1, iz1 + 1)]),
-               ("south", [(x, z) for z in range(iz1 + 2, iz1 + 10) for x in (ix1, ix1 + 1)]), ("east", [(x, z) for x in range(ix1 + 2, ix1 + 10) for z in (iz2 - 1, iz2)]), ("north", [(x, z) for z in range(iz2 - 2, iz2 - 11, -1) for x in (ix2 - 1, ix2)])]
+    # flights of two, by turns along the eastern and the western wall, all to the north, each over solid masonry: from the head of one the whole floor is open
+    flights = [("north", [(x, z) for z in range(iz2 - 2, iz2 - (11 if i == 4 else 10), -1) for x in ((ix2 - 1, ix2) if i % 2 == 0 else (ix1, ix1 + 1))]) for i in range(5)]
     meta["keep_flights"] = []
     for i, (face, C) in enumerate(flights):
         y0 = FL[i] + 1; st = set(C)
@@ -244,14 +248,12 @@ def keep(b, meta):
     for i, f in enumerate(FL[:-1]):                                            # slits, one block wide, through both layers
         for y in (f + 3, f + 4):
             for x in (x1 + 4, x2 - 4):
-                if i == 0 and x == x1 + 4: continue
+                if i == 0: continue
                 b.p(x, y, z2, AIR); b.p(x, y, z2 - 1, BARS)
             for z in (z1 + 5, z2 - 5): b.p(x1, y, z, AIR); b.p(x1 + 1, y, z, BARS); b.p(x2, y, z, AIR); b.p(x2 - 1, y, z, BARS)
-        if i in (0, 2, 4):                                                     # masonry of the flights closes its slits
-            for z in (z1 + 5, z2 - 5):
-                X = x2 - 1 if i != 2 else x1 + 1
-                for y in (f + 3, f + 4): b.p(X, y, z, FORT)
-        for q in ((-579, -841), (-579, -838)) if i else ((-582, -839), (-576, -839)):
+        for z in (z1 + 5, z2 - 5):                                             # masonry of the flights closes its slits
+            for y in (f + 3, f + 4): b.p(x2 - 1 if i % 2 == 0 else x1 + 1, y, z, FORT)
+        for q in ((-581, -844), (-577, -839), (-575, -846)) if i else ((-582, -839), (-576, -839)):
             y = FL[i + 1] - 1; b.p(q[0], y, q[1], CHAIN % "y"); b.p(q[0], y - 1, q[1], LAN % "true")
     # ---- the hall of the council: the table, chairs, hides, a hearth, the shelves
     tx1, tz1, tx2, tz2 = P.TABLE; table(b, tx1, tz1, tx2, tz2, F)
@@ -270,23 +272,28 @@ def keep(b, meta):
     for x in (-582, -577): b.p(x, F + 3, iz1, banner("south")) if x == -582 else None
     # ---- the four beds
     y = FL[1] + 1
-    for n, z in enumerate((-841, -839)): b.p(ix1, y, z, bed("brown_bed", "west", "head")); b.p(ix1 + 1, y, z, bed("brown_bed", "west", "foot"))
-    for n, x in enumerate((-582, -580)): b.p(x, y, iz2, bed("brown_bed", "south", "head")); b.p(x, y, iz2 - 1, bed("brown_bed", "south", "foot"))
-    b.p(ix1, y, -840, BARREL % "up"); b.p(-581, y, iz2, BARREL % "up"); b.p(-578, y, iz2, SHELF % "north") ; b.p(-578, y + 1, iz2, SHELF % "north")
+    for x in (-580, -578, -576): b.p(x, y, iz2, bed("brown_bed", "south", "head")); b.p(x, y, iz2 - 1, bed("brown_bed", "south", "foot"))
+    b.p(-579, y, iz1, bed("brown_bed", "north", "head")); b.p(-579, y, iz1 + 1, bed("brown_bed", "north", "foot"))
+    b.p(-579, y, iz2, BARREL % "up"); b.p(-577, y, iz2, SHELF % "north"); b.p(-577, y + 1, iz2, SHELF % "north"); b.p(-580, y, iz1, BARREL % "up")
     for x in range(-580, -576):
         for z in range(-842, -839):
             if (x, z) != (-579, -841) and hsh(x, 5, z, 5614) < 0.7: b.p(x, y, z, "minecraft:%s_carpet" % ("brown" if hsh(x, 6, z, 5613) < 0.55 else "white"))
     # ---- the store
     y = FL[2] + 1
     for x, z, s in ((-577, -847, BARREL % "up"), (-576, -847, BARREL % "south"), (-577, -846, BARREL % "up"), (-582, -837, HAY % "y"), (-581, -837, HAY % "x"), (-580, -837, BARREL % "north"), (-579, -837, BARREL % "up"), (-576, -837, "minecraft:white_wool"), (-577, -837, "minecraft:brown_wool")): b.p(x, y, z, s)
-    b.p(-577, y + 1, -847, BARREL % "west"); b.p(-581, y + 1, -837, HAY % "x"); b.p(-576, y + 1, -837, "minecraft:white_carpet"); pot(b, -578, y, -847); pot(b, -574, y, -837, "west")
-    for z in (-841, -842): b.p(ix2, y, z, "minecraft:stripped_spruce_log[axis=z]")
+    b.p(-577, y + 1, -847, BARREL % "west"); b.p(-581, y + 1, -837, HAY % "x"); b.p(-576, y + 1, -837, "minecraft:white_carpet"); pot(b, -578, y, -847); pot(b, -578, y, -836, "north")
+    for x in (-580, -581): b.p(x, y, iz1, "minecraft:stripped_spruce_log[axis=x]")
     # ---- the guard room, the upper room
-    y = FL[3] + 1; table(b, -580, -843, -579, -843, y); b.p(-581, y, -843, stairs("spruce_stairs", "west")); b.p(-578, y, -843, stairs("spruce_stairs", "east")); b.p(ix2, y, -843, SHELF % "west"); b.p(ix2, y + 1, -843, SHELF % "west"); b.p(ix2, y, -844, BARREL % "west"); b.p(ix2, y, -840, "minecraft:grindstone[face=floor,facing=west]")
-    y = FL[4] + 1; b.p(-580, y, -846, BARREL % "up"); b.p(-581, y, -847, BARREL % "south"); b.p(-583, y, -843, bed("brown_bed", "west", "foot")); b.p(-584, y, -843, bed("brown_bed", "west", "head")); b.p(-584, y, -841, "minecraft:lectern[facing=east,has_book=false,powered=false]")
+    y = FL[3] + 1; table(b, -580, -843, -579, -843, y); b.p(-581, y, -843, stairs("spruce_stairs", "west")); b.p(-578, y, -843, stairs("spruce_stairs", "east")); b.p(-577, y, iz1, SHELF % "south"); b.p(-577, y + 1, iz1, SHELF % "south"); b.p(-576, y, iz1, BARREL % "south"); b.p(-576, y, iz2, "minecraft:grindstone[face=floor,facing=north]")
+    y = FL[4] + 1; b.p(-580, y, -846, BARREL % "up"); b.p(-581, y, -847, BARREL % "south"); b.p(-580, y, iz2 - 1, bed("brown_bed", "south", "foot")); b.p(-580, y, iz2, bed("brown_bed", "south", "head")); b.p(-578, y, iz2, "minecraft:lectern[facing=north,has_book=false,powered=false]")
     # ---- the roof: a lantern far from the ice, a bench, a rack for the glass
-    y = top + 1; b.p(-583, y, -837, DWALL); b.p(-583, y + 1, -837, LAN % "false"); b.p(-577, y, -836, stairs("spruce_stairs", "south"))
-    meta["keep_top"] = [-579.5, y, -837.5]
+    y = top + 1; [(b.p(x, y, z, DWALL), b.p(x, y + 1, z, LAN % "false")) for x, z in ((-583, -838), (-576, -845))]; b.p(-577, y, -836, stairs("spruce_stairs", "south"))
+    # the look-out: five cells of the southern parapet are gone, a rail hangs out before them on two beams: over it one looks straight down on the Post
+    for x in range(-584, -579):
+        for v in (y, y + 1): b.p(x, v, z2, AIR)
+    for x in range(-585, -578): b.p(x, y, z2 + 1, FENCE)
+    for x in (-585, -579): b.p(x, top, z2 + 1, LOG % ("stripped_spruce_log", "z"))
+    meta["lookout"] = [-581.5, y, z2 + 0.95]; meta["keep_top"] = [-579.5, y, -837.5]
 
 
 def yard(b, meta):

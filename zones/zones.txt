@@ -98,7 +98,6 @@ harbor_light      overworld box  -1297 99 113  -1289 108 121   # T-045: the top 
 chalice           overworld cyl  -958 -191 14  100 150  no_spawn # T-046: the Chalice of Two Waters, the platform of Altar II
 chalice_stair_1   overworld box  -948 84 -204  -941 90 -181  no_spawn # T-046: the Chalice: the stair in the rock
 chalice_stair_2   overworld box  -948 91 -204  -941 113 -184  no_spawn # T-046: the Chalice: the stair in the rock
-watch_gate        overworld box  -891 80 -627  -871 120 -577   # T-046: the Watch gate, its towers and the square
 isle_well         overworld box  -1414 34 -70  -1400 113 -43   # T-047: the chapel with the fresco and the well
 isle_well_low     overworld box  -1415 34 -43  -1407 47 20   # T-047: the passage to the temple, dry and flooded
 isle_gods         overworld box  -1434 44 -5  -1392 73 15   # T-047: both gods of the shore
@@ -144,3 +143,6 @@ lair_f_exit  overworld box  -757 59 -255  -756 74 -243  no_spawn # T-052: a lair
 lair_h       overworld box  -1120 59 157  -1089 68 188  no_spawn # T-052: a lair on the road
 lair_h_pit   overworld box  -1117 60 160  -1106 73 162  no_spawn # T-052: a lair on the road
 lair_h_exit  overworld box  -1131 60 166  -1119 75 167  no_spawn # T-052: a lair on the road
+watch_gate        overworld box  -891 80 -627  -871 120 -577   # T-046: the Watch gate, its towers and the square
+post         overworld box  -620 70 -849  -500 125 -780  no_spawn   # T-056: the Black Post
+wall_lift    overworld box  -566 70 -877  -554 232 -849  no_blink,no_chorus   # T-056: the shaft of the cage and the tower over it
