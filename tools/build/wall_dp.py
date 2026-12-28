@@ -131,11 +131,11 @@ def run(M):
         "scoreboard players add #i le.wl 1", "execute if score #i le.wl matches ..%d run scoreboard players operation #v le.wl += #acc le.wl" % ACC, "execute if score #i le.wl > #brake le.wl run scoreboard players operation #v le.wl -= #acc le.wl",
         "execute if score #dir le.wl matches 1 run scoreboard players operation #y le.wl += #v le.wl", "execute if score #dir le.wl matches -1 run scoreboard players operation #y le.wl -= #v le.wl",
         "execute if score #i le.wl >= #last le.wl run return run function last_ember:wall/gen/arrive",
-        "execute as %s at @s run function last_ember:wall/gen/root_step" % root, "scoreboard players operation #sy le.wl = #y le.wl", "scoreboard players add #sy le.wl 20000",
-        "execute as @a[tag=le.lift] on vehicle if entity @s[tag=le.wlseat] store result entity @s Pos[1] double 0.0001 run scoreboard players get #sy le.wl",
+        "execute as %s at @s run function last_ember:wall/gen/step" % root,
+        "execute as @a[tag=le.lift] on vehicle if entity @s[tag=le.wlseat] at @s run function last_ember:wall/gen/step",
         "scoreboard players operation #s le.wl = #i le.wl", "scoreboard players operation #s le.wl %= #10 le.wl", "execute if score #s le.wl matches 1 as @a[tag=le.lift] at @s run function last_ember:wall/hum"])
     acc = {1: V_ACC(UP), -1: V_ACC(DOWN)}; L = lambda d, k: "tp @s ~ ~%s ~" % ("%.4f" % (d * k * acc[d] / 10000))
-    w("root_step", "as/at the root of the cage: one step, 13 passengers with it (tp: writing Pos of an entity saves and reads the NBT of all its passengers, half of the load of a ride; a macro is read anew every time)",
+    w("step", "as/at the root of the cage (its 13 passengers go with it) and every seat with a player: one step (tp: writing Pos of an entity saves and reads the NBT of all its passengers, half of the load of a ride; a macro is read anew every time)",
       ["execute if score #dir le.wl matches %d if score #v le.wl matches %d run return run %s" % (d, ACC * acc[d], L(d, ACC)) for d in (1, -1)] + ["execute if score #dir le.wl matches %d if score #v le.wl matches %d run return run %s" % (d, k * acc[d], L(d, k)) for d in (1, -1) for k in range(1, ACC)])
     A = ["execute if score #cage le.wl matches %d run function last_ember:wall/gen/cage_%s" % (s, nm) for s, nm in ((0, "low"), (1, "high"))]
     A += ["tag @a[tag=le.lift] add le.wlin", "execute as @a[tag=le.wlin] run ride @s dismount"]
