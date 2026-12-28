@@ -15,6 +15,7 @@ scoreboard players set #20 le.tr 20
 scoreboard players set #30 le.tr 30
 scoreboard players set #60 le.tr 60
 scoreboard players set #100 le.tr 100
+scoreboard players set #180 le.tr 180
 scoreboard players set #d.on le.tr 0
 scoreboard players set #d.pj le.tr 0
 scoreboard players set #d.pf le.tr 0

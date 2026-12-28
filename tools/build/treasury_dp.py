@@ -954,7 +954,7 @@ execute if score #t.st le.tr matches 2 as @a[tag=le.trp_t] if score @s le.trf_t 
 # =================================================================================================================== One-Hand (T-036)
 def run_mill(mp):
     """T-036: the owner m of the Mill of One-Hand (points from server/build/r1/bands.json "mill", written by r1_bands.py / bands_dp.py):
-    One-Hand (vindicator, scale 1.2, true health 120 + 40 per player in the cellar, the axe x 1.5) sits at the cellar's table on a stand,
+    One-Hand (vindicator, scale 1.2, true health 120 + 40 per player in the cellar, the axe x 1.5: 15 a blow on normal, the guards 10, T-055) sits at the cellar's table on a stand,
     two Bodyguards (vindicators) stand by; all three wake together (a player alive in the cellar, a hit on any of them); the leash is the
     cellar + 2; at half his health once «Ко мне!» and two Archers (pillagers, not of the roving band) run out of the passage. Scores of
     the common scheme (#m.*); #m.half 1 once the archers came in this fight."""
@@ -977,9 +977,9 @@ kill @e[type=minecraft:marker,tag=le.tr_mdead]
            'DeathLootTable:"minecraft:empty",drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}')
     one = ('{%s,NoAI:1b,Rotation:[«SYAW»f,0f],Health:660f,CustomName:{"text":"Однорукий","color":"dark_red"},CustomNameVisible:0b,'
            'attributes:[{id:"minecraft:scale",base:1.2d},{id:"minecraft:max_health",base:660.0d},{id:"minecraft:follow_range",base:24.0d},'
-           '{id:"minecraft:attack_damage",base:5.0d,modifiers:[{id:"last_ember:one_hand",amount:0.5d,operation:"add_multiplied_total"}]}],'
+           '{id:"minecraft:attack_damage",base:2.0d,modifiers:[{id:"last_ember:one_hand",amount:0.5d,operation:"add_multiplied_total"}]}],'
            'equipment:{mainhand:{id:"minecraft:stone_axe",count:1}}}' % (MOB % '"le.tr_mill","le.boss",'))
-    guard = ('{%s,NoAI:1b,Rotation:[%sf,0f],CustomName:{"text":"Телохранитель"},CustomNameVisible:0b,attributes:[{id:"minecraft:follow_range",base:24.0d}],'
+    guard = ('{%s,NoAI:1b,Rotation:[%sf,0f],CustomName:{"text":"Телохранитель"},CustomNameVisible:0b,attributes:[{id:"minecraft:follow_range",base:24.0d},{id:"minecraft:attack_damage",base:2.0d}],'
              'equipment:{mainhand:{id:"minecraft:stone_axe",count:1}}}')
     lines = ["function last_ember:treasury/gen/mill/clear",
              'summon minecraft:armor_stand «SX» «SY» «SZ» {Tags:["le.tr_mstuff","le.tr_mseat","le.trnew"],Invisible:1b,Marker:1b,NoGravity:1b,Invulnerable:1b,Rotation:[«SYAW»f,0f],Passengers:[{id:"minecraft:vindicator",' + one[1:] + ']}']
@@ -1114,7 +1114,7 @@ GLOW = 2        # passes of r2/quick (5 ticks each) between two puffs of the gre
                 # every 0.25 s 72..93, 0.5 s 39..63, 1 s 21..43, 2 s 4..26: from a second on it blinks
 def run_ice(o):
     """T-048: the owner i of the Ice Grotto (Р2; points from server/build/r2/ice.json, written by ice_build.py / ice_dp.py): the Ice Witch
-    (witch, scale 1.3, true health 100 + 35 per player in the hall) sleeps on her feet by the middle cauldron and stirs it. Her own scores:
+    (witch, scale 1.3, true health 120 + 90 per player in the hall: T-055) sleeps on her feet by the middle cauldron and stirs it. Her own scores:
       #i.hp, #i.max  health and full health in hundredths (+ 50000). Vanilla (Witch.aiStep) drinks healing while the health is below max_health and
                      throws nothing meanwhile: after every blow max_health is set to what is left, the shares are counted from these scores
       #i.p1..p3      1 = the cauldron is whole; #i.pt ticks to the next healing (240), #i.ht ticks of the steam (1..40), the cauldron: tag le.icon
@@ -1153,18 +1153,18 @@ kill «DROP»
 """, **kw)
     write(sub, "summon", "the Witch asleep on her feet by the middle cauldron (NoAI, silent, her name hidden, a ladle in her hand); her constant speed is an effect (without it she drinks one when the target is farther than 11), the base is lower by as much", "\n".join(
         ["function last_ember:treasury/gen/ice/clear",
-         'summon minecraft:witch «SX» «SY» «SZ» {%s,NoAI:1b,Silent:1b,Rotation:[«YAW»f,20f],Health:635f,CustomName:{"text":"Ледяная Ведьма","color":"aqua"},CustomNameVisible:0b,active_effects:[%s],equipment:{mainhand:{id:"minecraft:wooden_shovel",count:1}},drop_chances:{mainhand:0.0f},'
-         'attributes:[{id:"minecraft:scale",base:1.3d},{id:"minecraft:max_health",base:635.0d},{id:"minecraft:movement_speed",base:0.2083d},{id:"minecraft:follow_range",base:24.0d}]}' % (mob % '"le.tr_ice","le.boss",', eff)] + new + ["scoreboard players set #i.miss le.tr 0"]), **kw)
+         'summon minecraft:witch «SX» «SY» «SZ» {%s,NoAI:1b,Silent:1b,Rotation:[«YAW»f,20f],Health:710f,CustomName:{"text":"Ледяная Ведьма","color":"aqua"},CustomNameVisible:0b,active_effects:[%s],equipment:{mainhand:{id:"minecraft:wooden_shovel",count:1}},drop_chances:{mainhand:0.0f},'
+         'attributes:[{id:"minecraft:scale",base:1.3d},{id:"minecraft:max_health",base:710.0d},{id:"minecraft:movement_speed",base:0.2083d},{id:"minecraft:follow_range",base:24.0d}]}' % (mob % '"le.tr_ice","le.boss",', eff)] + new + ["scoreboard players set #i.miss le.tr 0"]), **kw)
     st = ['summon minecraft:stray %s %d %s {%s,equipment:{mainhand:{id:"minecraft:bow",count:1}},drop_chances:{mainhand:0.0f},attributes:[{id:"minecraft:follow_range",base:24.0d}]}' % (f2(q[0]), q[1], f2(q[2]), mob % '"le.tr_istray",') for q in o["strays"]]
     write(sub, "strays", "two strays rise out of the snow, three when three players are in the hall", "\n".join(
         st[:2] + ["execute if score #i.n le.tr matches 3.. run " + st[2]] + ["execute at @e[type=minecraft:stray,tag=le.trnew] run particle minecraft:block{block_state:\"minecraft:snow_block\"} ~ ~0.4 ~ 0.4 0.4 0.4 0.1 40",
         "execute at @e[type=minecraft:stray,tag=le.trnew] run playsound minecraft:block.snow.break hostile @a[distance=..24] ~ ~ ~ 1.4 0.6"] + new), **kw)
-    write(sub, "wake", "the Witch wakes (a living player in the hall or a blow): 100 + 35 per living player in the hall (1 at least), her strays with her, all cauldrons whole", """
+    write(sub, "wake", "the Witch wakes (a living player in the hall or a blow): 120 + 90 per living player in the hall (1 at least), her strays with her, all cauldrons whole", """
 execute store result score #i.n le.tr if entity @e[«ALIVE»,«LAIR»]
 execute if score #i.n le.tr matches ..0 run scoreboard players set #i.n le.tr 1
-scoreboard players set #i.real le.tr 35
+scoreboard players set #i.real le.tr 90
 scoreboard players operation #i.real le.tr *= #i.n le.tr
-scoreboard players add #i.real le.tr 100
+scoreboard players add #i.real le.tr 120
 scoreboard players operation #i.ten le.tr = #i.real le.tr
 scoreboard players operation #i.ten le.tr *= #10 le.tr
 scoreboard players operation #i.max le.tr = #i.real le.tr
