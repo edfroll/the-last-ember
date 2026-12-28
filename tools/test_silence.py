@@ -17,6 +17,7 @@
   frost hat burn hit     the armour of rime of the zombies of Р3
   swords echo    the swords 9..11: the notes, the echo, both clients at once
   fade biome restart perf
+  crest     the biome silence_crest over the northern half of the crest of the Wall (y 204..319, z -904..-873), the old fog under it and to the north, its cold
 Usage: python3 tools/test_silence.py [sections]      perf: the share of the task, ms a tick, by the profiler of the game (LE_QUIET_PERF=1, a warm server) and the census of the entities of Р3"""
 import importlib.util, json, math, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]
@@ -73,6 +74,11 @@ def gain(sec=4, p="Cam", start=600):
     """what a second adds here"""
     setcold(start, p); time.sleep(1.1); a, t = cold(p), gt(); time.sleep(sec); b, u = cold(p), gt(); return round((b - a) / ((u - t) / 20), 1)
 def near(v, want, d=1.6): return abs(v - want) <= max(d, abs(want) * 0.3)
+def t_crest():
+    print("[crest]"); plain(); keep(); is_ = lambda x, y, z, b: "passed" in R(f"execute if biome {x} {y} {z} last_ember:{b}")
+    for x in (-1200, -559, -260, 0, 600):
+        tpp("Cam", x + 0.5, 219, -885.5); there(x, -885); time.sleep(0.5); chk(f"x {x}: the crest at y 204, 219, 300 and from z -873 to -904; white_silence at y 203, at z -905 and under the Wall", all(is_(x, y, z, "silence_crest") for y, z in ((204, -891), (219, -873), (219, -904), (300, -888))) and all(is_(x, y, z, "white_silence") for y, z in ((203, -900), (219, -905), (100, -900))))
+    x, z = -300, -885; tpp("Cam", x + 0.5, 230, z + 0.5); there(x, z); time.sleep(0.5); R(f"execute positioned {x} 0 {z} positioned over motion_blocking run tp Cam ~ ~ ~"); time.sleep(0.6); g = gain(); chk(f"the cold on the crest, a clear day: {g} a second", near(g, 10), pos("Cam"))
 def t_roof():
     print("[roof]"); go("Cam", *OPEN); plain(); keep(); x, y, z = (math.floor(v) for v in pos("Cam")); g = gain(); chk(f"the open Field: {g} a second", near(g, 10))
     R(f"fill {x - 1} {y + 3} {z - 1} {x + 1} {y + 5} {z + 1} minecraft:spruce_leaves[persistent=true]"); g = gain(); chk(f"under the leaves of a spruce: {g}", near(g, 10))
@@ -312,7 +318,7 @@ def t_perf():
     for n, pts, tm, most in (("the Refuge", [(0.5, 10.5), (3.5, 10.5)], "noon", 0.01), ("Р1, the bonfire 2", [(118.5, 446.5), (121.5, 446.5)], "noon", 0.01), ("Р2, the valley", [(-915.5, -30.5), (-912.5, -30.5)], "noon", 0.01), ("Р3, the trail 27 -> 28", [(c[60][0] + .5, c[60][1] + .5), (c[64][0] + .5, c[64][1] + .5)], "noon", 0.10), ("the Field at night", [(w[0] + 0.5, w[2] + 16.5), (w[0] + 8.5, w[2] + 18.5)], "midnight", 0.20)):
         R(f"time set {tm}"); [plain(p) for p in BOTH]; [keep(p) for p in BOTH]; [go(p, x, z, 20) for p, (x, z) in zip(BOTH, pts)]; time.sleep(60 if "Field" in n or "trail" in n else 12); v = [profile() for _ in range(5)]; a = st.median(q[0] for q in v); chk(f"{n}: the task {a:.3f} ms a tick (<= {most}), the whole datapack {st.median(q[1] for q in v):.2f}; {[q[0] for q in v]}", a <= most and all(p in R("list") for p in BOTH))
     go("Cam", *OPEN); time.sleep(4); print("    the Field:", count("@e[type=#last_ember:silence_ents,tag=le.sil]"), "stands and displays of the task loaded"); R("time set noon")
-ALL = "build cold gear roof water snow fire campfire warm stew stages death leave lonely powder powder_boots poly sneak refreeze climb voids chain field walkers lights camps notes frost hat burn hit swords echo fade biome restart perf".split()
+ALL = "build crest cold gear roof water snow fire campfire warm stew stages death leave lonely powder powder_boots poly sneak refreeze climb voids chain field walkers lights camps notes frost hat burn hit swords echo fade biome restart perf".split()
 if __name__ == "__main__":
     t0 = time.time(); fails = []
     for s in sys.argv[1:] or ALL:
