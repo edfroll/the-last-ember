@@ -21,7 +21,7 @@ def jpg(n):
         if subprocess.run(["convert", p, "-resize", "900x>" if QUICK else "1600x>", "-quality", "82", p[:-4] + ".jpg"], capture_output=True).returncode == 0: os.remove(p); print(n, flush=True); return
         time.sleep(1)
     print("NO FRAME", n, flush=True)
-def want(*ns): return not arg or any(a in n for n in ns for a in arg)
+def want(*ns): return not arg or any(a in n or n in a for n in ns for a in arg)
 def hud(n):
     """a frame with the line over the hotbar: the player stands where he is, in survival"""
     d = os.path.join(ROOT, "server/client/shot-done.txt"); os.path.exists(d) and os.remove(d); open(os.path.join(ROOT, "server/client/shot-request.txt"), "w").write(f"{n} 1 clean\n"); T.wait(lambda: os.path.exists(d), 40, 0.3); time.sleep(1.5); p = os.path.join(ROOT, "server/client/screenshots", n + ".png"); os.path.exists(p) and os.replace(p, os.path.join(OUT, n + ".png")); jpg(n)
@@ -44,7 +44,8 @@ def main():
             for tm in ("noon", "midnight"): shot(f"{n}_{'day' if tm == 'noon' else 'night'}", (x, 218.62, -890.5), (x, 218.62 - 21.3, -990.5), tm, settle=30)
         lit = [R(f"execute positioned -560 79 -905 run fill ~-1 ~-1 ~-1 ~1 ~1 ~1 minecraft:campfire[lit=true] replace minecraft:campfire[lit=false]")]; print("the bonfire 24:", lit)
         shot("crest_fire_night", (-558.5, 218.62, -890.5), (-559.5, 80, -904.5), "midnight", settle=20); R("fill -561 78 -906 -559 80 -904 minecraft:campfire[lit=false] replace minecraft:campfire[lit=true]")
-        for y in (212, 206, 200, 194, 186, 180): shot(f"crest_down_{y}", (-558.5, y + 1.62, -900.5), (-558.5, y + 1.62 - 21.3, -1000.5), settle=20)
+        shot("crest_foot_day", (-558.5, 218.62, -890.5), (-559.5, 80, -904.5 - 60), settle=20)
+        for y in (212, 206, 205, 204, 203, 202, 201, 200, 194, 186, 180): shot(f"crest_down_{y}", (-558.5, y + 1.62, -900.5), (-558.5, y + 1.62 - 21.3, -1000.5), settle=20)
     if want("dead_near", "dead_group"):
         R("scoreboard players set #elitechance le.el 0"); T.plain("Cam2"); T.keep("Cam2"); T.go("Cam2", -462.5, -1064.5); time.sleep(2.5); R("kill @e[type=minecraft:item,x=-480,y=40,z=-1090,dx=60,dy=60,dz=60]"); T.zombies(8, -454, -1060); time.sleep(4); R("execute as @e[type=minecraft:zombie,tag=t57] at @s run rotate @s 150 0"); g = top(-450, -1060); shot("dead_near", (-447.6, g + 1.6, -1062.6), (-448.6, g + 1.0, -1059.6)); shot("dead_group", (-445.5, g + 1.9, -1064.5), (-447.5, g + 1.0, -1059.5)); R("kill @e[type=minecraft:zombie,tag=t57]"); R("scoreboard players set #elitechance le.el 100"); R("tp Cam2 0.5 103 10.5")
     if want("cold_1", "cold_2", "cold_3"):
