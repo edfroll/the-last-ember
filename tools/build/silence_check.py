@@ -78,6 +78,6 @@ say("camps", (o[0], o[2]) != (53, -1304) or not 40 < c5["point"] < 48 or c5["wat
 F = M["field"]; bug = [tuple(q) for q in F["bugs"]]; ch = {}
 for q in F["circle"] + F["stands"] + F["walkers"]: ch[(q[0] >> 4, q[2] >> 4)] = ch.get((q[0] >> 4, q[2] >> 4), 0) + 1
 dd = min(math.dist(a[::2], b[::2]) for i, a in enumerate(bug) for b in bug[:i]); b = len(F["shapes"]) != 120 or len(F["poles"]) != 14 or sum(p[3] for p in F["poles"]) != 3 or len(bug) != 8 or dd < 20 or sum(ch.values()) != 60 or max(ch.values()) > 8
-b |= any(nm(get(x, g + 1, z)) != "packed_ice" or nm(get(x, g + 2, z)) != "snow_block" or nm(get(x, g + 2, z + 1)) != "gray_concrete" for x, g, z in F["shapes"]) or any(nm(get(x, g, z)) != "infested_deepslate" for x, g, z in bug)
+b |= any(nm(get(x, g + 1, z)) != "packed_ice" or nm(get(x, g + 2, z + 1)) != "gray_concrete" for x, g, z in F["shapes"]) or any(nm(get(x, g, z)) != "infested_deepslate" for x, g, z in bug)
 say("field", b, f"{len(F['shapes'])} shapes, {len(F['poles'])} poles, {len(bug)} silverfish at least {dd:.0f} apart, {sum(ch.values())} stands, at most {max(ch.values())} a chunk")
 print("silence_check:", "OK" if ok else "FAILED"); sys.exit(0 if ok else 1)

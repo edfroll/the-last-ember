@@ -14,7 +14,7 @@
   powder powder_boots    five peoples out of the middle of a patch within 10 s; leather boots hold; the cold in it
   poly sneak refreeze climb voids    the seven polynyas
   edge      a step on the edge and at once back: whole again
-  dash      five runs and five sprint-jumps over each of them by the real keys: over the long ones (2, 4, 6) at least four of five fall in
+  dash      five runs and five sprint-jumps over each of them by the real keys: over the long ones (2, 4, 6) at least four of five runs fall in; the jumps are only printed (HQ, 29.12.2026: he may leap over)
   chain field walkers lights camps notes    the marker that lies, the figures, the lights of the dead, the camps
   frost hat burn hit     the armour of rime of the zombies of Р3
   swords echo    the swords 9..11: the notes, the echo, both clients at once
@@ -197,7 +197,7 @@ def t_edge():
     near_hole(k); close_ice(k)
 TAP = ["!fwd_on"] * 2 + ["!fwd_off"] * 2 + ["!fwd_on"]      # two ticks a key: with one the slow client of the cloud often misses the double tap
 def t_dash(n=5):
-    """by the real keys, no potion: run and sprint-jump from the east (clear ice 12 long and more before each) over every polynya; the long ones (2, 4, 6) let at most one of five over"""
+    """by the real keys, no potion: run and sprint-jump from the east (clear ice 12 long and more before each) over every polynya; the long ones (2, 4, 6) let at most one run of five over; the jumps are printed, no threshold"""
     print("[dash]"); load("test_isle").sprinter(); plain(); keep(); SPRINT = 'if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:flags":{is_sprinting:true}}}'
     for jump in (False, True):
         for k in H:
@@ -212,7 +212,7 @@ def t_dash(n=5):
                 if not s or not (d or T[-1][1] < h[0]): print(f"      (polynya {k}: no clean pass: sprinting {s}, x {T[-1][1]:.1f}, not counted)"); continue
                 done += 1; fell += d; cracked += c; V.append(v)
             m = f"{'sprint-jumping' if jump else 'running'} over the polynya {k} ({h[2] - h[0] + 1} long): fell in {fell} of {done}, cracked {cracked}, {sum(V) / max(1, len(V)):.1f} blocks a second"
-            chk(m, done == n and fell >= n - 1) if k in (2, 4, 6) else print("      ", m, flush=True)
+            chk(m, done == n and fell >= n - 1) if k in (2, 4, 6) and not jump else print("      ", m, flush=True)
             near_hole(k); close_ice(k)
 def t_sneak():
     print("[sneak]"); plain(); keep()
