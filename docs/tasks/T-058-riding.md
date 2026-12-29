@@ -120,7 +120,7 @@ Edward решил: езда верхом остаётся в игре, но не
 - `restart`: выйти верхом и войти, рестарт сервера верхом в запретном месте;
 - `perf` с `LE_QUIET_PERF=1`.
 
-Поездка клиентом (настоящие клавиши) по двум тропам от стены Приюта: R→6 целиком до Круга и 3→9 с остановкой у лагеря 1. Прежние тесты: `test_zones.py` на пустом мире, `test_traps.py`, `test_path_traps.py traps`, `test_gates.py shortcut pets`, `test_class.py tame`, `test_bands.py wake sneak`.
+Поездка клиентом (настоящие клавиши) по двум тропам: R→6 от стены Приюта целиком до Круга и 3→9 с остановкой у лагеря 1. Прежние тесты: `test_zones.py` на пустом мире, `test_traps.py`, `test_path_traps.py traps`, `test_gates.py shortcut pets`, `test_class.py tame`, `test_bands.py wake sneak`.
 
 ## 9. Нагрузка
 
