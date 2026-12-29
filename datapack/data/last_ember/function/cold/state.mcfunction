@@ -1,7 +1,7 @@
 # T-057: as a player at his place, every second after the count: the stage and what it does (the effects are pulses of 2 s: in the warmth they end by themselves)
 scoreboard players operation #max le.cold > @s le.cold
 scoreboard players set #s le.cold 0
-execute if score @s le.cold matches 1200.. run scoreboard players set #s le.cold 1
+execute if score @s le.cold matches 800.. run scoreboard players set #s le.cold 1
 execute if score @s le.cold matches 1800.. run scoreboard players set #s le.cold 2
 execute if score @s le.cold matches 2400.. run scoreboard players set #s le.cold 3
 execute unless score @s le.cst matches 0..3 run scoreboard players set @s le.cst 0

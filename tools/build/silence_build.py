@@ -174,7 +174,7 @@ def field(b, F, meta):
         fell(b, [(x, z), (x, z + 1)]); g = b.g(x, z)
         for zz, s in ((z, "minecraft:packed_ice"), (z + 1, "minecraft:gray_concrete")):
             for y in range(b.g(x, zz) + 1, g + 1): b.p(x, y, zz, "minecraft:snow_block")
-            for y in (g + 1, g + 2): b.p(x, y, zz, s)
+            for y in (g + 1, g + 2): b.p(x, y, zz, "minecraft:snow_block" if y > g + 1 and zz == z else s)          # the game keeps no layer of snow on packed ice
             b.p(x, g + 3, zz, SNOW % 2)
         if bug: b.p(x, g, z, "minecraft:infested_deepslate[axis=y]"); out["bugs"].append([x, g, z])
         out["shapes"].append([x, g, z])

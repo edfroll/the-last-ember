@@ -109,16 +109,17 @@ def t_closed():
     x1, x2 = -563, -557; bad = [(x, y) for x in range(x1, x2 + 1) for y in range(70, 230, 3) if not (block(x, y, NW, "minecraft:barrier") or not block(x, y, NW, "#minecraft:air"))]; go(-560.5, -880.5, y=230); bad = [(x, y) for x in range(x1, x2 + 1) for y in list(range(70, 214, 9)) + list(range(214, 230)) if block(x, y, NW, "#minecraft:air")]
     chk(f"the place of the Gates (x {x1}..{x2}) is rock up to the crest and barrier above it", not bad, bad[:5]); R("gamerule fall_damage true"); safe("Cam")
 
+FREE = 123, -1036      # flat snow, 30 blocks and more from every trail, bonfire and place of Р3 (T-057): the tests leave a floor of stone here
 def t_sleep():
     print("[sleep]"); safe("Cam"); R("gamemode spectator Cam2"); R("time set midnight"); R("gamerule advance_time true"); R("difficulty peaceful"); gx, gz = [q for q in M["trails"] if q["id"] == "28_ribs"][0]["cells"][200]
-    for nm, x, z, bed, want in (("the Silence, an ordinary bed", 100, -960, "white_bed", False), ("the Silence, the straw bed", 100, -960, "straw_bed", True), ("the Path, the straw bed", gx, gz, "straw_bed", False), ("the glacier, the straw bed", -60, -1420, "straw_bed", False)):
+    for nm, x, z, bed, want in (("the Silence, an ordinary bed", *FREE, "white_bed", False), ("the Silence, the straw bed", *FREE, "straw_bed", True), ("the Path, the straw bed", gx, gz, "straw_bed", False), ("the glacier, the straw bed", -60, -1420, "straw_bed", False)):
         y = top(x, z) + 1; go(x + 0.5, z + 2.5); R(f"tp Cam2 {x} {y + 30} {z}"); R(f"fill {x - 2} {y} {z - 2} {x + 2} {y + 3} {z + 3} air"); R(f"fill {x - 2} {y - 1} {z - 2} {x + 2} {y - 1} {z + 3} stone")
         R(f"setblock {x} {y} {z} {bed}[facing=north,part=foot]"); R(f"setblock {x} {y} {z - 1} {bed}[facing=north,part=head]"); R(f"tp Cam {x + 0.5} {y} {z + 1.9}"); R(f"execute as Cam at @s anchored eyes facing {x + 0.5} {y + 0.3} {z + 0.5} run tp @s ~ ~ ~ ~ ~"); time.sleep(1); tc.act("Cam", "!use"); time.sleep(1.2)
         s = R("data get entity Cam sleeping_pos"); ok = "[I;" in s; ex = block(x, y, z, f"minecraft:{bed}"); chk(f"{nm}: {'sleeps' if ok else 'refused'}, the bed is {'there' if ex else 'gone'}", ok == want, s[:120]); R("tp Cam ~ ~3 ~"); R(f"fill {x} {y} {z - 1} {x} {y} {z} air"); time.sleep(0.5); R("time set midnight")
     R("gamerule advance_time false"); R("time set noon"); safe("Cam")
 
 def t_burn():      # Cam in survival: the zones keep no cell of a creative player, so the flag of the region would stay as it was before
-    print("[burn: the undead at noon under the clear sky]"); safe("Cam"); R("gamemode spectator Cam2"); R("difficulty easy"); R("time set noon"); R("weather clear"); time.sleep(1); R("gamerule spawn_mobs false"); x, y, z = 100, top(100, -960) + 1, -960; go(x + 0.5, z - 12.5); time.sleep(1.5)
+    print("[burn: the undead at noon under the clear sky]"); safe("Cam"); R("gamemode spectator Cam2"); R("difficulty easy"); R("time set noon"); R("weather clear"); time.sleep(1); R("gamerule spawn_mobs false"); (x, z), y = FREE, top(*FREE) + 1; go(x + 0.5, z - 12.5); time.sleep(1.5)
     R(f"fill {x - 7} {y} {z - 3} {x + 7} {y + 4} {z + 3} air"); R(f"fill {x - 7} {y - 1} {z - 3} {x + 7} {y - 1} {z + 3} stone"); R("kill @e[tag=r3b]"); kinds = ("zombie", "zombie_villager", "skeleton", "stray", "bogged", "drowned", "phantom"); hot = {k: 0 for k in kinds}
     for i, k in enumerate(kinds): R(f"summon minecraft:{k} {x - 6 + 2 * i} {y} {z} {{Tags:[\"r3b\",\"r3b_{k}\",\"le.noelite\"],NoAI:1b,PersistenceRequired:1b}}")
     def fire(k): m = re.search(r": (-?\d+)s", R(f"data get entity @e[tag=r3b_{k},limit=1] Fire")); return int(m.group(1)) if m else None

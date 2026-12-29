@@ -1,6 +1,6 @@
 # T-057: the cold of the White Silence, called from last_ember:load. The whole count is once a second (cold/second in the tag r3/second), players in
 # survival and adventure only.
-#   le.cold   (player) the cold 0..2400: stages at 1200 / 1800 / 2400 (cold/state)
+#   le.cold   (player) the cold 0..2400: stages at 800 / 1800 / 2400 (cold/state)
 #   le.coldt  (player) the gametime of the last count: more than 20 s without one = the cold starts from 0 (out of the cold, out of the game)
 #   le.cst    (player) the stage shown last 0..3; le.cfl seconds to the next row of snowflakes, le.cdm seconds of freezing since the last damage
 #   le.cfw    (player) 1 = a lit campfire within 4 at the last search; le.cfs seconds to the next search

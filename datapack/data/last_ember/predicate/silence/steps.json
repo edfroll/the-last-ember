@@ -6,7 +6,6 @@
    "entity": "this",
    "predicate": {
     "minecraft:flags": {
-     "is_on_ground": true,
      "is_sneaking": false
     }
    }

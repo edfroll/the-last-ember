@@ -282,7 +282,8 @@ def main():
         w("sc_open_" + r, ["# generated: the shortcut %s is open from inside the region: both sides, forever" % r, "execute if score %s matches 1 run return 0" % S,
                            "scoreboard players set %s 1" % S, "data modify storage last_ember:gates s.%s set value {open:1b}" % r] +
           (["execute in minecraft:%s positioned %d %d %d as @a[distance=..32] at @s run playsound minecraft:block.chain.break block @s %d %d %d 1.5 0.7" % (d["dim"], d["door"][0], d["door"][1], d["door"][2], d["door"][0], d["door"][1], d["door"][2]),
-            "execute in minecraft:%s positioned %d %d %d run title @a[distance=..32] actionbar %s" % (d["dim"], d["door"][0], d["door"][1], d["door"][2], J(tx("Путь в Приют открыт.", "gold")))] if d else []))
+            "execute in minecraft:%s positioned %d %d %d run title @a[distance=..32] actionbar %s" % (d["dim"], d["door"][0], d["door"][1], d["door"][2], J(tx("Путь в Приют открыт.", "gold"))),
+            "execute in minecraft:%s positioned %d %d %d run scoreboard players set @a[distance=..32] le.line 3" % (d["dim"], d["door"][0], d["door"][1], d["door"][2])] if d else []))
         w("sc_close_" + r, ["# generated: TEST ONLY: the shortcut %s is locked again" % r, "scoreboard players set %s 0" % S, "data modify storage last_ember:gates s.%s set value {open:0b}" % r])
         status.append("execute if score %s matches 1 run tellraw @s %s" % (S, J([tx(" шорткат %s: " % r, "gray"), tx("открыт", "green")])))
         status.append("execute if score %s matches 0 run tellraw @s %s" % (S, J([tx(" шорткат %s: " % r, "gray"), tx("заперт" + ("" if d else " (двери в регионе нет)"), "red")])))

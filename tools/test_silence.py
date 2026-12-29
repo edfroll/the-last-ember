@@ -13,13 +13,15 @@
   lonely    Cam in iron walks 24 -> 25 -> 26 -> 27 -> 28 on a clear day, 10 s at every bonfire: the stage 2 never comes (tools/walkbot.py)
   powder powder_boots    five peoples out of the middle of a patch within 10 s; leather boots hold; the cold in it
   poly sneak refreeze climb voids    the seven polynyas
+  edge      a step on the edge and at once back: whole again
+  dash      five runs and five sprint-jumps over each of them by the real keys: over the long ones (2, 4, 6) at least four of five fall in
   chain field walkers lights camps notes    the marker that lies, the figures, the lights of the dead, the camps
   frost hat burn hit     the armour of rime of the zombies of Р3
   swords echo    the swords 9..11: the notes, the echo, both clients at once
   fade biome restart perf
   crest     the biome silence_crest over the northern half of the crest of the Wall (y 204..319, z -904..-873), the old fog under it and to the north, its cold
 Usage: python3 tools/test_silence.py [sections]      perf: the share of the task, ms a tick, by the profiler of the game (LE_QUIET_PERF=1, a warm server) and the census of the entities of Р3"""
-import importlib.util, json, math, os, re, subprocess, sys, time
+import importlib.util, json, math, os, re, subprocess, sys, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(ROOT, "tools/build"), os.path.join(ROOT, "tools")]
 def load(n): sp = importlib.util.spec_from_file_location(n, os.path.join(ROOT, f"tools/{n}.py")); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 tg = load("test_gates"); tc, R, pos, dist, wait, has, count, block = tg.tc, tg.R, tg.pos, tg.dist, tg.wait, tg.has, tg.count, tg.block
@@ -57,7 +59,7 @@ OPEN = (-452.5, -1064.5)      # the Field: the open sky, no fire near
 def seconds(n, snow, to=2400, tps=250):
     """seconds of the game to each stage with n pieces of leather"""
     plain(); keep(); leather(n); R("weather " + ("rain" if snow else "clear")); go("Cam", *OPEN); time.sleep(2.2); rate(tps); setcold(0); wait(lambda: cold() == 0, 3, 0.02); t0 = gt(); out = {}
-    for want in (1200, 1800, 2400):
+    for want in (800, 1800, 2400):
         if want > to: break
         while cold() < want: time.sleep(0.03)
         out[want] = (gt() - t0) / 20
@@ -68,8 +70,8 @@ def t_build():
     print("[build]"); r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/build/silence_check.py"), "live"], capture_output=True, text=True); print("    " + r.stdout.strip().replace("\n", "\n    ")); chk("silence_check.py", r.returncode == 0, r.stderr[-400:])
     chk("the datapack: the cycles are on", "last_ember:cold/second" in open(os.path.join(ROOT, "datapack/data/last_ember/tags/function/r3/second.json")).read() and tc.score("#faded", "le.sil") is not None)
 def t_cold(): print("[cold: a clear day, no leather]"); stages_test(0, False)
-def t_gear(): print("[gear]"); [stages_test(n, False, 2400 if n in (1, 4) else 1200) for n in (1, 2, 3, 4)]
-def t_snow(): print("[snow]"); [stages_test(n, True, 2400 if n in (0, 4) else 1200) for n in (0, 1, 2, 3, 4)]; R("weather clear")
+def t_gear(): print("[gear]"); [stages_test(n, False, 2400 if n in (1, 4) else 800) for n in (1, 2, 3, 4)]
+def t_snow(): print("[snow]"); [stages_test(n, True, 2400 if n in (0, 4) else 800) for n in (0, 1, 2, 3, 4)]; R("weather clear")
 def gain(sec=4, p="Cam", start=600):
     """what a second adds here"""
     setcold(start, p); time.sleep(1.1); a, t = cold(p), gt(); time.sleep(sec); b, u = cold(p), gt(); return round((b - a) / ((u - t) / 20), 1)
@@ -134,7 +136,7 @@ def t_stew():
     c = cold(); rate(20); game(6); chk(f"nothing for 117 s ({c}), after 2 minutes it goes on ({cold()})", c == b and cold() > b)
 def t_stages():
     print("[stages]"); plain(); go("Cam", *OPEN); heal()
-    for v, s, amp in ((1195, 1, None), (1795, 2, 0), (2395, 3, 1)):
+    for v, s, amp in ((795, 1, None), (1795, 2, 0), (2395, 3, 1)):
         setcold(v); time.sleep(2.3); fx = R("data get entity Cam active_effects"); m = re.search(r"slowness", fx); a = 1 if re.search(r'amplifier: 1b[^}]*slowness|slowness[^}]*amplifier: 1b', fx) else 0 if m else None; chk(f"the stage {s} ({cold()}): slowness {a}", sc("Cam", "le.cst") == s and a == amp, fx)
     setcold(0); R("scoreboard players set Cam le.cst 0"); heal(); time.sleep(1.5); heal(); d0 = sc("Cam", "le.deaths") if False else 0; R("scoreboard objectives add t57d deathCount"); R("scoreboard players set Cam t57d 0"); rate(60); setcold(2400); t = gt(); wait(lambda: sc("Cam", "t57d") > 0, 100, 0.05); s = (gt() - t) / 20; rate(20); chk(f"sated, whole, unarmoured: dead after {s:.0f} s at the stage 3", s <= 120 and sc("Cam", "t57d") > 0)
     time.sleep(4); chk(f"after it: the cold {cold()}", cold() < 60); R("scoreboard objectives remove t57d"); plain(); keep()
@@ -145,13 +147,14 @@ def t_leave():
     print("[leave]"); plain(); keep(); go("Cam", *OPEN); setcold(1500); time.sleep(1.2); tpp("Cam", 0.5, 103, 10.5); game(5); go("Cam", *OPEN); time.sleep(1.5); a = cold(); chk(f"5 s in the Refuge: the cold is kept ({a})", a >= 1490)
     tpp("Cam", 0.5, 103, 10.5); game(23); go("Cam", *OPEN); time.sleep(1.2); chk(f"23 s in the Refuge: {cold()}", cold() <= 60)
     plain("Cam2"); keep("Cam2"); go("Cam2", OPEN[0] + 4, OPEN[1]); setcold(1700, "Cam2"); time.sleep(1.3); R("kick Cam2"); game(21); import test_valley as tv; tv.relaunch("Cam2"); tv.join("Cam2"); time.sleep(4); c = cold("Cam2"); chk(f"out of the game and in again: {c}", c < 700, c); keep("Cam2")
-def t_lonely():
-    print("[lonely]"); plain(); [R(f"item replace entity Cam armor.{s} with minecraft:iron_{k}") for s, k in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots"))]; keep(); W = os.path.join(ROOT, "server/build/walk"); fires = {24: (-560, 79, -905), 25: (-410, 67, -966), 26: (-255, 65, -991), 27: (-80, 65, -1010), 28: (240, 81, -950)}
+def t_lonely():      # #max is the highest of all the players: the other one waits in the Refuge
+    print("[lonely]"); tpp("Cam2", 0.5, 103, 10.5); plain(); [R(f"item replace entity Cam armor.{s} with minecraft:iron_{k}") for s, k in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots"))]; keep(); W = os.path.join(ROOT, "server/build/walk"); fires = {24: (-560, 79, -905), 25: (-410, 67, -966), 26: (-255, 65, -991), 27: (-80, 65, -1010), 28: (240, 81, -950)}
     for q in fires.values(): R(f"setblock {q[0]} {q[1]} {q[2]} minecraft:campfire[lit=true]")
     for a, b in ((24, 25), (25, 26), (26, 27), (27, 28)):
         f = os.path.join(W, f"r3_{a}_{b}.json"); p = json.load(open(f)); tpp("Cam", *p["start"]); there(p["start"][0], p["start"][2]); fx, fy, fz = fires[b]; R(f"setblock {fires[a][0]} {fires[a][1]} {fires[a][2]} minecraft:campfire[lit=true]"); setcold(0) if a == 24 else None; time.sleep(2); R("scoreboard players set #max le.cold 0"); t = gt(); c0 = cold()
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/walkbot.py"), f, "--clear", "--out", os.path.join(W, f"cold_{a}_{b}")], capture_output=True, text=True).stdout; R(f"setblock {fx} {fy} {fz} minecraft:campfire[lit=true]"); s = (gt() - t) / 20; m = sc("#max", "le.cold"); R("gamemode survival Cam"); time.sleep(10); chk(f"{a} -> {b}: {s:.0f} s, the cold {c0} -> {m} at the most, {cold()} after 10 s by the fire", m < 1800 and cold() < 200 and "PROBLEM" not in r, r[-300:])
-    for q in fires.values(): R(f"forceload add {q[0]} {q[2]}"); time.sleep(0.5); R(f"setblock {q[0]} {q[1]} {q[2]} minecraft:campfire[lit=false]"); R(f"forceload remove {q[0]} {q[2]}")
+    for n, q in fires.items():      # every fire as its bonfire is by the storage (24 burns from the start)
+        lit = "passed" in R(f"execute if data storage last_ember:bonfires by.b{n}{{state:1}}"); R(f"forceload add {q[0]} {q[2]}"); there(q[0], q[2]); R(f"setblock {q[0]} {q[1]} {q[2]} minecraft:campfire[lit={str(lit).lower()}]"); ok = block(*q, f"minecraft:campfire[lit={str(lit).lower()}]"); R(f"forceload remove {q[0]} {q[2]}"); chk(f"the bonfire {n} is left as it was: burning {lit}", ok)
 RACES = {1: "human", 2: "elf", 3: "dwarf", 4: "halfling", 5: "ashborn"}
 def people(r, p="Cam"): R("scoreboard players set #tiersync le.alt 0"); R(f"execute as {p} run function last_ember:char/set {{race:{r},class:2,tier:0}}"); time.sleep(0.8); R(f"clear {p}")
 def patch(big=True): return max(M["powder"], key=lambda p: len(p["cells"])) if big else M["powder"][0]
@@ -167,24 +170,59 @@ def state(k): return sc(f"#p{k}")
 def t_poly():
     print("[poly]"); plain(); keep()
     for k in H:
-        near_hole(k); x, z = mid(k); close_ice(k); tpp("Cam", x, 63, z, -90, 0); c = wait(lambda: state(k) == 1, 2, 0.03); fr = block(math.floor(x), 62, math.floor(z), "minecraft:frosted_ice"); t = gt(); o = wait(lambda: state(k) == 2, 3, 0.03); s = gt() - t; time.sleep(0.6); w = all(block(a, 62, b, "minecraft:water") for a in (H[k]["box"][0], H[k]["box"][2]) for b in (H[k]["box"][1], H[k]["box"][3])); chk(f"polynya {k}: standing on it: it cracks {c}, the cracks are seen {fr}, breaks {o} after {s} ticks, all water {w}, he is in it ({pos('Cam')[1]:.1f})", c and fr and o and 12 <= s <= 27 and w and pos("Cam")[1] < 62.6); near_hole(k); close_ice(k)
+        near_hole(k); x, z = mid(k); close_ice(k); tpp("Cam", x, 63, z, -90, 0); c = wait(lambda: state(k) == 1, 2, 0.03); fr = block(math.floor(x), 62, math.floor(z), "minecraft:frosted_ice"); t = gt(); o = wait(lambda: state(k) == 2, 3, 0.03); s = gt() - t; time.sleep(0.6); w = all(block(a, 62, b, "minecraft:water") for a in (H[k]["box"][0], H[k]["box"][2]) for b in (H[k]["box"][1], H[k]["box"][3])); chk(f"polynya {k}: standing on it: it cracks {c}, the cracks are seen {fr}, breaks {o} after {s} ticks, all water {w}, he is in it ({pos('Cam')[1]:.1f})", c and fr and o and 7 <= s <= 14 and w and pos("Cam")[1] < 62.6); near_hole(k); close_ice(k)
     k = 4; x, z = mid(k); h = H[k]["box"]
     for nm, sp in (("walking", None), ("running (Speed II)", 1)):
         close_ice(k); near_hole(k, dx=-1.6); R("effect clear Cam minecraft:speed"); sp and R(f"effect give Cam minecraft:speed 30 {sp} true"); st0 = sc("#ptest"); tc.act("Cam", "!fwd_on"); seen = False; t = time.time()
         while time.time() - t < 2.2: seen |= state(k) == 1; time.sleep(0.02)
         tc.act("Cam", "!fwd_off"); time.sleep(1.2); chk(f"{nm} across the polynya 4 (6 long): it cracked {seen}; the state after {state(k)}, he is at {pos('Cam')[0]:.1f} (its edge {h[2] + 1})", seen)
-    R("effect clear Cam minecraft:speed"); keep(); close_ice(k); near_hole(k, dx=-1.0); tc.act("Cam", "!fwd_on"); time.sleep(0.42); tc.act("Cam", "!fwd_off"); wait(lambda: state(k) == 1, 2, 0.02); near_hole(k); time.sleep(0.4); w = block(math.floor(x), 62, math.floor(z), "minecraft:ice"); chk(f"off it within the second: whole again ({state(k)}, ice {w}), left alone {sc(f'#pc{k}')} runs", state(k) == 0 and w)
+    R("effect clear Cam minecraft:speed"); keep()
     time.sleep(3.2); close_ice(k); tpp("Cam", x, 63, z); tc.act("Cam", "!jump_on"); c = wait(lambda: state(k) == 2, 6, 0.05); tc.act("Cam", "!jump_off"); chk("jumping on it breaks it", c); near_hole(k); close_ice(k)
     near_hole(k, "Cam2", dx=-3.5); plain("Cam2"); keep("Cam2"); tpp("Cam", x - 1, 63, z); tpp("Cam2", x + 1, 63, z); c = wait(lambda: state(k) == 2, 4, 0.05); time.sleep(0.8); chk("two at once: both in the water", c and all(pos(p)[1] < 62.6 for p in BOTH), [pos(p) for p in BOTH]); near_hole(k); near_hole(k, "Cam2"); close_ice(k)
     R(f"summon minecraft:oak_boat {x} 63 {z} {{Tags:[\"t57\"]}}"); time.sleep(0.4); R("ride Cam mount @e[type=minecraft:oak_boat,tag=t57,limit=1]"); time.sleep(4); chk(f"in a boat on it: whole ({state(k)})", state(k) == 0 and has("@e[type=minecraft:oak_boat,tag=t57]")); R("ride Cam dismount"); R("kill @e[type=minecraft:oak_boat]"); near_hole(k)
     R(f"summon minecraft:zombie {x} 63 {z} {{Tags:[\"t57\",\"le.noelite\"],PersistenceRequired:1b}}"); R(f"summon minecraft:item {x} 63.2 {z} {{Item:{{id:\"minecraft:anvil\",count:1}},Tags:[\"t57\"]}}"); time.sleep(4); chk(f"a zombie and a thing on it: whole ({state(k)})", state(k) == 0); R("kill @e[tag=t57]")
     tpp("Cam", x, 63, z); time.sleep(0.2); R("gamemode creative Cam"); near_hole(k); R("gamemode survival Cam")
+def quick(*l, p="Cam"): tc.act(p, "\n".join(("!quick",) + l))
+def t_edge():
+    """a step on the edge and at once back by the real keys, one request: a line is a tick of the client. On the ice he goes off slowly and slides on; he touches
+    the polynya while his box does (his middle less than 0.3 before the edge)"""
+    print("[edge]"); plain(); keep(); k = 4; h = H[k]["box"]; z = mid(k)[1]; res = {}
+    for nm, dx, ns in (("a short step from a stand", -0.6, (4, 5, 6, 7)), ("a walk up to it", -2.5, (17, 18, 19, 20))):
+        for n in ns * 2:
+            near_hole(k); close_ice(k); tpp("Cam", h[0] + dx, 63, z, -90, 0); time.sleep(0.5); q = threading.Thread(target=quick, args=(*["!fwd_on"] * n, "!fwd_off", "!back_on", *["!back_on"] * 17, "!back_off")); q.start(); T = []; seen = broke = False; t = time.time()
+            while time.time() - t < 2.4: T.append((gt(), pos("Cam")[0] - h[0])); s = state(k); seen |= s > 0; broke |= s == 2
+            q.join(); on = [a for a, b in T if b > -0.3]; far = max(b for _, b in T); print(f"       {nm}, {n} ticks forward: his middle {far:+.2f} over the edge, touches it for about {on[-1] - on[0] + 1 if on else 0} ticks, cracked {seen}, broke {broke}", flush=True)
+            if seen: res.setdefault(far <= 0.15, []).append(broke)
+    v, w = res.get(True, []), res.get(False, []); chk(f"a step on the very edge (his middle at most 0.15 over it): cracked {len(v)} times, whole again {v.count(False)}", v and not any(v)); print(f"       a deeper one, up to a block: cracked {len(w)} times, whole again {w.count(False)}")
+    near_hole(k); close_ice(k)
+TAP = ["!fwd_on"] * 2 + ["!fwd_off"] * 2 + ["!fwd_on"]      # two ticks a key: with one the slow client of the cloud often misses the double tap
+def t_dash(n=5):
+    """by the real keys, no potion: run and sprint-jump from the east (clear ice 12 long and more before each) over every polynya; the long ones (2, 4, 6) let at most one of five over"""
+    print("[dash]"); load("test_isle").sprinter(); plain(); keep(); SPRINT = 'if predicate {type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:flags":{is_sprinting:true}}}'
+    for jump in (False, True):
+        for k in H:
+            h = H[k]["box"]; z = mid(k)[1]; fell = cracked = ran = done = tries = 0; V = []
+            while done < n and tries < n + 4:
+                tries += 1; near_hole(k); close_ice(k); tpp("Cam", h[2] + 8 + 0.37 * (tries % 4), 63, z, 90, 0); time.sleep(0.4); quick(*TAP, *(["!jump_on"] if jump else [])); c = s = d = False; T = []; t = time.time()
+                while time.time() - t < 3.5:
+                    q = pos("Cam"); T.append((time.time(), q[0])); st = state(k); c |= st > 0; s = s or "passed" in R(f"execute as Cam {SPRINT}")
+                    if q[1] < 62.4: d = True; break
+                    if q[0] < h[0] - 1.5: break
+                quick("!jump_off", "!fwd_off"); I = [a for a in T if a[1] < h[2] + 5]; v = (I[0][1] - I[-1][1]) / max(0.05, I[-1][0] - I[0][0]) if I else 0
+                if not s or not (d or T[-1][1] < h[0]): print(f"      (polynya {k}: no clean pass: sprinting {s}, x {T[-1][1]:.1f}, not counted)"); continue
+                done += 1; fell += d; cracked += c; V.append(v)
+            m = f"{'sprint-jumping' if jump else 'running'} over the polynya {k} ({h[2] - h[0] + 1} long): fell in {fell} of {done}, cracked {cracked}, {sum(V) / max(1, len(V)):.1f} blocks a second"
+            chk(m, done == n and fell >= n - 1) if k in (2, 4, 6) else print("      ", m, flush=True)
+            near_hole(k); close_ice(k)
 def t_sneak():
     print("[sneak]"); plain(); keep()
     for k in (4, 7):
         close_ice(k); near_hole(k, dx=-1.0); tc.act("Cam", "!sneak_on"); time.sleep(0.3); tc.act("Cam", "!fwd_on"); seen = False; t = time.time()
         while time.time() - t < 7: seen |= state(k) != 0; time.sleep(0.05)
         tc.act("Cam", "!fwd_off"); p = pos("Cam"); tc.act("Cam", "!sneak_off"); chk(f"sneaking across the polynya {k}: the ice never cracks, he is over it (x {p[0]:.1f}, its edge {H[k]['box'][2] + 1})", not seen and p[0] > H[k]["box"][2] + 1, p)
+    k = 4; close_ice(k); near_hole(k); tc.act("Cam", "!sneak_on"); time.sleep(0.3); x, z = mid(k); tpp("Cam", x, 63, z); tc.act("Cam", "!jump_on"); seen = False; up = 0; t = time.time()
+    while time.time() - t < 5: seen |= state(k) != 0; up = max(up, pos("Cam")[1]); time.sleep(0.03)
+    tc.act("Cam", "!jump_off"); tc.act("Cam", "!sneak_off"); near_hole(k); chk(f"jumping on it while sneaking (up to {up:.1f}): it holds", not seen and up > 63.8)
 def t_refreeze():
     print("[refreeze]"); plain(); keep(); k = 2; near_hole(k); open_ice(k); R(f"scoreboard players set #pw{k} le.sil 0"); x, z = mid(k); f = lambda b: block(math.floor(x), 62, math.floor(z), b)
     rate(80); game(70); a = f("minecraft:water"); chk("70 s with a player beside it: open", a); t = gt(); go("Cam", x - 40, z + 20); game(50); b = f("minecraft:water"); wait(lambda: f("minecraft:ice"), 20, 0.1); s = (gt() - t) / 20; rate(20); chk(f"without players it is water after 50 s ({b}), frozen over after {s:.0f} s, the state {state(k)}", b and 58 <= s <= 74 and state(k) == 0)
@@ -319,7 +357,7 @@ def t_perf():
     for n, pts, tm, most in (("the Refuge", [(0.5, 10.5), (3.5, 10.5)], "noon", 0.01), ("Р1, the bonfire 2", [(118.5, 446.5), (121.5, 446.5)], "noon", 0.01), ("Р2, the valley", [(-915.5, -30.5), (-912.5, -30.5)], "noon", 0.01), ("Р3, the trail 27 -> 28", [(c[60][0] + .5, c[60][1] + .5), (c[64][0] + .5, c[64][1] + .5)], "noon", 0.10), ("the Field at night", [(w[0] + 0.5, w[2] + 16.5), (w[0] + 8.5, w[2] + 18.5)], "midnight", 0.20)):
         R(f"time set {tm}"); [plain(p) for p in BOTH]; [keep(p) for p in BOTH]; [go(p, x, z, 20) for p, (x, z) in zip(BOTH, pts)]; time.sleep(60 if "Field" in n or "trail" in n else 12); v = [profile() for _ in range(5)]; a = st.median(q[0] for q in v); chk(f"{n}: the task {a:.3f} ms a tick (<= {most}), the whole datapack {st.median(q[1] for q in v):.2f}; {[q[0] for q in v]}", a <= most and all(p in R("list") for p in BOTH))
     go("Cam", *OPEN); time.sleep(4); print("    the Field:", count("@e[type=#last_ember:silence_ents,tag=le.sil]"), "stands and displays of the task loaded"); R("time set noon")
-ALL = "build crest cold gear roof water snow fire campfire warm stew stages death leave lonely powder powder_boots poly sneak refreeze climb voids chain field walkers lights camps notes frost hat burn hit swords echo fade biome restart perf".split()
+ALL = "build crest cold gear roof water snow fire campfire warm stew stages death leave lonely powder powder_boots poly edge dash sneak refreeze climb voids chain field walkers lights camps notes frost hat burn hit swords echo fade biome restart perf".split()
 if __name__ == "__main__":
     t0 = time.time(); fails = []
     for s in sys.argv[1:] or ALL:
