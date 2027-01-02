@@ -15,6 +15,7 @@ execute in minecraft:overworld if loaded -915 81 -40 positioned -915 81 -40 run 
 execute in minecraft:overworld if loaded -900 73 150 positioned -900 73 150 run function last_ember:bonfire/gen/bf_16
 execute in minecraft:overworld if loaded -925 73 -325 positioned -925 73 -325 run function last_ember:bonfire/gen/bf_20
 execute in minecraft:overworld if loaded -1010 141 -432 positioned -1010 141 -432 run function last_ember:bonfire/gen/bf_21
+execute in minecraft:overworld if loaded -592 79 -812 positioned -592 79 -812 run function last_ember:bonfire/gen/bf_23
 execute in minecraft:overworld if loaded -845 73 -190 positioned -845 73 -190 run function last_ember:bonfire/gen/bf_14
 execute in minecraft:overworld if loaded -930 53 -195 positioned -930 53 -195 run function last_ember:bonfire/gen/bf_15
 execute in minecraft:overworld if loaded -1217 84 194 positioned -1217 84 194 run function last_ember:bonfire/gen/bf_17

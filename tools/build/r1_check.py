@@ -62,18 +62,22 @@ if "wall" in what:
     mk = np.array(Image.open(os.path.join(ROOT, "docs/design/heightmaps/the_wall_material.png")))
     rows = list(csv.reader(open(os.path.join(ROOT, "docs/design/heightmaps/the_wall_profiles.csv"))))
     zs = [int(c.split("=")[1]) for c in rows[0][1:]]; worst_r = worst_w = 0; n = 0; bad = []; inplot = []
-    Wp = r1.World()
+    Wp = r1.World(); import wall_plan; later = wall_plan.places(); mine = []; fr = np.load(os.path.join(ROOT, "server/build/r3/ground.npz"))["touch"]; r3b = Scan(os.path.join(ROOT, "server/build/r3/base.bin")); frame = 0
     for r in rows[1:]:
         x = int(r[0])
         for z, e in zip(zs, r[1:]):
             if (-860 <= z <= -840 or -899 <= z <= -880) and mk[z + 1000, x + 1000] != 100: continue     # ice scree strips on both faces
             if Wp.pd[z - Wp.z0, x - Wp.x0] <= 16: inplot.append((x, z)); continue                 # the place of a location (Сгоревшая Дозорная): natural ground
+            # T-056: the exceptions by place: the boxes of the Black Post and of the Gates of the Wall; T-054: the columns of the frame of Р3 (r3_check.py ground checks them against its grid)
+            q = next((k for k, x1, z1, x2, z2 in later if x1 <= x <= x2 and z1 <= z <= z2), None)
+            if q: mine.append((x, z, q)); continue
+            if z <= -890 and fr[z - r3b.z0, x - r3b.x0]: frame += 1; continue
             d = abs(g(x, z) - int(e)); n += 1
             if mk[z + 1000, x + 1000] == 100: worst_w = max(worst_w, d)
             else:
                 worst_r = max(worst_r, d)
                 if d > 3: bad.append((x, z, g(x, z), int(e)))
-    print(f"wall profiles: {n} points; ridge max |diff| {worst_r} (tolerance 3), Wall body max |diff| {worst_w} (tolerance 0)" + (f"; out: {bad[:6]}" if bad else "") + f"; {len(inplot)} points inside places of locations or their 16-block seam skipped {inplot[:8]}")
+    print(f"wall profiles: {n} points; ridge max |diff| {worst_r} (tolerance 3), Wall body max |diff| {worst_w} (tolerance 0)" + (f"; out: {bad[:6]}" if bad else "") + f"; {len(inplot)} points inside places of locations or their 16-block seam skipped {inplot[:8]}; on the places of T-056 {len(mine)} {mine}; in the grid of the frame of Р3 {frame}")
     ok &= worst_r <= 3 and worst_w == 0
 if "plots" in what or "seam" in what or "water" in what:
     W = r1.World(); N = W.nat

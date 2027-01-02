@@ -144,3 +144,5 @@ lair_f_exit  overworld box  -757 59 -255  -756 74 -243  no_spawn # T-052: a lair
 lair_h       overworld box  -1120 59 157  -1089 68 188  no_spawn # T-052: a lair on the road
 lair_h_pit   overworld box  -1117 60 160  -1106 73 162  no_spawn # T-052: a lair on the road
 lair_h_exit  overworld box  -1131 60 166  -1119 75 167  no_spawn # T-052: a lair on the road
+post         overworld box  -620 70 -849  -500 125 -780  no_spawn   # T-056: the Black Post
+wall_lift    overworld box  -566 70 -877  -554 232 -849  no_blink,no_chorus   # T-056: the shaft of the cage and the tower over it

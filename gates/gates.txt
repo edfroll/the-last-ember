@@ -19,7 +19,7 @@
 # ---- Границы (docs/design/locations/Границы регионов.md). Проёмы — предварительные: точную ширину даст задача региона.
 border west_ridge   x -665  -620  650   gap=-194..-186:west_pass
 border watch_ridge  z -620  -1500 -665  gap=-888..-873:watch_gates
-border north_wall   z -870  -1500 1500      # T-054: the gap of the future Gates of the Wall (x -563..-557) is shut until its task builds them: it was open above the crest of the Wall, and the crest is reached on foot from the eastern mountains of Р3; that task puts gap=-563..-557:<gate> back
+border north_wall   z -870  -1500 1500  gap=-563..-557:wall_gates      # T-056: the passage through the tower of the Gates of the Wall; over the tower and under the gap the step of the place shuts the plane
 border rift         z  650  -1500 1500  gap=-2..2:south_bridge
 border east_ridge   x  665  -870  650
 border edge_w       x -1500 -1500 1500
@@ -40,3 +40,4 @@ shortcut r1 door=-380,111,-196 yaw=270 open=near:24 build=1      # T-022: у К�
 # shortcut r2 door=-918,?,20 ...   r3 door=-560,?,-905 ...   r4 (Застава)   r5 door=150,16,-120 ...   r6 door=760,?,0 ...
 shortcut r2 door=-918,84,20 yaw=180 open=near:24 build=1      # T-041: подножие южной стены кольца, лицом в долину
 shortcut r3 door=-574,79,-889 yaw=180 open=near:24 build=1      # T-054: северное подножие Стены западнее будущего спуска, лицом к костру 24
+gate wall_gates    r3    chapter=2 at=-563,216,-871 closed=last_ember:gates/wall_gates_closed open=last_ember:gates/wall_gates_open hold=-565,-874,-555,-871 text="Далеко на севере открылись ворота."
