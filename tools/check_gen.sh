@@ -46,6 +46,8 @@ run python3 tools/build/hunt_dp.py
 run python3 tools/make_solveig_skin.py
 run python3 tools/make_post_skins.py
 run python3 tools/make_post_textures.py
+run python3 tools/make_rime_textures.py
+run python3 tools/build/cold_dp.py
 after=$(state)
 if [ "$before" != "$after" ]; then
   echo; echo "CHANGED by the generators (commit the regenerated output, or fix the generator):"

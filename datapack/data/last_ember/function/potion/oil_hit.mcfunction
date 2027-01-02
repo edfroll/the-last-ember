@@ -15,6 +15,7 @@ execute store result score #n le.e run data get storage last_ember:pt n
 scoreboard players remove #n le.e 1
 execute store result storage last_ember:pt n int 1 run scoreboard players get #n le.e
 execute if score #n le.e matches 0 run function last_ember:potion/oil_clear
+execute if score #n le.e matches 0 run scoreboard players set @s le.line 3
 execute if score #n le.e matches 0 run title @s actionbar {"text":"Масло кончилось","color":"gray"}
 execute if score #n le.e matches 1.. if items entity @s weapon.mainhand *[minecraft:custom_data~{le_oil:{type:"poison"}}] run data modify storage last_ember:pt oil set value "poison"
 execute if score #n le.e matches 1.. if items entity @s weapon.mainhand *[minecraft:custom_data~{le_oil:{type:"fire"}}] run data modify storage last_ember:pt oil set value "fire"

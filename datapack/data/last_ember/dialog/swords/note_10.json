@@ -1,0 +1,29 @@
+{
+ "type": "minecraft:notice",
+ "title": {
+  "text": "Записка в кругу",
+  "color": "gray",
+  "italic": false
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Нас двенадцать. Торв сказал встать кругом и держать меч в середине, чтобы никто не упал.\nЕсли стоять плечом к плечу, тепло. Было тепло.\nЯ слева от него. Я ещё пишу, значит, стоим.",
+    "color": "white",
+    "italic": false
+   },
+   "width": 300
+  }
+ ],
+ "can_close_with_escape": true,
+ "pause": false,
+ "action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "gray",
+   "italic": false
+  },
+  "width": 150
+ }
+}

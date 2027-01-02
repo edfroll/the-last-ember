@@ -10,6 +10,8 @@ tools/build/post_step.sh
 # T-056: the Gates of the Wall (the shaft with the cage, the tower and the gate on the crest, the rampart, four towers, the northern descent,
 # the shapes behind the ice, the grooves of claws)
 tools/build/wall_step.sh
+# T-057: the living White Silence (the Field of the Frozen, seven polynyas, the chain that leads nowhere, powder snow, five camps, the swords 9..11)
+tools/build/silence_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p
 tools/borders.sh apply | grep -v JAVA_TOOL | tail -3
 tools/server.sh sync

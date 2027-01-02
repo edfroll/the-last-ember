@@ -1,0 +1,18 @@
+{
+ "criteria": {
+  "c": {
+   "trigger": "minecraft:entity_hurt_player",
+   "conditions": {
+    "damage": {
+     "blocked": false,
+     "source_entity": {
+      "minecraft:nbt": "{Tags:[\"le.rime\"]}"
+     }
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "last_ember:cold/rime_hit"
+ }
+}

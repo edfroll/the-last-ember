@@ -146,3 +146,6 @@ lair_h_pit   overworld box  -1117 60 160  -1106 73 162  no_spawn # T-052: a lair
 lair_h_exit  overworld box  -1131 60 166  -1119 75 167  no_spawn # T-052: a lair on the road
 post         overworld box  -620 70 -849  -500 125 -780  no_spawn   # T-056: the Black Post
 wall_lift    overworld box  -566 70 -877  -554 232 -849  no_blink,no_chorus   # T-056: the shaft of the cage and the tower over it
+silence_sword9  overworld box  -536 77 -925  -524 96 -914   # T-057: the Sword 9
+silence_sword10 overworld box  -455 64 -1083  -445 85 -1077   # T-057: the Sword 10
+silence_sword11 overworld box  159 59 -1109  180 67 -1101   # T-057: the Sword 11 and the clear ice over it

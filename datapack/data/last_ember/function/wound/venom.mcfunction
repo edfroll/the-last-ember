@@ -5,4 +5,5 @@ execute unless predicate last_ember:lab/poisoned run scoreboard players set @s l
 execute if score @s le.wven matches 1.. run effect give @s minecraft:poison 8 1
 execute unless score @s le.wven matches 1.. run effect give @s minecraft:poison 8 0
 scoreboard players set @s le.wven 160
+scoreboard players set @s le.line 3
 title @s actionbar {"text":"Яд — нужно противоядие или молоко","color":"dark_green"}

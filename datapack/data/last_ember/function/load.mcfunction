@@ -101,3 +101,6 @@ function last_ember:region/r3_setup
 # T-056: the Black Post of the Watch and the Gates of the Wall (function/post/, function/wall/; one line of region/r3_second runs them)
 function last_ember:post/setup
 function last_ember:wall/setup
+# T-057: the cold of the White Silence (function/cold/), its powder snow (function/snow/), polynyas, figures, lights and camps (function/silence/)
+function last_ember:cold/setup
+function last_ember:silence/gen/setup

@@ -9,5 +9,6 @@ data modify storage last_ember:pt sfx set value "_a"
 execute if items entity @s weapon.mainhand *[minecraft:custom_data~{le_oil:{type:"poison"}}] run data modify storage last_ember:pt sfx set value "_r"
 execute if items entity @s weapon.mainhand *[minecraft:custom_data~{le_oil:{type:"fire"}}] run data modify storage last_ember:pt sfx set value "_r"
 function last_ember:potion/oil_mod with storage last_ember:pt
+scoreboard players set @s le.line 3
 title @s actionbar {"text":"Масло нанесено","color":"gold"}
 playsound minecraft:item.bottle.empty player @a[distance=..8] ~ ~ ~ 1 1

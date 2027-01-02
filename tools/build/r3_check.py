@@ -39,6 +39,11 @@ mine = np.zeros(X.shape, bool); NAMES = []       # T-056: the places built on th
 for n, x1, z1, x2, z2 in WP.places(): mine |= (X >= x1) & (X <= x2) & (Z >= z1) & (Z <= z2); NAMES.append(n)
 if os.path.exists(os.path.join(OUT, "post.json")): mine |= cheb([c[:2] for c in json.load(open(os.path.join(OUT, "post.json")))["road"]], 14); NAMES.append("the road to the Post with 14 on either side")
 print("left to their own checks (T-056): %d columns: %s" % (int(mine.sum()), "; ".join(NAMES))); built |= mine
+# T-057: the columns where the living White Silence put a block, one by one (silence.json cols), with their own check of every block (silence_check.py)
+if os.path.exists(os.path.join(OUT, "silence.json")):
+    own = np.zeros(X.shape, bool)
+    for x, z in json.load(open(os.path.join(OUT, "silence.json")))["cols"]: own[z - S.z0, x - S.x0] = True
+    print(f"left to silence_check.py (T-057): {int(own.sum())} columns"); mine |= own; built |= own
 axis = (np.abs(np.abs(X) - 1500) < 1) | (np.abs(Z + 1500) < 1) | (Z == -870)
 wall = (Z > -872) & (X >= -1504) & (X <= 751)
 if "ground" in what:
@@ -57,17 +62,21 @@ if "keep" in what:
     say("keep", bad.any() or fr.any(), f"the old world south of z -890 ({int(south.sum())} columns): {int(bad.sum())} changed, {int(fr.sum())} in the grid of the frame", eg(bad | fr, S.ground, B.ground, K))
 if "water" in what:
     wet = (S.water != NONE) & (S.water > S.ground); m = np.isin(K, (2, 4)) & wet; say("water", m.any(), f"{int(m.sum())} wet columns on trails and pads", eg(m, S.water, S.ground))
-    m = wet & T & (Wt != NONE) & ~SO & (S.water != Wt) & ~axis; say("water", m.any(), f"{int((wet & T).sum())} columns of water of the frame: {int(m.sum())} at another level", eg(m, S.water, Wt))
+    m = wet & T & (Wt != NONE) & ~SO & (S.water != Wt) & ~axis & ~mine; say("water", m.any(), f"{int((wet & T).sum())} columns of water of the frame: {int(m.sum())} at another level", eg(m, S.water, Wt))
     lvl = np.where(wet, S.water, -999); run = np.zeros(X.shape, bool)
     for ax, sh in ((0, 1), (0, -1), (1, 1), (1, -1)): q = np.roll(lvl, sh, ax); run |= ~wet & (q > S.ground) & (q > -999) & ~SO
     run[0] = run[-1] = False; run[:, 0] = run[:, -1] = False; m = run & T & (S.ground != 62) & ~axis & (np.abs(X) <= 1500) & (Z >= -1500); say("water", m.any(), f"{int(m.sum())} dry columns of the frame lower than still water next to them", eg(m, S.ground, H))
     for n, (x, y, z) in M["polynyas"].items(): q = (S.water if (S.water[S.ix(x, z)] > S.ground[S.ix(x, z)]) else S.ground); a = 62 - H[z - S.z0 - 2:z - S.z0 + 2, x - S.x0 - 2:x - S.x0 + 2]; say("water", q[S.ix(x, z)] != 62 or a.min() < 4 or a.max() > 6, f"{n} ({x}, {z}): {int(a.min())}..{int(a.max())} from the ice to the bed")
 if "snow" in what or "trees" in what or "water" in what:
     q = bytearray(open(os.path.join(OUT, "snow.bin"), "rb").read()); sx, sz, sw, sh = np.frombuffer(q, "<i4", 4, 4); m = np.frombuffer(q, np.uint8, offset=20).reshape(sh, sw)
-    m[mine[sz - S.z0:sz - S.z0 + sh, sx - S.x0:sx - S.x0 + sw]] &= 16; f = os.path.join(OUT, "snow_check.bin"); open(f, "wb").write(q)      # T-056: the winter is not asked of the places on the frame, the water under them is
+    m[mine[sz - S.z0:sz - S.z0 + sh, sx - S.x0:sx - S.x0 + sw]] &= 16; f = os.path.join(OUT, "snow_check.bin"); open(f, "wb").write(q)      # T-056: the winter is not asked of the places on the frame (T-057: nor of the columns of the silence), the water under them is
     r = subprocess.run([os.path.join(r3.ROOT, "tools/terrain.sh"), "wintercheck", f], capture_output=True, text=True).stdout
     w = {a: (int(b), c) for a, b, c in re.findall(r"^W (\S+) (\d+) ?(.*)$", r, re.M)}
     if "columns" not in w: sys.exit("no answer of Terrain wintercheck:\n" + r[-600:])
+    if os.path.exists(os.path.join(OUT, "silence.txt")):      # T-057: the winter counts these whatever the mask says: what the place put itself is taken off, one more or one less fails
+        own = {(int(a), int(b), int(c)): v[10:].split("[")[0] for a, b, c, v in (l.split() for l in open(os.path.join(OUT, "silence.txt")))}
+        for k, c in (("powder_snow", sum(v == "powder_snow" for v in own.values())), ("snow_on_nothing", sum(v == "snow" and own.get((q[0], q[1] - 1, q[2])) == "packed_ice" for q, v in own.items())), ("alien_trees", sum(v.startswith("stripped_dark_oak") for q, v in own.items() if q[0] in range(155, 170) and q[2] == -1105))):
+            print(f"snow: {k}: {w[k][0]} in the world, {c} of them of the place silence"); w[k] = (abs(w[k][0] - c), w[k][1])
     if "water" in what: say("water", w["water_open"][0] > 0, f"cells of water of the frame open to a cave {w['water_open'][0]}", w["water_open"][1])
     if "snow" in what:
         print("snow: " + ", ".join(f"{k} {w[k][0]}" for k in ("columns", "covered", "ice_top")) + f", under the barrier of the axes {w.get('under_barrier', (0,))[0]}")

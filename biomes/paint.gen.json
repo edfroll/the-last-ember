@@ -460,6 +460,126 @@
         -64,
         319
       ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        -628,
+        -976,
+        -612,
+        -960
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        -404,
+        -992,
+        -388,
+        -976
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        -168,
+        -1036,
+        -152,
+        -1020
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        -32,
+        -1044,
+        -12,
+        -1028
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        144,
+        -1104,
+        156,
+        -1092
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        376,
+        -1156,
+        392,
+        -1144
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:polynya",
+      "shape": "rect",
+      "v": [
+        472,
+        -1184,
+        488,
+        -1168
+      ],
+      "trans": 0,
+      "y": [
+        56,
+        67
+      ]
+    },
+    {
+      "biome": "last_ember:silence_crest",
+      "shape": "rect",
+      "v": [
+        -1600,
+        -904,
+        1600,
+        -872
+      ],
+      "trans": 0,
+      "y": [
+        204,
+        319
+      ]
     }
   ]
 }

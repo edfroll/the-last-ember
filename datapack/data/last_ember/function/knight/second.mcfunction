@@ -11,5 +11,6 @@ execute if score #lit le.e matches 0 run return run scoreboard players set @s le
 execute if score @s le.hurtcd matches 1.. run return run scoreboard players set @s le.bless 0
 execute if score @s le.blday = #day le.e run return run function last_ember:knight/tomorrow
 scoreboard players add @s le.bless 1
+execute if score @s le.bless matches 30 run scoreboard players set @s le.line 3
 execute if score @s le.bless matches 30 run title @s actionbar {"text":"Благословение — ещё 30 секунд","color":"gold"}
 execute if score @s le.bless matches 60.. run function last_ember:knight/bless

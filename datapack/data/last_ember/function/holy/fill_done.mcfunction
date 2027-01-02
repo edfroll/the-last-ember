@@ -8,6 +8,7 @@ execute if score #h le.hl matches 0 run item modify entity @s weapon.offhand las
 function last_ember:give/loot {table:"last_ember:holy/vial",need:1}
 scoreboard players operation @s le.hlc = #gt le.e
 scoreboard players add @s le.hlc 6000
+scoreboard players set @s le.line 3
 title @s actionbar {"text":"▮▮▮▮▮▮▮▮▮▮▮▮","color":"aqua"}
 playsound minecraft:block.amethyst_block.chime player @a[distance=..16] ~ ~ ~ 1 1.2
 scoreboard players add #filled le.hl 1
