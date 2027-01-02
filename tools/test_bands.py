@@ -30,8 +30,9 @@ One-Hand: le.tr #m.* (tools/build/treasury_dp.py run_mill).
   water    after 5 minutes of the running server: bands_check water
   restart  a restart during the band's fight and during One-Hand's: all asleep on their points, no doubles
   zones    the cellar and the secret room are adventure, the camps are not
+  blows    T-055: one blow of a bandit, a bodyguard, One-Hand on normal: 10, 10, 15 to a bare player
   perf     the band awake with two players near; the fight in the cellar (the profiler)
-Usage: python3 tools/test_bands.py [build camps patrols wake sneak leash return rout move cycle end prisoner map mill cellar secret hatch boss half lock peace water restart zones perf]"""
+Usage: python3 tools/test_bands.py [build camps patrols wake sneak leash return rout move cycle end prisoner map mill cellar secret hatch boss half lock peace water restart zones perf blows]"""
 import importlib.util, json, math, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(n):
@@ -549,6 +550,21 @@ def t_perf():
 
 GROUPS = ["build", "camps", "patrols", "wake", "sneak", "leash", "return", "rout", "move", "cycle", "end", "prisoner", "map", "mill", "cellar",
           "secret", "hatch", "boss", "half", "lock", "peace", "water", "restart", "zones", "perf"]
+def t_blows():
+    """T-055: what one blow takes on normal, by the very mobs of the datapack's summon lines, on a floor in the air: bare and in chain mail"""
+    print("[blows]"); IS = load("test_isle"); fn = os.path.join(ROOT, "datapack/data/last_ember/function"); chain = ["chainmail_%s" % s for s in ("helmet", "chestplate", "leggings", "boots")]; away("Cam2")
+    def line(f, i=0):
+        l = [v for v in open(os.path.join(fn, f), encoding="utf-8").read().split("\n") if "summon" in v and "vindicator" in v][i]
+        l = l[l.index('{id:"minecraft:vindicator",'):-2].replace('id:"minecraft:vindicator",', "", 1) if "armor_stand" in l else l[l.index("{"):]
+        return re.sub(r"Tags:\[[^\]]*\]", 'Tags:["t_f","le.keep","le.noelite","le.eq_done","le.rolled"]', l, count=1)
+    six = [line("bands/gen/c%d/put_%d.mcfunction" % (k, n)) for k in (1, 2, 3) for n in (2, 3)]; g = [line("treasury/gen/mill/summon.mcfunction", k) for k in (1, 2)]; at = 'id:"minecraft:attack_damage",base:2.0d'
+    chk("all six bandits with the axe and both bodyguards: the same attack 2 + 8", all(at in v and "stone_axe" in v for v in six + g))
+    R("forceload add -8 1492 8 1510"); wait(lambda: all(passed(f"execute if loaded {x} 200 {z}") for x in (-8, 8) for z in (1492, 1510)), 20); R("fill -6 218 1494 7 218 1507 minecraft:stone"); tpp("Cam", 0.5, 219, 1500.5); time.sleep(1.5)
+    def one(l, *ar):
+        IS.bare("Cam", *ar); tpp("Cam", 0.5, 219, 1500.5); R("tp @e[tag=t_f] ~ -1000 ~"); R("summon minecraft:vindicator 2 219 1500.5 " + l); time.sleep(0.4); return IS.blow("Cam", lambda: R("execute as @e[tag=t_f] run data merge entity @s {NoAI:0b}"))
+    for nm, l, v in (("the bandit", six[0], 10), ("the bodyguard", g[0], 10), ("One-Hand", line("treasury/gen/mill/summon.mcfunction"), 15)):
+        a, b = one(l), one(l, *chain); chk(f"{nm}: {v} to a bare player (in chain mail {b})", a is not None and abs(a - v) < 0.05 and b is not None and b < a, (a, b))
+    R("tp @e[tag=t_f] ~ -1000 ~"); R("clear Cam"); away("Cam"); R("fill -6 218 1494 7 218 1507 minecraft:air"); R("forceload remove -8 1492 8 1510"); R("difficulty easy")
 if __name__ == "__main__":
     want = sys.argv[1:] or [g for g in GROUPS if g not in ("water", "restart", "patrols")]
     for g in want: globals()["t_" + g]()

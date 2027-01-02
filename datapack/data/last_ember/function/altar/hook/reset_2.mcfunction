@@ -3,3 +3,5 @@
 function last_ember:region/gen/unfade_r2
 # T-046: the Watch gate shuts again; the Chalice follows its altar by itself (chalice/second: done = 0b -> dry, the bars of stone stand)
 function last_ember:gate/close {id:"watch_gates"}
+# T-056: the gate on the crest of the Wall shuts, the cage is locked again
+function last_ember:wall/lock

@@ -44,12 +44,19 @@ WORLD_INPUTS = ("tools/build/", "tools/seedmap/", "tools/sculpt_specs/", "tools/
                 "biomes/", "bonfires/bonfires.txt", "gates/gates.txt", "datapack/data/minecraft/worldgen/", "datapack/data/last_ember/worldgen/")
 NOT_WORLD = re.compile(r"tools/build/(.*_(routes|shots|walk)\.(py|sh)|r1_(check|render|routes|shots|walk|perf|gates_test|bonfires_test)\.(py|sh)|walkcheck\.py|routes\.py|watch_view\.py|places_gen\.sh|treasury_dp(_only)?\.py|(valley|black_water)_dp\.py|wayside_(dp|check|fight)\.py|landmarks_dp(_only)?\.py|(bands|path_traps)_dp(_only)?\.py|harbor_dp\.py|hunt_(plan|check|dp)\.py|(carrack|climb|ebb|tide|valley|ice|thorns|tunnel|isle)_check\.py|(climb|ebb|eyrie|thorns)_dp\.py|passes_nav\.py|thorns_fight\.py|r2_(walk_all|check|routes|shots|walk|perf|scan|test|load|mountain|gates_test)\.(py|sh))$")      # T-038: places_gen.sh only runs the generators; T-040: treasury_dp.py writes only functions (no block of it); T-050: harbor_dp.py and hunt_* too; T-052: wayside_dp.py, wayside_check.py
 NOT_WORLD = re.compile(NOT_WORLD.pattern + r"|tools/build/r3_(check|perf|test)\.py$")      # T-054
+NOT_WORLD = re.compile(NOT_WORLD.pattern + r"|tools/build/(post|wall)_(dp|check|routes|shots|walk)\.(py|sh)$")      # T-056
 NOT_WORLD = re.compile(NOT_WORLD.pattern + r"|tools/build/(silence_(dp|check|routes|shots|walk)\.(py|sh)|cold_dp\.py)$")      # T-057
 # T-053: these texts are known to give the world of the archive block for block (the names of the snapshots written in full, `redo` compared with
 # the archive; gen_bonfires.py writes only functions and zones): the git hash of the file; any later edit counts again
 SAME = {"tools/build/isle_step.sh": "937832e446f87989db6478177bc5e55b82c3cc1e", "tools/build/tunnel_step.sh": "b86837ad98041228a119258352cd0eaebbfd32f3",
         "tools/gen_bonfires.py": "034226bec5ea7d45b5ef6f694b759c96d8269c74",
         "isle": "9383f1a52e21890aa5c56e79a67fa27768f76e16", "tunnel": "044f786fd71cb92d0457088cfceef9060d29f3c8"}          # (the last two: the sections of the places)
+# T-055: only numbers of fights, functions and the tiles of the fading (runtime): `redo ebb tide carrack ice isle thorns` + the tail = the archive, 0 blocks and biome cells
+SAME.update({"tools/gen_biomes.py": "1b4c154c27152fab8830c68577249e0e973791a0",
+             "tools/build/carrack_dp.py": "e7cee80473698498ed3f56444ac463b885b56557",
+             "tools/build/isle_dp.py": "f2ae27d11130c3210b8e5f5015f9c0cc857eff11",
+             "tools/build/thorns_dragon.py": "2512deb332d3b289a3a7eaae352e9ebcb875301a",
+             "tools/build/tide_dp.py": "4c77f502aacb024adfc541f7b86485bcabc8fd9b"})          # (the last one after the answers of HQ of 28.12: `redo tide` = the archive, 0)
 # a place whose step writes into the box of a later place's step: redoing it redoes the later one too (T-034: the channel of the Grotto
 # cuts the edge of the bowl of the Fens)
 DEPENDS = {"fens": ["grotto", "contracts"], "heather": ["contracts"]}   # T-037: the pool of the womb is in the Fens, the burrow in Heather

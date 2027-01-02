@@ -54,7 +54,7 @@ def wall(b, meta):
             b.p(c, 98, z, stairs(CAP, "north" if d > 0 else "south")); b.p(c, 102, z, stairs(CAP, "north" if d > 0 else "south", "top"))
             # a lantern under a bracket on either face: four of them
             b.p(c, 92, z + d, stairs(CAP, "north" if d > 0 else "south", "top")); b.p(c, 91, z + d, LANTERN % "true")
-    for (x1, x2), col in zip(P.TOWERS, ("white", "black")): b.p((x1 + x2) // 2, 96, z2 + 1, "minecraft:%s_wall_banner[facing=south]" % col)
+    for x1, x2 in P.TOWERS: b.p((x1 + x2) // 2, 96, z2 + 1, 'minecraft:black_wall_banner[facing=south]{patterns:[{color:"white",pattern:"minecraft:stripe_middle"}]}')      # T-056: the sign of the Watch, as on its road
     # ------------------------------------------------ the gatehouse with the passage
     x1, z1, x2, z2 = P.HOUSE; gx1, gx2 = P.GX; roof = 96
     for x in range(x1, x2 + 1):

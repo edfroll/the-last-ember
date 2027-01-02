@@ -5,6 +5,11 @@
 # its own box into server/build/r3/<name>_pre.bin and keeps the first scan as <name>_before.npz (the archive of the world keeps it).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# T-056: the Black Post of the Watch (the road over the plain before the Wall with its posts, the fortress at the foot of the Wall, the bonfire 23)
+tools/build/post_step.sh
+# T-056: the Gates of the Wall (the shaft with the cage, the tower and the gate on the crest, the rampart, four towers, the northern descent,
+# the shapes behind the ice, the grooves of claws)
+tools/build/wall_step.sh
 # T-057: the living White Silence (the Field of the Frozen, seven polynyas, the chain that leads nowhere, powder snow, five camps, the swords 9..11)
 tools/build/silence_step.sh
 tools/biomepaint.sh | grep -v JAVA_TOOL | sed -n 1p

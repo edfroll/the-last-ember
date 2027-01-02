@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/handheld","textures":{"layer0":"last_ember:item/post/halberd"},"display":{"thirdperson_righthand":{"rotation":[0,-90,-35],"translation":[0,6,1],"scale":[1.7,1.7,1.0]},"thirdperson_lefthand":{"rotation":[0,90,35],"translation":[0,6,1],"scale":[1.7,1.7,1.0]}}}

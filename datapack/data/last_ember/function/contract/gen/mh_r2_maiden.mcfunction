@@ -8,5 +8,5 @@ execute if score #hurt le.ct matches 1 run function last_ember:lab/pain
 execute if score #h le.ct matches ..5000 run tag @s add le.hodd
 execute if score #h le.ct matches ..5000 run function last_ember:lab/die
 execute if score #h le.ct matches ..5000 run return 1
-execute if score #r2_maiden_hf le.ct matches 0 if score #h le.ct matches ..5800 run function last_ember:contract/gen/half_r2_maiden
+execute if score #r2_maiden_hf le.ct matches 0 if score #h le.ct matches ..6500 run function last_ember:contract/gen/half_r2_maiden
 return 0

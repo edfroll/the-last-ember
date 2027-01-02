@@ -24,6 +24,8 @@ execute unless score #gate_ancestor_frame le.gate matches -2147483648.. run scor
 execute unless score #gatev_ancestor_frame le.gate matches -2147483648.. run scoreboard players set #gatev_ancestor_frame le.gate 0
 execute unless score #gate_ash_summit le.gate matches -2147483648.. run scoreboard players set #gate_ash_summit le.gate 0
 execute unless score #gatev_ash_summit le.gate matches -2147483648.. run scoreboard players set #gatev_ash_summit le.gate 0
+execute unless score #gate_wall_gates le.gate matches -2147483648.. run scoreboard players set #gate_wall_gates le.gate 0
+execute unless score #gatev_wall_gates le.gate matches -2147483648.. run scoreboard players set #gatev_wall_gates le.gate 0
 execute unless score #sc_r1 le.gate matches -2147483648.. run scoreboard players set #sc_r1 le.gate 0
 execute unless score #scvh_r1 le.gate matches -2147483648.. run scoreboard players set #scvh_r1 le.gate 0
 execute unless score #schb_r1 le.gate matches -2147483648.. run scoreboard players set #schb_r1 le.gate 0
@@ -51,4 +53,4 @@ execute unless score #sc_r6 le.gate matches -2147483648.. run scoreboard players
 execute unless score #scvh_r6 le.gate matches -2147483648.. run scoreboard players set #scvh_r6 le.gate 0
 execute unless score #schb_r6 le.gate matches -2147483648.. run scoreboard players set #schb_r6 le.gate 0
 scoreboard players set #scb_r6 le.gate 0
-data modify storage last_ember:gates n set value 6
+data modify storage last_ember:gates n set value 7

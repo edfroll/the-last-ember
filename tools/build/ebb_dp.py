@@ -30,7 +30,7 @@ def member(k, i, p, extra=""):
     ent, name = KINDS[i]; tags = ["le.eb_m", "le.eb_%d" % i, "le.ebr"] if k else []
     tags += ["le.noelite", "le.keep", "le.eq_done", "le.rolled", "le.ebnew"] + (["le.eb_sentry"] if p["kind"] == "sentry" else []) + (["le.eb_sleep"] if p["kind"] == "sleep" else []) + ([extra] if extra else [])
     hand = '{id:"minecraft:crossbow",count:1}' if ent == "pillager" else '{id:"minecraft:iron_axe",count:1,components:{%s}}' % HOOK_MODEL
-    at = '{id:"minecraft:max_health",base:30.0d}' + (',{id:"minecraft:attack_damage",base:5.0d,modifiers:[{id:"last_ember:ebb",amount:0.1d,operation:"add_multiplied_total"}]}' if ent == "vindicator" else "")
+    at = '{id:"minecraft:max_health",base:30.0d}' + (',{id:"minecraft:attack_damage",base:2.0d}' if ent == "vindicator" else "")          # T-055: 2 + 8 of the axe = 10 a blow on normal; the x 1.1 of the bands is not for him
     return 'summon minecraft:%s %s {Tags:[%s],PersistenceRequired:1b,NoAI:1b,CanPickUpLoot:0b,PatrolLeader:0b,Patrolling:0b,CanJoinRaid:0b,Rotation:[%sf,0f],Health:30f,attributes:[%s],CustomName:{"text":"%s"},CustomNameVisible:0b,DeathLootTable:"last_ember:bands/r1_raider",equipment:{mainhand:%s},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}}' % (ent, P([p["x"], p["y"], p["z"]]), ",".join('"%s"' % t for t in tags), n(p["yaw"]), at, name, hand)
 
 

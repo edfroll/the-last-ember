@@ -28,6 +28,6 @@ scoreboard players set #wk le.is 0
 scoreboard players set #near le.is 0
 scoreboard players set #temple le.is 0
 scoreboard players set #2 le.is 2
-scoreboard players set #50 le.is 50
+scoreboard players set #120 le.is 120
 execute if score #ff le.is matches 1.. in minecraft:overworld run function last_ember:isle/gen/unforce
 scoreboard players add #ff le.is 0

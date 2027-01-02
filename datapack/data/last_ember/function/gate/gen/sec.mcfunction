@@ -5,6 +5,8 @@ execute if score #gate_watch_gates le.gate matches 1 unless score #gatev_watch_g
 execute if score #gate_watch_gates le.gate matches 0 unless score #gatev_watch_gates le.gate matches 0 in minecraft:overworld if loaded -883 85 -626 run function last_ember:gate/gen/vis_watch_gates_0
 execute if score #gate_south_bridge le.gate matches 1 unless score #gatev_south_bridge le.gate matches 1 in minecraft:overworld if loaded -3 126 633 run function last_ember:gate/gen/vis_south_bridge_1
 execute if score #gate_south_bridge le.gate matches 0 unless score #gatev_south_bridge le.gate matches 0 in minecraft:overworld if loaded -3 126 633 run function last_ember:gate/gen/vis_south_bridge_0
+execute if score #gate_wall_gates le.gate matches 1 unless score #gatev_wall_gates le.gate matches 1 in minecraft:overworld if loaded -563 216 -871 run function last_ember:gate/gen/vis_wall_gates_1
+execute if score #gate_wall_gates le.gate matches 0 unless score #gatev_wall_gates le.gate matches 0 in minecraft:overworld if loaded -563 216 -871 run function last_ember:gate/gen/vis_wall_gates_0
 execute if score #sc_r1 le.gate matches 1 unless score #scvh_r1 le.gate matches 1 in minecraft:overworld if loaded 26 103 -25 run function last_ember:gate/gen/hub_open_r1
 execute if score #sc_r1 le.gate matches 0 unless score #scvh_r1 le.gate matches 0 in minecraft:overworld if loaded 26 103 -25 run function last_ember:gate/gen/hub_close_r1
 execute if score #sc_r1 le.gate matches 0 if score #schb_r1 le.gate matches 0 in minecraft:overworld if loaded 26 103 -25 run function last_ember:gate/gen/hub_close_r1

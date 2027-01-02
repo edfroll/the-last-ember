@@ -11,6 +11,7 @@ execute unless entity @e[type=minecraft:elder_guardian,tag=le.is_boss] run score
 execute if score #st le.is matches 0 if score #mb le.is matches 2.. run return run function last_ember:isle/gen/summon
 execute if score #st le.is matches 0 run return 0
 execute if score #mb le.is matches 3.. run return run function last_ember:isle/boss_sleep
+execute as @e[type=minecraft:elder_guardian,tag=le.is_boss,limit=1] run function last_ember:isle/boss_lone
 # the air of the third room belongs to the fight: 15 s with nobody here and there end it
 execute if function last_ember:isle/gen/arena_in run return run scoreboard players set #empty le.is 0
 scoreboard players add #empty le.is 1
